@@ -1,0 +1,16 @@
+# Your patch layer for this dsh profile, applied after every bundle layer:
+# a top-level YAML array of loader patch entries (id-targeted config
+# overrides, disables, and insert lists; `!!js` expressions allowed).
+
+# WeKnora knowledge-base plugin (@wxg-prc-cpg/dsh-weknora), pointed at the
+# local Docker deployment (APP_PORT=8090). The bundle layer's env-driven
+# row is overridden by this literal config after each boot.
+# NOTE: use override (no `insert:`), not insert — the plugin's own
+# cordis.patch.yml already inserts the `weknora` row as a bundle layer;
+# inserting it again causes "duplicate loader entry id" at boot.
+- id: weknora
+  name: "@wxg-prc-cpg/dsh-weknora"
+  config:
+    baseUrl: http://localhost:8090/api/v1
+    apiKey: sk-cvpbA1-dVkHSKAmnf5yHGTA1dfMsBG9boVt9CH-yCDw
+    knowledgeBaseIds: []

@@ -1,0 +1,1888 @@
+WARNING: Raw diagnostics may contain configuration or credential values from plugin errors. Review before sharing.
+
+{
+  timestamp: '2026-11-24T11:10:24.179Z',
+  dshVersion: '0.2.2-rc.5',
+  nodeVersion: 'v24.14.0',
+  platform: 'win32',
+  arch: 'x64',
+  profile: 'm2-gw',
+  error: StartupError: dsh: startup failed: 2 required plugins did not activate
+  
+  Failed plugins (1):
+    webserver (required)
+      Package: @deepseek-ai/dsh-host-webserver
+      Error: listen EADDRINUSE: address already in use 127.0.0.1:3081
+          at Server.setupListenHandle [as _listen2] (node:net:1948:16)
+          at listenInCluster (node:net:2005:12)
+          at node:net:2214:7
+          at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+  
+  Plugins waiting for services (5):
+    Plugin                  Missing services
+    web-runtime (required)  webServer
+    open-in-app             webServer
+    directory-picker        webServer
+    harness-dev-context     webApp
+    client-hmr              webServer
+      at auditStartupEntries (C:\Users\ASUS\Desktop\deepseek-harness-master\packages\boot\app-boot\src\index.ts:1182:11)
+      ... 3 lines matching cause stack trace ...
+      at async <anonymous> (C:\Users\ASUS\Desktop\deepseek-harness-master\apps\cli\src\bin.ts:77:3) {
+    [stack]: [Getter/Setter],
+    [message]: 'dsh: startup failed: 2 required plugins did not activate\n' +
+      '\n' +
+      'Failed plugins (1):\n' +
+      '  webserver (required)\n' +
+      '    Package: @deepseek-ai/dsh-host-webserver\n' +
+      '    Error: listen EADDRINUSE: address already in use 127.0.0.1:3081\n' +
+      '        at Server.setupListenHandle [as _listen2] (node:net:1948:16)\n' +
+      '        at listenInCluster (node:net:2005:12)\n' +
+      '        at node:net:2214:7\n' +
+      '        at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n' +
+      '\n' +
+      'Plugins waiting for services (5):\n' +
+      '  Plugin                  Missing services\n' +
+      '  web-runtime (required)  webServer\n' +
+      '  open-in-app             webServer\n' +
+      '  directory-picker        webServer\n' +
+      '  harness-dev-context     webApp\n' +
+      '  client-hmr              webServer',
+    [cause]: AggregateError: Plugin activation failures
+        at new StartupError (C:\Users\ASUS\Desktop\deepseek-harness-master\packages\boot\app-boot\src\index.ts:1036:51)
+        at auditStartupEntries (C:\Users\ASUS\Desktop\deepseek-harness-master\packages\boot\app-boot\src\index.ts:1182:11)
+        at async boot (C:\Users\ASUS\Desktop\deepseek-harness-master\packages\boot\app-boot\src\index.ts:1255:5)
+        at async runProfile (C:\Users\ASUS\Desktop\deepseek-harness-master\apps\cli\src\profile-boot.ts:336:17)
+        at async runCli (C:\Users\ASUS\Desktop\deepseek-harness-master\apps\cli\src\bin.ts:35:9)
+        at async <anonymous> (C:\Users\ASUS\Desktop\deepseek-harness-master\apps\cli\src\bin.ts:77:3) {
+      [stack]: [Getter/Setter],
+      [message]: 'Plugin activation failures',
+      [errors]: [
+        Error: listen EADDRINUSE: address already in use 127.0.0.1:3081
+            at Server.setupListenHandle [as _listen2] (node:net:1948:16)
+            at listenInCluster (node:net:2005:12)
+            at node:net:2214:7
+            at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+          [stack]: [Getter/Setter],
+          [message]: 'listen EADDRINUSE: address already in use 127.0.0.1:3081',
+          code: 'EADDRINUSE',
+          errno: -4091,
+          syscall: 'listen',
+          address: '127.0.0.1',
+          port: 3081
+        },
+        [length]: 1
+      ]
+    },
+    [entries]: [
+      {
+        id: 'open-in-app',
+        module: '@deepseek-ai/dsh-host-open-in-app',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'webServer', [length]: 1 ] }
+      },
+      {
+        id: 'directory-picker',
+        module: '@deepseek-ai/dsh-host-directory-picker-auto',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'webServer', [length]: 1 ] }
+      },
+      {
+        id: 'webserver',
+        module: '@deepseek-ai/dsh-host-webserver',
+        required: true,
+        fiberState: 3,
+        outcome: {
+          kind: 'failed',
+          error: Error: listen EADDRINUSE: address already in use 127.0.0.1:3081
+              at Server.setupListenHandle [as _listen2] (node:net:1948:16)
+              at listenInCluster (node:net:2005:12)
+              at node:net:2214:7
+              at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+            [stack]: [Getter/Setter],
+            [message]: 'listen EADDRINUSE: address already in use 127.0.0.1:3081',
+            code: 'EADDRINUSE',
+            errno: -4091,
+            syscall: 'listen',
+            address: '127.0.0.1',
+            port: 3081
+          }
+        }
+      },
+      {
+        id: 'web-runtime',
+        module: '@deepseek-ai/dsh-web-app',
+        required: true,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'webServer', [length]: 1 ] }
+      },
+      {
+        id: 'harness-dev-context',
+        module: '@deepseek-ai/dsh-harness-dev-context',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'webApp', [length]: 1 ] }
+      },
+      {
+        id: 'client-hmr',
+        module: '@deepseek-ai/dsh-client-hmr',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'webServer', [length]: 1 ] }
+      },
+      [length]: 6
+    ],
+    [composition]: {
+      plugins: [
+        {
+          id: 'include:tool-plugin-manager',
+          module: '@deepseek-ai/dsh-plugin-manager/tools',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:bash-sandbox',
+          module: '@deepseek-ai/dsh-bash-sandbox',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-bash',
+          module: '@deepseek-ai/dsh-tool-bash',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-pwsh',
+          module: '@deepseek-ai/dsh-tool-pwsh',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-jobs',
+          module: '@deepseek-ai/dsh-tool-jobs',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:fs-observation-policy',
+          module: '@deepseek-ai/dsh-fs-observation-policy',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-fs',
+          module: '@deepseek-ai/dsh-tool-fs',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-fs-search',
+          module: '@deepseek-ai/dsh-tool-fs-search',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:agent-instructions',
+          module: '@deepseek-ai/dsh-agent-instructions',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:skill-filesystem',
+          module: '@deepseek-ai/dsh-skill-filesystem',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-skill',
+          module: '@deepseek-ai/dsh-tool-skill',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:goal',
+          module: '@deepseek-ai/dsh-goal',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:goal-round-driver',
+          module: '@deepseek-ai/dsh-goal-round-driver',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:command-goal',
+          module: '@deepseek-ai/dsh-command-goal',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:plan-mode',
+          module: '@deepseek-ai/dsh-plan-mode',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:compaction-basic',
+          module: '@deepseek-ai/dsh-compaction-basic',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:command-compact',
+          module: '@deepseek-ai/dsh-command-compact',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:subagent',
+          module: '@deepseek-ai/dsh-subagent',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:agent-team',
+          module: '@deepseek-ai/dsh-agent-team',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-agent-team',
+          module: '@deepseek-ai/dsh-tool-agent-team',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:subagent-spawn-in-process',
+          module: '@deepseek-ai/dsh-subagent-spawn-in-process',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:subagent-fork-in-process',
+          module: '@deepseek-ai/dsh-subagent-fork-in-process',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-subagent-control',
+          module: '@deepseek-ai/dsh-tool-subagent-control',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-subagent',
+          module: '@deepseek-ai/dsh-tool-subagent',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-subagent-fork',
+          module: '@deepseek-ai/dsh-tool-subagent',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ptc-runtime',
+          module: '@deepseek-ai/dsh-ptc-runtime-node',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:workflow-ptc',
+          module: '@deepseek-ai/dsh-workflow-ptc',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-workflow',
+          module: '@deepseek-ai/dsh-tool-workflow',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-result-pruner',
+          module: '@deepseek-ai/dsh-compaction-tool-result-pruner',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-todo',
+          module: '@deepseek-ai/dsh-tool-todo',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-goal',
+          module: '@deepseek-ai/dsh-tool-goal',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:web',
+          module: '@deepseek-ai/dsh-web',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:web-search-deepseek',
+          module: '@deepseek-ai/dsh-web-search-deepseek',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:web-deepseek-api',
+          module: '@deepseek-ai/dsh-web-deepseek-api',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:web-fetch-http',
+          module: '@deepseek-ai/dsh-web-fetch-http',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-web',
+          module: '@deepseek-ai/dsh-tool-web',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-executor-ptc',
+          module: '@deepseek-ai/dsh-tool-executor-ptc',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:llm-deepseek',
+          module: '@deepseek-ai/dsh-llm-deepseek-api-key',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:llm-deepseek-account',
+          module: '@deepseek-ai/dsh-llm-deepseek-account',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:desktop-product-telemetry',
+          module: '@deepseek-ai/dsh-host-product-telemetry-otel',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:product-analytics',
+          module: '@deepseek-ai/dsh-client-product-analytics',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:open-in-app',
+          module: '@deepseek-ai/dsh-host-open-in-app',
+          version: '0.2.2-rc.5',
+          state: 'pending',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ 'webServer', [length]: 1 ]
+        },
+        {
+          id: 'include:directory-picker',
+          module: '@deepseek-ai/dsh-host-directory-picker-auto',
+          version: '0.2.2-rc.5',
+          state: 'pending',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ 'webServer', [length]: 1 ]
+        },
+        {
+          id: 'include:webserver',
+          module: '@deepseek-ai/dsh-host-webserver',
+          version: '0.2.2-rc.5',
+          state: 'failed',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:web-runtime',
+          module: '@deepseek-ai/dsh-web-app',
+          version: '0.2.2-rc.5',
+          state: 'pending',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ 'webServer', [length]: 1 ]
+        },
+        {
+          id: 'include:harness-dev-context',
+          module: '@deepseek-ai/dsh-harness-dev-context',
+          version: '0.2.2-rc.5',
+          state: 'pending',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ 'webApp', [length]: 1 ]
+        },
+        {
+          id: 'include:client-hmr',
+          module: '@deepseek-ai/dsh-client-hmr',
+          version: '0.2.2-rc.5',
+          state: 'pending',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ 'webServer', [length]: 1 ]
+        },
+        {
+          id: 'include:workspace-dependencies',
+          module: '@deepseek-ai/dsh-tool-workspace-dependencies',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-sidebar-browser',
+          module: '@deepseek-ai/dsh-client-ui-sidebar-browser',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:preset-standard',
+          module: '@deepseek-ai/dsh-agent-preset',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:preset-ptc',
+          module: '@deepseek-ai/dsh-agent-preset',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:preset-minimal',
+          module: '@deepseek-ai/dsh-agent-preset',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:preset-cordis',
+          module: '@deepseek-ai/dsh-agent-preset',
+          version: '0.2.2-rc.5',
+          state: 'disabled',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include',
+          module: 'cordis:include',
+          version: 'unknown',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:plugin-manager',
+          module: '@deepseek-ai/dsh-plugin-manager',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:timer',
+          module: '@deepseek-ai/cordis-plugin-timer',
+          version: '1.2.0',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:hmr',
+          module: '@deepseek-ai/dsh-hmr',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:llm',
+          module: '@deepseek-ai/dsh-llm',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:deepseek-llm-api-extensions',
+          module: '@deepseek-ai/dsh-deepseek-llm-api-extensions',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session',
+          module: '@deepseek-ai/dsh-session',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-log-deepseek',
+          module: '@deepseek-ai/dsh-session-log-deepseek',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:typert',
+          module: '@deepseek-ai/dsh-typert-registry',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:typert-loader',
+          module: '@deepseek-ai/dsh-typert-loader',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:typert-gateway',
+          module: '@deepseek-ai/dsh-api-gateway',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:remote-access',
+          module: '@deepseek-ai/dsh-api-remote-access',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-title',
+          module: '@deepseek-ai/dsh-session-title',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-title-llm',
+          module: '@deepseek-ai/dsh-session-title-first-prompt-llm',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:user-questions',
+          module: '@deepseek-ai/dsh-user-questions',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:agent',
+          module: '@deepseek-ai/dsh-agent',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:plugin-package-inventory-deepseek',
+          module: '@deepseek-ai/dsh-plugin-package-inventory-deepseek',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:agent-default-model',
+          module: '@deepseek-ai/dsh-agent-default-model',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:jobs',
+          module: '@deepseek-ai/dsh-jobs-local',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:llm-retry',
+          module: '@deepseek-ai/dsh-llm-retry',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:config-editor',
+          module: '@deepseek-ai/dsh-config-editor',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:settings',
+          module: '@deepseek-ai/dsh-settings',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:authorization',
+          module: '@deepseek-ai/dsh-authorization',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:deepseek-account',
+          module: '@deepseek-ai/dsh-deepseek-account',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:credentials',
+          module: '@deepseek-ai/dsh-credentials-local',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:llm-pi-ai',
+          module: '@deepseek-ai/dsh-llm-pi-ai',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-persistence-jsonl',
+          module: '@deepseek-ai/dsh-session-persistence-jsonl',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:attachment-local',
+          module: '@deepseek-ai/dsh-attachment-local',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-query-sqlite',
+          module: '@deepseek-ai/dsh-session-query-sqlite',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:working-directory',
+          module: '@deepseek-ai/dsh-working-directory',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-working-directory',
+          module: '@deepseek-ai/dsh-tool-working-directory',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-projection',
+          module: '@deepseek-ai/dsh-session-projection',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:storage',
+          module: '@deepseek-ai/dsh-storage',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:storage-json',
+          module: '@deepseek-ai/dsh-storage-json',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:storage-domain',
+          module: '@deepseek-ai/dsh-storage-domain',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-projection-cache',
+          module: '@deepseek-ai/dsh-session-projection-cache',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:otel',
+          module: '@deepseek-ai/dsh-otel',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-telemetry-otel',
+          module: '@deepseek-ai/dsh-session-telemetry-otel',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:subprocess',
+          module: '@deepseek-ai/dsh-subprocess-local',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:sandbox',
+          module: '@deepseek-ai/dsh-sandbox-local',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:sandbox-policy',
+          module: '@deepseek-ai/dsh-sandbox-policy',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:pwsh-sandbox',
+          module: '@deepseek-ai/dsh-pwsh-sandbox',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:approval',
+          module: '@deepseek-ai/dsh-user-approval',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:permission',
+          module: '@deepseek-ai/dsh-permission-presets',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:shell-env',
+          module: '@deepseek-ai/dsh-shell-env',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:skill',
+          module: '@deepseek-ai/dsh-skill',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:commands',
+          module: '@deepseek-ai/dsh-commands',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:command-feedback',
+          module: '@deepseek-ai/dsh-command-feedback',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:token-meter',
+          module: '@deepseek-ai/dsh-token-meter',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:timeout-policy',
+          module: '@deepseek-ai/dsh-tool-call-timeout-policy',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:spill-local',
+          module: '@deepseek-ai/dsh-spill-local',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:spill-policy',
+          module: '@deepseek-ai/dsh-spill-policy',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-checkpoint-policy',
+          module: '@deepseek-ai/dsh-session-checkpoint-policy',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:image-offload',
+          module: '@deepseek-ai/dsh-compaction-image-offload',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:repeat-tool-reminder',
+          module: '@deepseek-ai/dsh-repeat-tool-reminder',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:mcp-resources',
+          module: '@deepseek-ai/dsh-mcp-resources',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tools',
+          module: '@deepseek-ai/dsh-tools',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-executor-native',
+          module: '@deepseek-ai/dsh-tool-executor-native',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:system-prompt',
+          module: '@deepseek-ai/dsh-system-prompt',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:agent-loop',
+          module: '@deepseek-ai/dsh-agent-loop',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:fs-sandbox',
+          module: '@deepseek-ai/dsh-fs-sandbox',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:subagent-model-selection-settings',
+          module: '@deepseek-ai/dsh-tool-subagent/model-selection-settings',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:message-feedback',
+          module: '@deepseek-ai/dsh-message-feedback',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-log-download',
+          module: '@deepseek-ai/dsh-session-log-export',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-file-actions',
+          module: '@deepseek-ai/dsh-client-ui-file-actions',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-context-menu',
+          module: '@deepseek-ai/dsh-client-ui-context-menu',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-open-in-app',
+          module: '@deepseek-ai/dsh-client-ui-open-in-app',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:workspace',
+          module: '@deepseek-ai/dsh-workspace',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-reference',
+          module: '@deepseek-ai/dsh-session-reference',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:file-reference-local',
+          module: '@deepseek-ai/dsh-file-reference-local',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-stats',
+          module: '@deepseek-ai/dsh-session-stats',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-turn-outline',
+          module: '@deepseek-ai/dsh-session-turn-outline',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:plugin-inventory',
+          module: '@deepseek-ai/dsh-host-plugin-inventory',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-controller',
+          module: '@deepseek-ai/dsh-api-session-controller',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:job-controller',
+          module: '@deepseek-ai/dsh-api-job-controller',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:terminal-controller',
+          module: '@deepseek-ai/dsh-api-terminal-controller',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:workspace-files',
+          module: '@deepseek-ai/dsh-api-workspace-files',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:schedule',
+          module: '@deepseek-ai/dsh-schedule',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-settings-account',
+          module: '@deepseek-ai/dsh-client-ui-settings-account',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-account-notifications',
+          module: '@deepseek-ai/dsh-client-ui-account-notifications',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:settings-controller',
+          module: '@deepseek-ai/dsh-api-settings-controller',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:mcp-manager',
+          module: '@deepseek-ai/dsh-mcp-manager',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:workspace-controller',
+          module: '@deepseek-ai/dsh-api-workspace-controller',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:cordis-host-runner',
+          module: '@deepseek-ai/dsh-cordis-host-runner',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:cordis-inspect-providers',
+          module: '@deepseek-ai/dsh-tool-cordis/host',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:web-startup',
+          module: '@deepseek-ai/dsh-web-app/startup',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:modules',
+          module: '@deepseek-ai/dsh-client-modules',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:connection',
+          module: '@deepseek-ai/dsh-client-connection',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:file-upload',
+          module: '@deepseek-ai/dsh-client-file-upload',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:api-remotes',
+          module: '@deepseek-ai/dsh-api-remotes',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:cordis-client-runner',
+          module: '@deepseek-ai/dsh-cordis-client-runner',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-theme',
+          module: '@deepseek-ai/dsh-client-ui-theme',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:locale',
+          module: '@deepseek-ai/dsh-client-locale',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:shortcuts',
+          module: '@deepseek-ai/dsh-client-shortcuts',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-shortcuts',
+          module: '@deepseek-ai/dsh-client-ui-shortcuts',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-layout',
+          module: '@deepseek-ai/dsh-client-ui-layout',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-renderer',
+          module: '@deepseek-ai/dsh-client-ui-renderer',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-session',
+          module: '@deepseek-ai/dsh-client-ui-session',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:resources',
+          module: '@deepseek-ai/dsh-client-resources',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-sidebar',
+          module: '@deepseek-ai/dsh-client-ui-sidebar',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-sidebar-right',
+          module: '@deepseek-ai/dsh-client-ui-sidebar-right',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:office-kit',
+          module: '@deepseek-ai/dsh-office-kit',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:skill-office',
+          module: '@deepseek-ai/dsh-skill-office',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-sidebar-documentpreview',
+          module: '@deepseek-ai/dsh-client-ui-sidebar-documentpreview',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-sidebar-terminal',
+          module: '@deepseek-ai/dsh-client-ui-sidebar-terminal',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-sidebar-files',
+          module: '@deepseek-ai/dsh-client-ui-sidebar-files',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-settings',
+          module: '@deepseek-ai/dsh-client-ui-settings',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-settings-general',
+          module: '@deepseek-ai/dsh-client-ui-settings-general',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-settings-models',
+          module: '@deepseek-ai/dsh-client-ui-settings-models',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-plugin-manager',
+          module: '@deepseek-ai/dsh-client-ui-plugin-manager',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-settings-plugin-inventory',
+          module: '@deepseek-ai/dsh-client-ui-settings-plugin-inventory',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-conversation',
+          module: '@deepseek-ai/dsh-client-ui-conversation',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-approval',
+          module: '@deepseek-ai/dsh-client-ui-approval',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:message-quotes',
+          module: '@deepseek-ai/dsh-message-quotes',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-chat',
+          module: '@deepseek-ai/dsh-client-ui-chat',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-brand-official',
+          module: '@deepseek-ai/dsh-client-ui-brand-official',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-attachment',
+          module: '@deepseek-ai/dsh-client-ui-attachment',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-file-drag',
+          module: '@deepseek-ai/dsh-client-ui-file-drag',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-tool',
+          module: '@deepseek-ai/dsh-client-ui-tool',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-cordis',
+          module: '@deepseek-ai/dsh-client-ui-cordis',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:deliverable-file-references',
+          module: '@deepseek-ai/dsh-deliverable-file-references',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-deliverables',
+          module: '@deepseek-ai/dsh-client-ui-deliverables',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:workspace-changes',
+          module: '@deepseek-ai/dsh-workspace-changes',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-workspace',
+          module: '@deepseek-ai/dsh-client-ui-workspace',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-workflow-run',
+          module: '@deepseek-ai/dsh-client-ui-workflow-run',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-input-trigger',
+          module: '@deepseek-ai/dsh-client-ui-input-trigger',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-commands',
+          module: '@deepseek-ai/dsh-client-ui-commands',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-skill',
+          module: '@deepseek-ai/dsh-client-ui-skill',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-agent-team',
+          module: '@deepseek-ai/dsh-client-ui-agent-team',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-subagent',
+          module: '@deepseek-ai/dsh-client-ui-subagent',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-reference',
+          module: '@deepseek-ai/dsh-client-ui-reference',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-secret-mask',
+          module: '@deepseek-ai/dsh-client-ui-secret-mask',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-jobs',
+          module: '@deepseek-ai/dsh-client-ui-jobs',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-schedule',
+          module: '@deepseek-ai/dsh-client-ui-schedule',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-goal',
+          module: '@deepseek-ai/dsh-client-ui-goal',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-message-feedback',
+          module: '@deepseek-ai/dsh-client-ui-message-feedback',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-model-selection',
+          module: '@deepseek-ai/dsh-client-ui-model-selection',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-permission',
+          module: '@deepseek-ai/dsh-client-ui-permission-presets',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-agent-preset',
+          module: '@deepseek-ai/dsh-client-ui-agent-preset',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:entry-customization',
+          module: '@deepseek-ai/dsh-client-ui-entry-customization',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-settings-session-log',
+          module: '@deepseek-ai/dsh-client-ui-settings-session-log',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-settings-plugins',
+          module: '@deepseek-ai/dsh-client-ui-settings-plugins',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-settings-shell',
+          module: '@deepseek-ai/dsh-client-ui-settings-shell',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-settings-agent-loop',
+          module: '@deepseek-ai/dsh-client-ui-settings-agent-loop',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-settings-subagent',
+          module: '@deepseek-ai/dsh-client-ui-settings-subagent',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-settings-web-search',
+          module: '@deepseek-ai/dsh-client-ui-settings-web-search',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-plan',
+          module: '@deepseek-ai/dsh-client-ui-plan',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-user-questions',
+          module: '@deepseek-ai/dsh-client-ui-user-questions',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:ui-trajectory',
+          module: '@deepseek-ai/dsh-client-ui-trajectory',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:agent-preset-registry',
+          module: '@deepseek-ai/dsh-agent-preset-registry',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:mcp-deterministic-lab',
+          module: '@deepseek-ai/dsh-mcp-client',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:gov-pre-execute',
+          module: '@gov/pre-execute',
+          version: '0.1.0',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:preset-m2-lab',
+          module: '@deepseek-ai/dsh-agent-preset',
+          version: '0.2.2-rc.5',
+          state: 'active',
+          source: 'file:///C:/Users/ASUS/Desktop/agent%E5%BC%80%E5%8F%91%E9%A1%B9%E7%9B%AE/harness-v1/spike/m2-gw/dsh-home/profiles/m2-gw/',
+          missing: [ [length]: 0 ]
+        },
+        [length]: 206
+      ],
+      services: [
+        {
+          consumer: 'include:open-in-app',
+          service: 'webServer',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:directory-picker',
+          service: 'webServer',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:web-runtime',
+          service: 'webServer',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:harness-dev-context',
+          service: 'webApp',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:client-hmr',
+          service: 'webServer',
+          providers: [ [length]: 0 ]
+        },
+        [length]: 5
+      ],
+      omittedPlugins: 0,
+      omittedServices: 0
+    },
+    [startup]: {
+      configurationPath: 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\spike\\m2-gw\\dsh-home\\profiles\\m2-gw\\cordis.yml',
+      messages: [
+        {
+          ts: 1795518613341,
+          name: 'root',
+          type: 'warn',
+          args: [
+            'patch: entry "tool-bash-persistent" not found',
+            [length]: 1
+          ]
+        },
+        {
+          ts: 1795518613341,
+          name: 'root',
+          type: 'warn',
+          args: [
+            'patch: entry "tool-pwsh-persistent" not found',
+            [length]: 1
+          ]
+        },
+        {
+          ts: 1795518619119,
+          name: 'web-server',
+          type: 'error',
+          args: [
+            Error: listen EADDRINUSE: address already in use 127.0.0.1:3081
+                at Server.setupListenHandle [as _listen2] (node:net:1948:16)
+                at listenInCluster (node:net:2005:12)
+                at node:net:2214:7
+                at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+              [stack]: [Getter/Setter],
+              [message]: 'listen EADDRINUSE: address already in use 127.0.0.1:3081',
+              code: 'EADDRINUSE',
+              errno: -4091,
+              syscall: 'listen',
+              address: '127.0.0.1',
+              port: 3081
+            },
+            [length]: 1
+          ]
+        },
+        {
+          ts: 1795518623825,
+          name: 'hmr',
+          type: 'warn',
+          args: [
+            'config reload at %C failed',
+            'C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\spike\\m2-gw\\dsh-home\\profiles\\m2-gw\\package.json',
+            [length]: 2
+          ]
+        },
+        {
+          ts: 1795518623825,
+          name: 'hmr',
+          type: 'warn',
+          args: [
+            Error: HMR is disposed
+                at <anonymous> (C:\Users\ASUS\Desktop\deepseek-harness-master\packages\boot\hmr\src\index.ts:271:31) {
+              [stack]: [Getter/Setter],
+              [message]: 'HMR is disposed'
+            },
+            [length]: 1
+          ]
+        },
+        [length]: 5
+      ]
+    }
+  }
+}

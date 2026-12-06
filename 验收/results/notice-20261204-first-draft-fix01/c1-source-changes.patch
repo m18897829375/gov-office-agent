@@ -1,0 +1,45 @@
+--- candidate-C/harness-v1/scenarios/validators.py
++++ candidate-C.1/harness-v1/scenarios/validators.py
+@@ -695,8 +695,16 @@
+ _TRAIN = (r"(?:加强|组织|开展|安排|举办|实施|参加)(?:(?:对|面向|有关|相关|全体|一线|窗口|工作|业务|"
+           r"服务|人员|职工|员工|干部|职员|集中|专项|内部|岗前|岗位|技能|进行|开展|参加|的)){0,8}"
+           r"培训(?!材料|资料|手册|教材|记录|档案|课程|需求|计划|通知|系统|平台|项目)")
+-_TRAIN_ACTION = re.compile(_TRAIN)
+-_TRAIN_NEGATIVE = re.compile(r"(?:不(?:再|需|用|要求|安排|组织|开展|得|必)|无须|无需|禁止|免予)[^，。；\n]{0,18}培训")
++# Shared predicate: "完成资料整理和人员培训" assigns both activities. Keep
++# the whole coordination for human review when its training duty lacks evidence.
++_TRAIN_COORDINATED = (
++    r"完成[^。；;，,\n]{1,70}?(?:以及|和|与|及|、)"
++    r"(?:对)?(?:工作人员|业务人员|服务人员|办事人员|人员|员工|职工|干部)"
++    r"(?:的)?(?:业务|岗位|岗前|技能|专项|集中)?培训(?:工作)?"
++    r"(?!工作|材料|资料|手册|教材|记录|档案|课程|需求|计划|通知|系统|平台|项目|总结|台账|方案)"
++)
++_TRAIN_ACTION = re.compile(rf"{_TRAIN}|{_TRAIN_COORDINATED}")
++_TRAIN_NEGATIVE = re.compile(r"(?:不(?:再|需|用|要求|安排|组织|开展|得|必)|无须|无需|禁止|免予)(?:完成[^，。；\n]{1,80}|[^，。；\n]{0,18})培训")
+ _TRAIN_PAST = re.compile(r"曾经?|已经?|此前|去年|往年")
+ _TRAIN_SIMPLE = re.compile(rf"(?:并|同时)?(?:请|须|应当|务必)?{_TRAIN}(?:工作)?")
+ _NOTICE_NUMBER = re.compile(r"^(\s*(?:[一二三四五六七八九十]+、|[0-9]+[.、])?\s*)")
+--- candidate-C/harness-v1/tests/test_notice_first_draft.py
++++ candidate-C.1/harness-v1/tests/test_notice_first_draft.py
+@@ -128,3 +128,21 @@
+         assert any(i["field"]=="training" and "培训" in i["message"] for i in result["validation"]["issues"])
+     result = validate(training_task(), "请开展工作人员培训。", False)
+     assert result["draft_md"] == "请开展工作人员培训。" and not result["validation"]["ok"]
++
++
++def test_coordinated_training_preserves_sentence_for_review_or_accepts_its_source():
++    body = "请在本月完成归档清点和工作人员培训工作。"
++    for mode in [True, False]:
++        for source in ["", "人员培训资料已经归档。", "无需组织人员培训。", "曾经组织工作人员培训。"]:
++            result = validate(training_task(source), body, mode)
++            assert body in result["draft_md"]
++            assert any(i["field"] == "training" and "归档清点和工作人员培训工作" in i["message"]
++                       for i in result["validation"]["issues"])
++        result = validate(training_task(body), body, mode)
++        assert body in result["draft_md"] and not any(i["field"] == "training" for i in result["validation"]["issues"])
++
++    for given in ["此前已完成归档清点和人员培训工作。", "无需完成归档清点和人员培训工作。",
++                  "请完成归档清点和人员培训材料整理。", "请完成归档清点和人员培训工作台账核对。",
++                  "请完成归档清点和《人员培训手册》校对。"]:
++        result = validate(training_task(), given)
++        assert given in result["draft_md"] and result["validation"]["ok"]

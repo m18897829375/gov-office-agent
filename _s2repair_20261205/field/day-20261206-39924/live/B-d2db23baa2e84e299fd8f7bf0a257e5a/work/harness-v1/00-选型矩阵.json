@@ -1,0 +1,351 @@
+{
+  "generated_at": "2026-11-23T21:10:00+08:00",
+  "task": "T1：harness-v1 16 子系统开源选型调研",
+  "evidence_fetched_at": "共 48 个唯一仓库，分 3 批现查：B0 前置探测 1 个（temporalio/temporal，21:02 前后）；B1 批量 45 个 @ 2026-11-23T21:02:56+08:00；B2 补取 2 个（mitmproxy/mitmproxy、modelcontextprotocol/registry）@ 2026-11-23T21:04:37+08:00",
+  "method": "GitHub REST /repos/{owner}/{repo} 现查 stars/license/pushed_at/language/archived；license 为 NOASSERTION 的 7 个仓库再取 raw LICENSE 正文核对；DSH 侧核对已安装版 0.2.2-rc.5 的 packages.md（542 行，插件全集）与本地插件目录 dsh-plugin-catalog 2026.1116.22584（11,489 条，含 capabilities/capabilityRedLines/stars）。取数末尾 core 剩余配额 6/60。",
+  "catalog_stats": {
+    "source": "C:/Users/ASUS/Desktop/workspace/dsh-plugin-survey/catalog/package/plugins.json",
+    "version": "2026.1116.22584",
+    "entries": 11489,
+    "top_categories": {
+      "ui": 2309,
+      "tools": 1588,
+      "session": 889,
+      "workflow": 688,
+      "dev": 646,
+      "usage": 618,
+      "model": 584,
+      "memory": 492,
+      "security": 295,
+      "identity": 135
+    },
+    "with_capability_red_lines": 1143,
+    "with_network_capability": 6285,
+    "note": "社区插件目录，未审计；条目描述里存在『HTTP 路由无 DSH 访问检查』一类告警，不能直接作为政务生产依赖。"
+  },
+  "license_gate": {
+    "adopted_licenses": ["MIT", "Apache-2.0", "BSD 系", "PostgreSQL License"],
+    "rejected_licenses": [
+      {"license": "Business Source License 1.1", "affected": ["codenotary/immudb", "restatedev/restate"], "reason": "源码可用但非开源许可，受限生产使用"},
+      {"license": "SSPL-1.0", "affected": ["inngest/inngest"], "reason": "模板中明确排除"},
+      {"license": "Elastic License 2.0", "affected": ["Arize-ai/phoenix"], "reason": "非 OSI 许可，不能作为政务产品依赖"},
+      {"license": "CC-BY-4.0", "affected": ["microsoft/autogen"], "reason": "非软件许可且仓库已归档"}
+    ],
+    "usable_with_caveat": [
+      {"repo": "langfuse/langfuse", "detail": "核心 MIT；ee/ 等目录为商业许可，使用时必须排除 ee 目录"},
+      {"repo": "BerriAI/litellm", "detail": "核心 MIT；litellm/enterprise/ 目录为商业许可，PIN 版本并排除该目录"},
+      {"repo": "modelcontextprotocol/registry", "detail": "LICENSE 正文声明 MIT 向 Apache-2.0 过渡，两者均可接受"}
+    ]
+  },
+  "subsystems": [
+    {
+      "id": "A",
+      "name": "Loop 集成与 hook",
+      "verdict": "采用",
+      "adopted": [
+        {"name": "DSH agent loop", "repo": "dsh-native:@deepseek-ai/dsh-agent-loop", "stars": 0, "license": "随 DSH 0.2.2-rc.5 发行", "covers": ["agent 主循环", "并行工具调用上限（agent-loop 命名空间设置）", "步骤/轮次模型"]},
+        {"name": "DSH hooks 桥", "repo": "dsh-native:@deepseek-ai/dsh-hooks-codex / dsh-hooks-claude-code", "stars": 0, "license": "随 DSH 发行", "covers": ["在 DSH 拦截点上运行 hooks.json 链（loop 级插入点）"]},
+        {"name": "DSH 工具超时策略", "repo": "dsh-native:@deepseek-ai/dsh-tool-call-timeout-policy", "stars": 0, "license": "随 DSH 发行", "covers": ["tools/execute 包装器，工具级 deadline"]},
+        {"name": "DSH plan mode + ask_user", "repo": "dsh-native:@deepseek-ai/dsh-plan-mode / dsh-tool-ask-user", "stars": 0, "license": "随 DSH 发行", "covers": ["人工介入点", "计划审阅"]}
+      ],
+      "self_build": [],
+      "candidates": [
+        {"name": "LangGraph", "repo": "langchain-ai/langgraph", "stars": 45305, "license": "MIT", "last_commit": "2026-11-22", "why_not_adopted": "自带第二套图执行 loop，与 DSH agent-loop 并存会产生两套状态机；替换 loop 等于放弃 DSH 全部原生能力，违反『不自研 loop』决策"},
+        {"name": "CrewAI", "repo": "crewAIInc/crewAI", "stars": 61197, "license": "MIT", "last_commit": "2026-11-23", "why_not_adopted": "角色编排框架，定位见 D，非 loop 层替换件"}
+      ],
+      "compare_experiment_required": false,
+      "compare_design": "",
+      "risks": ["loop 级插入点只在 DSH 文档/包描述层面确认，headless 下 hook 链的实际触发顺序未实测，需 M2 spike", "DSH 为 0.2.2-rc.5，插件 hook 契约可能随 RC 变化"]
+    },
+    {
+      "id": "B",
+      "name": "工具系统与网关",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "DSH MCP 客户端/管理/资源", "repo": "dsh-native:@deepseek-ai/dsh-mcp-client / dsh-mcp-manager / dsh-mcp-resources", "stars": 0, "license": "随 DSH 发行", "covers": ["MCP server 舰队管理、运行状态、重启、探测", "工具注册到 ctx.tools", "资源读取通道"]},
+        {"name": "DSH 工具注册与执行管线", "repo": "dsh-native:@deepseek-ai/dsh-tools / dsh-tool-executor-native", "stars": 0, "license": "随 DSH 发行", "covers": ["工具注册表", "执行管线", "tools/execute 事件"]},
+        {"name": "FastMCP", "repo": "PrefectHQ/fastmcp", "stars": 28717, "license": "Apache-2.0", "covers": ["业务工具开发框架", "typed JSON Schema", "middleware", "内存内 client 供单测"]},
+        {"name": "MCP Python SDK", "repo": "modelcontextprotocol/python-sdk", "stars": 24947, "license": "MIT", "covers": ["协议实现底座（FastMCP 依赖）"]},
+        {"name": "MCP Registry（格式）", "repo": "modelcontextprotocol/registry", "stars": 7493, "license": "MIT→Apache-2.0", "covers": ["server 元数据格式参考（离线内网不部署公共注册中心）"]}
+      ],
+      "self_build": ["工具元数据：幂等键模板、副作用类型、密级标签、network 声明", "工具级并发限流与隔离舱（按任务形态配额）", "错误分类映射（可重试/不可重试/需人工/上游不可用）", "审计挂钩与结果预算（截断/摘要）", "按任务形态的工具暴露（least privilege per task shape）"],
+      "candidates": [
+        {"name": "IBM MCP Context Forge", "repo": "IBM/mcp-context-forge", "stars": 4876, "license": "Apache-2.0", "last_commit": "2026-11-23", "why_not_adopted": "定位是 MCP/A2A/REST 网关+注册中心+代理，需要独立服务与存储；star 4,876 未过 5,000 阈值；工具级幂等与审计仍需自研，引入后多一层运维"},
+        {"name": "LiteLLM Proxy", "repo": "BerriAI/litellm", "stars": 63755, "license": "MIT core + enterprise 目录", "last_commit": "2026-11-23", "why_not_adopted": "LLM 网关，不覆盖工具注册/幂等/审计；在 P 子系统评估"}
+      ],
+      "compare_experiment_required": false,
+      "compare_design": "阈值监控项：IBM/mcp-context-forge 若 star 越过 5,000，须重评为『自研 vs 采用』并补对比实验。建议对比设计已写入 00-选型调研.md §5.1，暂不触发。",
+      "risks": ["FastMCP 与 DSH 自带 MCP SDK 版本可能冲突，需要 lock 与契约测试", "工具级并发在 DSH loop 侧只有并行上限，业务侧限流必须自带", "社区 MCP server 来源不可信，见 I"]
+    },
+    {
+      "id": "C",
+      "name": "上下文装配与记忆",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "DSH compaction 族", "repo": "dsh-native:@deepseek-ai/dsh-compaction-basic / dsh-compaction-tool-result-pruner / dsh-compaction-image-offload", "stars": 0, "license": "随 DSH 发行", "covers": ["token 计量触发压缩", "无模型、重放安全的工具结果 head/middle/tail 裁剪", "图片 offload"]},
+        {"name": "DSH spill 策略", "repo": "dsh-native:@deepseek-ai/dsh-spill-policy", "stars": 0, "license": "随 DSH 发行", "covers": ["按 token 预算保留工具结果并给出可恢复路径"]},
+        {"name": "DSH 投影/引用", "repo": "dsh-native:@deepseek-ai/dsh-session-projection / dsh-session-reference / dsh-attachment-local", "stars": 0, "license": "随 DSH 发行", "covers": ["会话状态投影", "跨会话快照引用", "附件存储"]}
+      ],
+      "self_build": ["统一 assembler 与分节 token 预算账目（system/tools/memory/retrieval/history）", "跨 session 记忆治理：写入策略、保留期、租户隔离、遗忘、审批", "压缩保真与约束探针的自动评分", "检索内容与工具结果的信源标注与注入隔离"],
+      "candidates": [
+        {"name": "Mem0", "repo": "mem0ai/mem0", "stars": 69369, "license": "Apache-2.0", "last_commit": "2026-11-23", "why_not_adopted": "面向托管记忆层，依赖 embedding/向量库；无部门租户、密级、保留期、审计治理；与 DSH 会话模型接口不兼容"},
+        {"name": "Graphiti", "repo": "getzep/graphiti", "stars": 33023, "license": "Apache-2.0", "last_commit": "2026-11-23", "why_not_adopted": "需 Neo4j/FalkorDB 图库，内网运维成本高；跨会话事实治理仍缺"},
+        {"name": "Letta", "repo": "letta-ai/letta", "stars": 25518, "license": "Apache-2.0", "last_commit": "2026-10-19", "why_not_adopted": "自带 agent server 与数据库，等于引入第二个 runtime，与 DSH 冲突"},
+        {"name": "Hindsight（DSH 插件）", "repo": "dsh-plugin-catalog:hindsight/coding-agents", "stars": 61388, "license": "目录未标注", "last_commit": "2026-11-16（目录取数）", "why_not_adopted": "社区插件，无许可证与能力审计信息；不能作为政务生产依赖"}
+      ],
+      "compare_experiment_required": true,
+      "compare_design": "三臂：(A) 仅 DSH 原生 compaction + 自研治理；(B) DSH + Mem0（本地 Qdrant/嵌入式向量库）；(C) DSH + Graphiti（本地图库）。同一输入：20 轮长会话脚本 + 40 条跨会话记忆问答（含冲突/过期事实）；指标：记忆召回准确率、跨会话事实一致性、每轮上下文 token、压缩后约束探针通过率、写入延迟、离线部署依赖数与耗时；每臂 3 轮取中位数，人工抽检 30 条。触发依据：Mem0 69,369 / Graphiti 33,023 均 ≥5,000 且同域。",
+      "risks": ["政务记忆涉及个人信息与工作秘密，保留期与删除权必须先于功能", "向量库在内网离线安装为新增依赖"]
+    },
+    {
+      "id": "D",
+      "name": "Multi-Agent 编排与通信",
+      "verdict": "暂缓",
+      "adopted": [
+        {"name": "DSH 子代理/团队/工作流 seam（暂不启用）", "repo": "dsh-native:@deepseek-ai/dsh-subagent* / dsh-agent-team / dsh-tool-agent-team / dsh-tool-workflow / dsh-workflow-ptc / dsh-acp", "stars": 0, "license": "随 DSH 发行", "covers": ["子代理后端注册", "任务 DAG 与变更等待", "工作流编排", "ACP 外进程子代理"]}
+      ],
+      "self_build": [],
+      "candidates": [
+        {"name": "CrewAI", "repo": "crewAIInc/crewAI", "stars": 61197, "license": "MIT", "last_commit": "2026-11-23", "why_not_adopted": "角色扮演编排模型，与我们的审批/审计/门禁不兼容；引入即绕过 finish 门风险"},
+        {"name": "LangGraph", "repo": "langchain-ai/langgraph", "stars": 45305, "license": "MIT", "last_commit": "2026-11-22", "why_not_adopted": "需替换主 loop；且多代理状态机与 DSH 事件源模型重复"},
+        {"name": "AutoGen", "repo": "microsoft/autogen", "stars": 61965, "license": "CC-BY-4.0", "last_commit": "2026-11-12", "why_not_adopted": "仓库已 ARCHIVED，且 CC-BY-4.0 不是软件许可，无法用于生产"},
+        {"name": "dsh-agent-teams（DSH 插件）", "repo": "dsh-plugin-catalog:dashi-taskboard/... / dsh-agent-teams", "stars": 2978, "license": "目录未标注", "last_commit": "2026-11-16（目录取数）", "why_not_adopted": "社区插件，能力声明含 subagent/network，未审计"}
+      ],
+      "compare_experiment_required": false,
+      "compare_design": "暂缓不触发对比实验。放开前置门禁：子代理不得绕过 finish 门/审批/审计；需先完成 E/F/G 与策略继承。",
+      "risks": ["E61 实测子代理可绕过 finish 门（experiment-log.md:2512-2523）", "多代理会把上下文/成本/权限边界放大一个数量级"]
+    },
+    {
+      "id": "E",
+      "name": "身份 RBAC 与租户",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "Keycloak", "repo": "keycloak/keycloak", "stars": 38008, "license": "Apache-2.0", "covers": ["身份/SSO/OIDC", "用户组与角色", "内网自托管、离线运行"], "evidence": "GET /repos/keycloak/keycloak → 38,008 ★ / Apache-2.0 / pushed 2026-11-22"},
+        {"name": "Open Policy Agent（PDP，与 F 共用）", "repo": "open-policy-agent/opa", "stars": 12508, "license": "Apache-2.0", "covers": ["RBAC/ABAC 策略统一裁决", "单二进制离线部署"], "evidence": "12,508 ★ / Apache-2.0 / pushed 2026-11-23"}
+      ],
+      "self_build": ["部门/租户数据模型与隔离规则", "DSH session 身份注入（用户、部门、角色、密级）", "工具授权映射与会话级权限快照", "离线用户目录同步（不做外网 SSO）"],
+      "candidates": [
+        {"name": "Casbin", "repo": "apache/casbin", "stars": 20509, "license": "Apache-2.0", "last_commit": "2026-11-22", "why_not_adopted": "授权库而非通用策略引擎，规则表达力弱于 Rego；若最终选库式授权再回评"},
+        {"name": "OpenFGA", "repo": "openfga/openfga", "stars": 6182, "license": "Apache-2.0", "last_commit": "2026-11-21", "why_not_adopted": "关系型授权需独立服务+存储，40 人试点过重；文件级关系授权可作后续升级路径"}
+      ],
+      "compare_experiment_required": true,
+      "compare_design": "三臂：(A) OPA（Rego）作统一 PDP；(B) Casbin（库式 RBAC，Python port）；(C) OpenFGA（关系授权服务）。同一输入：20 条策略用例（部门隔离、密级、工具白名单、审批要求、越权拒绝）+ 200 次决策压测；指标：策略表达力（用例覆盖率）、单次决策 p95、离线部署依赖数、与 Keycloak 组映射成本、错误策略的可审计性；每臂 3 轮。触发依据：OPA 12,508 / Casbin 20,509 / OpenFGA 6,182 均 ≥5,000。",
+      "risks": ["Keycloak 是 Java 服务，内网需要 JVM 与数据库", "身份注入若不进 DSH session 元数据，工具侧无法判定租户"]
+    },
+    {
+      "id": "F",
+      "name": "授权 PDP 与审批 HITL",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "DSH 用户审批 seam", "repo": "dsh-native:@deepseek-ai/dsh-user-approval", "stars": 0, "license": "随 DSH 发行", "covers": ["一次性权限决策", "approval/request waterfall", "默认 fail-closed"]},
+        {"name": "DSH 权限预设", "repo": "dsh-native:@deepseek-ai/dsh-permission-presets", "stars": 0, "license": "随 DSH 发行", "covers": ["sandbox-mode + approval-policy 的产品级组合"]},
+        {"name": "DSH 自动复核", "repo": "dsh-native:@deepseek-ai/dsh-experimental-auto-review", "stars": 0, "license": "随 DSH 发行", "covers": ["Auto 预设下的按工具 LLM 授权复核"]},
+        {"name": "Open Policy Agent", "repo": "open-policy-agent/opa", "stars": 12508, "license": "Apache-2.0", "covers": ["工具×角色×密级×任务形态的策略裁决", "策略单测（opa test）"]}
+      ],
+      "self_build": ["审批单模型与状态机（pending/approved/rejected/expired）", "审批超时 fail-closed 与任务阻塞", "审批单与工具参数绑定（参数摘要、不可篡改）", "审批队列 API 与 UI 契约", "策略指纹写入审计与轨迹"],
+      "candidates": [
+        {"name": "dsh-auto-mode（DSH 社区插件）", "repo": "dsh-plugin-catalog:dsh-auto-mode", "stars": 161, "license": "目录未标注", "last_commit": "2026-11-16（目录取数）", "why_not_adopted": "Workspace Write 与 Full access 之间的 Auto 预设档；社区插件、stars 低、能力声明 fs-read/env/llm；Auto 档依赖 LLM 复核，与政务 fail-closed 取向冲突"},
+        {"name": "openpets#dsh（DSH 社区插件）", "repo": "dsh-plugin-catalog:openpets/dsh", "stars": 1401, "license": "目录未标注", "last_commit": "2026-11-16（目录取数）", "why_not_adopted": "把生命周期/错误/审批请求桥到本机桌面应用，只做通知不做审批队列；无状态机、无超时、无审计留痕"},
+        {"name": "LangGraph（interrupt/HITL 原语）", "repo": "langchain-ai/langgraph", "stars": 45305, "license": "MIT", "last_commit": "2026-11-22", "why_not_adopted": "只提供中断原语，无审批单/超时/审计；且需替换主 loop（见 A）"}
+      ],
+      "compare_experiment_required": false,
+      "compare_design": "",
+      "risks": ["headless 下 ctx.approval 的 answerer 组合方式未验证，是 M2 第一 spike", "Auto 预设的 LLM 复核本身引入模型风险，政务不建议默认开启"]
+    },
+    {
+      "id": "G",
+      "name": "审计（追加式 + hash 链 + 保留期）",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "PostgreSQL", "repo": "postgres/postgres", "stars": 22914, "license": "PostgreSQL License", "covers": ["追加式审计表", "WAL/备份/只读副本"], "evidence": "COPYRIGHT 实测为 PostgreSQL License（permissive）"},
+        {"name": "SQLAlchemy", "repo": "sqlalchemy/sqlalchemy", "stars": 12303, "license": "MIT", "covers": ["审计/状态访问层与迁移"]}
+      ],
+      "self_build": ["hash 链（seq/prev_hash/hash）与 verify_chain", "保留期、销毁与导出（含脱敏）", "审计与 trace/轨迹的关联键", "审计写入的幂等与顺序保证"],
+      "candidates": [
+        {"name": "immudb", "repo": "codenotary/immudb", "stars": 9054, "license": "BSL-1.1", "last_commit": "2026-11-20", "why_not_adopted": "LICENSE 实测为 Business Source License（MariaDB BSL 模板），触碰许可证红线"},
+        {"name": "Trillian", "repo": "google/trillian", "stars": 3766, "license": "Apache-2.0", "last_commit": "2026-11-19", "why_not_adopted": "可验证日志能力对口，但需 MySQL + 独立服务，star 未达阈值，运维成本高于收益"}
+      ],
+      "compare_experiment_required": false,
+      "compare_design": "",
+      "risks": ["单机 PG 的 hash 链只能『可检测篡改』，不等于『物理不可篡改』；证据级需 WORM/异地副本", "审计含个人信息与工作秘密，保留期与访问控制必须同时落地"]
+    },
+    {
+      "id": "H",
+      "name": "沙箱与出网",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "DSH 本地沙箱", "repo": "dsh-native:@deepseek-ai/dsh-sandbox-local / dsh-sandbox-policy", "stars": 0, "license": "随 DSH 发行", "covers": ["bwrap / landlock-run / Seatbelt / Windows ACL restricted token 后端", "fail-closed", "逐调用 sandbox 策略"]},
+        {"name": "DSH 工具侧沙箱", "repo": "dsh-native:@deepseek-ai/dsh-fs-sandbox / dsh-pwsh-sandbox / dsh-bash-sandbox", "stars": 0, "license": "随 DSH 发行", "covers": ["按调用 fencing 文件写与命令执行"]},
+        {"name": "gVisor", "repo": "gvisor/gvisor", "stars": 20088, "license": "Apache-2.0", "covers": ["Linux 生产用户态内核隔离，无需 KVM"]},
+        {"name": "nsjail", "repo": "google/nsjail", "stars": 4202, "license": "Apache-2.0", "covers": ["轻量 namespace/cgroup 隔离，GPU 任务兜底"]},
+        {"name": "mitmproxy", "repo": "mitmproxy/mitmproxy", "stars": 47152, "license": "MIT", "covers": ["出网代理与请求记录（可编程 allowlist 判定）"]}
+      ],
+      "self_build": ["egress 策略：默认拒绝 + 域名 allowlist + 阻断私网地址（SSRF）", "工具凭据隔离注入（不进 prompt、进程内不落明文）", "运行时撤销开关（kill switch）", "沙箱配置与工具元数据绑定 + 逃逸用例集"],
+      "candidates": [
+        {"name": "Firecracker", "repo": "firecracker-microvm/firecracker", "stars": 38182, "license": "Apache-2.0", "last_commit": "2026-11-21", "why_not_adopted": "microVM 无 GPU 透传，政务 GPU 服务器不适用；需 KVM 与 rootfs 运维"},
+        {"name": "E2B", "repo": "e2b-dev/E2B", "stars": 14978, "license": "Apache-2.0", "last_commit": "2026-11-23", "why_not_adopted": "偏托管/微VM 集群编排，离线自托管成本高，与 gVisor 方案重叠"}
+      ],
+      "compare_experiment_required": true,
+      "compare_design": "三臂：(A) bwrap/landlock（DSH 已集成，零新增依赖）；(B) nsjail；(C) gVisor（runsc）。同一输入：30 次工具调用（含 5 个逃逸测试用例：越界写、读宿主 /etc、出网、fork bomb、访问私网）+ 1 个 GPU 依赖工具；指标：逃逸拦截率、每次调用额外延迟、GPU 可用性、Windows 开发机可用性、离线安装步骤数；每臂 3 轮。触发依据：Firecracker 38,182 / gVisor 20,088 同域高星。",
+      "risks": ["GPU 透传与 gVisor/nsjail 的兼容性需实测", "Windows 开发 + Linux 生产双栈，沙箱后端不同（ACL vs namespace），必须出两套冒烟"]
+    },
+    {
+      "id": "I",
+      "name": "工具供应链（MCP allowlist / 元数据完整性）",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "DSH MCP 管理器", "repo": "dsh-native:@deepseek-ai/dsh-mcp-manager / dsh-mcp-resources", "stars": 0, "license": "随 DSH 发行", "covers": ["server 舰队与运行状态", "重启与探测（可做漂移检测执行器）"]},
+        {"name": "agent-scan（原 mcp-scan）", "repo": "snyk/agent-scan", "stars": 3274, "license": "Apache-2.0", "covers": ["MCP server / agent skill 安全扫描与工具投毒检测"]},
+        {"name": "Cosign", "repo": "sigstore/cosign", "stars": 6464, "license": "Apache-2.0", "covers": ["工具包与镜像签名/验证"]},
+        {"name": "Trivy", "repo": "aquasecurity/trivy", "stars": 39645, "license": "Apache-2.0", "covers": ["依赖/镜像/SBOM/secret 扫描"]}
+      ],
+      "self_build": ["MCP server allowlist 与准入流程", "工具元数据哈希固定与漂移告警", "工具描述视为不可信输入的标注与注入检测挂钩", "生产 profile 的插件白名单（社区插件默认不装）"],
+      "candidates": [
+        {"name": "MCP Registry", "repo": "modelcontextprotocol/registry", "stars": 7493, "license": "MIT→Apache-2.0", "last_commit": "2026-11-23", "why_not_adopted": "离线内网不需要公共注册中心；仅复用其元数据格式"}
+      ],
+      "compare_experiment_required": false,
+      "compare_design": "",
+      "risks": ["DSH 插件目录 11,489 条中 1,143 条带 capabilityRedLines、6,285 条声明 network 能力；不可审计即不可用", "第三方 MCP server 的工具描述可携带指令（工具投毒），扫描器只能降低概率"]
+    },
+    {
+      "id": "J",
+      "name": "事实层（receipt/verify/重复副作用）",
+      "verdict": "自研",
+      "adopted": [],
+      "self_build": ["工具执行后独立 verify（receipt）", "『模型宣称成功』与『事实成功』分离", "重复副作用检测与计数（死信与人工升级）", "verify 失败的 blocked 语义与审计事件"],
+      "candidates": [
+        {"name": "DBOS Transact Python", "repo": "dbos-inc/dbos-transact-py", "stars": 1701, "license": "MIT", "last_commit": "2026-11-21", "why_not_adopted": "解决『工作流步骤幂等』，不解决『业务工具事实核对』；仅作幂等 API 参考"},
+        {"name": "Temporal", "repo": "temporalio/temporal", "stars": 24566, "license": "MIT", "last_commit": "2026-11-23", "why_not_adopted": "工作流引擎，无法替代工具侧 verify；在 K 评估"}
+      ],
+      "compare_experiment_required": true,
+      "compare_design": "三臂：(A) 自研 receipt/verify；(B) DBOS 幂等事务 + 自研 verify；(C) Temporal 工作流 + activity 幂等。同一输入：50 个任务 × 注入 4 类故障（假成功、超时后客户端重试、断连、重复提交）；指标：重复副作用率、verify 漏检率、恢复后一致率、代码侵入行数、离线部署依赖数、每任务额外开销；每臂 3 轮。触发依据：Temporal 24,566 ≥5,000 且同域（工作流幂等）。",
+      "risks": ["外部系统若无 verify 接口，只能人工核对，自动化率受限", "『假成功』检测依赖工具实现质量，需工具元数据标注 verify 能力"]
+    },
+    {
+      "id": "K",
+      "name": "耐久执行（journal/提交点/补偿/死信）",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "DBOS Transact Python", "repo": "dbos-inc/dbos-transact-py", "stars": 1701, "license": "MIT", "covers": ["Postgres 后端 durable workflow", "步骤幂等", "崩溃恢复"], "evidence": "1,701 ★ / MIT / pushed 2026-11-21"},
+        {"name": "Temporal Python SDK", "repo": "temporalio/sdk-python", "stars": 1253, "license": "MIT", "covers": ["规模化备选路径"]},
+        {"name": "DSH 会话检查点", "repo": "dsh-native:@deepseek-ai/dsh-session-checkpoint-policy", "stars": 0, "license": "随 DSH 发行", "covers": ["模型请求与工具副作用前的会话 durability checkpoint"]}
+      ],
+      "self_build": ["与工具网关绑定的 journal（提交点定义）", "补偿动作/undo 栈与失败升级", "死信队列与退避抖动", "三类故障注入测试（step 中途、写半途、审批等待）"],
+      "candidates": [
+        {"name": "Temporal Server", "repo": "temporalio/temporal", "stars": 24566, "license": "MIT", "last_commit": "2026-11-23", "why_not_adopted": "需 server + 数据库，内网运维重；40 人试点过重，保留为规模化路径"},
+        {"name": "Restate", "repo": "restatedev/restate", "stars": 4736, "license": "BSL-1.1", "last_commit": "2026-11-23", "why_not_adopted": "LICENSE 实测为 Business Source License，许可证红线"},
+        {"name": "Inngest", "repo": "inngest/inngest", "stars": 6068, "license": "SSPL-1.0", "last_commit": "2026-11-23", "why_not_adopted": "LICENSE 实测为 SSPL，明确排除"}
+      ],
+      "compare_experiment_required": true,
+      "compare_design": "三臂：(A) DBOS；(B) Temporal；(C) 纯自研 SQLite journal。同一输入：50 个多步任务，注入崩溃与超时；指标：恢复时间、重复副作用率、离线依赖数、运维复杂度、每步延迟、Pg 依赖；每臂 3 轮。触发依据：Temporal 24,566 ≥5,000。",
+      "risks": ["DBOS 仍以 Postgres 为依赖，必须与 L 一并演练备份恢复", "自实现 journal 的语义坑（并发写、乱序提交）需 M3 硬化"]
+    },
+    {
+      "id": "L",
+      "name": "状态服务（SQLite→Postgres）",
+      "verdict": "采用",
+      "adopted": [
+        {"name": "PostgreSQL", "repo": "postgres/postgres", "stars": 22914, "license": "PostgreSQL License", "covers": ["任务/步骤/工具调用/审批/幂等/审计主库"]},
+        {"name": "SQLAlchemy", "repo": "sqlalchemy/sqlalchemy", "stars": 12303, "license": "MIT", "covers": ["ORM 与迁移"]},
+        {"name": "DSH SQLite 存储与检索", "repo": "dsh-native:@deepseek-ai/dsh-storage-sqlite / dsh-session-query-sqlite / dsh-session-projection-cache", "stars": 0, "license": "随 DSH 发行", "covers": ["会话侧 KV/domain 存储", "FTS5 会话检索", "投影缓存"]}
+      ],
+      "self_build": ["业务 schema 与迁移脚本（属业务设计，不算重复造轮子）"],
+      "candidates": [],
+      "compare_experiment_required": false,
+      "compare_design": "",
+      "risks": ["Postgres 离线安装/备份/恢复演练缺失", "SQLite→PG 双写窗口的一致性"]
+    },
+    {
+      "id": "M",
+      "name": "评测（三层/轨迹/judge 校准/软阈值/棘轮）",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "Inspect AI", "repo": "UKGovernmentBEIS/inspect_ai", "stars": 3313, "license": "MIT", "covers": ["离线可复现评测框架", "scorer/solver 抽象", "政务同类机构出品"]},
+        {"name": "DeepEval", "repo": "confident-ai/deepeval", "stars": 19604, "license": "Apache-2.0", "covers": ["断言式指标与 CI 集成", "内置 judge 与指标库"]},
+        {"name": "promptfoo", "repo": "promptfoo/promptfoo", "stars": 27579, "license": "MIT", "covers": ["红队/对抗测试", "CLI 驱动与报告"]}
+      ],
+      "self_build": ["三层评测口径（结果/轨迹/系统）与政务红线 gate", "轨迹指标（工具序列/步数/恢复次数/重复副作用）", "judge 人工校准与软阈值统计（配对比较/CI/pass^k）", "评测棘轮（失败固化为永久回归用例）"],
+      "candidates": [
+        {"name": "Phoenix", "repo": "Arize-ai/phoenix", "stars": 12380, "license": "Elastic License 2.0", "last_commit": "2026-11-23", "why_not_adopted": "LICENSE 实测 ELv2，非 OSI 许可，不能作政务依赖"},
+        {"name": "Langfuse", "repo": "langfuse/langfuse", "stars": 37749, "license": "MIT core + ee 商业", "last_commit": "2026-11-23", "why_not_adopted": "先按 N 的观测后端评估；ee 目录不可用"}
+      ],
+      "compare_experiment_required": true,
+      "compare_design": "三臂：(A) inspect_ai；(B) deepeval；(C) 自研最小评分器。同一输入：agent-eval-v1 110 题 + eval-v1 test 100 题；指标：与人工 50 条标注的一致性（kappa）、离线可运行性、CI 集成成本、轨迹级扩展难度、判分耗时；每臂 3 轮。触发依据：deepeval 19,604 / promptfoo 27,579 / langfuse 37,749 均 ≥5,000 且同域。",
+      "risks": ["judge 与被测同源（现有 eval-v1 基线已暴露宽容偏差），人工校准不可省", "非确定性系统不能硬 gate，必须软阈值 + 统计"]
+    },
+    {
+      "id": "N",
+      "name": "可观测与成本（OTel/trace/指标/预算熔断/自治分级）",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "DSH OTel 族", "repo": "dsh-native:@deepseek-ai/dsh-otel / dsh-session-telemetry-otel / dsh-host-product-telemetry-otel / dsh-token-meter", "stars": 0, "license": "随 DSH 发行", "covers": ["OTLP 通道", "会话级遥测", "token 计量"]},
+        {"name": "OpenTelemetry Python + Collector", "repo": "open-telemetry/opentelemetry-python / opentelemetry-collector", "stars": 2716, "license": "Apache-2.0", "covers": ["SDK 与采集/转发"]},
+        {"name": "OpenLLMetry", "repo": "traceloop/openllmetry", "stars": 7550, "license": "Apache-2.0", "covers": ["LLM 语义约定与自动埋点"]},
+        {"name": "Jaeger", "repo": "jaegertracing/jaeger", "stars": 23443, "license": "Apache-2.0", "covers": ["内网自托管 trace 后端"]}
+      ],
+      "self_build": ["agent 专有指标（步数、工具错误率、重试率、卡死检测、重复副作用）", "租户/用户级 token 预算与熔断", "自治分级（只读→逐写审批→审计下自治）策略与度量", "PII 脱敏后的 trace 采样策略"],
+      "candidates": [
+        {"name": "Langfuse", "repo": "langfuse/langfuse", "stars": 37749, "license": "MIT core + ee 商业", "last_commit": "2026-11-23", "why_not_adopted": "额外服务与 ee 目录许可；DSH 已有 OTel，重复建设"},
+        {"name": "dsh-cost-meter（DSH 插件）", "repo": "dsh-plugin-catalog:dsh-cost-meter", "stars": 705, "license": "目录未标注", "last_commit": "2026-11-16（目录取数）", "why_not_adopted": "社区插件，能力含 shell/network/credentials，未审计；可作成本核算参考"}
+      ],
+      "compare_experiment_required": true,
+      "compare_design": "三臂：(A) DSH OTel + Jaeger；(B) DSH OTel + Langfuse（仅 core，排除 ee）；(C) 自研 JSONL+PG 面板。同一输入：16 路 × A3 四步链回放；指标：链路完整率、每轮额外开销、离线部署依赖、成本归因准确度、租户隔离强度；每臂 3 轮。触发依据：langfuse 37,749 ≥5,000 且同域（可观测+成本）。",
+      "risks": ["trace 含提示词与公文内容，脱敏与保留期先于上线", "采样策略不当会让长尾故障不可见"]
+    },
+    {
+      "id": "O",
+      "name": "训练支撑（轨迹 schema/rollout/数据飞轮）",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "Label Studio", "repo": "HumanSignal/label-studio", "stars": 28747, "license": "Apache-2.0", "covers": ["人工标注/复审 UI，离线自托管"]},
+        {"name": "Argilla", "repo": "argilla-io/argilla", "stars": 5210, "license": "Apache-2.0", "covers": ["数据评审与反馈队列"]},
+        {"name": "TRL", "repo": "huggingface/trl", "stars": 19799, "license": "Apache-2.0", "covers": ["SFT/DPO 训练（若做 C-MoE）"]},
+        {"name": "verl", "repo": "verl-project/verl", "stars": 24321, "license": "Apache-2.0", "covers": ["RL post-training（规模化路径）"]},
+        {"name": "DSH 回放与反馈", "repo": "dsh-native:@deepseek-ai/dsh-llm-replay / dsh-message-feedback", "stars": 0, "license": "随 DSH 发行", "covers": ["从会话 JSONL 重建模型块（无 GPU 回放）", "消息级反馈记录"]}
+      ],
+      "self_build": ["统一轨迹 schema（task/step/tool/args/result/verdict/cost/latency/标签）", "rollout 环境封装（复位、奖励、seed、并发控制）", "飞轮接口（反馈→筛选→数据集→回归/训练）"],
+      "candidates": [],
+      "compare_experiment_required": false,
+      "compare_design": "",
+      "risks": ["真实用户反馈尚未产生，飞轮只能先做管道", "轨迹含公文与个人信息，脱敏与密级审查必须先做"]
+    },
+    {
+      "id": "P",
+      "name": "交付面（对外 API/多模型路由/发布治理/内网部署）",
+      "verdict": "混合",
+      "adopted": [
+        {"name": "FastAPI", "repo": "fastapi/fastapi", "stars": 105052, "license": "MIT", "covers": ["对外 API 框架与 OpenAPI 契约"]},
+        {"name": "LiteLLM", "repo": "BerriAI/litellm", "stars": 63755, "license": "MIT core + enterprise 目录", "covers": ["多模型路由/fallback/预算钩子"]},
+        {"name": "DSH API 族", "repo": "dsh-native:@deepseek-ai/dsh-api-gateway / dsh-api-session-controller / dsh-api-remote-access / dsh-webhook / dsh-acp", "stars": 0, "license": "随 DSH 发行", "covers": ["Host Remote 入口", "会话控制", "Peer 级访问控制", "webhook 建会话", "ACP 协议"]},
+        {"name": "DSH 模型适配与重试", "repo": "dsh-native:@deepseek-ai/dsh-llm-pi-ai / dsh-llm-retry / dsh-token-meter", "stars": 0, "license": "随 DSH 发行", "covers": ["OpenAI 兼容多 provider 路由", "请求重试策略", "token 计量"]}
+      ],
+      "self_build": ["对外 API 契约（会话/任务/审批/文件/流式/回调）与错误码、幂等语义", "政务密级路由策略（按密级/可用性选择模型）", "发布治理（Prompt/策略/工具 schema/索引版本+指纹+灰度/回滚）", "内网离线部署包与升级/回滚手册"],
+      "candidates": [
+        {"name": "Portkey Gateway", "repo": "Portkey-AI/gateway", "stars": 13432, "license": "MIT", "last_commit": "2026-11-20", "why_not_adopted": "作为 LiteLLM 的备选（含 guardrails）；先评估 LiteLLM，若企业目录许可受限再切换"},
+        {"name": "Argo Rollouts", "repo": "argoproj/argo-rollouts", "stars": 3626, "license": "Apache-2.0", "last_commit": "2026-11-23", "why_not_adopted": "依赖 Kubernetes；内网裸机试点不适用，仅作发布治理参考"}
+      ],
+      "compare_experiment_required": false,
+      "compare_design": "选型对比建议（非强制）：LiteLLM vs Portkey vs 自研薄路由 —— 指标：failover 切换时间、离线依赖数、每请求开销、预算/限流能力、密级路由表达力；3 轮 × 200 请求。",
+      "risks": ["LiteLLM 企业目录与 ee 许可边界须在打包时排除", "对外 API 一旦冻结，后续改造成本高，需先定契约版本策略"]
+    }
+  ],
+  "needs_user_report": ["C", "E", "H", "J", "K", "M", "N"],
+  "dsn_native_reuse": {
+    "A": ["@deepseek-ai/dsh-agent-loop", "@deepseek-ai/dsh-hooks-codex", "@deepseek-ai/dsh-hooks-claude-code", "@deepseek-ai/dsh-tool-call-timeout-policy", "@deepseek-ai/dsh-plan-mode", "@deepseek-ai/dsh-tool-ask-user"],
+    "B": ["@deepseek-ai/dsh-mcp-client", "@deepseek-ai/dsh-mcp-manager", "@deepseek-ai/dsh-mcp-resources", "@deepseek-ai/dsh-tools", "@deepseek-ai/dsh-tool-executor-native", "@deepseek-ai/dsh-skill", "@deepseek-ai/dsh-skill-filesystem", "@deepseek-ai/dsh-plugin-manager", "@deepseek-ai/dsh-jobs-local"],
+    "C": ["@deepseek-ai/dsh-compaction-basic", "@deepseek-ai/dsh-compaction-tool-result-pruner", "@deepseek-ai/dsh-compaction-image-offload", "@deepseek-ai/dsh-spill-policy", "@deepseek-ai/dsh-session-projection", "@deepseek-ai/dsh-session-reference", "@deepseek-ai/dsh-attachment-local"],
+    "D": ["@deepseek-ai/dsh-subagent", "@deepseek-ai/dsh-subagent-spawn-in-process", "@deepseek-ai/dsh-agent-team", "@deepseek-ai/dsh-tool-agent-team", "@deepseek-ai/dsh-tool-workflow", "@deepseek-ai/dsh-workflow-ptc", "@deepseek-ai/dsh-acp"],
+    "E": ["@deepseek-ai/dsh-api-remote-access", "@deepseek-ai/dsh-workspace", "@deepseek-ai/dsh-authorization", "@deepseek-ai/dsh-credentials-local"],
+    "F": ["@deepseek-ai/dsh-user-approval", "@deepseek-ai/dsh-permission-presets", "@deepseek-ai/dsh-experimental-auto-review", "@deepseek-ai/dsh-plan-mode"],
+    "G": ["@deepseek-ai/dsh-session", "@deepseek-ai/dsh-session-persistence-jsonl", "@deepseek-ai/dsh-storage-domain"],
+    "H": ["@deepseek-ai/dsh-sandbox-local", "@deepseek-ai/dsh-sandbox-policy", "@deepseek-ai/dsh-fs-sandbox", "@deepseek-ai/dsh-pwsh-sandbox", "@deepseek-ai/dsh-bash-sandbox"],
+    "I": ["@deepseek-ai/dsh-mcp-manager", "@deepseek-ai/dsh-mcp-resources", "@deepseek-ai/dsh-plugin-manager", "@deepseek-ai/dsh-plugin-package-inventory-deepseek"],
+    "J": ["@deepseek-ai/dsh-fs-observation-policy", "@deepseek-ai/dsh-workspace-changes"],
+    "K": ["@deepseek-ai/dsh-session-checkpoint-policy"],
+    "L": ["@deepseek-ai/dsh-storage-sqlite", "@deepseek-ai/dsh-session-query-sqlite", "@deepseek-ai/dsh-session-projection-cache"],
+    "M": ["@deepseek-ai/dsh-session-stats", "@deepseek-ai/dsh-session-turn-outline", "@deepseek-ai/dsh-tool-session-query"],
+    "N": ["@deepseek-ai/dsh-otel", "@deepseek-ai/dsh-session-telemetry-otel", "@deepseek-ai/dsh-host-product-telemetry-otel", "@deepseek-ai/dsh-token-meter"],
+    "O": ["@deepseek-ai/dsh-llm-replay", "@deepseek-ai/dsh-message-feedback", "@deepseek-ai/dsh-command-feedback"],
+    "P": ["@deepseek-ai/dsh-api-gateway", "@deepseek-ai/dsh-api-session-controller", "@deepseek-ai/dsh-api-remote-access", "@deepseek-ai/dsh-llm-pi-ai", "@deepseek-ai/dsh-llm-retry", "@deepseek-ai/dsh-webhook", "@deepseek-ai/dsh-schedule", "@deepseek-ai/dsh-acp"]
+  }
+}

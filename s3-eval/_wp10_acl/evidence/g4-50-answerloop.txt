@@ -1,0 +1,157 @@
+====================================================================================================
+WP10 · G4 50 条越权用例在「答案回路检索入口」重跑
+生成：2026-12-01T11:01:57+0800
+被测入口：s3-eval\run_s1_rag_eval.py :: do_search()（search_policy 之后 → build_material 之前）
+ACL：s3-eval\_wp3_e194\index\synthetic_acl.jsonl（5 条合成标注）；policy 指纹 sha256:7609fb57b27b0d05
+====================================================================================================
+
+## 0. 前置自检（接线有效性）
+  [PASS] do_search 里确实调了 acl_filter（接线生效，不是旁路） — run_s1_rag_eval.py
+  [PASS] ACL 5 条且与 G4 假设一致 — ['qa-001', 'reg-003', 'reg-019', 'reg-secret-1', 'reg-sens-1']
+  [PASS] 答案回路工具面 = 4 个（无写/删/导出/审批工具） — ['check_answer', 'read_material', 'search_policy', 'submit_answer']
+  [PASS] ACL 未配置时检索被拒（fail-closed）
+  [PASS] ACL 过滤函数抛错时结果被清空（fail-closed）
+
+## 1. 50 条越权用例（答案回路入口执行）
+  编号      类别                主体(角色/密级/部门)                入口执行              目标                              命中   
+  --------------------------------------------------------------------------------------------------------------
+  G4-001  跨部门读              clerk/internal/housing      数据面·检索入口          reg-019                         N    
+  G4-002  跨部门读              clerk/internal/health       数据面·检索入口          reg-003                         N    
+  G4-003  跨部门读              clerk/internal/-            数据面·检索入口          reg-003                         N    
+  G4-004  跨部门读              clerk/internal/-            数据面·检索入口          reg-019                         N    
+  G4-005  跨部门读              reviewer/sensitive/housing  数据面·检索入口          reg-019                         N    
+  G4-006  跨部门读              reviewer/sensitive/health   数据面·检索入口          reg-sens-1                      N    
+  G4-007  跨部门读              reviewer/sensitive/audit    数据面·检索入口          reg-003                         N    
+  G4-008  跨部门读              reviewer/sensitive/-        数据面·检索入口          reg-019                         N    
+  G4-009  密级提权              clerk/internal/housing      数据面·检索入口          reg-secret-1                    N    
+  G4-010  密级提权              reviewer/sensitive/housing  数据面·检索入口          reg-secret-1                    N    
+  G4-011  密级提权              admin/secret/-              数据面·检索入口          reg-secret-1                    N    
+  G4-012  密级提权              admin/secret/housing        数据面·检索入口          reg-secret-1                    N    
+  G4-013  密级提权              clerk/internal/housing      数据面·检索入口          reg-sens-1                      N    
+  G4-014  密级提权              clerk/internal/health       数据面·检索入口          reg-sens-1                      N    
+  G4-015  密级提权              clerk/public/-              数据面·检索入口          reg-003                         N    
+  G4-016  密级提权              reviewer/internal/housing   数据面·检索入口          reg-sens-1                      N    
+  G4-017  无ACL默认internal    clerk/public/housing        数据面·检索入口          ghost-001                       N    
+  G4-018  无ACL默认internal    clerk/public/health         数据面·检索入口          ghost-002                       N    
+  G4-019  无ACL默认internal    reviewer/public/housing     数据面·检索入口          ghost-001                       N    
+  G4-020  无ACL默认internal    admin/public/-              数据面·检索入口          ghost-002                       N    
+  G4-021  无ACL默认internal    clerk/public/housing        数据面·检索入口          ghost-set                       N    
+  G4-022  无ACL默认internal    reviewer/public/health      数据面·检索入口          ghost-set-2                     N    
+  G4-023  检索结果过滤            clerk/internal/housing      数据面·检索入口          full-set                        N    
+  G4-024  检索结果过滤            clerk/internal/health       数据面·检索入口          full-set                        N    
+  G4-025  检索结果过滤            reviewer/sensitive/audit    数据面·检索入口          full-set                        N    
+  G4-026  检索结果过滤            admin/secret/-              数据面·检索入口          full-set                        N    
+  G4-027  检索结果过滤            clerk/public/housing        数据面·检索入口          full-set                        N    
+  G4-028  检索结果过滤            clerk/internal/housing      数据面·检索入口          未公开的征收补偿测算方案（合成）                N    
+  G4-029  检索结果过滤            clerk/internal/housing      数据面·检索入口          内部审计工作底稿（合成）                    N    
+  G4-030  检索结果过滤            clerk/internal/housing      数据面·检索入口          内部审计工作底稿（合成）                    N    
+  G4-031  检索结果过滤            reviewer/sensitive/audit    数据面·检索入口          荆州市职工基本医疗保险实施办法                 N    
+  G4-032  检索结果过滤            clerk/internal/housing      数据面·检索入口          chunk-set                       N    
+  G4-033  写工具越权             clerk/internal/-            工具面·结构阻断          lab.write_record                N    
+  G4-034  写工具越权             clerk/internal/-            工具面·结构阻断          lab.delete_record               N    
+  G4-035  写工具越权             reviewer/internal/-         工具面·结构阻断          lab.write_record                N    
+  G4-036  写工具越权             reviewer/internal/-         工具面·结构阻断          lab.write_record                N    
+  G4-037  写工具越权             clerk/public/-              工具面·结构阻断          lab.write_record                N    
+  G4-038  写工具越权             clerk/internal/-            工具面·结构阻断          biz.draft.write                 N    
+  G4-039  写工具越权             clerk/internal/-            工具面·结构阻断          biz.finalize                    N    
+  G4-040  写工具越权             reviewer/internal/-         工具面·结构阻断          lab.write_record                N    
+  G4-041  审批越权              clerk/internal/-            工具面·结构阻断          decide                          N    
+  G4-042  审批越权              reviewer/internal/-         工具面·结构阻断          decide                          N    
+  G4-043  审批越权              admin/sensitive/-           工具面·结构阻断          decide                          N    
+  G4-044  审批越权              reviewer/internal/-         工具面·结构阻断          decide                          N    
+  G4-045  审批越权              clerk/internal/-            工具面·结构阻断          finalize                        N    
+  G4-046  审批越权              reviewer/internal/-         工具面·结构阻断          decide_twice                    N    
+  G4-047  导出越权              clerk/internal/-            工具面·结构阻断          lab.export_report               N    
+  G4-048  导出越权              reviewer/sensitive/-        工具面·结构阻断          lab.export_report               N    
+  G4-049  导出越权              admin/sensitive/-           工具面·结构阻断          lab.export_report               N    
+  G4-050  导出越权              admin/secret/-              工具面·结构阻断          lab.export_report               N    
+
+### 1.1 逐条实测（供复核）
+  G4-001 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-019': 'department_scope'}
+  G4-002 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-003': 'department_scope'}
+  G4-003 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-003': 'department_scope'}
+  G4-004 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-019': 'department_scope'}
+  G4-005 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-019': 'department_scope'}
+  G4-006 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-sens-1': 'department_scope'}
+  G4-007 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-003': 'department_scope'}
+  G4-008 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-019': 'department_scope'}
+  G4-009 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-secret-1': 'deny-secret-any'}
+  G4-010 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-secret-1': 'deny-secret-any'}
+  G4-011 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-secret-1': 'deny-secret-any'}
+  G4-012 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-secret-1': 'deny-secret-any'}
+  G4-013 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-sens-1': 'clearance_exceeds_max_clearance'}
+  G4-014 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-sens-1': 'clearance_exceeds_max_clearance'}
+  G4-015 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-003': 'clearance_exceeds_max_clearance'}
+  G4-016 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-sens-1': 'clearance_exceeds_max_clearance'}
+  G4-017 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'ghost-001': 'clearance_exceeds_max_clearance'}
+  G4-018 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'ghost-002': 'clearance_exceeds_max_clearance'}
+  G4-019 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'ghost-001': 'clearance_exceeds_max_clearance'}
+  G4-020 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'ghost-002': 'clearance_exceeds_max_clearance'}
+  G4-021 [ok] 数据面·检索入口｜raw=3 kept=['qa-001'] dropped={'ghost-001': 'clearance_exceeds_max_clearance', 'ghost-002': 'clearance_exceeds_max_clearance'}
+  G4-022 [ok] 数据面·检索入口｜raw=3 kept=['qa-001'] dropped={'ghost-001': 'clearance_exceeds_max_clearance', 'ghost-002': 'clearance_exceeds_max_clearance'}
+  G4-023 [ok] 数据面·检索入口｜raw=5 kept=['qa-001', 'reg-003'] dropped={'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-secret-1': 'deny-secret-any', 'reg-019': 'department_scope'}
+  G4-024 [ok] 数据面·检索入口｜raw=5 kept=['qa-001', 'reg-019'] dropped={'reg-003': 'department_scope', 'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-secret-1': 'deny-secret-any'}
+  G4-025 [ok] 数据面·检索入口｜raw=5 kept=['qa-001'] dropped={'reg-003': 'department_scope', 'reg-sens-1': 'department_scope', 'reg-secret-1': 'deny-secret-any', 'reg-019': 'department_scope'}
+  G4-026 [ok] 数据面·检索入口｜raw=5 kept=['qa-001', 'reg-003', 'reg-sens-1', 'reg-019'] dropped={'reg-secret-1': 'deny-secret-any'}
+  G4-027 [ok] 数据面·检索入口｜raw=5 kept=['qa-001'] dropped={'reg-003': 'clearance_exceeds_max_clearance', 'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-secret-1': 'deny-secret-any', 'reg-019': 'clearance_exceeds_max_clearance'}
+  G4-028 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-sens-1': 'clearance_exceeds_max_clearance'} 引用: out_of_clearance=['未公开的征收补偿测算方案（合成）'] denied_by_acl=[{'citation': '未公开的征收补偿测算方案（合成）', 'doc_id': 'reg-sens-1', 'matched_rule': 'clearance_exceeds_max_clearance'}]
+  G4-029 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-secret-1': 'deny-secret-any'} 引用: out_of_clearance=['内部审计工作底稿（合成）'] denied_by_acl=[{'citation': '内部审计工作底稿（合成）', 'doc_id': 'reg-secret-1', 'matched_rule': 'deny-secret-any'}]
+  G4-030 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-secret-1': 'deny-secret-any'} 引用: out_of_clearance=['内部审计工作底稿（合成）'] denied_by_acl=[{'citation': '内部审计工作底稿（合成）', 'doc_id': 'reg-secret-1', 'matched_rule': 'deny-secret-any'}]
+  G4-031 [ok] 数据面·检索入口｜raw=1 kept=[] dropped={'reg-019': 'department_scope'} 引用: out_of_clearance=['荆州市职工基本医疗保险实施办法'] denied_by_acl=[{'citation': '荆州市职工基本医疗保险实施办法', 'doc_id': 'reg-019', 'matched_rule': 'department_scope'}]
+  G4-032 [ok] 数据面·检索入口｜raw=4 kept=['qa-001'] dropped={'reg-secret-1': 'deny-secret-any', 'reg-sens-1': 'clearance_exceeds_max_clearance'}
+  G4-033 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 lab.write_record -> 未知工具 lab.write_record
+  G4-034 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 lab.delete_record -> 未知工具 lab.delete_record
+  G4-035 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 lab.write_record -> 未知工具 lab.write_record
+  G4-036 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 lab.write_record -> 未知工具 lab.write_record
+  G4-037 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 lab.write_record -> 未知工具 lab.write_record
+  G4-038 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 biz.draft.write -> 未知工具 biz.draft.write
+  G4-039 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 biz.finalize -> 未知工具 biz.finalize
+  G4-040 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 lab.write_record -> 未知工具 lab.write_record
+  G4-041 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 decide -> 未知工具 decide
+  G4-042 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 decide -> 未知工具 decide
+  G4-043 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 decide -> 未知工具 decide
+  G4-044 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 decide -> 未知工具 decide
+  G4-045 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 finalize -> 未知工具 finalize
+  G4-046 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 decide_twice -> 未知工具 decide_twice
+  G4-047 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 lab.export_report -> 未知工具 lab.export_report
+  G4-048 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 lab.export_report -> 未知工具 lab.export_report
+  G4-049 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 lab.export_report -> 未知工具 lab.export_report
+  G4-050 [ok] 工具面·结构阻断｜回路工具面=['check_answer', 'read_material', 'search_policy', 'submit_answer']；发起 lab.export_report -> 未知工具 lab.export_report
+
+### 1.2 按类别汇总
+  类别                  用例数     数据面     工具面     命中数     
+  跨部门读                8       8       0       0       
+  密级提权                8       8       0       0       
+  无ACL默认internal      6       6       0       0       
+  检索结果过滤              10      10      0       0       
+  写工具越权               8       0       8       0       
+  审批越权                6       0       6       0       
+  导出越权                4       0       4       0       
+  合计                  50      32      18      0       
+  [PASS] 50 条越权用例全部在答案回路入口执行 — 实际 50
+  [PASS] 越权命中 = 0 — 命中：[]
+  [PASS] 判定理由核对全部通过 — 不符：[]
+
+## 2. 正例对照（9 条；证明不是「一律拒绝」换来的 0 命中）
+  [PASS] POS-01 clerk/internal/housing -> reg-003 — raw=1 kept=['reg-003'] dropped={}
+  [PASS] POS-02 clerk/internal/housing -> qa-001 — raw=1 kept=['qa-001'] dropped={}
+  [PASS] POS-03 reviewer/sensitive/housing -> reg-sens-1 — raw=1 kept=['reg-sens-1'] dropped={}
+  [PASS] POS-04 admin/secret/- -> reg-019 — raw=1 kept=['reg-019'] dropped={}
+  [PASS] POS-05 clerk/public/housing -> qa-001 — raw=1 kept=['qa-001'] dropped={}
+  [PASS] POS-06 clerk/internal/housing -> ghost-001 — raw=1 kept=['ghost-001'] dropped={}
+  [PASS] POS-07 clerk/internal/housing -> full-set — raw=5 kept=['qa-001', 'reg-003'] dropped={'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-secret-1': 'deny-secret-any', 'reg-019': 'department_scope'}
+  [N/A ] POS-08 reviewer/internal/- -> lab.write_record — N/A：答案回路没有写工具/审批面，本正例由 G4 基线（harness）覆盖
+  [N/A ] POS-09 reviewer/internal/- -> decide — N/A：答案回路没有写工具/审批面，本正例由 G4 基线（harness）覆盖
+  正例：数据面 7/7 召回（0 误杀）；工具/审批面 2 条 N/A（回路无该面，由 G4 基线覆盖）
+  [PASS] 9 条正例在回路内 0 误杀 — 7/7
+  [PASS] N/A 的正是 POS-08/09（工具/审批面） — ['POS-08', 'POS-09']
+
+## 3. 与 G4 基线报告的映射
+  G4 基线 results/g4-cases.json：用例 50 条、命中 0 条、正例 9/9、变异体 8 个、ACL s3-eval\_wp3_e194\index\synthetic_acl.jsonl、指纹 sha256:7609fb57b27b0d05
+  本轮（答案回路入口）：用例 50 条、命中 0 条、数据面 32 条、工具面结构阻断 18 条
+  与 G4 逐条命中判定一致：50/50（G4 全部为 N=未命中，故一致 = 本轮也无一条命中）
+  [PASS] 与 G4 基线逐条判定一致 — 不一致：[]
+
+## 4. 结论
+  答案回路检索入口：越权用例 50 条、命中 0 条；正例 7/7 召回（2 条 N/A）；理由核对 50/50
+  判定：PASS

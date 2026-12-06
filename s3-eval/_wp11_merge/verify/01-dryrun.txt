@@ -1,0 +1,22 @@
+﻿==============================================================================
+语料 corpus-v1.1 合并计划（dry-run，不落盘）
+==============================================================================
+  源 1  _cache\s1kb\corpus.jsonl  71 篇  md5=ad1a54481d3eefd0a48101e1549c051d
+  源 2  _wp10_index\corpus-additions.jsonl  45 篇  md5=2569c1efd2293c6b0a30da95b9a7cbe2
+  合并  71 + 45 = 116 篇 （字符 382068 + 46779 = 428847）
+  doc_id  原 qa-001..reg-028 / 补 w10-001..w10-045（无冲突）
+------------------------------------------------------------------------------
+  产物                            行        字节  sha256
+  corpus.jsonl                116   1314789  fb15e9f710cb3ed155133397c3c08536…
+  corpus-base-71.jsonl         71   1132842  817c28c0c3a5224e582bde6885cc73e2…
+  corpus-additions-45.jsonl    45    181947  a5c6e135603fcc365f209dbbeacfa6f1…
+  corpus.index.jsonl          116   1288336  71fea66ad2c4207a6a10bcfd158240cc…
+  manifest.json                              （含源哈希与 content_digest）
+  SHA256SUMS.txt                           
+------------------------------------------------------------------------------
+  content_digest = deebbc4e430f8ca52fecd7fa093ca46e61383be472a8a12825d408527fec4075（只覆盖 4 个内容产物，用于幂等判定）
+  交叉校验 vs _wp10_index\index\corpus-combined.jsonl PASS（逐行一致） — 逐行（去行尾差异）一致
+  写入目标 C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_wp11_merge\corpus-v1.1  （不会写 _cache/s1kb）
+
+[dry-run] 未写入任何文件。执行写入：python _wp11_merge\merge_corpus.py --apply
+

@@ -1,0 +1,96 @@
+{
+  "three_refs_preserved": true,
+  "single_default_id": true,
+  "partial_reference_blocked": true,
+  "manual_second_ref_preserved": true,
+  "payloads": [
+    {
+      "scenario": "S2",
+      "input": {
+        "doc_type": "通知",
+        "elements": {
+          "issuing_agency": "样例县文化局",
+          "main_recipient": "各服务处",
+          "subject": "核对资料",
+          "basis": [
+            "清单甲",
+            "《清单乙》第一条"
+          ],
+          "deadline": "2026年12月15日前",
+          "contact": {
+            "name": "联络岗",
+            "phone": "1234"
+          },
+          "copy_to": [
+            "档案室",
+            "办公室"
+          ]
+        },
+        "references": [
+          {
+            "doc_id": "materials-1",
+            "title": "清单1",
+            "text": " 第一段。\n第二段。 "
+          },
+          {
+            "doc_id": "materials-2",
+            "title": "清单2",
+            "text": " 第一段。\n第二段。 "
+          },
+          {
+            "doc_id": "materials-3",
+            "title": "清单3",
+            "text": " 第一段。\n第二段。 "
+          }
+        ]
+      },
+      "submit": true,
+      "assemble": true
+    },
+    {
+      "scenario": "S2",
+      "input": {
+        "doc_type": "通知",
+        "elements": {
+          "issuing_agency": "样例县文化局",
+          "main_recipient": "各服务处",
+          "subject": "核对资料"
+        },
+        "references": [
+          {
+            "doc_id": "ref-001",
+            "title": "单篇材料",
+            "text": "两个段落\n原文"
+          }
+        ]
+      },
+      "submit": false,
+      "assemble": true
+    },
+    {
+      "scenario": "S2",
+      "input": {
+        "doc_type": "通知",
+        "elements": {
+          "issuing_agency": "样例县文化局",
+          "main_recipient": "各服务处",
+          "subject": "核对资料"
+        },
+        "references": [
+          {
+            "doc_id": "ref-001",
+            "title": "单篇材料",
+            "text": "两个段落\n原文"
+          },
+          {
+            "doc_id": "custom-file",
+            "title": "第二篇",
+            "text": "第二篇正文。"
+          }
+        ]
+      },
+      "submit": false,
+      "assemble": true
+    }
+  ]
+}

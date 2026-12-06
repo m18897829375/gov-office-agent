@@ -1,0 +1,53 @@
+=== 崩溃自拉起演练 2026-11-30T19:25:11+08:00 ===
+host=autodl-container-d56wh1f4uf-e57835c5 port=18080 watchdog_pid=16081 interval=3s
+watchdog.log 起始: 16 行
+
+--- round 1 ---
+before: pid=17204 healthz=200 alive=no
+kill -9 17204 at 2026-11-30T19:25:11+08:00 (t0_ms=1796037911228); 0.2s 后 healthz=000
+recovered: new_pid=17446 healthz=200 at 2026-11-30T19:25:13+08:00 (t1_ms=1796037913932)
+RECOVERY_MS=2704
+
+--- round 2 ---
+before: pid=17446 healthz=200 alive=no
+kill -9 17446 at 2026-11-30T19:25:25+08:00 (t0_ms=1796037925963); 0.2s 后 healthz=000
+recovered: new_pid=17512 healthz=200 at 2026-11-30T19:25:26+08:00 (t1_ms=1796037926895)
+RECOVERY_MS=932
+
+--- round 3 ---
+before: pid=17512 healthz=200 alive=no
+kill -9 17512 at 2026-11-30T19:25:38+08:00 (t0_ms=1796037938931); 0.2s 后 healthz=000
+recovered: new_pid=17588 healthz=200 at 2026-11-30T19:25:39+08:00 (t1_ms=1796037939871)
+RECOVERY_MS=940
+
+=== watchdog.log（全程）===
+2026-11-30T19:20:42+08:00 WATCHDOG start pid=16081 interval=3s port=18080
+2026-11-30T19:23:01+08:00 HEALTH FAIL pid=16034 -> restart
+2026-11-30T19:23:01+08:00 START pid=16364 port=18080
+2026-11-30T19:23:12+08:00 RECOVERED healthz=fail pid=16364
+2026-11-30T19:23:15+08:00 HEALTH FAIL pid=16364 -> restart
+2026-11-30T19:23:15+08:00 START pid=16731 port=18080
+2026-11-30T19:23:15+08:00 RECOVERED healthz=200 pid=16731
+2026-11-30T19:24:10+08:00 HEALTH FAIL pid=16731 -> restart
+2026-11-30T19:24:10+08:00 START pid=17040 port=18080
+2026-11-30T19:24:11+08:00 RECOVERED healthz=200 pid=17040
+2026-11-30T19:24:23+08:00 HEALTH FAIL pid=17040 -> restart
+2026-11-30T19:24:23+08:00 START pid=17127 port=18080
+2026-11-30T19:24:24+08:00 RECOVERED healthz=200 pid=17127
+2026-11-30T19:24:36+08:00 HEALTH FAIL pid=17127 -> restart
+2026-11-30T19:24:36+08:00 START pid=17204 port=18080
+2026-11-30T19:24:36+08:00 RECOVERED healthz=200 pid=17204
+2026-11-30T19:25:13+08:00 HEALTH FAIL pid=17204 -> restart
+2026-11-30T19:25:13+08:00 START pid=17446 port=18080
+2026-11-30T19:25:14+08:00 RECOVERED healthz=200 pid=17446
+2026-11-30T19:25:26+08:00 HEALTH FAIL pid=17446 -> restart
+2026-11-30T19:25:26+08:00 START pid=17512 port=18080
+2026-11-30T19:25:26+08:00 RECOVERED healthz=200 pid=17512
+2026-11-30T19:25:39+08:00 HEALTH FAIL pid=17512 -> restart
+2026-11-30T19:25:39+08:00 START pid=17588 port=18080
+2026-11-30T19:25:39+08:00 RECOVERED healthz=200 pid=17588
+
+=== 当前进程 ===
+ 16081  16077     309 bash gov-watchdog.sh
+ 17588  16081      12 /root/gov/venv/bin/python /root/gov/app/harness-v1/deploy/serve_api.py --host 127.0.0.1 --port 18080 --log-level info
+healthz=200

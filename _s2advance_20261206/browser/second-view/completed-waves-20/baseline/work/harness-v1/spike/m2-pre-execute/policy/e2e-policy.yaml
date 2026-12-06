@@ -1,0 +1,45 @@
+version: 1
+name: gov-m2-e2e
+autonomy_default: approve_writes
+
+egress:
+  allowlist:
+    - lab.local
+
+rules:
+  - name: deny-secret-any
+    tool: "*"
+    clearances: [secret]
+    verdict: deny
+    reason: secret_requires_offline_process
+
+  - name: allow-read
+    tool: read
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+
+  - name: allow-ls
+    tool: ls
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+
+  # L2 审批未接入：本层把 write 的 require_approval 按 deny 执行（fail-closed）
+  - name: approve-write
+    tool: write
+    roles: [clerk, reviewer, admin]
+    side_effect: write
+    verdict: require_approval
+    required_role: reviewer
+
+  - name: approve-edit
+    tool: edit
+    roles: [clerk, reviewer, admin]
+    side_effect: write
+    verdict: require_approval
+    required_role: reviewer
+
+defaults:
+  verdict: deny
+  reason: no_matching_rule

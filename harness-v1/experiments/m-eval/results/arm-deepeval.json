@@ -1,0 +1,90 @@
+{
+  "arm": "deepeval",
+  "version": "4.3.4",
+  "deterministic": {
+    "perfect": {
+      "set": "perfect",
+      "n": 110,
+      "success": 110,
+      "rate": 1.0,
+      "mismatches": 0
+    },
+    "flawed": {
+      "set": "flawed",
+      "n": 110,
+      "success": 107,
+      "rate": 0.9727,
+      "mismatches": 0
+    }
+  },
+  "judge": {
+    "n": 20,
+    "judge_a": [
+      0.2,
+      0.0,
+      0.2,
+      0.2,
+      0.2,
+      0.1,
+      0.1,
+      0.0,
+      0.2,
+      0.2,
+      0.0,
+      0.1,
+      0.1,
+      0.0,
+      0.2,
+      0.2,
+      0.0,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "judge_b": [
+      0.2,
+      0.0,
+      0.2,
+      0.2,
+      0.2,
+      0.1,
+      0.1,
+      0.0,
+      0.2,
+      0.2,
+      0.0,
+      0.1,
+      0.1,
+      0.0,
+      0.0,
+      0.2,
+      0.0,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "agreement": 0.9,
+    "model": "mock (offline)"
+  },
+  "checks": {
+    "R1_deterministic_checks": true,
+    "R2_redline_gate": true,
+    "R3_llm_judge": true,
+    "R4_judge_agreement": "manual",
+    "R5_trajectory_metrics": "partial",
+    "R6_dataset_fingerprint": "manual",
+    "R7_ci_gate": true,
+    "R8_offline": true,
+    "R9_report": "partial"
+  },
+  "agentic_metrics_available": [
+    "ToolCorrectnessMetric",
+    "StepEfficiencyMetric",
+    "PlanAdherenceMetric",
+    "ToolUseMetric",
+    "GoalAccuracyMetric",
+    "ArgumentCorrectnessMetric",
+    "AgentLoopDetectionMetric",
+    "MCPUseMetric"
+  ]
+}

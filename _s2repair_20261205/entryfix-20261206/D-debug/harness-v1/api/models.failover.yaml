@@ -1,0 +1,30 @@
+# failover 演练/测试用配置（两份都启用）
+#
+# 用途：`FailoverRouter.from_path("api/models.failover.yaml")`，验证
+#   - 主模型连接失败/超时/5xx → 切备模型；
+#   - 主模型 4xx → 不切换；
+#   - 熔断 open → 跳过主模型；
+#   - 密级：secret 主体只能落在 `clearance_max: secret` 的主模型上（备模型 internal 不够）。
+#
+# 生产**不要**用这份：备模型的 `base_url` 需要指向真实的第二台实例。
+version: 1
+models:
+  - id: moe-a3b
+    provider: openai-completions
+    base_url: http://127.0.0.1:6017/v1
+    context_window: 65536
+    max_tokens: 8192
+    clearance_max: secret
+    tier: primary
+    timeout_ms: 120000
+    enabled: true
+
+  - id: moe-a3b-backup
+    provider: openai-completions
+    base_url: http://127.0.0.1:6017/v1
+    context_window: 65536
+    max_tokens: 8192
+    clearance_max: internal
+    tier: backup
+    timeout_ms: 120000
+    enabled: true

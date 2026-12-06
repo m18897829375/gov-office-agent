@@ -1,0 +1,450 @@
+{
+  "kind": "wp13-b3-http-accept",
+  "generated_at": "2026-12-01T21:38:49",
+  "base_url": "http://127.0.0.1:3082",
+  "steps": [
+    {
+      "step": 1,
+      "name": "meta（页面 boot）",
+      "method": "GET",
+      "path": "/v1/scenarios/meta",
+      "status": 200,
+      "elapsed_s": 0.27,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 2,
+      "name": "sample S2（加载合成样例）",
+      "method": "GET",
+      "path": "/v1/scenarios/samples/S2",
+      "status": 200,
+      "elapsed_s": 0.02,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 3,
+      "name": "task.html（会话面板 DOM）",
+      "method": "GET",
+      "path": "/task.html",
+      "status": 200,
+      "elapsed_s": 0.05,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 4,
+      "name": "app.js（面板接线）",
+      "method": "GET",
+      "path": "/app.js",
+      "status": 200,
+      "elapsed_s": 0.0,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 5,
+      "name": "创建 S2（DSH 会话 1，正文模式）",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks",
+      "status": 201,
+      "elapsed_s": 21.49,
+      "expect": [
+        201
+      ]
+    },
+    {
+      "step": 6,
+      "name": "任务详情",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001",
+      "status": 200,
+      "elapsed_s": 0.03,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 7,
+      "name": "会话证据（AI 会话面板）",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001/sessions",
+      "status": 200,
+      "elapsed_s": 0.03,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 8,
+      "name": "附件：纯文本材料",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/materials",
+      "status": 200,
+      "elapsed_s": 0.03,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 9,
+      "name": "附件：类型白名单（.exe 必须 400）",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/materials",
+      "status": 400,
+      "elapsed_s": 0.0,
+      "expect": [
+        400
+      ]
+    },
+    {
+      "step": 10,
+      "name": "继续修改（DSH 会话 2）生成本轮新 revision",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/messages",
+      "status": 200,
+      "elapsed_s": 23.78,
+      "expect": [
+        200,
+        502,
+        504
+      ]
+    },
+    {
+      "step": 11,
+      "name": "任务详情",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001",
+      "status": 200,
+      "elapsed_s": 0.03,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 12,
+      "name": "待审时继续修改必须 409",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/messages",
+      "status": 409,
+      "elapsed_s": 0.01,
+      "expect": [
+        409
+      ]
+    },
+    {
+      "step": 13,
+      "name": "待审时加材料必须 409",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/materials",
+      "status": 409,
+      "elapsed_s": 0.03,
+      "expect": [
+        409
+      ]
+    },
+    {
+      "step": 14,
+      "name": "待审队列（审核人）",
+      "method": "GET",
+      "path": "/v1/scenarios/reviews",
+      "status": 200,
+      "elapsed_s": 0.01,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 15,
+      "name": "审核人驳回（要素缺失）",
+      "method": "POST",
+      "path": "/v1/scenarios/reviews/review-0001/decide",
+      "status": 200,
+      "elapsed_s": 0.05,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 16,
+      "name": "按驳回意见继续修改并提交（DSH 会话 3）",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/messages",
+      "status": 200,
+      "elapsed_s": 25.05,
+      "expect": [
+        200,
+        502,
+        504
+      ]
+    },
+    {
+      "step": 17,
+      "name": "审核人批准",
+      "method": "POST",
+      "path": "/v1/scenarios/reviews/review-0002/decide",
+      "status": 200,
+      "elapsed_s": 0.05,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 18,
+      "name": "起草人定稿",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/finalize",
+      "status": 200,
+      "elapsed_s": 0.06,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 19,
+      "name": "任务详情",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001",
+      "status": 200,
+      "elapsed_s": 0.03,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 20,
+      "name": "正文 diff（r1 → final）",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001/diff?from=1&to=4",
+      "status": 200,
+      "elapsed_s": 0.05,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 21,
+      "name": "final 版本校验",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001/revisions/4",
+      "status": 200,
+      "elapsed_s": 0.01,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 22,
+      "name": "会话证据（定稿后）",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001/sessions",
+      "status": 200,
+      "elapsed_s": 0.03,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 23,
+      "name": "SSE 快照（follow=0）",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001/events?follow=0",
+      "status": 200,
+      "elapsed_s": 0.02,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 24,
+      "name": "review 审计链",
+      "method": "GET",
+      "path": "/v1/scenarios/audit?task_id=task-0001",
+      "status": 200,
+      "elapsed_s": 0.02,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 25,
+      "name": "control 审计链",
+      "method": "GET",
+      "path": "/v1/audit/export?task_id=task-0001",
+      "status": 200,
+      "elapsed_s": 0.01,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 26,
+      "name": "轨迹",
+      "method": "GET",
+      "path": "/v1/tasks/task-0001/trajectory",
+      "status": 200,
+      "elapsed_s": 0.0,
+      "expect": [
+        200
+      ]
+    }
+  ],
+  "join": {
+    "task_id": "task-0001",
+    "engine": "dsh",
+    "engine_mock": false,
+    "ai_submitted_first_revision": true,
+    "recovered_from_state": null,
+    "sessions_total": 3,
+    "revisions": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "final_revision": 4,
+    "sessions": [
+      {
+        "label": "S2-revise-03",
+        "session_id": "session-0065525b-a9ca-4d11-9e43-44ec4e742922",
+        "dsh_call_id": "task-0001:r4",
+        "stage": "revise",
+        "target_revision": 4,
+        "tool_calls": 7,
+        "elapsed_s": 24.828,
+        "instruction": "按驳回意见补齐联系方式块，其他不要改",
+        "material_doc_ids": [
+          "ref-001",
+          "mat-001"
+        ],
+        "event_types": [
+          "final",
+          "session",
+          "status",
+          "text",
+          "tool_call",
+          "tool_result"
+        ],
+        "evidence_files": [
+          "prompt.txt",
+          "events.jsonl",
+          "stderr.log",
+          "meta.json",
+          "session.v4.jsonl"
+        ]
+      },
+      {
+        "label": "S2-revise-02",
+        "session_id": "session-c826e1d2-391b-43e3-b00e-cd680592ee63",
+        "dsh_call_id": "task-0001:r3",
+        "stage": "revise",
+        "target_revision": 3,
+        "tool_calls": 7,
+        "elapsed_s": 23.579,
+        "instruction": "把正文第三段改成三点式，并补一句依据材料第十条",
+        "material_doc_ids": [
+          "ref-001",
+          "mat-001"
+        ],
+        "event_types": [
+          "final",
+          "session",
+          "status",
+          "text",
+          "tool_call",
+          "tool_result"
+        ],
+        "evidence_files": [
+          "prompt.txt",
+          "events.jsonl",
+          "stderr.log",
+          "meta.json",
+          "session.v4.jsonl"
+        ]
+      },
+      {
+        "label": "S2-initial-01",
+        "session_id": "session-e1b5da8e-6248-4b75-ad6f-162a82b3e111",
+        "dsh_call_id": "task-0001:r1",
+        "stage": "initial",
+        "target_revision": 1,
+        "tool_calls": 8,
+        "elapsed_s": 21.266,
+        "instruction": null,
+        "material_doc_ids": [],
+        "event_types": [
+          "final",
+          "session",
+          "status",
+          "text",
+          "tool_call",
+          "tool_result"
+        ],
+        "evidence_files": [
+          "prompt.txt",
+          "events.jsonl",
+          "stderr.log",
+          "meta.json",
+          "session.v4.jsonl"
+        ]
+      }
+    ],
+    "review_audit_kinds": [
+      "revision.created",
+      "revision.created",
+      "revision.created",
+      "review.submitted",
+      "review.decided",
+      "revision.created",
+      "review.submitted",
+      "review.decided",
+      "task.finalized"
+    ],
+    "review_audit_events": 9,
+    "control_audit_kinds": [
+      "decision.made",
+      "tool.executed",
+      "decision.made",
+      "tool.executed",
+      "decision.made",
+      "tool.executed",
+      "decision.made",
+      "tool.executed",
+      "decision.made",
+      "tool.executed",
+      "decision.made",
+      "tool.executed",
+      "decision.made",
+      "tool.executed"
+    ],
+    "control_task_ids": [
+      "task-0001"
+    ],
+    "tool_executed": 7,
+    "diff_stats": {
+      "added": 9,
+      "removed": 1
+    },
+    "materials": [
+      {
+        "doc_id": "ref-001",
+        "name": "《××县政府投资项目管理办法》（节选）",
+        "chars": 70,
+        "digest": "sha256:0d8caf694d066d88372bdcdde7865d738db9620977623f79cc27fdc6466835df"
+      },
+      {
+        "doc_id": "mat-001",
+        "name": "补充材料.md",
+        "chars": 28,
+        "digest": "sha256:ed756d7e7cb1c2f2036e3083c50e461bbb48698540f41bfc078e623bf912522f"
+      }
+    ]
+  },
+  "failures": [],
+  "ok": true
+}

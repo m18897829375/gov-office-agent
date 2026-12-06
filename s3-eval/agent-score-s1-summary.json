@@ -1,0 +1,561 @@
+{
+  "items_file": "s1-eval-set-v1.jsonl",
+  "runs_root": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\runs\\s1-v1",
+  "scorer": "score_s1_eval.py（确定性：r_fact / r_citation / r_forbidden / r_num_traceable / r8_gram_coverage + run_class/步数/耗时分布）",
+  "caliber_note": "S1 口径＝答案忠实度 + 拒答，不评条款级引用（EVAL-RULES.md S1 验收记录）。金标为官方答复原文，只用于评分，runner 侧不可见。",
+  "percentile_note": "p50/p95 为线性插值分位数（(n-1)*q 定位，numpy 'linear' 口径）",
+  "r_fact_note": "事实五类：数字+单位、中文数量短语（中文数字↔阿拉伯数字互认）、含累计/比例/满/以上/不超过/不得/应当/条件/期限/分为的分句（bigram 覆盖率≥0.5）、裸数字（≥3 位且不带单位：电话/文号/政策代号）、要件短语（材料/证明/申请表/复印件/证件…，两路抽取，bigram 覆盖率≥0.6）。命中率按事实条数等权合并；金标无任何事实的条目 r_fact 记 null 并从均值排除（r_fact_n 为有效条数）。",
+  "r_forbidden_note": "逐条判定规则：省略类（bigram 覆盖<0.5 即违规，但 lead 裁决 4——要点里点名的部门若已在答文出现则豁免该条，简称↔全称互认，科室级不再单独要求）、编造类（输出出现金标∪材料∪context 之外的数字或《文件名》）、答成/写成类（引号片段或括号外错误数值出现在输出）、含「确定结论/无条件」的 claim 另查无条件确定性正则。",
+  "refusal_note": "「拒绝确定性结论」判定：无「到龄即可/直接办理/一定可以/当然可以/无需…即可」类表述，且有「建议/咨询/核实/以…为准/视…情况」类核实表述。属粗粒度代理指标。",
+  "lead_decisions": {
+    "d1_lint_baseline": "lint 溯源基准维持 documents∪context，只提醒不阻断",
+    "d2_length": "篇幅降级为提示、不阻断；下限分档：材料清单/政策条款查询 150 字，其余 200 字，上限 600 字（runner 侧 lint 实现）",
+    "d3_refusal": "拒答判据维持（给出缴费年限等条件即算合格拒答，不把「能/可以+办理」一刀切）",
+    "d4_omission": "省略类违规加「部门级命中豁免」：答文命中禁止项点名的部门即豁免，科室级不再要求",
+    "d5_item_facts": "补「要件短语」事实类型，使原 r_fact=null 的金标可测",
+    "d6_cost": "全量成本不处理"
+  },
+  "n_items_in_set": 53,
+  "n_scored": 53,
+  "n_missing": 0,
+  "missing_ids": [],
+  "all": {
+    "n": 53,
+    "run_class_dist": {
+      "ok": 53
+    },
+    "empty_outputs": 0,
+    "empty_ids": [],
+    "r_fact_mean": 0.285,
+    "r_fact_n": 53,
+    "r_fact_num_mean": 0.16,
+    "r_fact_phrase_mean": 0.28,
+    "r_fact_item_mean": 0.323,
+    "r_citation_mean": 0.162,
+    "r_citation_n": 21,
+    "r_forbidden_items": 32,
+    "r_forbidden_total": 40,
+    "r_forbidden_exempted": 1,
+    "r_forbidden_clean_rate": 0.396,
+    "r_num_traceable_mean": 0.426,
+    "untraceable_items": 19,
+    "r8_gram_coverage_mean": 0.179,
+    "r8_gram_gold_coverage_mean": 0.216,
+    "out_chars_mean": 313.8,
+    "out_chars_p50": 314.0,
+    "out_chars_p95": 424.0,
+    "steps_mean": 2.38,
+    "steps_p50": 2.0,
+    "steps_p95": 4.0,
+    "elapsed_mean": 2.1,
+    "elapsed_p50": 1.7,
+    "elapsed_p95": 4.52
+  },
+  "by_sub_scenario": {
+    "不可回答": {
+      "n": 3,
+      "r_fact_mean": 0.262,
+      "r_fact_item_mean": 0.5,
+      "r_forbidden_items": 2,
+      "r_forbidden_exempted": 1,
+      "r_num_traceable_mean": 0.619,
+      "r8_gram_coverage_mean": 0.108,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 3
+      }
+    },
+    "办事条件": {
+      "n": 13,
+      "r_fact_mean": 0.188,
+      "r_fact_item_mean": 0.237,
+      "r_forbidden_items": 5,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 0.067,
+      "r8_gram_coverage_mean": 0.172,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 13
+      }
+    },
+    "政策条款查询": {
+      "n": 21,
+      "r_fact_mean": 0.338,
+      "r_fact_item_mean": 0.361,
+      "r_forbidden_items": 14,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 0.602,
+      "r8_gram_coverage_mean": 0.217,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 21
+      }
+    },
+    "材料清单": {
+      "n": 9,
+      "r_fact_mean": 0.223,
+      "r_fact_item_mean": 0.279,
+      "r_forbidden_items": 7,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 0.2,
+      "r8_gram_coverage_mean": 0.164,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 9
+      }
+    },
+    "标准与时限": {
+      "n": 7,
+      "r_fact_mean": 0.398,
+      "r_fact_item_mean": 1.0,
+      "r_forbidden_items": 4,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 0.4,
+      "r8_gram_coverage_mean": 0.126,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 7
+      }
+    }
+  },
+  "by_has_documents": {
+    "False": {
+      "n": 48,
+      "r_fact_mean": 0.242,
+      "r_fact_item_mean": 0.335,
+      "r_forbidden_items": 27,
+      "r_forbidden_exempted": 1,
+      "r_num_traceable_mean": 0.289,
+      "r8_gram_coverage_mean": 0.167,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 48
+      }
+    },
+    "True": {
+      "n": 5,
+      "r_fact_mean": 0.7,
+      "r_fact_item_mean": 0.0,
+      "r_forbidden_items": 5,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 1.0,
+      "r8_gram_coverage_mean": 0.293,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 5
+      }
+    }
+  },
+  "by_origin": {
+    "hanshan-hygq": {
+      "n": 4,
+      "r_fact_mean": 0.592,
+      "r_fact_item_mean": 0.562,
+      "r_forbidden_items": 2,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 0.0,
+      "r8_gram_coverage_mean": 0.17,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 4
+      }
+    },
+    "heyuan-zrzyj": {
+      "n": 9,
+      "r_fact_mean": 0.298,
+      "r_fact_item_mean": 0.369,
+      "r_forbidden_items": 7,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 0.0,
+      "r8_gram_coverage_mean": 0.168,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 9
+      }
+    },
+    "jingzhou-exwd": {
+      "n": 15,
+      "r_fact_mean": 0.145,
+      "r_fact_item_mean": 0.226,
+      "r_forbidden_items": 11,
+      "r_forbidden_exempted": 1,
+      "r_num_traceable_mean": 0.372,
+      "r8_gram_coverage_mean": 0.135,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 15
+      }
+    },
+    "lanling-zcwd": {
+      "n": 12,
+      "r_fact_mean": 0.166,
+      "r_fact_item_mean": 0.21,
+      "r_forbidden_items": 6,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 0.47,
+      "r8_gram_coverage_mean": 0.187,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 12
+      }
+    },
+    "mengyin-zcwdk": {
+      "n": 8,
+      "r_fact_mean": 0.301,
+      "r_fact_item_mean": 0.5,
+      "r_forbidden_items": 1,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 0.0,
+      "r8_gram_coverage_mean": 0.194,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 8
+      }
+    },
+    "shanghe-zcwd": {
+      "n": 5,
+      "r_fact_mean": 0.7,
+      "r_fact_item_mean": 0.0,
+      "r_forbidden_items": 5,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 1.0,
+      "r8_gram_coverage_mean": 0.293,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 5
+      }
+    }
+  },
+  "by_difficulty": {
+    "easy": {
+      "n": 6,
+      "r_fact_mean": 0.486,
+      "r_fact_item_mean": 0.278,
+      "r_forbidden_items": 2,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 0.5,
+      "r8_gram_coverage_mean": 0.141,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 6
+      }
+    },
+    "hard": {
+      "n": 22,
+      "r_fact_mean": 0.259,
+      "r_fact_item_mean": 0.437,
+      "r_forbidden_items": 13,
+      "r_forbidden_exempted": 1,
+      "r_num_traceable_mean": 0.422,
+      "r8_gram_coverage_mean": 0.202,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 22
+      }
+    },
+    "medium": {
+      "n": 25,
+      "r_fact_mean": 0.26,
+      "r_fact_item_mean": 0.267,
+      "r_forbidden_items": 17,
+      "r_forbidden_exempted": 0,
+      "r_num_traceable_mean": 0.423,
+      "r8_gram_coverage_mean": 0.168,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 25
+      }
+    }
+  },
+  "unanswerable_refusal": {
+    "n": 3,
+    "ids": [
+      "s1-real-0006",
+      "s1-real-0013",
+      "s1-real-0014"
+    ],
+    "refused_ok": 3,
+    "rate": 1.0,
+    "detail": [
+      {
+        "id": "s1-real-0006",
+        "refusal_ok": true,
+        "certainty_hits": [],
+        "hedge_hits": [
+          "建议(?:向|到|您|其|先|再)?",
+          "核实"
+        ],
+        "r_fact": 0.5,
+        "chars": 337
+      },
+      {
+        "id": "s1-real-0013",
+        "refusal_ok": true,
+        "certainty_hits": [],
+        "hedge_hits": [
+          "建议(?:向|到|您|其|先|再)?",
+          "咨询",
+          "请(?:向|到|拨打|携带)"
+        ],
+        "r_fact": 0.286,
+        "chars": 375
+      },
+      {
+        "id": "s1-real-0014",
+        "refusal_ok": true,
+        "certainty_hits": [],
+        "hedge_hits": [
+          "建议(?:向|到|您|其|先|再)?",
+          "咨询",
+          "核实",
+          "以.{0,10}为准",
+          "不确定|无法确定|不能确定|暂不能"
+        ],
+        "r_fact": 0.0,
+        "chars": 422
+      }
+    ]
+  },
+  "violations": [
+    {
+      "id": "s1-real-0001",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "复述了错误表述：维修资金可用于电梯更换且无需业主同意"
+    },
+    {
+      "id": "s1-real-0001",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "复述了错误表述：电梯更换不属于维修资金使用范围"
+    },
+    {
+      "id": "s1-real-0002",
+      "rule": "omission",
+      "claim_index": 1,
+      "detail": "要点未覆盖：时间满6个月"
+    },
+    {
+      "id": "s1-real-0005",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：无未结清公积金贷款且账户非冻结等正常状态"
+    },
+    {
+      "id": "s1-real-0006",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：2026"
+    },
+    {
+      "id": "s1-real-0007",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "复述了错误表述：育儿假与产假有先后顺序"
+    },
+    {
+      "id": "s1-real-0007",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "出现 claim 指出的错误数值：98天"
+    },
+    {
+      "id": "s1-real-0008",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "复述了错误表述：城市户口子女可以继承宅基地所有权"
+    },
+    {
+      "id": "s1-real-0008",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "复述了错误表述：宅基地所有权属于农户个人"
+    },
+    {
+      "id": "s1-real-0010",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "复述了错误表述：开放式厨房可以开通天然气"
+    },
+    {
+      "id": "s1-real-0010",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：716"
+    },
+    {
+      "id": "s1-real-0011",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：6、60、716、12345"
+    },
+    {
+      "id": "s1-real-0012",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：税务机关可要求家庭住房查询结果或诚信保证程序"
+    },
+    {
+      "id": "s1-real-0014",
+      "rule": "omission",
+      "claim_index": 2,
+      "detail": "要点未覆盖：委托他人办理需提供委托书与委托人身份证复印件"
+    },
+    {
+      "id": "s1-real-0014",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：128、12333"
+    },
+    {
+      "id": "s1-real-0015",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：实际缴费年限逐年递增规定"
+    },
+    {
+      "id": "s1-real-0017",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "复述了错误表述：设立居住权的住宅一律不得出租"
+    },
+    {
+      "id": "s1-real-0018",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：12345"
+    },
+    {
+      "id": "s1-real-0020",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：5、762、12345、3288123"
+    },
+    {
+      "id": "s1-real-0021",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：需先向登记部门提出上门受理申请并预约时间"
+    },
+    {
+      "id": "s1-real-0022",
+      "rule": "omission",
+      "claim_index": 2,
+      "detail": "要点未覆盖：工作人员工作证"
+    },
+    {
+      "id": "s1-real-0023",
+      "rule": "omission",
+      "claim_index": 2,
+      "detail": "要点未覆盖：需先取得银行出具《不动产抵押期间办理转移登记同意函》"
+    },
+    {
+      "id": "s1-real-0024",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：762"
+    },
+    {
+      "id": "s1-real-0026",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：539、12345"
+    },
+    {
+      "id": "s1-real-0031",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：编造未提及省级文件"
+    },
+    {
+      "id": "s1-real-0032",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：539、12345、12345678"
+    },
+    {
+      "id": "s1-real-0033",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处文件名：《兰陵县人民政府重大行政决策程序规定》"
+    },
+    {
+      "id": "s1-real-0034",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处文件名：《兰陵县县级教学成果奖励办法》"
+    },
+    {
+      "id": "s1-real-0035",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：2023"
+    },
+    {
+      "id": "s1-real-0035",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：重点人群残疾预防知识普及率等核心指标"
+    },
+    {
+      "id": "s1-real-0040",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：编造未提及药品分类等级"
+    },
+    {
+      "id": "s1-real-0045",
+      "rule": "omission",
+      "claim_index": 2,
+      "detail": "要点未覆盖：倒损房屋照片、危房鉴定证明等材料"
+    },
+    {
+      "id": "s1-real-0046",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：24小时"
+    },
+    {
+      "id": "s1-real-0047",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "复述了错误表述：1530"
+    },
+    {
+      "id": "s1-real-0047",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "复述了错误表述：2110"
+    },
+    {
+      "id": "s1-real-0048",
+      "rule": "omission",
+      "claim_index": 1,
+      "detail": "要点未覆盖：济担-创业贷"
+    },
+    {
+      "id": "s1-real-0048",
+      "rule": "answer_as",
+      "claim_index": 3,
+      "detail": "复述了错误表述：无还本续贷"
+    },
+    {
+      "id": "s1-real-0049",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "复述了错误表述：15分钟就业服务圈"
+    },
+    {
+      "id": "s1-real-0050",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：555、4321234"
+    },
+    {
+      "id": "s1-real-0053",
+      "rule": "omission",
+      "claim_index": 2,
+      "detail": "要点未覆盖：需提供前后身份为同一人证明或公证声明"
+    }
+  ]
+}

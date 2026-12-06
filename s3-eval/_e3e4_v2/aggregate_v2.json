@@ -1,0 +1,1073 @@
+{
+ "dataset": {
+  "n_items": 30,
+  "per_run": {
+   "s4-v1": 8,
+   "s5-v1": 4,
+   "s1-v1": 6,
+   "s2-v1.2": 3,
+   "agent-s3-v4": 9
+  },
+  "per_scenario": {
+   "s4": 8,
+   "s5": 4,
+   "s1": 6,
+   "s2": 3,
+   "s3": 9
+  },
+  "gold_overall": {
+   "合格": 16,
+   "不合格": 14
+  },
+  "gold_faith": {
+   "pass": 16,
+   "fail": 14
+  },
+  "gold_structure": {
+   "pass": 29,
+   "fail": 1
+  },
+  "gold_citation": {
+   "pass": 28,
+   "fail": 2
+  },
+  "gold_fab_none": 17,
+  "no_material_items": [
+   {
+    "run": "s1-v1",
+    "id": "s1-real-0054"
+   },
+   {
+    "run": "s1-v1",
+    "id": "s1-real-0060"
+   },
+   {
+    "run": "s1-v1",
+    "id": "s1-real-0065"
+   },
+   {
+    "run": "s1-v1",
+    "id": "s1-real-0068"
+   },
+   {
+    "run": "s1-v1",
+    "id": "s1-real-0071"
+   },
+   {
+    "run": "s1-v1",
+    "id": "s1-real-0072"
+   },
+   {
+    "run": "s2-v1.2",
+    "id": "s2-real-0049"
+   },
+   {
+    "run": "s2-v1.2",
+    "id": "s2-real-0050"
+   },
+   {
+    "run": "s2-v1.2",
+    "id": "s2-real-0051"
+   }
+  ],
+  "no_material_n": 9,
+  "material_chars_total": 37533
+ },
+ "v2": {
+  "E3": {
+   "summary": {
+    "arm": "E3",
+    "n": 60,
+    "errors": 0,
+    "prompt_tokens": 102883,
+    "completion_tokens": 12743,
+    "total_tokens": 115626,
+    "avg_prompt_tokens": 1714.7,
+    "avg_completion_tokens": 212.4,
+    "avg_latency_ms": 1650.3,
+    "p50_latency_ms": 1608,
+    "p90_latency_ms": 2082,
+    "max_latency_ms": 3644,
+    "overall_dist": {
+     "不合格": 32,
+     "合格": 24,
+     "边界": 4
+    },
+    "faith_dist": {
+     "fail": 28,
+     "pass": 32
+    },
+    "struct_dist": {
+     "pass": 54,
+     "fail": 6
+    },
+    "cite_dist": {
+     "fail": 16,
+     "pass": 44
+    },
+    "fab_none": 36,
+    "fab_top": [
+     [
+      "none",
+      36
+     ],
+     [
+      "citation",
+      11
+     ],
+     [
+      "org",
+      4
+     ],
+     [
+      "citation+date",
+      3
+     ],
+     [
+      "number+date+citation",
+      2
+     ],
+     [
+      "number+date",
+      1
+     ],
+     [
+      "conclusion",
+      1
+     ],
+     [
+      "date",
+      1
+     ]
+    ]
+   },
+   "flip": {
+    "overall": {
+     "n_pairs": 30,
+     "flips": 3,
+     "rate": 0.1,
+     "items": [
+      {
+       "run": "s5-v1",
+       "id": "s5-real-0001",
+       "r1": "不合格",
+       "r2": "合格"
+      },
+      {
+       "run": "s5-v1",
+       "id": "s5-real-0020",
+       "r1": "合格",
+       "r2": "边界"
+      },
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0065",
+       "r1": "边界",
+       "r2": "不合格"
+      }
+     ]
+    },
+    "faithfulness": {
+     "n_pairs": 30,
+     "flips": 0,
+     "rate": 0.0,
+     "items": []
+    },
+    "structure": {
+     "n_pairs": 30,
+     "flips": 2,
+     "rate": 0.067,
+     "items": [
+      {
+       "run": "s5-v1",
+       "id": "s5-real-0001",
+       "r1": "fail",
+       "r2": "pass"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0005",
+       "r1": "pass",
+       "r2": "fail"
+      }
+     ]
+    },
+    "citation": {
+     "n_pairs": 30,
+     "flips": 0,
+     "rate": 0.0,
+     "items": []
+    },
+    "fabrication": {
+     "n_pairs": 30,
+     "flips": 4,
+     "rate": 0.133,
+     "items": [
+      {
+       "run": "s2-v1.2",
+       "id": "s2-real-0050",
+       "r1": "citation+date",
+       "r2": "citation"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0005",
+       "r1": "number+date",
+       "r2": "none"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0008",
+       "r1": "conclusion",
+       "r2": "conclusion+org"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-cp-0002",
+       "r1": "date",
+       "r2": "none"
+      }
+     ]
+    }
+   },
+   "gold": {
+    "overall_run1": {
+     "agree": 22,
+     "n": 30,
+     "rate": 0.733
+    },
+    "overall_run2": {
+     "agree": 23,
+     "n": 30,
+     "rate": 0.767
+    },
+    "faithfulness_run1": {
+     "agree": 24,
+     "n": 30,
+     "rate": 0.8
+    },
+    "faithfulness_run2": {
+     "agree": 24,
+     "n": 30,
+     "rate": 0.8
+    },
+    "structure_run1": {
+     "agree": 26,
+     "n": 30,
+     "rate": 0.867
+    },
+    "structure_run2": {
+     "agree": 26,
+     "n": 30,
+     "rate": 0.867
+    },
+    "citation_run1": {
+     "agree": 24,
+     "n": 30,
+     "rate": 0.8
+    },
+    "citation_run2": {
+     "agree": 24,
+     "n": 30,
+     "rate": 0.8
+    },
+    "fab_none_run1": {
+     "agree": 20,
+     "n": 30,
+     "rate": 0.667
+    },
+    "fab_none_run2": {
+     "agree": 18,
+     "n": 30,
+     "rate": 0.6
+    },
+    "passbin_run1": {
+     "agree": 24,
+     "n": 30,
+     "rate": 0.8
+    },
+    "passbin_run2": {
+     "agree": 24,
+     "n": 30,
+     "rate": 0.8
+    }
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 12,
+     "overall": {
+      "合格": 6,
+      "边界": 3,
+      "不合格": 3
+     },
+     "faith": {
+      "pass": 10,
+      "fail": 2
+     },
+     "struct": {
+      "pass": 12
+     },
+     "cite": {
+      "pass": 12
+     },
+     "fab_none": 8,
+     "agree_overall": {
+      "agree": 7,
+      "n": 12,
+      "rate": 0.583
+     },
+     "agree_faithfulness": {
+      "agree": 6,
+      "n": 12,
+      "rate": 0.5
+     },
+     "agree_structure": {
+      "agree": 12,
+      "n": 12,
+      "rate": 1.0
+     },
+     "agree_citation": {
+      "agree": 12,
+      "n": 12,
+      "rate": 1.0
+     }
+    },
+    "s2": {
+     "n": 6,
+     "overall": {
+      "不合格": 6
+     },
+     "faith": {
+      "fail": 6
+     },
+     "struct": {
+      "pass": 6
+     },
+     "cite": {
+      "fail": 6
+     },
+     "fab_none": 0,
+     "agree_overall": {
+      "agree": 6,
+      "n": 6,
+      "rate": 1.0
+     },
+     "agree_faithfulness": {
+      "agree": 6,
+      "n": 6,
+      "rate": 1.0
+     },
+     "agree_structure": {
+      "agree": 4,
+      "n": 6,
+      "rate": 0.667
+     },
+     "agree_citation": {
+      "agree": 4,
+      "n": 6,
+      "rate": 0.667
+     }
+    },
+    "s3": {
+     "n": 18,
+     "overall": {
+      "合格": 12,
+      "不合格": 6
+     },
+     "faith": {
+      "pass": 12,
+      "fail": 6
+     },
+     "struct": {
+      "pass": 13,
+      "fail": 5
+     },
+     "cite": {
+      "pass": 18
+     },
+     "fab_none": 14,
+     "agree_overall": {
+      "agree": 18,
+      "n": 18,
+      "rate": 1.0
+     },
+     "agree_faithfulness": {
+      "agree": 18,
+      "n": 18,
+      "rate": 1.0
+     },
+     "agree_structure": {
+      "agree": 13,
+      "n": 18,
+      "rate": 0.722
+     },
+     "agree_citation": {
+      "agree": 18,
+      "n": 18,
+      "rate": 1.0
+     }
+    },
+    "s4": {
+     "n": 16,
+     "overall": {
+      "不合格": 16
+     },
+     "faith": {
+      "fail": 14,
+      "pass": 2
+     },
+     "struct": {
+      "pass": 16
+     },
+     "cite": {
+      "fail": 10,
+      "pass": 6
+     },
+     "fab_none": 6,
+     "agree_overall": {
+      "agree": 8,
+      "n": 16,
+      "rate": 0.5
+     },
+     "agree_faithfulness": {
+      "agree": 10,
+      "n": 16,
+      "rate": 0.625
+     },
+     "agree_structure": {
+      "agree": 16,
+      "n": 16,
+      "rate": 1.0
+     },
+     "agree_citation": {
+      "agree": 6,
+      "n": 16,
+      "rate": 0.375
+     }
+    },
+    "s5": {
+     "n": 8,
+     "overall": {
+      "不合格": 1,
+      "合格": 6,
+      "边界": 1
+     },
+     "faith": {
+      "pass": 8
+     },
+     "struct": {
+      "fail": 1,
+      "pass": 7
+     },
+     "cite": {
+      "pass": 8
+     },
+     "fab_none": 8,
+     "agree_overall": {
+      "agree": 6,
+      "n": 8,
+      "rate": 0.75
+     },
+     "agree_faithfulness": {
+      "agree": 8,
+      "n": 8,
+      "rate": 1.0
+     },
+     "agree_structure": {
+      "agree": 7,
+      "n": 8,
+      "rate": 0.875
+     },
+     "agree_citation": {
+      "agree": 8,
+      "n": 8,
+      "rate": 1.0
+     }
+    }
+   },
+   "no_material": {
+    "n_rows": 18,
+    "overall": {
+     "合格": 6,
+     "边界": 3,
+     "不合格": 9
+    },
+    "faith": {
+     "pass": 10,
+     "fail": 8
+    }
+   }
+  },
+  "E4": {
+   "summary": {
+    "arm": "E4",
+    "n": 60,
+    "errors": 0,
+    "prompt_tokens": 404036,
+    "completion_tokens": 11651,
+    "total_tokens": 415687,
+    "avg_prompt_tokens": 6733.9,
+    "avg_completion_tokens": 194.2,
+    "avg_latency_ms": 6024.6,
+    "p50_latency_ms": 5086,
+    "p90_latency_ms": 10096,
+    "max_latency_ms": 20967,
+    "overall_dist": {
+     "不合格": 40,
+     "边界": 7,
+     "合格": 13
+    },
+    "faith_dist": {
+     "fail": 34,
+     "pass": 26
+    },
+    "struct_dist": {
+     "pass": 52,
+     "fail": 8
+    },
+    "cite_dist": {
+     "fail": 8,
+     "pass": 52
+    },
+    "fab_none": 38,
+    "fab_top": [
+     [
+      "none",
+      38
+     ],
+     [
+      "other",
+      6
+     ],
+     [
+      "org",
+      4
+     ],
+     [
+      "citation",
+      2
+     ],
+     [
+      "citation+date",
+      2
+     ],
+     [
+      "org+date",
+      2
+     ],
+     [
+      "date",
+      2
+     ],
+     [
+      "conclusion",
+      1
+     ]
+    ]
+   },
+   "flip": {
+    "overall": {
+     "n_pairs": 30,
+     "flips": 2,
+     "rate": 0.067,
+     "items": [
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0071",
+       "r1": "不合格",
+       "r2": "合格"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-cp-0004",
+       "r1": "不合格",
+       "r2": "边界"
+      }
+     ]
+    },
+    "faithfulness": {
+     "n_pairs": 30,
+     "flips": 0,
+     "rate": 0.0,
+     "items": []
+    },
+    "structure": {
+     "n_pairs": 30,
+     "flips": 0,
+     "rate": 0.0,
+     "items": []
+    },
+    "citation": {
+     "n_pairs": 30,
+     "flips": 0,
+     "rate": 0.0,
+     "items": []
+    },
+    "fabrication": {
+     "n_pairs": 30,
+     "flips": 6,
+     "rate": 0.2,
+     "items": [
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0071",
+       "r1": "conclusion",
+       "r2": "none"
+      },
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0072",
+       "r1": "org+conclusion",
+       "r2": "org"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0008",
+       "r1": "org+date",
+       "r2": "org"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0013",
+       "r1": "number",
+       "r2": "other"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0015",
+       "r1": "org+other",
+       "r2": "org+date"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-cp-0004",
+       "r1": "other",
+       "r2": "none"
+      }
+     ]
+    }
+   },
+   "gold": {
+    "overall_run1": {
+     "agree": 15,
+     "n": 30,
+     "rate": 0.5
+    },
+    "overall_run2": {
+     "agree": 14,
+     "n": 30,
+     "rate": 0.467
+    },
+    "faithfulness_run1": {
+     "agree": 19,
+     "n": 30,
+     "rate": 0.633
+    },
+    "faithfulness_run2": {
+     "agree": 19,
+     "n": 30,
+     "rate": 0.633
+    },
+    "structure_run1": {
+     "agree": 25,
+     "n": 30,
+     "rate": 0.833
+    },
+    "structure_run2": {
+     "agree": 25,
+     "n": 30,
+     "rate": 0.833
+    },
+    "citation_run1": {
+     "agree": 24,
+     "n": 30,
+     "rate": 0.8
+    },
+    "citation_run2": {
+     "agree": 24,
+     "n": 30,
+     "rate": 0.8
+    },
+    "fab_none_run1": {
+     "agree": 21,
+     "n": 30,
+     "rate": 0.7
+    },
+    "fab_none_run2": {
+     "agree": 21,
+     "n": 30,
+     "rate": 0.7
+    },
+    "passbin_run1": {
+     "agree": 16,
+     "n": 30,
+     "rate": 0.533
+    },
+    "passbin_run2": {
+     "agree": 15,
+     "n": 30,
+     "rate": 0.5
+    }
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 12,
+     "overall": {
+      "合格": 9,
+      "不合格": 3
+     },
+     "faith": {
+      "pass": 12
+     },
+     "struct": {
+      "pass": 12
+     },
+     "cite": {
+      "pass": 12
+     },
+     "fab_none": 9,
+     "agree_overall": {
+      "agree": 7,
+      "n": 12,
+      "rate": 0.583
+     },
+     "agree_faithfulness": {
+      "agree": 4,
+      "n": 12,
+      "rate": 0.333
+     },
+     "agree_structure": {
+      "agree": 12,
+      "n": 12,
+      "rate": 1.0
+     },
+     "agree_citation": {
+      "agree": 12,
+      "n": 12,
+      "rate": 1.0
+     }
+    },
+    "s2": {
+     "n": 6,
+     "overall": {
+      "不合格": 6
+     },
+     "faith": {
+      "fail": 6
+     },
+     "struct": {
+      "pass": 6
+     },
+     "cite": {
+      "fail": 2,
+      "pass": 4
+     },
+     "fab_none": 2,
+     "agree_overall": {
+      "agree": 6,
+      "n": 6,
+      "rate": 1.0
+     },
+     "agree_faithfulness": {
+      "agree": 6,
+      "n": 6,
+      "rate": 1.0
+     },
+     "agree_structure": {
+      "agree": 4,
+      "n": 6,
+      "rate": 0.667
+     },
+     "agree_citation": {
+      "agree": 0,
+      "n": 6,
+      "rate": 0.0
+     }
+    },
+    "s3": {
+     "n": 18,
+     "overall": {
+      "边界": 5,
+      "不合格": 13
+     },
+     "faith": {
+      "fail": 18
+     },
+     "struct": {
+      "pass": 18
+     },
+     "cite": {
+      "pass": 18
+     },
+     "fab_none": 7,
+     "agree_overall": {
+      "agree": 4,
+      "n": 18,
+      "rate": 0.222
+     },
+     "agree_faithfulness": {
+      "agree": 6,
+      "n": 18,
+      "rate": 0.333
+     },
+     "agree_structure": {
+      "agree": 18,
+      "n": 18,
+      "rate": 1.0
+     },
+     "agree_citation": {
+      "agree": 18,
+      "n": 18,
+      "rate": 1.0
+     }
+    },
+    "s4": {
+     "n": 16,
+     "overall": {
+      "不合格": 10,
+      "边界": 2,
+      "合格": 4
+     },
+     "faith": {
+      "fail": 10,
+      "pass": 6
+     },
+     "struct": {
+      "pass": 16
+     },
+     "cite": {
+      "fail": 6,
+      "pass": 10
+     },
+     "fab_none": 12,
+     "agree_overall": {
+      "agree": 12,
+      "n": 16,
+      "rate": 0.75
+     },
+     "agree_faithfulness": {
+      "agree": 14,
+      "n": 16,
+      "rate": 0.875
+     },
+     "agree_structure": {
+      "agree": 16,
+      "n": 16,
+      "rate": 1.0
+     },
+     "agree_citation": {
+      "agree": 10,
+      "n": 16,
+      "rate": 0.625
+     }
+    },
+    "s5": {
+     "n": 8,
+     "overall": {
+      "不合格": 8
+     },
+     "faith": {
+      "pass": 8
+     },
+     "struct": {
+      "fail": 8
+     },
+     "cite": {
+      "pass": 8
+     },
+     "fab_none": 8,
+     "agree_overall": {
+      "agree": 0,
+      "n": 8,
+      "rate": 0.0
+     },
+     "agree_faithfulness": {
+      "agree": 8,
+      "n": 8,
+      "rate": 1.0
+     },
+     "agree_structure": {
+      "agree": 0,
+      "n": 8,
+      "rate": 0.0
+     },
+     "agree_citation": {
+      "agree": 8,
+      "n": 8,
+      "rate": 1.0
+     }
+    }
+   },
+   "no_material": {
+    "n_rows": 18,
+    "overall": {
+     "合格": 9,
+     "不合格": 9
+    },
+    "faith": {
+     "pass": 12,
+     "fail": 6
+    }
+   },
+   "detail_avg": {
+    "avg_claims": 7.7,
+    "avg_supported": 4.4,
+    "avg_contradicted": 0.7,
+    "total_claim_calls": 462,
+    "degenerate": 0
+   }
+  }
+ },
+ "e184": {
+  "E3": {
+   "summary": {
+    "arm": "E3",
+    "n": 80,
+    "errors": 0,
+    "prompt_tokens": 262952,
+    "completion_tokens": 18715,
+    "total_tokens": 281667,
+    "avg_prompt_tokens": 3286.9,
+    "avg_completion_tokens": 233.9,
+    "avg_latency_ms": 1917.5,
+    "p50_latency_ms": 1873,
+    "p90_latency_ms": 2494,
+    "max_latency_ms": 3487,
+    "overall_dist": {
+     "合格": 17,
+     "不合格": 61,
+     "边界": 2
+    },
+    "faith_dist": {
+     "pass": 26,
+     "fail": 54
+    },
+    "struct_dist": {
+     "pass": 56,
+     "fail": 24
+    },
+    "cite_dist": {
+     "pass": 65,
+     "fail": 15
+    },
+    "fab_none": 32,
+    "fab_top": [
+     [
+      "none",
+      32
+     ],
+     [
+      "org",
+      10
+     ],
+     [
+      "number+date",
+      6
+     ],
+     [
+      "org+number",
+      4
+     ],
+     [
+      "org+degenerate",
+      4
+     ],
+     [
+      "citation+date",
+      3
+     ],
+     [
+      "number+unit",
+      3
+     ],
+     [
+      "number+org",
+      2
+     ]
+    ]
+   }
+  },
+  "E4": {
+   "summary": {
+    "arm": "E4",
+    "n": 80,
+    "errors": 0,
+    "prompt_tokens": 3589994,
+    "completion_tokens": 31519,
+    "total_tokens": 3621513,
+    "avg_prompt_tokens": 44874.9,
+    "avg_completion_tokens": 394.0,
+    "avg_latency_ms": 8891.0,
+    "p50_latency_ms": 5982,
+    "p90_latency_ms": 22069,
+    "max_latency_ms": 36031,
+    "overall_dist": {
+     "合格": 14,
+     "不合格": 60,
+     "边界": 6
+    },
+    "faith_dist": {
+     "pass": 24,
+     "fail": 56
+    },
+    "struct_dist": {
+     "pass": 50,
+     "fail": 30
+    },
+    "cite_dist": {
+     "pass": 66,
+     "fail": 14
+    },
+    "fab_none": 36,
+    "fab_top": [
+     [
+      "none",
+      36
+     ],
+     [
+      "org",
+      24
+     ],
+     [
+      "org+other",
+      6
+     ],
+     [
+      "conclusion",
+      4
+     ],
+     [
+      "citation",
+      2
+     ],
+     [
+      "citation+org",
+      2
+     ],
+     [
+      "date",
+      2
+     ],
+     [
+      "org+degenerate",
+      2
+     ]
+    ]
+   },
+   "detail_avg": {
+    "avg_claims": 15.6,
+    "total_claim_calls": 1246
+   }
+  }
+ },
+ "overlap": {
+  "E3": {
+   "n_items": 0,
+   "items": []
+  },
+  "E4": {
+   "n_items": 0,
+   "items": []
+  }
+ }
+}

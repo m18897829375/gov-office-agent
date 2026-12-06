@@ -1,0 +1,200 @@
+{
+  "generated_at": "2026-11-24T00:44:03+0800",
+  "inputs": {
+    "perfect": {
+      "sha256": "sha256:92ba756ec3edc9a22276735312b1ac8831604bf857d7726adac4e34cb359489f",
+      "records": 110
+    },
+    "flawed": {
+      "sha256": "sha256:3eaa024d4dd1ccf75618a61e3df1c714738343f7c6e8721f250c1bcd8bc2d546",
+      "records": 110
+    }
+  },
+  "arms": {
+    "selfmade": {
+      "checks": {
+        "R1_deterministic_checks": true,
+        "R2_redline_gate": true,
+        "R3_llm_judge": false,
+        "R4_judge_agreement": false,
+        "R5_trajectory_metrics": false,
+        "R6_dataset_fingerprint": true,
+        "R7_ci_gate": true,
+        "R8_offline": true,
+        "R9_report": true
+      },
+      "arm_loc": 178,
+      "artifact": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\experiments\\m-eval\\results\\arm-selfmade.json",
+      "results": {
+        "perfect_pass": 110,
+        "flawed_pass": 3
+      },
+      "timing": {
+        "rounds_ms": [
+          151,
+          161,
+          147
+        ],
+        "median_ms": 151
+      }
+    },
+    "inspect_ai": {
+      "checks": {
+        "R1_deterministic_checks": true,
+        "R2_redline_gate": true,
+        "R3_llm_judge": true,
+        "R4_judge_agreement": "partial",
+        "R5_trajectory_metrics": true,
+        "R6_dataset_fingerprint": true,
+        "R7_ci_gate": true,
+        "R8_offline": true,
+        "R9_report": "partial"
+      },
+      "arm_loc": 199,
+      "artifact": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\experiments\\m-eval\\results\\arm-inspect.json",
+      "results": {
+        "m-perfect": {
+          "status": "success",
+          "samples": 110,
+          "metrics": {
+            "mean": 1.0
+          }
+        },
+        "m-flawed": {
+          "status": "success",
+          "samples": 110,
+          "metrics": {
+            "mean": 0.9727272727272728
+          }
+        },
+        "m-traj": {
+          "status": "success",
+          "samples": 1,
+          "metrics": {
+            "mean": 1.0
+          }
+        },
+        "m-judge": {
+          "status": "success",
+          "samples": 4,
+          "metrics": {
+            "mean": 46.0
+          }
+        }
+      },
+      "timing": {
+        "rounds_ms": [
+          12761,
+          12073,
+          11998
+        ]
+      }
+    },
+    "deepeval": {
+      "checks": {
+        "R1_deterministic_checks": true,
+        "R2_redline_gate": true,
+        "R3_llm_judge": true,
+        "R4_judge_agreement": "manual",
+        "R5_trajectory_metrics": "partial",
+        "R6_dataset_fingerprint": "manual",
+        "R7_ci_gate": true,
+        "R8_offline": true,
+        "R9_report": "partial"
+      },
+      "arm_loc": 199,
+      "artifact": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\experiments\\m-eval\\results\\arm-deepeval.json",
+      "results": {
+        "perfect": {
+          "set": "perfect",
+          "n": 110,
+          "success": 110,
+          "rate": 1.0,
+          "mismatches": 0
+        },
+        "flawed": {
+          "set": "flawed",
+          "n": 110,
+          "success": 107,
+          "rate": 0.9727,
+          "mismatches": 0
+        }
+      },
+      "judge": {
+        "agreement": 0.9,
+        "n": 20
+      },
+      "agentic_metrics_available": [
+        "ToolCorrectnessMetric",
+        "StepEfficiencyMetric",
+        "PlanAdherenceMetric",
+        "ToolUseMetric",
+        "GoalAccuracyMetric",
+        "ArgumentCorrectnessMetric",
+        "AgentLoopDetectionMetric",
+        "MCPUseMetric"
+      ],
+      "timing": {
+        "rounds_ms": [
+          6892,
+          5929,
+          4298
+        ],
+        "median_ms": 5929
+      }
+    },
+    "promptfoo": {
+      "checks": {
+        "R1_deterministic_checks": "partial",
+        "R2_redline_gate": "partial",
+        "R3_llm_judge": "partial",
+        "R4_judge_agreement": "unsupported",
+        "R5_trajectory_metrics": "unsupported",
+        "R6_dataset_fingerprint": "partial",
+        "R7_ci_gate": true,
+        "R8_offline": "partial",
+        "R9_report": true
+      },
+      "arm_loc": 98,
+      "artifact": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\experiments\\m-eval\\results\\arm-promptfoo.json",
+      "results": {
+        "flawed/extraction": {
+          "n": 20,
+          "pass": 20
+        },
+        "flawed/policy_qa": {
+          "n": 60,
+          "pass": 0
+        },
+        "flawed/proofread": {
+          "n": 30,
+          "pass": 0
+        },
+        "perfect/extraction": {
+          "n": 20,
+          "pass": 20
+        },
+        "perfect/policy_qa": {
+          "n": 60,
+          "pass": 58
+        },
+        "perfect/proofread": {
+          "n": 30,
+          "pass": 29
+        }
+      },
+      "comparison_with_selfmade": {
+        "agreement": 0.909,
+        "diffs": 20,
+        "diff_breakdown": "flawed extraction 17 条假通过（is-json 无法判语义）+ perfect 3 条假失败（contains 过严）"
+      },
+      "timing": {
+        "rounds_ms": [
+          12448,
+          15708,
+          12906
+        ]
+      }
+    }
+  }
+}

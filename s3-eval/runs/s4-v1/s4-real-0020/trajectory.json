@@ -1,0 +1,57 @@
+{
+  "id": "s4-real-0020",
+  "steps": 3,
+  "checks": 1,
+  "final": "差错清单：\n1. 位置：《邵武市残联关于“福乐家园”项目建设亟需协调解决问题的报告》（邵残联〔2014〕17号） ｜ 原文：关于“福乐家园”项目建设亟需协调解决问题的报告 ｜ 纠正：关于“福乐家园”项目建设亟需协调解决有关问题的报告 ｜ 类型：语义重复 ｜ 依据：\"亟需协调解决问题\"中\"问题\"与\"协调解决\"语义重复，应改为\"有关问题\"以避免冗余。\n\n结论：共发现 1 处差错。",
+  "trajectory": [
+    {
+      "step": 1,
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read_material",
+          "args": "{}"
+        }
+      ],
+      "finish_reason": "tool_calls"
+    },
+    {
+      "step": 2,
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "check_review",
+          "args": "{\"draft\": \"差错清单：\\n1. 位置：《邵武市残联关于“福乐家园”项目建设亟需协调解决问题的报告》（邵残联〔2014〕17号） ｜ 原文：邵残联〔2014〕17号 ｜ 纠正：邵残联〔2014〕17号 ｜ 类型：无差错 ｜ 依据：发文字号格式正确，年份使用六角括号，符合GB/T 9704-2012规定。\\n2. 位置：《邵武市残联关于“福乐家园”项目建设亟需协调解决问题的报告》（邵残联〔2014〕17号） ｜ 原文：关于“福乐家园”项目建设亟需协调解决问题的报告 ｜ 纠正：关于“福乐家园”项目建设亟需协调解决有关问题的报告 ｜ 类型：语义重复 ｜ 依据：\\\"亟需协调解决问题\\\"中\\\"问"
+        }
+      ],
+      "finish_reason": "tool_calls"
+    },
+    {
+      "step": 3,
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "submit_review",
+          "args": "{\"review\": \"差错清单：\\n1. 位置：《邵武市残联关于“福乐家园”项目建设亟需协调解决问题的报告》（邵残联〔2014〕17号） ｜ 原文：关于“福乐家园”项目建设亟需协调解决问题的报告 ｜ 纠正：关于“福乐家园”项目建设亟需协调解决有关问题的报告 ｜ 类型：语义重复 ｜ 依据：\\\"亟需协调解决问题\\\"中\\\"问题\\\"与\\\"协调解决\\\"语义重复，应改为\\\"有关问题\\\"以避免冗余。\\n\\n结论：共发现 1 处差错。\"}"
+        }
+      ],
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "material_chars": 44,
+  "run_class": "ok",
+  "dedup_hits": 0,
+  "gate_blocked_count": 0,
+  "force_delivered": false,
+  "recovered_calls": 0,
+  "submitted": true,
+  "final_source": "submit_review",
+  "truncation_steps": 0,
+  "degraded": false,
+  "eval_mode": "blind",
+  "sub_scenario": "文种误用",
+  "lint_passed": true,
+  "lint_last": "通过",
+  "claimed_notfound": false,
+  "n_entries": 1
+}

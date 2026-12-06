@@ -1,0 +1,38 @@
+==============================================================================
+assert_v5 --live（C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_e197_v5\runs）
+v5 产物：71/71 条
+
+A1 岱岳 20 条逐字节一致（live 真产物）
+  [A1] PASS  装配层 byte-identical 20/20（live 结构化对象 → v5.assemble == v4.assemble_minutes == live 成稿）
+     信息项（不作判据）：live 成稿与 v4 存量成稿逐字节相同 0/20 —— live 是模型重写，正文不同属预期（判据只有装配层）
+     判分（岱岳 20 条）：严格 12/20=60.0% ｜ 宽松 18/20=90.0%
+     判分（全量 71 条）：严格 45/71=63.4% ｜ 宽松 62/71=87.3%
+  [A1-判分] FAIL  宽松口径 90.0% ≥ 73.3%（严格 60.0%）
+
+A2 非岱岳 51 条首句族命中 ≥46/51 且 not_stated 括注 = 0（live）
+  [A2] PASS  首句族命中 51/51；not_stated 括注 0 处 / 0 条
+
+A3 各体例篇幅落带 ≥80%（live；主口径=金标实测带，副口径=prompt 带）
+  | 体例 | 条数 | 金标实测带内 | 带 | prompt 带内 | prompt 带 |
+  |---|---|---|---|---|---|
+  | 确定体 | 20 | 17/20=85% | (192, 636) | 16/20=80% | (300, 640) |
+  | 领学体 | 0 | – | – | – | – |
+  | 叙事体 | 32 | 31/32=97% | (181, 1177) | 24/32=75% | (300, 700) |
+  | 解读体 | 15 | 15/15=100% | (131, 401) | 15/15=100% | (130, 400) |
+  | 议程体 | 4 | 3/4=75% | (120, 203) | 3/4=75% | (120, 210) |
+  [A3] FAIL  不落带的体例：['议程体']（判定体例数 4）
+     带外 确定体: ['s3-real-0002', 's3-real-0008', 's3-real-0020']
+     带外 叙事体: ['s3-dc-0026']
+     带外 议程体: ['s3-cp-0002']
+
+回归集 s3-regression-set.jsonl（27 条断言 @ v5 产物）
+  [regression] FAIL  v5 25/27；v4 基线（对照）27/27
+     FAIL s3-dc-0032 `len(r5_ghost_orgs) == 0` → run_class=ok, ghost=1, generic=False, ans=None, parse_fail=False, owners=0
+     FAIL s3-dc-0024 `owners_final(output.md 牵头/配合行解析) <= 3 and (r3_answerable_recall is None or r3_answerable_recall >= 0.9)` → run_class=ok, ghost=0, generic=False, ans=1.0, parse_fail=False, owners=15
+
+判定器 / 受保护文件
+  [probe] PASS  style_probe.py check exit=0
+  [mtimes] PASS  与基线一致（本次会话内未变）；E192 pre 历史比对 0 处不符
+
+==============================================================================
+live 结论：A1 PASS / A1判分 FAIL / A2 PASS / A3 FAIL / 回归 25/27 / probe PASS → 总判定 FAIL

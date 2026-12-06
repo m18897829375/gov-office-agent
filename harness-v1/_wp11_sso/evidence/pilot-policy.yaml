@@ -1,0 +1,36 @@
+version: 1
+name: p1-sso-pilot-evidence
+autonomy_default: approve_writes
+egress:
+  allowlist: [lab.local, external.example.com]
+rules:
+  - name: deny-secret-any
+    tool: "*"
+    clearances: [secret]
+    verdict: deny
+    reason: secret_requires_offline_process
+  - name: allow-read-doc
+    tool: "lab.read_doc"
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+  - name: allow-search-docs
+    tool: "lab.search_docs"
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+  - name: approve-write-record
+    tool: "lab.write_record"
+    roles: [reviewer, admin]
+    side_effect: write
+    verdict: require_approval
+    required_role: reviewer
+  - name: approve-export-report
+    tool: "lab.export_report"
+    roles: [admin]
+    side_effect: external
+    verdict: require_approval
+    required_role: admin
+defaults:
+  verdict: deny
+  reason: no_matching_rule

@@ -1,0 +1,139 @@
+{
+  "autonomy_default": "approve_writes",
+  "compiled_by": "policy/compile_json.py",
+  "defaults": {
+    "reason": "no_matching_rule",
+    "verdict": "deny"
+  },
+  "egress": {
+    "allowlist": [
+      "lab.local"
+    ]
+  },
+  "name": "gov-m2-e2e",
+  "policy_fingerprint": "sha256:aa9156ab1f0ecae8e904282ec45b3a6a278dd273a44d1eef50278a51a604867b",
+  "rules": [
+    {
+      "clearances": [
+        "secret"
+      ],
+      "name": "deny-secret-any",
+      "reason": "secret_requires_offline_process",
+      "required_role": null,
+      "roles": null,
+      "side_effects": null,
+      "tenants": null,
+      "tool": "*",
+      "verdict": "deny"
+    },
+    {
+      "clearances": null,
+      "name": "allow-read",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "none"
+      ],
+      "tenants": null,
+      "tool": "read",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "allow-ls",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "none"
+      ],
+      "tenants": null,
+      "tool": "ls",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "approve-write",
+      "reason": null,
+      "required_role": "reviewer",
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "write"
+      ],
+      "tenants": null,
+      "tool": "write",
+      "verdict": "require_approval"
+    },
+    {
+      "clearances": null,
+      "name": "approve-edit",
+      "reason": null,
+      "required_role": "reviewer",
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "write"
+      ],
+      "tenants": null,
+      "tool": "edit",
+      "verdict": "require_approval"
+    }
+  ],
+  "schema": 1,
+  "source_sha256": "sha256:aec4e5b0a5f441d0b6ff8294fcc6d82ea8248b18971b048c1979257d828f27ca",
+  "tools": {
+    "edit": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "write"
+    },
+    "ls": {
+      "domains": [],
+      "max_clearance": "public",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "none"
+    },
+    "read": {
+      "domains": [],
+      "max_clearance": "public",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "none"
+    },
+    "write": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "write"
+    }
+  },
+  "tools_sha256": "sha256:9ce1a84d0c92026415f54989e53df8fd036103bd7a6f4952cfa6a87f7666cabb",
+  "unknown_tool": {
+    "domains": [],
+    "max_clearance": "public",
+    "network": "none",
+    "protocol": "native",
+    "side_effect": "external"
+  },
+  "version": 1
+}

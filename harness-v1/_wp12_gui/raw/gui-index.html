@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>政务业务闭环 · C1–C6</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">政务业务闭环 <span class="muted" style="color:#9fb6ca">C1–C6 · 起草 → 人审 → 定稿</span>
+      <a href="/timeline" style="color:#9fd3ff;margin-left:10px">时间线</a>
+    </div>
+    <div class="identity">
+      <label>当前身份
+        <select id="key-select">
+          <option value="clerk-key">起草人 clerk-01</option>
+          <option value="reviewer-key">审核人 reviewer-01</option>
+          <option value="admin-key">管理员 admin-01</option>
+        </select>
+      </label>
+      <span id="me" class="muted" style="color:#dbe7f3"></span>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <main class="layout">
+    <div>
+      <section class="card">
+        <h2>新建起草任务</h2>
+        <div class="row">
+          <label class="field" style="flex:1;margin:0">
+            <span>场景</span>
+            <select id="scenario-select">
+              <option value="S2">S2 公文初稿</option>
+              <option value="S3">S3 会议纪要</option>
+              <option value="S1">S1 政策法规问答</option>
+            </select>
+          </label>
+          <label class="field" style="flex:1;margin:0">
+            <span>样例</span>
+            <button type="button" id="load-sample" class="secondary">加载合成样例</button>
+          </label>
+        </div>
+        <form id="create-form" autocomplete="off">
+          <div id="form-fields"></div>
+          <div class="row" id="assemble-row">
+            <label class="check">
+              <input type="checkbox" id="assemble">
+              仅模型原文（不装配；演示审核拦截）
+            </label>
+          </div>
+          <div class="row">
+            <button type="button" id="create-draft">创建草稿</button>
+            <button type="button" id="create-submit" class="primary">创建并提交</button>
+            <span id="create-status" class="muted"></span>
+          </div>
+          <div class="hint">创建走 <code>/v1/scenarios/tasks</code>（带 Idempotency-Key）；数据全部为合成样例，不含真实政务数据。</div>
+        </form>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <div class="row space">
+          <h2 style="margin:0">任务</h2>
+          <div class="row" style="margin:0">
+            <label class="field" style="margin:0">
+              <span>状态筛选</span>
+              <select id="task-state-filter">
+                <option value="">全部</option>
+                <option value="draft">draft</option>
+                <option value="pending_review">pending_review</option>
+                <option value="approved">approved</option>
+                <option value="rejected">rejected</option>
+                <option value="expired">expired</option>
+                <option value="final">final</option>
+              </select>
+            </label>
+            <button type="button" id="refresh-tasks" class="secondary">刷新</button>
+          </div>
+        </div>
+        <table id="tasks-table">
+          <thead>
+            <tr><th>任务</th><th>场景</th><th>状态</th><th>版本</th><th>起草人</th><th>更新时间</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="tasks-empty" class="hint">暂无任务。</div>
+      </section>
+
+      <section class="card" id="queue-card">
+        <div class="row space">
+          <h2 style="margin:0">待审队列</h2>
+          <div class="row" style="margin:0">
+            <label class="field" style="margin:0">
+              <span>队列</span>
+              <select id="queue-status">
+                <option value="pending">pending</option>
+                <option value="expired">expired</option>
+              </select>
+            </label>
+            <button type="button" id="refresh-queue" class="secondary">刷新</button>
+          </div>
+        </div>
+        <table id="queue-table">
+          <thead>
+            <tr><th>审批单</th><th>任务</th><th>场景</th><th>版本</th><th>提交人</th><th>截止</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="queue-empty" class="hint">队列为空，或当前身份不是 reviewer/admin。</div>
+      </section>
+      <section class="card" id="defer-card">
+        <div class="row space">
+          <h2 style="margin:0">网关审批（挂起）</h2>
+          <button type="button" id="refresh-defers" class="secondary">刷新</button>
+        </div>
+        <table id="defer-table">
+          <thead>
+            <tr><th>审批单</th><th>工具</th><th>规则</th><th>提交人</th><th>状态</th><th>操作</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="defer-empty" class="hint">队列为空，或当前身份不是 reviewer/admin。</div>
+        <div class="hint">L2 `require_approval` 挂起单；批准后由 DSH 侧回填（allowed-once），审批台不代执行。</div>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

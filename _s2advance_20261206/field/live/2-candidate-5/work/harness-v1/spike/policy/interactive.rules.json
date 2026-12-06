@@ -1,0 +1,210 @@
+{
+  "autonomy_default": "approve_writes",
+  "compiled_by": "policy/compile_json.py",
+  "defaults": {
+    "reason": "no_matching_rule",
+    "verdict": "deny"
+  },
+  "egress": {
+    "allowlist": [
+      "lab.local"
+    ]
+  },
+  "name": "m2-closed-lab",
+  "policy_fingerprint": "sha256:0b35885cfac8008b777d82f71f1dc2dd4e2a466c368f3e58b2c968a40859d1cf",
+  "rules": [
+    {
+      "clearances": [
+        "secret"
+      ],
+      "name": "deny-secret-any",
+      "reason": "secret_requires_offline_process",
+      "required_role": null,
+      "roles": null,
+      "side_effects": null,
+      "tenants": null,
+      "tool": "*",
+      "verdict": "deny"
+    },
+    {
+      "clearances": null,
+      "name": "allow-lab-read",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "none"
+      ],
+      "tenants": null,
+      "tool": "mcp__deterministic-lab__*",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "allow-lab-write-result",
+      "reason": "lab_write_requires_approval",
+      "required_role": null,
+      "roles": [
+        "admin",
+        "reviewer"
+      ],
+      "side_effects": [
+        "write"
+      ],
+      "tenants": null,
+      "tool": "mcp__deterministic-lab__write_result",
+      "verdict": "require_approval"
+    },
+    {
+      "clearances": null,
+      "name": "allow-lab-start-batch",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "reviewer"
+      ],
+      "side_effects": [
+        "write"
+      ],
+      "tenants": null,
+      "tool": "mcp__deterministic-lab__start_batch",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "allow-lab-finish",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "reviewer"
+      ],
+      "side_effects": [
+        "write"
+      ],
+      "tenants": null,
+      "tool": "mcp__deterministic-lab__finish",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "deny-native-shell",
+      "reason": "native_shell_forbidden_in_m2_closed",
+      "required_role": null,
+      "roles": null,
+      "side_effects": null,
+      "tenants": null,
+      "tool": "pwsh",
+      "verdict": "deny"
+    }
+  ],
+  "schema": 1,
+  "source_sha256": "sha256:9c074263536387aed82661775a5fa59144302f9fdbf312765a1650db41c0bbb8",
+  "tools": {
+    "mcp__deterministic-lab__extract_fields": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "none"
+    },
+    "mcp__deterministic-lab__finish": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "write"
+    },
+    "mcp__deterministic-lab__list_doc_sections": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "none"
+    },
+    "mcp__deterministic-lab__list_docs": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "none"
+    },
+    "mcp__deterministic-lab__plan_batch": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "none"
+    },
+    "mcp__deterministic-lab__process_document": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "write"
+    },
+    "mcp__deterministic-lab__read_doc": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "none"
+    },
+    "mcp__deterministic-lab__read_doc_chunk": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "none"
+    },
+    "mcp__deterministic-lab__search_docs": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "none"
+    },
+    "mcp__deterministic-lab__start_batch": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "write"
+    },
+    "mcp__deterministic-lab__validate_fields": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "none"
+    },
+    "mcp__deterministic-lab__write_result": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "mcp",
+      "side_effect": "write"
+    },
+    "pwsh": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "write"
+    }
+  },
+  "tools_sha256": "sha256:83364c27274356540c790fe7c85705de3a9de67152ba9cef7443b7798301cc32",
+  "unknown_tool": {
+    "domains": [],
+    "max_clearance": "public",
+    "network": "none",
+    "protocol": "native",
+    "side_effect": "external"
+  },
+  "version": 1
+}

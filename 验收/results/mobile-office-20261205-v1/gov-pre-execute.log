@@ -1,0 +1,42 @@
+
+> @gov/pre-execute@0.1.0 test
+> node --test test/judge.test.js test/plugin.test.js test/registry_bridge.test.js
+
+✔ 规则顺序：secret 红线优先于 allow-read-doc (1.4202ms)
+✔ allow：clerk 读文档命中 allow-read-doc (0.3975ms)
+✔ allow：reviewer 搜索命中 allow-search-docs (0.2744ms)
+✔ 三值：write_record 对 reviewer 为 require_approval 且带 required_role (1.3058ms)
+✔ 角色交集：clerk 不得命中 write_record 审批规则 → 默认拒绝 (0.454ms)
+✔ 外发：admin 导出为 require_approval；reviewer 导出为默认拒绝 (0.3732ms)
+✔ 未知工具：走 unknown_tool 属性并由默认拒绝兜底 (0.3628ms)
+✔ 通配符：* 规则命中任意工具名 (0.2288ms)
+✔ 通配符：? 只匹配单字符 (0.293ms)
+✔ 通配符：正则元字符被转义 (0.2612ms)
+✔ tenants 过滤 (0.1548ms)
+✔ side_effects 列表与 side_effect 覆盖 (0.1506ms)
+✔ clearances 列表 (0.183ms)
+✔ 指纹透传 (0.1553ms)
+✔ canonicalJson 与摘要稳定（键序无关） (1.2498ms)
+✔ 非法策略输入直接抛错（由插件转 fail-closed） (0.3736ms)
+✔ allow：只读工具放行并调用 next() (10.2667ms)
+✔ require_approval 在 L1 按 deny 执行（fail-closed） (3.5332ms)
+✔ 策略拒绝：未知工具走默认拒绝 (2.6885ms)
+✔ 策略不可用 → POLICY_UNAVAILABLE（fail-closed） (2.6322ms)
+✔ 参数缺失或非对象 → INVALID_ARGUMENTS（fail-closed） (3.3125ms)
+✔ 主体非法 → INVALID_SUBJECT（fail-closed） (3.0351ms)
+✔ 预算：超过 GOV_MAX_TOOL_CALLS 后拒绝 (4.2125ms)
+✔ 审计：每次判定恰好 1 行，含 args_digest 与指纹 (4.5697ms)
+✔ notice citations are scoped to exact text, registered local writer and authenticated task read (8.5484ms)
+✔ allow 也写入登记表：L2 可按 callId 回连参数 (11.4769ms)
+✔ require_approval + 声明升权 + 允许转交 -> next() 且登记 verdict (2.5772ms)
+✔ require_approval 但未声明升权 -> 仍然 deny（fail-closed） (2.667ms)
+✔ GOV_DEFER_APPROVAL=0 -> 即使声明升权也 deny (2.9208ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 279.2093
+EXIT_CODE=0

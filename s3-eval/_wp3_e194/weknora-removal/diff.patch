@@ -1,0 +1,69 @@
+--- a/profiles/desktop/cordis.patch.yml
++++ b/profiles/desktop/cordis.patch.yml
+@@ -26,16 +26,4 @@
+     completion: api-key
+ 
+-# WeKnora knowledge-base plugin (@wxg-prc-cpg/dsh-weknora), pointed at the
+-# local Docker deployment (APP_PORT=8090). The bundle layer's env-driven
+-# row is overridden by this literal config after each boot.
+-# NOTE: use override (no `insert:`), not insert — the plugin's own
+-# cordis.patch.yml already inserts the `weknora` row as a bundle layer;
+-# inserting it again causes "duplicate loader entry id" at boot.
+-- id: weknora
+-  name: "@wxg-prc-cpg/dsh-weknora"
+-  config:
+-    baseUrl: http://localhost:8090/api/v1
+-    apiKey: <redacted>
+-    knowledgeBaseIds: []
+ - id: subagent-model-selection-settings
+   name: "@deepseek-ai/dsh-tool-subagent/model-selection-settings"
+
+--- a/profiles/desktop/package.json
++++ b/profiles/desktop/package.json
+@@ -5,5 +5,4 @@
+     "@nanmicoder/dsh-agent-teams": "^0.1.23",
+     "@smalltailqwq/dsh-client-ui-skin-maid-atelier": "link:C:/Users/ASUS/Desktop/dsh-deep-whale/maid-atelier",
+-    "@wxg-prc-cpg/dsh-weknora": "^0.1.0",
+     "dsh-cache-keepalive": "^0.6.1",
+     "dsh-computer-use-win": "0.5.2",
+@@ -22,5 +21,4 @@
+         "@deepseek-ai/dsh-base",
+         "@deepseek-ai/dsh-web-app",
+-        "@wxg-prc-cpg/dsh-weknora",
+         "dshmarket",
+         "@nanmicoder/dsh-agent-teams",
+
+--- a/profiles/web/cordis.patch.yml
++++ b/profiles/web/cordis.patch.yml
+@@ -2,15 +2,3 @@
+ # a top-level YAML array of loader patch entries (id-targeted config
+ # overrides, disables, and insert lists; `!!js` expressions allowed).
+-
+-# WeKnora knowledge-base plugin (@wxg-prc-cpg/dsh-weknora), pointed at the
+-# local Docker deployment (APP_PORT=8090). The bundle layer's env-driven
+-# row is overridden by this literal config after each boot.
+-# NOTE: use override (no `insert:`), not insert — the plugin's own
+-# cordis.patch.yml already inserts the `weknora` row as a bundle layer;
+-# inserting it again causes "duplicate loader entry id" at boot.
+-- id: weknora
+-  name: "@wxg-prc-cpg/dsh-weknora"
+-  config:
+-    baseUrl: http://localhost:8090/api/v1
+-    apiKey: <redacted>
+-    knowledgeBaseIds: []
++[]
+
+--- a/profiles/web/package.json
++++ b/profiles/web/package.json
+@@ -5,5 +5,4 @@
+     "@dsh-external/dsh-client-ui-skin-maid-atelier": "link:C:/Users/ASUS/Desktop/dsh-deep-whale/maid-atelier",
+     "@nanmicoder/dsh-agent-teams": "^0.1.13",
+-    "@wxg-prc-cpg/dsh-weknora": "^0.1.0",
+     "dsh-ecommerce": "link:C:/Users/ASUS/Desktop/workspace/dsh-ecommerce",
+     "dsh-find-plugin": "^0.3.7",
+@@ -18,5 +17,4 @@
+         "@deepseek-ai/dsh-web-app",
+         "@dsh-external/dsh-client-ui-skin-maid-atelier",
+-        "@wxg-prc-cpg/dsh-weknora",
+         "dshmarket",
+         "@nanmicoder/dsh-agent-teams",

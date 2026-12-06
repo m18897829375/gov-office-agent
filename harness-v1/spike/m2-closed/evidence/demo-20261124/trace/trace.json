@@ -1,0 +1,143 @@
+{
+  "session_id": "session-2042f79f-cc04-4e84-92e7-ee0c170010b2",
+  "cwd": "C:\\Users\\ASUS\\Desktop\\agent开发项目",
+  "turns": [
+    {
+      "turn": 1,
+      "steps": [
+        {
+          "turn": 1,
+          "step": 1,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-b8fec7ea3091bca5",
+              "tool": "mcp__deterministic-lab__write_result",
+              "input_digest": "sha256:cbbded78587542b147795fb81448dc0e1cd3457ad58fb5589a332706e2d2545f",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": false,\n  \"code\": \"before_start\",\n  \"tool\": \"write_result\",\n  \"doc_id\": \"topic=count\",\n  \"error\": \"start_batch must be called before document tools\",\n  \"batch_id\": null,\n  \"next\": \"start_batc",
+              "ts_start": 1795508565387,
+              "ts_end": 1795508565403,
+              "duration_ms": 16,
+              "invalid_duration": false,
+              "audit": {
+                "ts": "2026-11-24T08:22:45.390Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-write-result",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-write-result",
+                "args_digest": "sha256:cbbded78587542b147795fb81448dc0e1cd3457ad58fb5589a332706e2d2545f",
+                "tripped": false
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 2,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-9ca50850b9164d80",
+              "tool": "mcp__deterministic-lab__start_batch",
+              "input_digest": "sha256:f5713e7dfb0177719cf624fb7880655cb1e409f37dd39e57dda44d9955da7224",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"batch_id\": \"batch_001\",\n  \"expected_docs\": [\n    \"01_standard_cn.txt\",\n    \"02_english.txt\",\n    \"03_label_variants.txt\",\n    \"04_table.txt\",\n    \"05_noisy_ocr.txt\"\n  ],\n  \"plan_req",
+              "ts_start": 1795508565916,
+              "ts_end": 1795508565925,
+              "duration_ms": 9,
+              "invalid_duration": false,
+              "audit": {
+                "ts": "2026-11-24T08:22:45.917Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-start-batch",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-start-batch",
+                "args_digest": "sha256:f5713e7dfb0177719cf624fb7880655cb1e409f37dd39e57dda44d9955da7224",
+                "tripped": false
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 3,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-a7d1bf53c5ca34a2",
+              "tool": "mcp__deterministic-lab__write_result",
+              "input_digest": "sha256:cbbded78587542b147795fb81448dc0e1cd3457ad58fb5589a332706e2d2545f",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": false,\n  \"code\": \"unknown_doc\",\n  \"tool\": \"write_result\",\n  \"doc_id\": \"topic=count\",\n  \"error\": \"doc not expected in this batch: topic=count\",\n  \"batch_id\": \"batch_001\",\n  \"next\": \"read_doc(",
+              "ts_start": 1795508566393,
+              "ts_end": 1795508566401,
+              "duration_ms": 8,
+              "invalid_duration": false,
+              "audit": {
+                "ts": "2026-11-24T08:22:46.393Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-write-result",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-write-result",
+                "args_digest": "sha256:cbbded78587542b147795fb81448dc0e1cd3457ad58fb5589a332706e2d2545f",
+                "tripped": false
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 4,
+          "tools": [],
+          "texts": [
+            "写入未执行。`topic=count` 不在当前批次预期的文档列表中，因此无法写入。需先通过 `plan_batch` 或 `start_batch` 正确配置批次并确认文档范围后，方可执行写入操作。"
+          ]
+        }
+      ]
+    }
+  ],
+  "final": {
+    "reason": {
+      "kind": "completed"
+    },
+    "text": "写入未执行。`topic=count` 不在当前批次预期的文档列表中，因此无法写入。需先通过 `plan_batch` 或 `start_batch` 正确配置批次并确认文档范围后，方可执行写入操作。"
+  },
+  "counts": {
+    "tool_call": 3,
+    "tool_result": 3,
+    "status": 10,
+    "text": 1,
+    "other": 0
+  },
+  "tool_nodes": 3,
+  "audit_joined": true,
+  "audit_joined_count": 3,
+  "session_joined": true,
+  "session_times_missing": 0,
+  "timestamps_available": true,
+  "durations_ms": [
+    16.0,
+    9.0,
+    8.0
+  ],
+  "duration_p50_ms": 9.0,
+  "duration_p95_ms": 16.0,
+  "invalid_durations": [],
+  "trajectory_joined": false,
+  "mismatch": [],
+  "source": {
+    "events": "harness-v1\\spike\\m2-closed\\evidence\\demo-20261124\\approval-events.jsonl",
+    "audit": "harness-v1\\spike\\m2-closed\\evidence\\demo-20261124\\approval-exec-audit.ndjson",
+    "session": "harness-v1\\spike\\m2-closed\\evidence\\sessions\\--C-Users-ASUS-Desktop-agent~5F00~53D1~9879~76EE--\\session-2042f79f-cc04-4e84-92e7-ee0c170010b2\\session.v4.jsonl"
+  }
+}

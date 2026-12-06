@@ -1,0 +1,85 @@
+--- release06/harness-v1/scenarios/s2_claims.py
++++ compat/harness-v1/scenarios/s2_claims.py
+@@ -6,8 +6,12 @@
+ _SENTENCE = re.compile(r"[。；;\n]")
+ _CLAUSE = re.compile(r"[，,]")
+ _NUMBER = re.compile(r"^(?:[一二三四五六七八九十]+、|第[一二三四五六七八九十0-9]+条\s*)")
+-# A report or a confirmation form may simply be a document name.
+-_ACT = r"(?:报告|上报|报送|确认|归档|复核)(?!单|表|书|稿|目录|样本|模板|材料)"
++# In 完成归档清点, 归档 modifies 清点. An actual assertion such as 已归档
++# or 已完成归档 still requires evidence, even in a historical statement.
++_ACT = (
++    r"(?:报告|上报|报送|确认|复核|(?!(?<=完成)归档清点(?=(?:工作)?(?:$|以及|和|与|及|、)))归档)"
++    r"(?!单|表|书|稿|目录|样本|模板|材料)"
++)
+ _COMPLETED = re.compile(rf"(?:已经?|业已)[^，,。；;]{{0,26}}?{_ACT}|{_ACT}(?:完毕|完成|了)")
+ _REQUEST = re.compile(r"(?:请|须|应当|负责|要求)[^，。；]{0,36}确认(?!单|表|书|稿|目录|样本|模板|材料)|(?:开展|组织|进行|安排|完成)自查")
+ _DISPOSITION = re.compile(r"(?:办公室|值班室|工作组|部门|单位|岗位|组|岗|局|科)(?:对[^，,。；]{1,20})?(?:予以|负责)(?:确认|复核)(?!单|表|书)")
+--- release06/harness-v1/scenarios/s2_handoff.py
++++ compat/harness-v1/scenarios/s2_handoff.py
+@@ -18,6 +18,7 @@
+ _POST_TRANSFER = re.compile(r"将(?P<item>[^，,。；;\n]+?)(?:及时)?"
+                             r"(?:移交(?:给|至)?|交(?:给|至)?|报送(?:至|给|到)?)(?P<role>[^，,。；;\n]+)$")
+ _PRE_TRANSFER = re.compile(r"(?:向|给)(?P<role>[一-龥]{1,40}?)(?:报送|移交|提交)(?P<item>[^，,。；;\n]+)$")
++_RECIPIENT_FIRST_REPORT = rf"向(?P<role>[一-龥]{{2,20}}?)报送(?P<item>{_ITEM})"
+ 
+ def _draft_transfer(clause):
+     return (_TRANSFER.search(clause) or _BARE_TRANSFER.search(clause)
+@@ -93,6 +94,21 @@
+ _RECORD_HEADER = re.compile(r"(?:^|[。；;\n])\s*(?:本次|本事项)办理记录[。：:\n]")
+ _NOUN_HEADING = re.compile(r"^(?:办理(?:时限|期限)(?:和|与|及))?报送(?:安排|事项)$")
+ _RECORD_CAVEAT = re.compile(r"仅限|若|如无|如有|如需|如果|除非|例外|除外|前提|但|案例|范例|已废止|其他事项")
++_REPORT_SOURCE_CONTEXT = re.compile(r"历史|往年|去年|示例|范例|仅供参考|已废止|已作废|已撤销|已失效")
++_TASK_SUBJECT = re.compile(r"(?:^|[。；;\n])\s*(?:事项(?:名称)?|办理事项)[：:]([^。；;\n]+)")
++
++
++def _recipient_first_grants(ref, elements):
++    """Accept an explicit assignment to this notice's addressees as its own grant."""
++    actor = str(elements.get("main_recipient") or "").strip()
++    if (not actor or _REPORT_SOURCE_CONTEXT.search(ref["title"] + "。" + ref["text"])
++            or _RECORD_CAVEAT.search(ref["text"])):
++        return set()
++    if any(subject.strip() != elements.get("subject") for subject in _TASK_SUBJECT.findall(ref["text"])):
++        return set()
++    directive = re.compile(r"请" + re.escape(actor) + _RECIPIENT_FIRST_REPORT)
++    return {sentence.strip() for sentence in _SPLIT.split(ref["text"])
++            if directive.fullmatch(sentence.strip())}
+ 
+ def _record_waiver(sentence, refs, verified, elements):
+     """Return None outside this construction; otherwise require the cited record itself."""
+@@ -122,7 +138,7 @@
+             continue
+         # A subsequent article or different task section is not this record.
+         body = re.split(r"(?:^|[。；;\n])\s*(?:第[一二三四五六七八九十0-9]+条|另项办理记录|其他事项)",body)[0]
+-        subjects = re.findall(r"(?:^|[。；;\n])\s*(?:事项(?:名称)?|办理事项)[：:]([^。；;\n]+)",body)
++        subjects = _TASK_SUBJECT.findall(body)
+         if any(subject.strip()!=elements.get("subject") for subject in subjects):
+             continue
+         if (_RECORD_CAVEAT.search(body) or re.search(r"本记录(?:已)?(?:撤销|作废|失效)|历史(?:样稿|记录|办理记录)|仅供参考",body)
+@@ -200,6 +216,9 @@
+         return "", None
+     lead, tail = clause[:neg.start()].strip(), clause[neg.end():].strip()
+     lead = _THIS_TASK.sub("", lead)
++    recipient_first = re.fullmatch(r"(?:另行|另外|再)?" + _RECIPIENT_FIRST_REPORT, tail)
++    if recipient_first:
++        return recipient_first["item"], recipient_first["role"]
+     if neg[0] == "免报":
+         # In “免报登记结果”, 免报 is the predicate, not a modifier of a
+         # subsequent verb. Keep its explicit object separate from its cadence.
+@@ -317,6 +336,7 @@
+     for ref in refs:
+         doc = ref["doc_id"]
+         previous = None
++        recipient_first = _recipient_first_grants(ref, elements) if doc in verified else set()
+         for clause in _operative(ref):
+             if _NEGATIVE.search(clause):
+                 if _REPORT.search(clause) or "免报" in clause or _TRANSFER.search(clause):
+@@ -328,6 +348,8 @@
+                 continue
+             source_clauses.append(clause)
+             match = _TRANSFER.search(clause)
++            if not match and clause in recipient_first:
++                match = _PRE_TRANSFER.search(clause)
+             if match:
+                 previous = Transfer(match["item"], match["role"], doc, clause)
+                 grants.append(previous)

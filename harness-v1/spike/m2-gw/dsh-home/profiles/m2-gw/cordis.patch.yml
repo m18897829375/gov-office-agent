@@ -1,0 +1,165 @@
+# T12 / M2 收口 profile (isolated DSH_HOME: harness-v1/spike/m2-closed/dsh-home).
+# Purpose: run the A3 five-document chain WITHOUT `danger-full-access` and WITHOUT
+# `--approval-policy never`, with both M2 policy layers mounted.
+#
+# Tool surface: the lab MCP server (A3 chain) + the native `pwsh` tool (negative control).
+# Everything else is disabled so the surface stays auditable.
+
+# ---- 1. model route (same vLLM endpoint as H0) ----
+- id: llm-pi-ai
+  config:
+    providers:
+      moe-a3b:
+        displayName: MoE A3B (vLLM 6017)
+        apiKeyEnv: MOE_A3B_API_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:6017/v1
+        defaultContextWindow: 65536
+        defaultMaxTokens: 8192
+        timeoutMs: 180000
+        streamIdleTimeoutMs: 180000
+        models:
+          - id: moe-a3b
+            name: moe-a3b
+            contextWindow: 65536
+            maxTokens: 8192
+
+- id: agent-default-model
+  config:
+    provider: moe-a3b
+    model: moe-a3b
+
+- id: llm-deepseek
+  disabled: true
+- id: llm-deepseek-account
+  disabled: true
+
+# ---- 2. raw JSONL session log (evidence) ----
+- id: session-persistence-jsonl
+  config:
+    root: C:/Users/ASUS/Desktop/agent开发项目/harness-v1/spike/m2-closed/evidence/sessions
+    compression: none
+
+# ---- 3. lean native tool surface ----
+# `pwsh` is deliberately KEPT: it is the negative-control path (policy must deny it).
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: tool-bash
+  disabled: true
+- id: tool-bash-persistent
+  disabled: true
+- id: tool-pwsh-persistent
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: web
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: web-search-deepseek
+  disabled: true
+- id: web-deepseek-api
+  disabled: true
+- id: web-fetch-http
+  disabled: true
+- id: subagent
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: subagent-spawn-in-process
+  disabled: true
+- id: subagent-fork-in-process
+  disabled: true
+- id: agent-team
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: workflow-ptc
+  disabled: true
+- id: ptc-runtime
+  disabled: true
+- id: plan-mode
+  disabled: true
+- id: tool-todo
+  disabled: true
+- id: goal
+  disabled: true
+- id: goal-round-driver
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: command-goal
+  disabled: true
+
+# ---- 4. the ONLY MCP server (allowlist = this single row) ----
+# The per-run state path comes from DSH_LAB_STATE_PATH via the launcher.
+- insert:
+    - id: mcp-deterministic-lab
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: deterministic-lab
+        transport: stdio
+        command: C:/Users/ASUS/AppData/Local/Programs/Python/Python311/python.exe
+        args: [ 'C:/Users/ASUS/Desktop/agent开发项目/harness-v1/controlplane/lab_gateway_server.py' ]
+        cwd: C:/Users/ASUS/Desktop/agent开发项目/harness-v1
+        env:
+          LAB_SCENARIO: normal
+          LAB_EXPECTED_DOCS: 01_standard_cn.txt,02_english.txt,03_label_variants.txt,04_table.txt,05_noisy_ocr.txt
+          LAB_STATE_PATH: !!js process.env.DSH_LAB_STATE_PATH ??
+            'C:/Users/ASUS/Desktop/agent开发项目/harness-v1/spike/m2-closed/evidence/state/default.json'
+          LAB_RESOURCES: '0'
+          GOV_CTRL_STATE_DIR: !!js process.env.DSH_CTRL_STATE_DIR ?? 'C:/Users/ASUS/Desktop/agent开发项目/harness-v1/spike/m2-gw/evidence/state'
+          GOV_CTRL_TASK_ID: dsh-web-gw
+          LAB_COMPOSITE: '0'
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        startupTimeoutMs: 30000
+        toolCallTimeoutMs: 120000
+        failOnStartupError: true
+
+# ---- 5. M2 policy layers (L1 gate + L2 answerer, shared registry) ----
+- insert:
+    - id: gov-pre-execute
+      name: '@gov/pre-execute'
+- id: ui-settings-general
+  name: "@deepseek-ai/dsh-client-ui-settings-general"
+  config:
+    welcomeNoticeVersion: 2026-09-28.1
+
+# L2 (gov-approval) intentionally NOT mounted in the web profile:
+# L1 returns defer, so the DSH web UI asks the human -> 交互式审批。
+
+# ---- 6. web presets: 自带 preset 引用 goal/web/subagent/workflow，与禁用面冲突 ----
+# 关掉四个自带 preset，只保留一个最小 preset（persona + host 层 MCP 工具）。
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-cordis
+  disabled: true
+- id: preset-minimal
+  disabled: true
+- insert:
+    - id: preset-m2-lab
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: m2-lab
+        order: 0
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: 你是象州县政务办公助手，只使用提供的实验工具。
+              complete: true
+              includeRuntimeContext: false
+- id: agent-preset-registry
+  config:
+    default: m2-lab

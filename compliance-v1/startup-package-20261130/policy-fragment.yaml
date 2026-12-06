@@ -1,0 +1,126 @@
+# =============================================================================
+# 数据准入硬门禁 · policy 片段（v1 片段，不是完整策略文件）
+#
+# 性质：合规工作底稿配套件，非法律意见。
+# 口径对齐：harness-v1/policy/policy.yaml（version/name/autonomy_default/egress/
+#           rules/defaults 同构；rules 内字段 name/tool/roles/clearances/side_effect/
+#           verdict/reason/required_role 同名；**首匹配语义、无匹配走 defaults.deny**）。
+# 使用方式：合并时把 `rules:` 下的条目**插到宿主 rules 最前面**（首匹配语义下这是
+#           唯一能真正收紧的插入位置），`data_admission:` 段是**新增扩展段**，
+#           宿主 schema 目前不识别，需宿主侧确认后再启用（见文末"待宿主确认"）。
+# **本片段不修改 harness-v1 任何文件**（`harness-v1/` 为只读交付物）。
+# =============================================================================
+version: 1
+name: gov-compliance-data-admission-fragment
+autonomy_default: approve_writes
+
+# 生产内网：无出站。宿主现有 lab.local 属于实验环境白名单，生产部署时应清空。
+# 与 policy.yaml 的 egress.allowlist 同义：工具声明的 network.allowlist 必须全部落在这里。
+egress:
+  allowlist: []
+
+rules:
+  # --- 0 红线：secret 级一律 deny（与宿主 deny-secret-any 同义，重复放在最前，
+  #     防止合并顺序出错时被后续 allow 规则覆盖） ---
+  - name: deny-secret-any
+    tool: "*"
+    clearances: [secret]
+    verdict: deny
+    reason: secret_requires_offline_process
+
+  # --- 1 真实数据准入：任何工具只要触碰未通过准入判定的数据路径，一律 deny。
+  #     `data_scope` 是本片段引入的匹配字段（宿主扩展段，见文末），语义为
+  #     "本次调用的输入数据已被 data_admission.py 判定为 real/unknown"。 ---
+  - name: deny-real-data-any
+    tool: "*"
+    data_scope: [real, unknown]
+    verdict: deny
+    reason: data_admission_rejected
+
+  # --- 2 非白名单路径：路径不在 allow_roots 内，一律 deny（deny-by-default 的落点） ---
+  - name: deny-path-outside-allowlist
+    tool: "*"
+    path_policy: outside_allow_roots
+    verdict: deny
+    reason: path_not_in_allowlist
+
+  # --- 3 二进制/音视频/Office 类型：不可内容核验，只有人工审批后才放行 ---
+  - name: approve-binary-document
+    tool: "*"
+    data_types: [binary, audio, video, office]
+    verdict: require_approval
+    required_role: compliance_officer
+    reason: binary_requires_manual_review
+
+  # --- 4 合成数据读：唯一无需审批的真实数据替身，只读 ---
+  - name: allow-synthetic-read
+    tool: "lab.read_doc"
+    data_scope: [synthetic]
+    side_effect: none
+    verdict: allow
+
+  # --- 5 合成数据写：写类仍需审批（与宿主 approve-write-record 同口径，不放松） ---
+  - name: approve-synthetic-write
+    tool: "lab.write_record"
+    data_scope: [synthetic]
+    side_effect: write
+    verdict: require_approval
+    required_role: reviewer
+    reason: write_requires_approval_even_for_synthetic
+
+  # --- 6 数据进场：真实数据进场不挂在工具上，挂在流程单上；此处只保留
+  #     "无 A-12 三方签批单则 deny" 的判定钩子（由 controlplane 注入 approval_id） ---
+  - name: deny-real-data-without-a12
+    tool: "*"
+    data_scope: [real]
+    required_approval: A-12
+    verdict: deny
+    reason: missing_a12_three_party_signoff
+
+# 数据准入扩展段（供 data_admission.py 与宿主 controlplane 共用）
+data_admission:
+  default_verdict: deny
+  # 白名单根目录（相对仓库根）。真实数据目录**不在**此列，故一律 deny。
+  allow_roots:
+    - data/synthetic
+    - samples/synth
+  # 允许进入研发/评测环境的文本类型
+  text_ext_allow: [".txt", ".md", ".json", ".jsonl", ".csv", ".yaml", ".yml", ".tsv"]
+  # 明确拒绝（不可内容核验）
+  ext_deny:
+    [".docx", ".doc", ".pdf", ".ofd", ".xlsx", ".xls", ".pptx", ".ppt",
+     ".wav", ".mp3", ".m4a", ".mp4", ".pkl", ".bin", ".safetensors",
+     ".zip", ".7z", ".rar", ".png", ".jpg"]
+  max_bytes: 20971520        # 20MB，超过即不可审计 → deny
+  # 内容特征规则与 data_admission.py 的 TEXT_RULES 一一对应（R01–R08）
+  rules_version: 1
+  # 生产建议：开启路径强制（脚本参数 --enforce-allow-root 与之对应）
+  enforce_allow_root: true
+  # 违规处置：deny 即拒绝执行，不由模型自行解释或重试
+  on_deny: abort_and_log
+
+defaults:
+  verdict: deny
+  reason: no_matching_rule
+
+# =============================================================================
+# 待宿主确认（本片段**未被宿主 schema 接受前不生效**，仅作为待合并片段）
+#   1) `data_scope` / `path_policy` / `data_types` / `required_approval` 四个匹配字段
+#      宿主 policy.yaml 目前没有，需要 controlplane 侧支持。
+#      **枚举（不含糊）**：rules 共 7 条（编号 0–6），**第 1–6 条全部**依赖上述字段，
+#      因此全部不按设计生效：
+#        第 1 条 deny-real-data-any            → data_scope
+#        第 2 条 deny-path-outside-allowlist   → path_policy
+#        第 3 条 approve-binary-document       → data_types
+#        第 4 条 allow-synthetic-read          → data_scope
+#        第 5 条 approve-synthetic-write       → data_scope
+#        第 6 条 deny-real-data-without-a12    → data_scope + required_approval
+#      **只有第 0 条 deny-secret-any 与宿主同义**（宿主 policy.yaml 已有同名同义规则）。
+#      不是"部分生效"，是除第 0 条外全部不生效。
+#   2) 按 as-is 合并会因 unknown keys 在**策略编译期报错**，即 fail-closed，
+#      **不会静默失效**——失败是响亮的，不会出现"看着合并成功、实际拦不住"。
+#      代价是：在宿主扩展 schema 之前，本片段无法被直接加载，不能当已生效的防线。
+#   3) 片段不改变宿主任何既有输入的裁决：合并后需重跑宿主策略测试，
+#      确认 `policy.rules.json` 的 fingerprint 变化是预期内的。
+#   4) 本轮只交付片段，**未修改 harness-v1/policy/ 下任何文件**。
+# =============================================================================

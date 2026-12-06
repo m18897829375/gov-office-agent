@@ -1,0 +1,71 @@
+{
+  "duration_s": 116.5,
+  "gate": "p1-upgrade-gate",
+  "ok": true,
+  "root": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1",
+  "started_at": "2026-11-30T23:30:55+0800",
+  "status": "PASS",
+  "steps": [
+    {
+      "committed_matches_recompiled": true,
+      "duration_s": 0.69,
+      "engine_fingerprint": "sha256:2eede8969785006e7bdfb94e38f6be892d78e7a8cab64a8c0ef25adde36d6e4c",
+      "mode": "compile_time_consistency",
+      "name": "parity",
+      "ok": true,
+      "opa_available": false,
+      "opa_path": null,
+      "policy_fingerprint": "sha256:2eede8969785006e7bdfb94e38f6be892d78e7a8cab64a8c0ef25adde36d6e4c",
+      "problems": []
+    },
+    {
+      "detail": "15/15 passed",
+      "duration_s": 0.47,
+      "name": "permanent_regressions",
+      "ok": true,
+      "passed": 15,
+      "source": "eval\\regressions\\cases.json",
+      "total": 15
+    },
+    {
+      "assert_metrics_parseable": 26,
+      "cases_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\s3-regression-set.jsonl",
+      "duration_s": 0.01,
+      "errors": [],
+      "failure_types": [
+        "generic",
+        "hallucination",
+        "loop",
+        "overselect",
+        "parse"
+      ],
+      "mode": "structure_and_reference_only",
+      "name": "s3_regression_set",
+      "non_python_assert_metrics": [
+        "s3-dc-0024: syntax_error: invalid syntax. Perhaps you forgot a comma?"
+      ],
+      "note": "27 条为只读回归集；本门禁只校验结构与引用，不跑 LLM 评分，不修改集合",
+      "ok": true,
+      "rows": 27,
+      "unique_ids": 24,
+      "warnings": [
+        "row 27 (s3-dc-0024): assert_metric not Python-parseable: syntax_error: invalid syntax. Perhaps you forgot a comma?"
+      ]
+    },
+    {
+      "counts": {
+        "error": 0,
+        "failed": 0,
+        "passed": 914,
+        "skipped": 0
+      },
+      "duration_s": 115.32,
+      "exit_code": 0,
+      "name": "pytest",
+      "ok": true,
+      "stderr_tail": "",
+      "tail": "........................................................................ [ 94%]\n..................................................                       [100%]\n914 passed in 110.38s (0:01:50)",
+      "timed_out": false
+    }
+  ]
+}

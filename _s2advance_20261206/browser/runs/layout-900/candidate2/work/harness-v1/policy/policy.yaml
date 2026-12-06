@@ -1,0 +1,89 @@
+# gov-harness M1 参考策略（默认拒绝）
+# 契约来源：harness-v1/02-缺口与工程项.md §F、04-架构与控制面设计.md §3.1
+# 规则按顺序求值，首个匹配者生效；无匹配 → defaults。
+version: 1
+name: gov-m1-reference
+autonomy_default: approve_writes
+
+# egress 白名单：工具声明的 network.allowlist 必须全部落在这里，否则 deny(egress)。
+egress:
+  allowlist:
+    - lab.local
+
+rules:
+  # 显式红线放最前：secret 级一律人工，不得被后面的 allow 规则覆盖
+  - name: deny-secret-any
+    tool: "*"
+    clearances: [secret]
+    verdict: deny
+    reason: secret_requires_offline_process
+
+  - name: allow-read-doc
+    tool: "lab.read_doc"
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+
+  - name: allow-search-docs
+    tool: "lab.search_docs"
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+
+  # 写类工具一律走审批（fail-closed：无人可批 → expired + blocked）
+  - name: approve-write-record
+    tool: "lab.write_record"
+    roles: [reviewer, admin]
+    side_effect: write
+    verdict: require_approval
+    required_role: reviewer
+
+  # 外发类工具只允许 admin，且仍需审批
+  - name: approve-export-report
+    tool: "lab.export_report"
+    roles: [admin]
+    side_effect: external
+    verdict: require_approval
+    required_role: admin
+
+  # --- D2 业务 MCP 面（追加在**所有既有规则之后**：首匹配语义下不可能改变任何
+  #     既有输入的裁决；只读工具不过网关，这里只为插件层/一致性保留 allow） ---
+  - name: allow-biz-read-context
+    tool: "biz.read_context"
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+
+  - name: allow-biz-draft-validate
+    tool: "biz.draft.validate"
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+
+  - name: allow-biz-task-status
+    tool: "biz.task.status"
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+
+  - name: allow-biz-draft-write
+    tool: "biz.draft.write"
+    roles: [clerk, reviewer, admin]
+    side_effect: write
+    verdict: allow
+
+  - name: allow-biz-draft-submit
+    tool: "biz.draft.submit"
+    roles: [clerk, reviewer, admin]
+    side_effect: write
+    verdict: allow
+
+  - name: allow-biz-revision-revise
+    tool: "biz.revision.revise"
+    roles: [clerk, reviewer, admin]
+    side_effect: write
+    verdict: allow
+
+defaults:
+  verdict: deny
+  reason: no_matching_rule

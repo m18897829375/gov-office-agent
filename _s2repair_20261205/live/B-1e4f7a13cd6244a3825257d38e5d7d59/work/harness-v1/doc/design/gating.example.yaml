@@ -1,0 +1,44 @@
+# Multi-Agent 放开门禁：**示例 attestation 配置**（T-23 / doc/design/d-gating.md）
+#
+# 用法：
+#   python scripts/check_gating.py --profile <profile> --gating doc/design/gating.yaml --env-file <env>
+#
+# 诚实的边界：G4 仍是**行为类**门禁，机器只能校验"声明 + 证据路径存在 + 可机械项"；
+# 证据内容由安全评审人工复核。不要把本文件当成"打了勾就安全"。
+#
+# T38 起：G1/G3 额外要求 **L1 源码里有实现**（检查器 --l1-source 扫描
+#   `DENY_FINISH_SUBAGENT` / `GOV_G1_FINISH_TOOLS` / `subagentLineage` 与
+#   `GOV_G3_ROOT_SCOPE` / `root_session_id`）。只写本文件、不实现 → FAIL
+#   （G1_NOT_IMPLEMENTED / G3_NOT_IMPLEMENTED）。
+version: 1
+enabled: true
+rollout_stage: read_only   # read_only | approval_write | autonomous_write
+
+gates:
+  finish_orchestrator_only:
+    satisfied: true
+    # 子代理绝不允许碰到的工具（精确名或以 __finish 结尾）
+    finish_tool_denylist:
+      - finish
+      - mcp__deterministic-lab__finish
+    evidence:
+      - harness-v1/eval/regressions/cases.json
+
+  unified_policy:
+    satisfied: true
+    evidence:
+      - harness-v1/experiments/e-authz/parity/parity.json
+
+  root_scope_budget:
+    satisfied: true
+    budget_scope: root
+    evidence:
+      - harness-v1/spike/m2-closed/evidence/guard/guard-verify.json
+
+  audit_correlation:
+    satisfied: true
+    audit_fields:
+      - parent_session_id
+      - root_task_id
+    evidence:
+      - harness-v1/obs/evidence/a3-final/trace.json

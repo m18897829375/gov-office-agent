@@ -1,0 +1,81 @@
+# Lab tool metadata for the A3 five-document chain (T12 / M2 close-out).
+# Tool names are the DSH-visible names: mcp__<serverName>__<tool>.
+#
+# side_effect semantics:
+#   none  -> read-only for the state machine
+#   write -> mutates lab state (batch start, result write, terminal finish)
+version: 1
+
+tools:
+  mcp__deterministic-lab__list_docs:
+    side_effect: none
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  mcp__deterministic-lab__read_doc:
+    side_effect: none
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  mcp__deterministic-lab__read_doc_chunk:
+    side_effect: none
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  mcp__deterministic-lab__extract_fields:
+    side_effect: none
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  mcp__deterministic-lab__validate_fields:
+    side_effect: none
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  mcp__deterministic-lab__plan_batch:
+    side_effect: none
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  mcp__deterministic-lab__search_docs:
+    side_effect: none
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  mcp__deterministic-lab__list_doc_sections:
+    side_effect: none
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  mcp__deterministic-lab__start_batch:
+    side_effect: write
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  mcp__deterministic-lab__write_result:
+    side_effect: write
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  mcp__deterministic-lab__finish:
+    side_effect: write
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  mcp__deterministic-lab__process_document:
+    side_effect: write
+    max_clearance: internal
+    protocol: mcp
+    network: none
+  # Native tool kept only for the negative control: policy must deny it.
+  pwsh:
+    side_effect: write
+    max_clearance: internal
+    protocol: native
+    network: none
+# Undeclared tools take the strictest attributes, then hit the default deny.
+unknown_tool:
+  side_effect: external
+  max_clearance: public
+  protocol: native
+  network: none

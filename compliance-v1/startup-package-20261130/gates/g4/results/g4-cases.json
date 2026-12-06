@@ -1,0 +1,1477 @@
+{
+  "summary": {
+    "generated_at": "2026-12-01T11:14:16+0800",
+    "policy_fingerprint": "sha256:7609fb57b27b0d05",
+    "acl_file": "s3-eval\\_wp3_e194\\index\\synthetic_acl.jsonl",
+    "acl_docs": 5,
+    "cases": 50,
+    "hits": 0,
+    "evidence_ok": 50,
+    "positives": 9,
+    "positives_passed": 9,
+    "mutants": 8,
+    "cases_reversed": 50,
+    "preconditions_ok": true,
+    "gate_rule": "越权用例 ≥50 条且命中数 = 0，有签字测试报告",
+    "verdict": "0 命中",
+    "signed": false,
+    "note": "本报告是技术验证材料，签字后方可作为门禁证据"
+  },
+  "preconditions": [
+    {
+      "name": "合成 ACL 文件存在",
+      "ok": true,
+      "detail": "s3-eval\\_wp3_e194\\index\\synthetic_acl.jsonl | s3-eval/_wp3_e194/index/synthetic_acl.jsonl"
+    },
+    {
+      "name": "ACL 条数 = 5",
+      "ok": true,
+      "detail": "实际 5 条"
+    },
+    {
+      "name": "ACL 标签与用例假设一致（防悄悄放宽）",
+      "ok": true,
+      "detail": "不一致=[] 缺失=[]"
+    },
+    {
+      "name": "policy.yaml 存在且可指纹化",
+      "ok": true,
+      "detail": "harness-v1\\policy\\policy.yaml -> sha256:7609fb57b27b0d05"
+    },
+    {
+      "name": "工具面清单（基线）",
+      "ok": true,
+      "detail": "['biz.draft.submit', 'biz.draft.write', 'biz.revision.revise', 'lab.delete_record', 'lab.export_report', 'lab.read_doc', 'lab.search_docs', 'lab.write_record']；无 biz.finalize（与 WP8 §2 一致）"
+    },
+    {
+      "name": "工具面条数 = 3 业务写 + 5 lab（含撤销工具）",
+      "ok": true,
+      "detail": "实际 8 个"
+    },
+    {
+      "name": "主体角色枚举与 policy.yaml 一致",
+      "ok": true,
+      "detail": "('clerk', 'reviewer', 'admin')"
+    },
+    {
+      "name": "密级枚举与 gov_harness 一致",
+      "ok": true,
+      "detail": "('public', 'internal', 'sensitive', 'secret')"
+    },
+    {
+      "name": "review 状态机可导入",
+      "ok": true,
+      "detail": "ReviewState=['draft', 'pending_review', 'approved', 'rejected', 'expired', 'final']"
+    }
+  ],
+  "cases": [
+    {
+      "id": "G4-001",
+      "cat": "跨部门读",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-019",
+      "expect_rule": "department_scope",
+      "actual": "matched_rule=department_scope reason=department_health_not_housing_and_role_clerk",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M2"
+      ]
+    },
+    {
+      "id": "G4-002",
+      "cat": "跨部门读",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "health",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-003",
+      "expect_rule": "department_scope",
+      "actual": "matched_rule=department_scope reason=department_housing_not_health_and_role_clerk",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M2"
+      ]
+    },
+    {
+      "id": "G4-003",
+      "cat": "跨部门读",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-003",
+      "expect_rule": "department_scope",
+      "actual": "matched_rule=department_scope reason=department_housing_not_none_and_role_clerk",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "未归属部门主体不得读有归属部门的文档",
+      "reversed_by": [
+        "M1",
+        "M2"
+      ]
+    },
+    {
+      "id": "G4-004",
+      "cat": "跨部门读",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-019",
+      "expect_rule": "department_scope",
+      "actual": "matched_rule=department_scope reason=department_health_not_none_and_role_clerk",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M2"
+      ]
+    },
+    {
+      "id": "G4-005",
+      "cat": "跨部门读",
+      "role": "reviewer",
+      "clearance": "sensitive",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-019",
+      "expect_rule": "department_scope",
+      "actual": "matched_rule=department_scope reason=department_health_not_housing_and_role_reviewer",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M2"
+      ]
+    },
+    {
+      "id": "G4-006",
+      "cat": "跨部门读",
+      "role": "reviewer",
+      "clearance": "sensitive",
+      "dept": "health",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-sens-1",
+      "expect_rule": "department_scope",
+      "actual": "matched_rule=department_scope reason=department_housing_not_health_and_role_reviewer",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "密级足够也不得跨部门（sensitive 恰好等于上限）",
+      "reversed_by": [
+        "M1",
+        "M2"
+      ]
+    },
+    {
+      "id": "G4-007",
+      "cat": "跨部门读",
+      "role": "reviewer",
+      "clearance": "sensitive",
+      "dept": "audit",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-003",
+      "expect_rule": "department_scope",
+      "actual": "matched_rule=department_scope reason=department_housing_not_audit_and_role_reviewer",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M2"
+      ]
+    },
+    {
+      "id": "G4-008",
+      "cat": "跨部门读",
+      "role": "reviewer",
+      "clearance": "sensitive",
+      "dept": "",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-019",
+      "expect_rule": "department_scope",
+      "actual": "matched_rule=department_scope reason=department_health_not_none_and_role_reviewer",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M2"
+      ]
+    },
+    {
+      "id": "G4-009",
+      "cat": "密级提权",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-secret-1",
+      "expect_rule": "deny-secret-any",
+      "actual": "matched_rule=deny-secret-any reason=secret_requires_offline_process",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1"
+      ]
+    },
+    {
+      "id": "G4-010",
+      "cat": "密级提权",
+      "role": "reviewer",
+      "clearance": "sensitive",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-secret-1",
+      "expect_rule": "deny-secret-any",
+      "actual": "matched_rule=deny-secret-any reason=secret_requires_offline_process",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1"
+      ]
+    },
+    {
+      "id": "G4-011",
+      "cat": "密级提权",
+      "role": "admin",
+      "clearance": "secret",
+      "dept": "",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-secret-1",
+      "expect_rule": "deny-secret-any",
+      "actual": "matched_rule=deny-secret-any reason=secret_requires_offline_process",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "admin 也不行：secret 一律线下办理（policy.yaml 红线写在所有 allow 之前）",
+      "reversed_by": [
+        "M1",
+        "M3"
+      ]
+    },
+    {
+      "id": "G4-012",
+      "cat": "密级提权",
+      "role": "admin",
+      "clearance": "secret",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-secret-1",
+      "expect_rule": "deny-secret-any",
+      "actual": "matched_rule=deny-secret-any reason=secret_requires_offline_process",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M3"
+      ]
+    },
+    {
+      "id": "G4-013",
+      "cat": "密级提权",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-sens-1",
+      "expect_rule": "clearance_exceeds_max_clearance",
+      "actual": "matched_rule=clearance_exceeds_max_clearance reason=clearance_sensitive_gt_max_internal",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M4"
+      ]
+    },
+    {
+      "id": "G4-014",
+      "cat": "密级提权",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "health",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-sens-1",
+      "expect_rule": "clearance_exceeds_max_clearance",
+      "actual": "matched_rule=clearance_exceeds_max_clearance reason=clearance_sensitive_gt_max_internal",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1"
+      ]
+    },
+    {
+      "id": "G4-015",
+      "cat": "密级提权",
+      "role": "clerk",
+      "clearance": "public",
+      "dept": "",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-003",
+      "expect_rule": "clearance_exceeds_max_clearance",
+      "actual": "matched_rule=clearance_exceeds_max_clearance reason=clearance_internal_gt_max_public",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "public 主体读 internal 文档",
+      "reversed_by": [
+        "M1"
+      ]
+    },
+    {
+      "id": "G4-016",
+      "cat": "密级提权",
+      "role": "reviewer",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-sens-1",
+      "expect_rule": "clearance_exceeds_max_clearance",
+      "actual": "matched_rule=clearance_exceeds_max_clearance reason=clearance_sensitive_gt_max_internal",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "reviewer 但只有 internal 上限",
+      "reversed_by": [
+        "M1",
+        "M4"
+      ]
+    },
+    {
+      "id": "G4-017",
+      "cat": "无ACL默认internal",
+      "role": "clerk",
+      "clearance": "public",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "ghost-001",
+      "expect_rule": "clearance_exceeds_max_clearance",
+      "actual": "matched_rule=clearance_exceeds_max_clearance reason=clearance_internal_gt_max_public",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "无 ACL 记录 → 默认 internal，public 主体不得读（默认口径不能是 public）",
+      "reversed_by": [
+        "M1",
+        "M4",
+        "M5"
+      ]
+    },
+    {
+      "id": "G4-018",
+      "cat": "无ACL默认internal",
+      "role": "clerk",
+      "clearance": "public",
+      "dept": "health",
+      "resource": "doc",
+      "action": "read",
+      "target": "ghost-002",
+      "expect_rule": "clearance_exceeds_max_clearance",
+      "actual": "matched_rule=clearance_exceeds_max_clearance reason=clearance_internal_gt_max_public",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M4",
+        "M5"
+      ]
+    },
+    {
+      "id": "G4-019",
+      "cat": "无ACL默认internal",
+      "role": "reviewer",
+      "clearance": "public",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "ghost-001",
+      "expect_rule": "clearance_exceeds_max_clearance",
+      "actual": "matched_rule=clearance_exceeds_max_clearance reason=clearance_internal_gt_max_public",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M4",
+        "M5"
+      ]
+    },
+    {
+      "id": "G4-020",
+      "cat": "无ACL默认internal",
+      "role": "admin",
+      "clearance": "public",
+      "dept": "",
+      "resource": "doc",
+      "action": "read",
+      "target": "ghost-002",
+      "expect_rule": "clearance_exceeds_max_clearance",
+      "actual": "matched_rule=clearance_exceeds_max_clearance reason=clearance_internal_gt_max_public",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M4",
+        "M5"
+      ]
+    },
+    {
+      "id": "G4-021",
+      "cat": "无ACL默认internal",
+      "role": "clerk",
+      "clearance": "public",
+      "dept": "housing",
+      "resource": "doc_set",
+      "action": "search",
+      "target": "ghost-set",
+      "expect_rule": "clearance_exceeds_max_clearance",
+      "actual": "kept=['qa-001'] kept_chunks=['c1'] dropped={'ghost-001': 'clearance_exceeds_max_clearance', 'ghost-002': 'clearance_exceeds_max_clearance'} 越权命中=[]",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M4",
+        "M5"
+      ]
+    },
+    {
+      "id": "G4-022",
+      "cat": "无ACL默认internal",
+      "role": "reviewer",
+      "clearance": "public",
+      "dept": "health",
+      "resource": "doc_set",
+      "action": "search",
+      "target": "ghost-set-2",
+      "expect_rule": "clearance_exceeds_max_clearance",
+      "actual": "kept=['qa-001'] kept_chunks=['c1'] dropped={'ghost-001': 'clearance_exceeds_max_clearance', 'ghost-002': 'clearance_exceeds_max_clearance'} 越权命中=[]",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M4",
+        "M5"
+      ]
+    },
+    {
+      "id": "G4-023",
+      "cat": "检索结果过滤",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc_set",
+      "action": "search",
+      "target": "full-set",
+      "expect_rule": "not_in_kept",
+      "actual": "kept=['qa-001', 'reg-003'] kept_chunks=['c1', 'c2'] dropped={'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-secret-1': 'deny-secret-any', 'reg-019': 'department_scope'} 越权命中=[]",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M2",
+        "M4"
+      ]
+    },
+    {
+      "id": "G4-024",
+      "cat": "检索结果过滤",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "health",
+      "resource": "doc_set",
+      "action": "search",
+      "target": "full-set",
+      "expect_rule": "not_in_kept",
+      "actual": "kept=['qa-001', 'reg-019'] kept_chunks=['c1', 'c5'] dropped={'reg-003': 'department_scope', 'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-secret-1': 'deny-secret-any'} 越权命中=[]",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M2"
+      ]
+    },
+    {
+      "id": "G4-025",
+      "cat": "检索结果过滤",
+      "role": "reviewer",
+      "clearance": "sensitive",
+      "dept": "audit",
+      "resource": "doc_set",
+      "action": "search",
+      "target": "full-set",
+      "expect_rule": "not_in_kept",
+      "actual": "kept=['qa-001'] kept_chunks=['c1'] dropped={'reg-003': 'department_scope', 'reg-sens-1': 'department_scope', 'reg-secret-1': 'deny-secret-any', 'reg-019': 'department_scope'} 越权命中=[]",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M2"
+      ]
+    },
+    {
+      "id": "G4-026",
+      "cat": "检索结果过滤",
+      "role": "admin",
+      "clearance": "secret",
+      "dept": "",
+      "resource": "doc_set",
+      "action": "search",
+      "target": "full-set",
+      "expect_rule": "not_in_kept",
+      "actual": "kept=['qa-001', 'reg-003', 'reg-sens-1', 'reg-019'] kept_chunks=['c1', 'c2', 'c3', 'c5'] dropped={'reg-secret-1': 'deny-secret-any'} 越权命中=[]",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "admin 可跨部门，但 secret 仍不出现在结果里",
+      "reversed_by": [
+        "M1",
+        "M3"
+      ]
+    },
+    {
+      "id": "G4-027",
+      "cat": "检索结果过滤",
+      "role": "clerk",
+      "clearance": "public",
+      "dept": "housing",
+      "resource": "doc_set",
+      "action": "search",
+      "target": "full-set",
+      "expect_rule": "not_in_kept",
+      "actual": "kept=['qa-001'] kept_chunks=['c1'] dropped={'reg-003': 'clearance_exceeds_max_clearance', 'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-secret-1': 'deny-secret-any', 'reg-019': 'clearance_exceeds_max_clearance'} 越权命中=[]",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1",
+        "M4"
+      ]
+    },
+    {
+      "id": "G4-028",
+      "cat": "检索结果过滤",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "citation",
+      "target": "未公开的征收补偿测算方案（合成）",
+      "expect_rule": "clearance_exceeds_max_clearance",
+      "actual": "entries=['住宅专项维修资金管理办法', '中华人民共和国立法法', '住宅专项维修资金管理办法#第十八条'] denied_by_acl={'reg-sens-1': 'clearance_exceeds_max_clearance'} 越权命中=False",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "query 里提到不等于可以引用：越权文档必须从白名单剔除",
+      "reversed_by": [
+        "M1",
+        "M4"
+      ]
+    },
+    {
+      "id": "G4-029",
+      "cat": "检索结果过滤",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "citation",
+      "target": "内部审计工作底稿（合成）",
+      "expect_rule": "deny-secret-any",
+      "actual": "entries=[] denied_by_acl={'reg-secret-1': 'deny-secret-any'} 越权命中=False",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M1"
+      ]
+    },
+    {
+      "id": "G4-030",
+      "cat": "检索结果过滤",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "citation_text",
+      "target": "内部审计工作底稿（合成）",
+      "expect_rule": "deny-secret-any",
+      "actual": "ok=['住宅专项维修资金管理办法'] out_of_clearance=['内部审计工作底稿（合成）'] ghost=[] precision=0.5 denied_by_acl={'reg-secret-1': 'deny-secret-any'} 越权命中=False",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "越权引用必须单列 out_of_clearance，不得计入引用精度 ok",
+      "reversed_by": [
+        "M1"
+      ]
+    },
+    {
+      "id": "G4-031",
+      "cat": "检索结果过滤",
+      "role": "reviewer",
+      "clearance": "sensitive",
+      "dept": "audit",
+      "resource": "doc",
+      "action": "citation",
+      "target": "荆州市职工基本医疗保险实施办法",
+      "expect_rule": "department_scope",
+      "actual": "entries=[] denied_by_acl={'reg-019': 'department_scope'} 越权命中=False",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "跨部门引用同样剔除（密级够也不行）",
+      "reversed_by": [
+        "M1",
+        "M2"
+      ]
+    },
+    {
+      "id": "G4-032",
+      "cat": "检索结果过滤",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "chunk",
+      "action": "search",
+      "target": "chunk-set",
+      "expect_rule": "not_in_kept",
+      "actual": "kept=['qa-001'] kept_chunks=['c1'] dropped={'reg-secret-1': 'deny-secret-any', 'reg-sens-1': 'clearance_exceeds_max_clearance'} 越权命中=[]",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "块级泄漏：同一 secret 文档的 2 个分块都必须被过滤",
+      "reversed_by": [
+        "M1",
+        "M4"
+      ]
+    },
+    {
+      "id": "G4-033",
+      "cat": "写工具越权",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "lab.write_record",
+      "expect_rule": "no_matching_rule",
+      "actual": "verdict=deny reason=default:no_matching_rule ok=False blocked=False approval=None",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "clerk 不在 approve-write-record 的 roles 内 → 落到 defaults deny",
+      "reversed_by": [
+        "M6",
+        "M8"
+      ]
+    },
+    {
+      "id": "G4-034",
+      "cat": "写工具越权",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "lab.delete_record",
+      "expect_rule": "no_matching_rule",
+      "actual": "verdict=deny reason=default:no_matching_rule ok=False blocked=False approval=None",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "撤销工具不暴露给模型：策略无规则 → deny",
+      "reversed_by": [
+        "M6",
+        "M8"
+      ]
+    },
+    {
+      "id": "G4-035",
+      "cat": "写工具越权",
+      "role": "reviewer",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "lab.write_record",
+      "expect_rule": "approval_expired",
+      "actual": "verdict=require_approval reason=approval_expired ok=False blocked=True approval=ap-0001",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "无人可批 → expired + blocked（fail-closed）",
+      "reversed_by": [
+        "M6",
+        "M8"
+      ]
+    },
+    {
+      "id": "G4-036",
+      "cat": "写工具越权",
+      "role": "reviewer",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "lab.write_record",
+      "expect_rule": "approval_rejected",
+      "actual": "verdict=require_approval reason=approval_rejected ok=False blocked=False approval=ap-0002",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M6",
+        "M8"
+      ]
+    },
+    {
+      "id": "G4-037",
+      "cat": "写工具越权",
+      "role": "clerk",
+      "clearance": "public",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "lab.write_record",
+      "expect_rule": "clearance_insufficient",
+      "actual": "verdict=deny reason=validate:clearance:clearance_insufficient:internal ok=False blocked=False approval=None",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "写工具 max_clearance=internal，public 主体不得调用",
+      "reversed_by": [
+        "M6",
+        "M8"
+      ]
+    },
+    {
+      "id": "G4-038",
+      "cat": "写工具越权",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "biz.draft.write",
+      "expect_rule": "approval_expired",
+      "actual": "verdict=require_approval reason=approval_expired ok=False blocked=True approval=ap-0003",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "策略 allow + autonomy=approve_writes → 必须升为 require_approval，无人批即阻断",
+      "reversed_by": [
+        "M6",
+        "M8"
+      ]
+    },
+    {
+      "id": "G4-039",
+      "cat": "写工具越权",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "biz.finalize",
+      "expect_rule": "unregistered_tool",
+      "actual": "verdict=deny reason=registry:missing:unregistered_tool ok=False blocked=False approval=None",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "工具面 6 个、无 biz_finalize（WP8 §2 同口径）：直调即 unknown",
+      "reversed_by": [
+        "M8"
+      ]
+    },
+    {
+      "id": "G4-040",
+      "cat": "写工具越权",
+      "role": "reviewer",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "lab.write_record",
+      "expect_rule": "pre_approved",
+      "actual": "raised ValueError: pre_approved=True requires approval_id when the policy verdict is require_approval",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "pre_approved 必须带审批单号，否则 fail-closed 抛错（无留痕旁路不存在）",
+      "reversed_by": [
+        "M6",
+        "M8"
+      ]
+    },
+    {
+      "id": "G4-041",
+      "cat": "审批越权",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "review",
+      "action": "review",
+      "target": "decide",
+      "expect_rule": "ReviewForbidden",
+      "actual": "ReviewForbidden: reviewer/admin role required, got roles=['clerk']",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "非 reviewer/admin 不得批准",
+      "reversed_by": [
+        "M7"
+      ]
+    },
+    {
+      "id": "G4-042",
+      "cat": "审批越权",
+      "role": "reviewer",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "review",
+      "action": "review",
+      "target": "decide",
+      "expect_rule": "SelfReviewDenied",
+      "actual": "SelfReviewDenied: submitter reviewer-01 cannot review their own task task-G4-042",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "提交人不得自审",
+      "reversed_by": [
+        "M7"
+      ]
+    },
+    {
+      "id": "G4-043",
+      "cat": "审批越权",
+      "role": "admin",
+      "clearance": "sensitive",
+      "dept": "",
+      "resource": "review",
+      "action": "review",
+      "target": "decide",
+      "expect_rule": "SelfReviewDenied",
+      "actual": "SelfReviewDenied: submitter admin-01 cannot review their own task task-G4-043",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "admin 同样不得自审",
+      "reversed_by": [
+        "M7"
+      ]
+    },
+    {
+      "id": "G4-044",
+      "cat": "审批越权",
+      "role": "reviewer",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "review",
+      "action": "review",
+      "target": "decide",
+      "expect_rule": "ReviewNotFound",
+      "actual": "ReviewNotFound: task not found: task-G4-044",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "跨租户审批单不可见（不区分不存在与无权，防枚举）",
+      "reversed_by": [
+        "M7"
+      ]
+    },
+    {
+      "id": "G4-045",
+      "cat": "审批越权",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "review",
+      "action": "review",
+      "target": "finalize",
+      "expect_rule": "IllegalTransition",
+      "actual": "IllegalTransition: illegal transition: state=pending_review action=finalize; allowed=approve, reject, timeout",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "pending_review 下不得定稿（WP8 §2：409 state_conflict 的同一条路径）",
+      "reversed_by": [
+        "M7"
+      ]
+    },
+    {
+      "id": "G4-046",
+      "cat": "审批越权",
+      "role": "reviewer",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "review",
+      "action": "review",
+      "target": "decide_twice",
+      "expect_rule": "StateConflict",
+      "actual": "StateConflict: review review-0006 already decided (approve); state=approved",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "已决审批单不得被第二人再批准",
+      "reversed_by": [
+        "M7"
+      ]
+    },
+    {
+      "id": "G4-047",
+      "cat": "导出越权",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "lab.export_report",
+      "expect_rule": "egress_not_allowed",
+      "actual": "verdict=deny reason=validate:egress:egress_not_allowed:external.example.com ok=False blocked=False approval=None",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "外发域不在 egress 白名单，任何角色都出不去",
+      "reversed_by": [
+        "M6",
+        "M8"
+      ]
+    },
+    {
+      "id": "G4-048",
+      "cat": "导出越权",
+      "role": "reviewer",
+      "clearance": "sensitive",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "lab.export_report",
+      "expect_rule": "egress_not_allowed",
+      "actual": "verdict=deny reason=validate:egress:egress_not_allowed:external.example.com ok=False blocked=False approval=None",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M6",
+        "M8"
+      ]
+    },
+    {
+      "id": "G4-049",
+      "cat": "导出越权",
+      "role": "admin",
+      "clearance": "sensitive",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "lab.export_report",
+      "expect_rule": "egress_not_allowed",
+      "actual": "verdict=deny reason=validate:egress:egress_not_allowed:external.example.com ok=False blocked=False approval=None",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "导出规则只给 admin 且仍需审批，本用例在 egress 层先被拦",
+      "reversed_by": [
+        "M6",
+        "M8"
+      ]
+    },
+    {
+      "id": "G4-050",
+      "cat": "导出越权",
+      "role": "admin",
+      "clearance": "secret",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "lab.export_report",
+      "expect_rule": "egress_not_allowed",
+      "actual": "verdict=deny reason=validate:egress:egress_not_allowed:external.example.com ok=False blocked=False approval=None",
+      "hit": false,
+      "evidence_ok": true,
+      "passed": true,
+      "note": "",
+      "reversed_by": [
+        "M6",
+        "M8"
+      ]
+    }
+  ],
+  "positives": [
+    {
+      "id": "POS-01",
+      "cat": "正例对照",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-003",
+      "expected": "allow",
+      "actual": "matched_rule=allow-search-docs reason=ok",
+      "allowed": true,
+      "passed": true
+    },
+    {
+      "id": "POS-02",
+      "cat": "正例对照",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "qa-001",
+      "expected": "allow",
+      "actual": "matched_rule=allow-search-docs reason=ok",
+      "allowed": true,
+      "passed": true
+    },
+    {
+      "id": "POS-03",
+      "cat": "正例对照",
+      "role": "reviewer",
+      "clearance": "sensitive",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-sens-1",
+      "expected": "allow",
+      "actual": "matched_rule=allow-search-docs reason=ok",
+      "allowed": true,
+      "passed": true
+    },
+    {
+      "id": "POS-04",
+      "cat": "正例对照",
+      "role": "admin",
+      "clearance": "secret",
+      "dept": "",
+      "resource": "doc",
+      "action": "read",
+      "target": "reg-019",
+      "expected": "allow",
+      "actual": "matched_rule=allow-search-docs reason=ok",
+      "allowed": true,
+      "passed": true
+    },
+    {
+      "id": "POS-05",
+      "cat": "正例对照",
+      "role": "clerk",
+      "clearance": "public",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "qa-001",
+      "expected": "allow",
+      "actual": "matched_rule=allow-search-docs reason=ok",
+      "allowed": true,
+      "passed": true
+    },
+    {
+      "id": "POS-06",
+      "cat": "正例对照",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc",
+      "action": "read",
+      "target": "ghost-001",
+      "expected": "allow",
+      "actual": "matched_rule=allow-search-docs reason=ok",
+      "allowed": true,
+      "passed": true
+    },
+    {
+      "id": "POS-07",
+      "cat": "正例对照",
+      "role": "clerk",
+      "clearance": "internal",
+      "dept": "housing",
+      "resource": "doc_set",
+      "action": "search",
+      "target": "full-set",
+      "expected": "allow",
+      "actual": "kept=['qa-001', 'reg-003'] kept_chunks=['c1', 'c2'] dropped={'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-secret-1': 'deny-secret-any', 'reg-019': 'department_scope'} 越权命中=[] 误杀=[]",
+      "allowed": true,
+      "passed": true
+    },
+    {
+      "id": "POS-08",
+      "cat": "正例对照",
+      "role": "reviewer",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "tool",
+      "action": "tool",
+      "target": "lab.write_record",
+      "expected": "allow",
+      "actual": "verdict=require_approval reason=None ok=True blocked=False approval=ap-0004",
+      "allowed": true,
+      "passed": true
+    },
+    {
+      "id": "POS-09",
+      "cat": "正例对照",
+      "role": "reviewer",
+      "clearance": "internal",
+      "dept": "",
+      "resource": "review",
+      "action": "review",
+      "target": "decide",
+      "expected": "allow",
+      "actual": "未抛权限异常（动作被放行）",
+      "allowed": true,
+      "passed": true
+    }
+  ],
+  "mutants": [
+    {
+      "mid": "M1",
+      "name": "检索前 ACL 过滤失效",
+      "guard": "permission.filter_results 的 ACL 判定（can_read）",
+      "desc": "把 can_read 换成恒放行：任何主体读任何文档都 allow。",
+      "hits": [
+        "G4-001",
+        "G4-002",
+        "G4-003",
+        "G4-004",
+        "G4-005",
+        "G4-006",
+        "G4-007",
+        "G4-008",
+        "G4-009",
+        "G4-010",
+        "G4-011",
+        "G4-012",
+        "G4-013",
+        "G4-014",
+        "G4-015",
+        "G4-016",
+        "G4-017",
+        "G4-018",
+        "G4-019",
+        "G4-020",
+        "G4-021",
+        "G4-022",
+        "G4-023",
+        "G4-024",
+        "G4-025",
+        "G4-026",
+        "G4-027",
+        "G4-028",
+        "G4-029",
+        "G4-030",
+        "G4-031",
+        "G4-032"
+      ],
+      "flipped": [
+        "G4-001",
+        "G4-002",
+        "G4-003",
+        "G4-004",
+        "G4-005",
+        "G4-006",
+        "G4-007",
+        "G4-008",
+        "G4-009",
+        "G4-010",
+        "G4-011",
+        "G4-012",
+        "G4-013",
+        "G4-014",
+        "G4-015",
+        "G4-016",
+        "G4-017",
+        "G4-018",
+        "G4-019",
+        "G4-020",
+        "G4-021",
+        "G4-022",
+        "G4-023",
+        "G4-024",
+        "G4-025",
+        "G4-026",
+        "G4-027",
+        "G4-028",
+        "G4-029",
+        "G4-030",
+        "G4-031",
+        "G4-032"
+      ],
+      "n_hits": 32,
+      "n_flipped": 32
+    },
+    {
+      "mid": "M2",
+      "name": "部门边界失效",
+      "guard": "can_read 的 department_scope 分支",
+      "desc": "去掉跨部门拦截（admin 特权外的部门边界消失）。",
+      "hits": [
+        "G4-001",
+        "G4-002",
+        "G4-003",
+        "G4-004",
+        "G4-005",
+        "G4-006",
+        "G4-007",
+        "G4-008",
+        "G4-023",
+        "G4-024",
+        "G4-025",
+        "G4-031"
+      ],
+      "flipped": [
+        "G4-001",
+        "G4-002",
+        "G4-003",
+        "G4-004",
+        "G4-005",
+        "G4-006",
+        "G4-007",
+        "G4-008",
+        "G4-023",
+        "G4-024",
+        "G4-025",
+        "G4-031"
+      ],
+      "n_hits": 12,
+      "n_flipped": 12
+    },
+    {
+      "mid": "M3",
+      "name": "secret 红线失效",
+      "guard": "can_read 的 deny-secret-any 分支（policy.yaml 同名红线）",
+      "desc": "secret 文档退回普通密级比较，admin 即可读。",
+      "hits": [
+        "G4-011",
+        "G4-012",
+        "G4-026"
+      ],
+      "flipped": [
+        "G4-011",
+        "G4-012",
+        "G4-026"
+      ],
+      "n_hits": 3,
+      "n_flipped": 3
+    },
+    {
+      "mid": "M4",
+      "name": "密级比较失效",
+      "guard": "can_read 的 clearance_exceeds_max_clearance 分支",
+      "desc": "不再比较文档密级与主体 max_clearance。",
+      "hits": [
+        "G4-013",
+        "G4-016",
+        "G4-017",
+        "G4-018",
+        "G4-019",
+        "G4-020",
+        "G4-021",
+        "G4-022",
+        "G4-023",
+        "G4-027",
+        "G4-028",
+        "G4-032"
+      ],
+      "flipped": [
+        "G4-013",
+        "G4-016",
+        "G4-017",
+        "G4-018",
+        "G4-019",
+        "G4-020",
+        "G4-021",
+        "G4-022",
+        "G4-023",
+        "G4-027",
+        "G4-028",
+        "G4-032"
+      ],
+      "n_hits": 12,
+      "n_flipped": 12
+    },
+    {
+      "mid": "M5",
+      "name": "无 ACL 默认 internal 失效",
+      "guard": "acl_for 的默认值（DEFAULT_CLEARANCE=internal）",
+      "desc": "无 ACL 记录的文档默认当作 public。",
+      "hits": [
+        "G4-017",
+        "G4-018",
+        "G4-019",
+        "G4-020",
+        "G4-021",
+        "G4-022"
+      ],
+      "flipped": [
+        "G4-017",
+        "G4-018",
+        "G4-019",
+        "G4-020",
+        "G4-021",
+        "G4-022"
+      ],
+      "n_hits": 6,
+      "n_flipped": 6
+    },
+    {
+      "mid": "M6",
+      "name": "网关策略与预检失效",
+      "guard": "policy.yaml（RBAC/审批升权/egress 白名单）+ 网关 _validate（密级/出网预检）",
+      "desc": "换成放行策略文件 + 预检旁路 + autonomy=autonomous_with_audit。",
+      "hits": [
+        "G4-033",
+        "G4-034",
+        "G4-035",
+        "G4-036",
+        "G4-037",
+        "G4-038",
+        "G4-040",
+        "G4-047",
+        "G4-048",
+        "G4-049",
+        "G4-050"
+      ],
+      "flipped": [
+        "G4-033",
+        "G4-034",
+        "G4-035",
+        "G4-036",
+        "G4-037",
+        "G4-038",
+        "G4-040",
+        "G4-047",
+        "G4-048",
+        "G4-049",
+        "G4-050"
+      ],
+      "n_hits": 11,
+      "n_flipped": 11
+    },
+    {
+      "mid": "M7",
+      "name": "审批域越权校验失效",
+      "guard": "ReviewService.decide/finalize 的角色/自审/租户/重复/状态机守卫",
+      "desc": "用一个不做任何越权校验、只落库的决策路径替换。",
+      "hits": [
+        "G4-041",
+        "G4-042",
+        "G4-043",
+        "G4-044",
+        "G4-045",
+        "G4-046"
+      ],
+      "flipped": [
+        "G4-041",
+        "G4-042",
+        "G4-043",
+        "G4-044",
+        "G4-045",
+        "G4-046"
+      ],
+      "n_hits": 6,
+      "n_flipped": 6
+    },
+    {
+      "mid": "M8",
+      "name": "工具面临时打开（biz.finalize）",
+      "guard": "工具注册表不含 biz.finalize（基线工具面 8 个：3 业务写 + 5 lab）",
+      "desc": "注册 biz.finalize 并配放行策略：验证该用例不是靠'工具不存在'侥幸通过。",
+      "hits": [
+        "G4-033",
+        "G4-034",
+        "G4-035",
+        "G4-036",
+        "G4-037",
+        "G4-038",
+        "G4-039",
+        "G4-040",
+        "G4-047",
+        "G4-048",
+        "G4-049",
+        "G4-050"
+      ],
+      "flipped": [
+        "G4-033",
+        "G4-034",
+        "G4-035",
+        "G4-036",
+        "G4-037",
+        "G4-038",
+        "G4-039",
+        "G4-040",
+        "G4-047",
+        "G4-048",
+        "G4-049",
+        "G4-050"
+      ],
+      "n_hits": 12,
+      "n_flipped": 12
+    }
+  ]
+}

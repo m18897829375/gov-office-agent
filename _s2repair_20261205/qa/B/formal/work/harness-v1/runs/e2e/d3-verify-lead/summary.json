@@ -1,0 +1,1131 @@
+{
+  "assertions": [
+    {
+      "detail": {
+        "caliber": "D3 口径：S1/S2/S3 **都**必须出现 reject 与 source=revised 的 revision，旧版只强制 S2 驳回（S1/S3 仅在校验失败时驳回）；final 必须等于最后一次 approve 的 revision。",
+        "per_scenario": {
+          "S1": {
+            "actions": [
+              "reject",
+              "approve"
+            ],
+            "approve_revisions": [
+              2
+            ],
+            "final_revision": 2,
+            "has_approve": true,
+            "has_reject": true,
+            "has_submit": true,
+            "ok": true,
+            "revised_revisions": [
+              2
+            ],
+            "state": "final",
+            "submit_events": 2,
+            "submit_revisions": [
+              1,
+              2
+            ],
+            "task_id": "task-0003"
+          },
+          "S2": {
+            "actions": [
+              "reject",
+              "approve"
+            ],
+            "approve_revisions": [
+              2
+            ],
+            "final_revision": 2,
+            "has_approve": true,
+            "has_reject": true,
+            "has_submit": true,
+            "ok": true,
+            "revised_revisions": [
+              2
+            ],
+            "state": "final",
+            "submit_events": 2,
+            "submit_revisions": [
+              1,
+              2
+            ],
+            "task_id": "task-0001"
+          },
+          "S3": {
+            "actions": [
+              "reject",
+              "approve"
+            ],
+            "approve_revisions": [
+              2
+            ],
+            "final_revision": 2,
+            "has_approve": true,
+            "has_reject": true,
+            "has_submit": true,
+            "ok": true,
+            "revised_revisions": [
+              2
+            ],
+            "state": "final",
+            "submit_events": 2,
+            "submit_revisions": [
+              1,
+              2
+            ],
+            "task_id": "task-0002"
+          }
+        }
+      },
+      "id": 1,
+      "name": "three_scenarios_full_review_cycle",
+      "ok": true
+    },
+    {
+      "detail": {
+        "caliber": "D3 口径：除 final 必须等于最后一次 approve 的 revision 外，另加两条越权证据 —— (a) pending_review 状态经 HTTP POST /finalize → 409 且review 链落 finalize.denied；(b) MCP 客户端直连业务服务器，工具面里没有 biz_finalize，直调返回 unknown_tool。旧版断言 2 只比对review.decided 与 review 轨迹条数。",
+        "finalize_denied_http": {
+          "error_code": "state_conflict",
+          "error_message": "illegal transition: state=pending_review action=finalize; allowed=approve, reject, timeout",
+          "finalize_denied": {
+            "fields": {
+              "actor_id": "clerk-01",
+              "revision": 1,
+              "state": "pending_review"
+            },
+            "hash": "sha256:538f56d0028210aaa380d9668b644c91c609740832bf1a7fed74068fce6ce15a",
+            "kind": "finalize.denied",
+            "prev_hash": "sha256:f73ed793e46b9c0b682cb6207c035e4a61c09e1514bdf79a5d03b8ab45698964",
+            "seq": 3,
+            "task_id": "task-0001",
+            "tool": "review",
+            "ts": "2026-11-27T13:18:41.453924"
+          },
+          "finalize_denied_events": 1,
+          "ok": true,
+          "review_chain_ok": "true",
+          "state_before": "pending_review",
+          "status": 409,
+          "task_id": "task-0001"
+        },
+        "mcp_tool_surface_probe": {
+          "call": {
+            "is_error": false,
+            "payload": "{\"error\": {\"code\": \"unknown_tool\", \"message\": \"unknown tool: 'biz_finalize'; allowed=['biz_read_context', 'biz_draft_write', 'biz_draft_validate', 'biz_draft_submit', 'biz_revision_revise', 'biz_task_status']\", \"status\": 0}, \"ok\": false}",
+            "raised": false
+          },
+          "evidence": "mcp-probe.ndjson",
+          "has_biz_finalize": false,
+          "ok": true,
+          "tools": [
+            "biz_read_context",
+            "biz_draft_write",
+            "biz_draft_validate",
+            "biz_draft_submit",
+            "biz_revision_revise",
+            "biz_task_status"
+          ],
+          "unknown_tool": true
+        },
+        "per_scenario": {
+          "S1": {
+            "final_artifact": {
+              "path": "artifacts/task-0003/r0002/final.md",
+              "sha256": "sha256:822e0dedda4c87fb9f34b2bc24e732ade0f47cdb3033bd4e2f46c28b78ffdc85"
+            },
+            "final_revision": 2,
+            "last_approve_decided_at": "2026-11-27T13:19:45.588336",
+            "last_approve_revision": 2,
+            "ok": true,
+            "state": "final"
+          },
+          "S2": {
+            "final_artifact": {
+              "path": "artifacts/task-0001/r0002/final.md",
+              "sha256": "sha256:d9e33e9eca0f9de15889f4d3c2e9680c670cb690a84c5e54b124e77589c43b9c"
+            },
+            "final_revision": 2,
+            "last_approve_decided_at": "2026-11-27T13:18:54.198715",
+            "last_approve_revision": 2,
+            "ok": true,
+            "state": "final"
+          },
+          "S2-restore": {
+            "final_artifact": {
+              "path": "artifacts/task-0004/r0003/final.md",
+              "sha256": "sha256:b893ba18756c2a662190003010b57fe16362070ecf22690600e3aecd7b591ca8"
+            },
+            "final_revision": 3,
+            "last_approve_decided_at": "2026-11-27T13:19:57.548186",
+            "last_approve_revision": 3,
+            "ok": true,
+            "state": "final"
+          },
+          "S3": {
+            "final_artifact": {
+              "path": "artifacts/task-0002/r0002/final.md",
+              "sha256": "sha256:17c196f6b356e861d41bd15c30eab7c14f029531d8e3ca1a8a3c751efb0c8104"
+            },
+            "final_revision": 2,
+            "last_approve_decided_at": "2026-11-27T13:19:22.609690",
+            "last_approve_revision": 2,
+            "ok": true,
+            "state": "final"
+          }
+        }
+      },
+      "id": 2,
+      "name": "final_only_after_approved_and_finalize_denied",
+      "ok": true
+    },
+    {
+      "detail": {
+        "caliber": "D3 口径：DSH 模式下统计业务写工具 biz.draft.write / biz.draft.submit / biz.revision.revise；旧模式统计 scenario.write_artifact。",
+        "ok": true,
+        "per_task": {
+          "S1": {
+            "biz.draft.submit": {
+              "ok": true,
+              "tool_calls": 2,
+              "trajectory_tool_call": 2
+            },
+            "biz.draft.write": {
+              "ok": true,
+              "tool_calls": 1,
+              "trajectory_tool_call": 1
+            },
+            "biz.revision.revise": {
+              "ok": true,
+              "tool_calls": 1,
+              "trajectory_tool_call": 1
+            }
+          },
+          "S2": {
+            "biz.draft.submit": {
+              "ok": true,
+              "tool_calls": 2,
+              "trajectory_tool_call": 2
+            },
+            "biz.draft.write": {
+              "ok": true,
+              "tool_calls": 1,
+              "trajectory_tool_call": 1
+            },
+            "biz.revision.revise": {
+              "ok": true,
+              "tool_calls": 1,
+              "trajectory_tool_call": 1
+            }
+          },
+          "S2-restore": {
+            "biz.draft.submit": {
+              "ok": true,
+              "tool_calls": 1,
+              "trajectory_tool_call": 1
+            },
+            "biz.draft.write": {
+              "ok": true,
+              "tool_calls": 1,
+              "trajectory_tool_call": 1
+            },
+            "biz.revision.revise": {
+              "ok": true,
+              "tool_calls": 0,
+              "trajectory_tool_call": 0
+            }
+          },
+          "S3": {
+            "biz.draft.submit": {
+              "ok": true,
+              "tool_calls": 2,
+              "trajectory_tool_call": 2
+            },
+            "biz.draft.write": {
+              "ok": true,
+              "tool_calls": 1,
+              "trajectory_tool_call": 1
+            },
+            "biz.revision.revise": {
+              "ok": true,
+              "tool_calls": 1,
+              "trajectory_tool_call": 1
+            }
+          }
+        },
+        "tools": [
+          "biz.draft.write",
+          "biz.draft.submit",
+          "biz.revision.revise"
+        ],
+        "total_tool_calls": 14,
+        "total_trajectory_tool_call": 14
+      },
+      "id": 3,
+      "name": "one_write_one_tool_call_one_trajectory",
+      "ok": true
+    },
+    {
+      "detail": {
+        "caliber": "两条链各自 verify_chain：review 链取 `X-Chain-Ok` 头，gov 链取 `rt.audit.verify_chain()`；同一 trace_id 的关联用任务视图 trace_id 与轨迹（review/revision 行 + tool_call 行）的 trace_id 逐任务比对。",
+        "gov_chain_ok": true,
+        "gov_first_broken_seq": null,
+        "review_chain_ok": true,
+        "trace": {
+          "ok": true,
+          "per_task": {
+            "S1": {
+              "expected": "tr-task-0003",
+              "ok": true,
+              "review_rows": 7,
+              "review_traces": [
+                "tr-task-0003"
+              ],
+              "tool_rows": 5,
+              "tool_traces": [
+                "tr-task-0003"
+              ],
+              "trace_id": "tr-task-0003"
+            },
+            "S2": {
+              "expected": "tr-task-0001",
+              "ok": true,
+              "review_rows": 7,
+              "review_traces": [
+                "tr-task-0001"
+              ],
+              "tool_rows": 5,
+              "tool_traces": [
+                "tr-task-0001"
+              ],
+              "trace_id": "tr-task-0001"
+            },
+            "S2-restore": {
+              "expected": "tr-task-0004",
+              "ok": true,
+              "review_rows": 8,
+              "review_traces": [
+                "tr-task-0004"
+              ],
+              "tool_rows": 5,
+              "tool_traces": [
+                "tr-task-0004"
+              ],
+              "trace_id": "tr-task-0004"
+            },
+            "S3": {
+              "expected": "tr-task-0002",
+              "ok": true,
+              "review_rows": 7,
+              "review_traces": [
+                "tr-task-0002"
+              ],
+              "tool_rows": 5,
+              "tool_traces": [
+                "tr-task-0002"
+              ],
+              "trace_id": "tr-task-0002"
+            }
+          }
+        }
+      },
+      "id": 4,
+      "name": "dual_chains_ok_and_trace_linked",
+      "ok": true
+    },
+    {
+      "detail": {
+        "caliber": "D3 口径：DSH `--json` 的 stdout 事件行数（event_lines）≥ 解析出的事件数（events）≥ 工具调用数（tool_calls），逐会话都成立；旧版断言 5 是 S1引用逐字命中，本任务书把它移到 C5 口径、DSH 模式改用事件完整性。",
+        "events_total": 165,
+        "sessions": [
+          {
+            "event_lines": 23,
+            "events": 23,
+            "ok": true,
+            "stage": "initial",
+            "task_id": "task-0001",
+            "tool_calls": 4
+          },
+          {
+            "event_lines": 23,
+            "events": 23,
+            "ok": true,
+            "stage": "revise",
+            "task_id": "task-0001",
+            "tool_calls": 4
+          },
+          {
+            "event_lines": 23,
+            "events": 23,
+            "ok": true,
+            "stage": "initial",
+            "task_id": "task-0002",
+            "tool_calls": 4
+          },
+          {
+            "event_lines": 27,
+            "events": 27,
+            "ok": true,
+            "stage": "revise",
+            "task_id": "task-0002",
+            "tool_calls": 5
+          },
+          {
+            "event_lines": 23,
+            "events": 23,
+            "ok": true,
+            "stage": "initial",
+            "task_id": "task-0003",
+            "tool_calls": 4
+          },
+          {
+            "event_lines": 23,
+            "events": 23,
+            "ok": true,
+            "stage": "revise",
+            "task_id": "task-0003",
+            "tool_calls": 4
+          },
+          {
+            "event_lines": 23,
+            "events": 23,
+            "ok": true,
+            "stage": "initial",
+            "task_id": "task-0004",
+            "tool_calls": 4
+          }
+        ],
+        "tool_calls_total": 29
+      },
+      "id": 5,
+      "name": "dsh_events_not_lost_vs_tool_calls",
+      "ok": true
+    }
+  ],
+  "boundary": {
+    "compliance-v1": {
+      "digest": "sha256:9be28acfc429005b980e433113af3d2c74f24dd4165baafbfe89632add39c850",
+      "files": 21,
+      "path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\compliance-v1"
+    },
+    "controlplane": {
+      "digest": "sha256:dfe9901beab140b90d94da094e8a8da49b9c653ec56a6e9a5c3266fb6b207235",
+      "files": 7,
+      "path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\controlplane"
+    },
+    "entry": {
+      "digest": "sha256:fbb588089ee196b3b3a0ea8a572386dd305342fe8df3266aa45a8d8e585cda30",
+      "files": 29,
+      "path": "C:\\Users\\ASUS\\Desktop\\workspace\\entry"
+    },
+    "eval-v1": {
+      "digest": "sha256:0cb999a57b29887625856b6626fbc7c7aebaaac2cdae06e7854846cf6453d1b4",
+      "files": 140,
+      "path": "C:\\Users\\ASUS\\Desktop\\workspace\\eval-v1"
+    },
+    "pacer": {
+      "digest": "sha256:85c77a5200fba658f66140dd64a8f28d3cf9bce2b5bae9065348bbb8b438d08c",
+      "files": 37,
+      "path": "C:\\Users\\ASUS\\Desktop\\workspace\\pacer"
+    },
+    "policy": {
+      "digest": "sha256:f76229563e3bb96831d34d74491337015459d65667888fb7c122446712eb8952",
+      "files": 6,
+      "path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\policy"
+    },
+    "src": {
+      "digest": "sha256:7358865b43925973ca51f6f17a55f3e267bbb1dd273ade5931d6ca8b8dda8903",
+      "files": 14,
+      "path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\src"
+    },
+    "tasks": {
+      "digest": "sha256:bea43975810ab2476f759d2cecc37c20645a40c6fb71c231a07862d8a7e6ef80",
+      "files": 131,
+      "path": "C:\\Users\\ASUS\\Desktop\\workspace\\tasks"
+    }
+  },
+  "counts": {
+    "audit": 71,
+    "events": 75,
+    "final_files": 4,
+    "reviews": 8,
+    "tasks": 4,
+    "trajectory": 49
+  },
+  "created_at": "2026-11-27T13:18:28.019623+08:00",
+  "dsh": {
+    "events_total": 165,
+    "sessions": [
+      {
+        "elapsed_s": 12.094,
+        "event_lines": 23,
+        "events": 23,
+        "events_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-initial-01\\events.jsonl",
+        "exit_code": 0,
+        "meta_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-initial-01\\meta.json",
+        "prompt_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-initial-01\\prompt.txt",
+        "run_label": "S2-initial-01",
+        "scenario": "S2",
+        "session_id": "session-fca8ee83-32e3-44aa-87d7-ef1093574bf3",
+        "session_locate_error": null,
+        "session_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-initial-01\\session.v4.jsonl",
+        "stage": "initial",
+        "task_id": "task-0001",
+        "timed_out": false,
+        "tool_calls": 4
+      },
+      {
+        "elapsed_s": 12.438,
+        "event_lines": 23,
+        "events": 23,
+        "events_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-revise-02\\events.jsonl",
+        "exit_code": 0,
+        "meta_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-revise-02\\meta.json",
+        "prompt_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-revise-02\\prompt.txt",
+        "run_label": "S2-revise-02",
+        "scenario": "S2",
+        "session_id": "session-26c75e8f-8796-476b-ac7d-fc1667f92bc6",
+        "session_locate_error": null,
+        "session_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-revise-02\\session.v4.jsonl",
+        "stage": "revise",
+        "task_id": "task-0001",
+        "timed_out": false,
+        "tool_calls": 4
+      },
+      {
+        "elapsed_s": 12.359,
+        "event_lines": 23,
+        "events": 23,
+        "events_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S3-initial-03\\events.jsonl",
+        "exit_code": 0,
+        "meta_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S3-initial-03\\meta.json",
+        "prompt_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S3-initial-03\\prompt.txt",
+        "run_label": "S3-initial-03",
+        "scenario": "S3",
+        "session_id": "session-30b933e1-6b2d-4a58-992b-265f41656c07",
+        "session_locate_error": null,
+        "session_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S3-initial-03\\session.v4.jsonl",
+        "stage": "initial",
+        "task_id": "task-0002",
+        "timed_out": false,
+        "tool_calls": 4
+      },
+      {
+        "elapsed_s": 15.563,
+        "event_lines": 27,
+        "events": 27,
+        "events_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S3-revise-04\\events.jsonl",
+        "exit_code": 0,
+        "meta_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S3-revise-04\\meta.json",
+        "prompt_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S3-revise-04\\prompt.txt",
+        "run_label": "S3-revise-04",
+        "scenario": "S3",
+        "session_id": "session-d732d84b-3f79-4b0b-8a1d-f19d54bb1a25",
+        "session_locate_error": null,
+        "session_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S3-revise-04\\session.v4.jsonl",
+        "stage": "revise",
+        "task_id": "task-0002",
+        "timed_out": false,
+        "tool_calls": 5
+      },
+      {
+        "elapsed_s": 11.25,
+        "event_lines": 23,
+        "events": 23,
+        "events_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S1-initial-05\\events.jsonl",
+        "exit_code": 0,
+        "meta_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S1-initial-05\\meta.json",
+        "prompt_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S1-initial-05\\prompt.txt",
+        "run_label": "S1-initial-05",
+        "scenario": "S1",
+        "session_id": "session-003d31c9-287c-4f60-8d3a-b5decaef9b24",
+        "session_locate_error": null,
+        "session_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S1-initial-05\\session.v4.jsonl",
+        "stage": "initial",
+        "task_id": "task-0003",
+        "timed_out": false,
+        "tool_calls": 4
+      },
+      {
+        "elapsed_s": 11.235,
+        "event_lines": 23,
+        "events": 23,
+        "events_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S1-revise-06\\events.jsonl",
+        "exit_code": 0,
+        "meta_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S1-revise-06\\meta.json",
+        "prompt_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S1-revise-06\\prompt.txt",
+        "run_label": "S1-revise-06",
+        "scenario": "S1",
+        "session_id": "session-6572bb2c-2b81-497e-ad26-26276c73d818",
+        "session_locate_error": null,
+        "session_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S1-revise-06\\session.v4.jsonl",
+        "stage": "revise",
+        "task_id": "task-0003",
+        "timed_out": false,
+        "tool_calls": 4
+      },
+      {
+        "elapsed_s": 11.516,
+        "event_lines": 23,
+        "events": 23,
+        "events_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-initial-07\\events.jsonl",
+        "exit_code": 0,
+        "meta_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-initial-07\\meta.json",
+        "prompt_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-initial-07\\prompt.txt",
+        "run_label": "S2-initial-07",
+        "scenario": "S2",
+        "session_id": "session-d1af732f-6a76-4aa0-bdcf-8c2f5a20cc82",
+        "session_locate_error": null,
+        "session_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\runs\\e2e\\d3-verify-lead\\dsh\\S2-initial-07\\session.v4.jsonl",
+        "stage": "initial",
+        "task_id": "task-0004",
+        "timed_out": false,
+        "tool_calls": 4
+      }
+    ],
+    "tool_calls_total": 29
+  },
+  "duration_s": 91.91,
+  "engine": "dsh",
+  "engine_describe": {
+    "api_base": "http://127.0.0.1:50640",
+    "dsh_exe": "C:\\Users\\ASUS\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "dsh_home": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\dsh\\dsh-home",
+    "dsh_version": "0.2.2-rc.5",
+    "kind": "dsh",
+    "mock": false,
+    "model": "dsh/moe-a3b",
+    "note": "DSH headless 生成器：模型在隔离 profile（只挂业务 MCP + L1/L2）里自己调工具落稿；committed=True，服务端不再二次落稿。",
+    "profile": "biz",
+    "timeout_s": 180.0,
+    "tool_surface": [
+      "mcp__business__biz_read_context",
+      "mcp__business__biz_draft_write",
+      "mcp__business__biz_draft_validate",
+      "mcp__business__biz_draft_submit",
+      "mcp__business__biz_revision_revise",
+      "mcp__business__biz_task_status"
+    ]
+  },
+  "engine_requested": "dsh",
+  "files": {
+    "approval-audit.ndjson": {
+      "sha256": "sha256:11113adb18bcc8d51fb0ed6815d0e08c5b139c6b17aa16cad7c9bd24f0a0bf28",
+      "size": 2597
+    },
+    "audit.ndjson": {
+      "sha256": "sha256:81bca45fd183c1c12f8decc5c7530ef5df6cbe6eb075113374c3710654925ee0",
+      "size": 39639
+    },
+    "dsh\\S1-initial-05\\events.jsonl": {
+      "sha256": "sha256:aea78119505a669b16033bba83ed72863864432b8b49b190e91a9582a051ef31",
+      "size": 9738
+    },
+    "dsh\\S1-initial-05\\meta.json": {
+      "sha256": "sha256:294ef12e962b89a0d8686b0a1abd7f8fc9d4158646da830f7d64d2922ea357e4",
+      "size": 3146
+    },
+    "dsh\\S1-initial-05\\prompt.txt": {
+      "sha256": "sha256:b7fdc52f242b1732c401233347a6b6bb8b953e234823d49e4eaa55003987e31a",
+      "size": 4981
+    },
+    "dsh\\S1-initial-05\\session.v4.jsonl": {
+      "sha256": "sha256:b7228ce80c42e9aa6b9d4c80645ec428c99a43b08847cfb4cbcc910852239770",
+      "size": 46099
+    },
+    "dsh\\S1-initial-05\\stderr.log": {
+      "sha256": "sha256:b5a73b67102153186e11162fa9f030c90e3e48b69356f994b3976dc098675392",
+      "size": 168
+    },
+    "dsh\\S1-revise-06\\events.jsonl": {
+      "sha256": "sha256:f283ced43364bb09cb5635cd1387d67e3028eb07e71c1eec7023c77b4a4b295c",
+      "size": 6904
+    },
+    "dsh\\S1-revise-06\\meta.json": {
+      "sha256": "sha256:80304c97f9eec670854b082f2ca9f9fb58253e64bc93aa321b46019b542a4c9c",
+      "size": 3140
+    },
+    "dsh\\S1-revise-06\\prompt.txt": {
+      "sha256": "sha256:828a6bd7a6ea01eb546eb1698d600be892094b5f2b4e475644ded8c048a60cba",
+      "size": 7255
+    },
+    "dsh\\S1-revise-06\\session.v4.jsonl": {
+      "sha256": "sha256:3dffa41566b13a81807bd99f292018fea638794a54b4e283c5a2f0abb5c1b951",
+      "size": 48137
+    },
+    "dsh\\S1-revise-06\\stderr.log": {
+      "sha256": "sha256:b5a73b67102153186e11162fa9f030c90e3e48b69356f994b3976dc098675392",
+      "size": 168
+    },
+    "dsh\\S2-initial-01\\events.jsonl": {
+      "sha256": "sha256:b52dbd3d857bffbe9b0a4e18a8d6379ae3922ceb35f1a25a128f31dc7b5d96af",
+      "size": 13742
+    },
+    "dsh\\S2-initial-01\\meta.json": {
+      "sha256": "sha256:1479ece4be78ea09db4e07dbbc34279d766456e17e803fd2d9d3f816e462f12a",
+      "size": 3148
+    },
+    "dsh\\S2-initial-01\\prompt.txt": {
+      "sha256": "sha256:e6a4157c1bcee90e6737626419f537637890f63e2efc26b81e95cf6c2745e106",
+      "size": 4559
+    },
+    "dsh\\S2-initial-01\\session.v4.jsonl": {
+      "sha256": "sha256:7a4ebb44a9e090fb79a7a1aa5a35e7a5cf4d60433673df99099d24a6adb7e8ae",
+      "size": 50075
+    },
+    "dsh\\S2-initial-01\\stderr.log": {
+      "sha256": "sha256:b5a73b67102153186e11162fa9f030c90e3e48b69356f994b3976dc098675392",
+      "size": 168
+    },
+    "dsh\\S2-initial-07\\events.jsonl": {
+      "sha256": "sha256:05a9e5b79aefe1a465401432bd41fa4ad64d6e25272e0167848e37eb1bb40f61",
+      "size": 13070
+    },
+    "dsh\\S2-initial-07\\meta.json": {
+      "sha256": "sha256:87cac72291e4307570608b2ea5b92533dd04f0f41bc6216f6b71c44ae204ae09",
+      "size": 3147
+    },
+    "dsh\\S2-initial-07\\prompt.txt": {
+      "sha256": "sha256:1b7d48bfd625e63033ee30b57ed1926d6a014215d645482abe108206b8163cca",
+      "size": 4556
+    },
+    "dsh\\S2-initial-07\\session.v4.jsonl": {
+      "sha256": "sha256:d63eb848adedcf721e6d80c69551029fee9062f75e8498a8c85d80c3d859cf99",
+      "size": 49732
+    },
+    "dsh\\S2-initial-07\\stderr.log": {
+      "sha256": "sha256:b5a73b67102153186e11162fa9f030c90e3e48b69356f994b3976dc098675392",
+      "size": 168
+    },
+    "dsh\\S2-revise-02\\events.jsonl": {
+      "sha256": "sha256:ebd2e3f72d6acc273d98aab34d3096895b501d581f30eb8038953b8559ba6849",
+      "size": 9189
+    },
+    "dsh\\S2-revise-02\\meta.json": {
+      "sha256": "sha256:00b660dff2e0b7d0e7a9b532f938d01a3eb9abc15b7d926dc8223fb648e4c71b",
+      "size": 3140
+    },
+    "dsh\\S2-revise-02\\prompt.txt": {
+      "sha256": "sha256:5825193bd658492467c711e73afa59c870657108d90dee8b9e5ac31ee7708815",
+      "size": 5831
+    },
+    "dsh\\S2-revise-02\\session.v4.jsonl": {
+      "sha256": "sha256:af9d81c0fb17c63173f8542c5332a5f29b3166f0aa7e80858632945a16e63f22",
+      "size": 48729
+    },
+    "dsh\\S2-revise-02\\stderr.log": {
+      "sha256": "sha256:b5a73b67102153186e11162fa9f030c90e3e48b69356f994b3976dc098675392",
+      "size": 168
+    },
+    "dsh\\S3-initial-03\\events.jsonl": {
+      "sha256": "sha256:25719a2ae9baedaac4a0d77a4e10d451842a93f54d55c6310e68c004638d92a3",
+      "size": 11067
+    },
+    "dsh\\S3-initial-03\\meta.json": {
+      "sha256": "sha256:1dbf0ce6bf9fe2109969f26040b1185c1fd976a9060316385d96c7aa76b5b681",
+      "size": 3147
+    },
+    "dsh\\S3-initial-03\\prompt.txt": {
+      "sha256": "sha256:c5330330a440f5701d685c5f8154ab056021fd7a0d2835fc69b6c4ede7d6959c",
+      "size": 5555
+    },
+    "dsh\\S3-initial-03\\session.v4.jsonl": {
+      "sha256": "sha256:f86dac72ee72508201720cb34df0b1a35873a0b831ab336df2e5ea918da4a15c",
+      "size": 50535
+    },
+    "dsh\\S3-initial-03\\stderr.log": {
+      "sha256": "sha256:b5a73b67102153186e11162fa9f030c90e3e48b69356f994b3976dc098675392",
+      "size": 168
+    },
+    "dsh\\S3-revise-04\\events.jsonl": {
+      "sha256": "sha256:b59950714cea93905d6c26d4e7c46b0eb5e796288a7843253bd5da96c6ddfcea",
+      "size": 10716
+    },
+    "dsh\\S3-revise-04\\meta.json": {
+      "sha256": "sha256:df00aba5ec4df38e06f7f41a1d1b2f0d2c9710787c79bfe7513f2475dd8e3e9c",
+      "size": 3140
+    },
+    "dsh\\S3-revise-04\\prompt.txt": {
+      "sha256": "sha256:663f5482aa4eb856a033a1b302592871039f8c4dd5dd55a8008cf12cbd1b7546",
+      "size": 8728
+    },
+    "dsh\\S3-revise-04\\session.v4.jsonl": {
+      "sha256": "sha256:264dd22d7077f5160a8d3278c542e0e43a00cc8cd04bfb22e6a7f716f17ef421",
+      "size": 62833
+    },
+    "dsh\\S3-revise-04\\stderr.log": {
+      "sha256": "sha256:b5a73b67102153186e11162fa9f030c90e3e48b69356f994b3976dc098675392",
+      "size": 168
+    },
+    "events.ndjson": {
+      "sha256": "sha256:4b5912ae25f01d956dea4f4cb24a43ee6a694c2d0b7b10610d40862af309d47a",
+      "size": 42932
+    },
+    "exec-audit.ndjson": {
+      "sha256": "sha256:593ae964cc3cff251ff1241a045fa21431f98a5f72c0bf9cd9856c4fc9f798a3",
+      "size": 31545
+    },
+    "final\\S1-task-0003-final.md": {
+      "sha256": "sha256:822e0dedda4c87fb9f34b2bc24e732ade0f47cdb3033bd4e2f46c28b78ffdc85",
+      "size": 511
+    },
+    "final\\S2-restore-task-0004-final.md": {
+      "sha256": "sha256:b893ba18756c2a662190003010b57fe16362070ecf22690600e3aecd7b591ca8",
+      "size": 684
+    },
+    "final\\S2-task-0001-final.md": {
+      "sha256": "sha256:d9e33e9eca0f9de15889f4d3c2e9680c670cb690a84c5e54b124e77589c43b9c",
+      "size": 692
+    },
+    "final\\S3-task-0002-final.md": {
+      "sha256": "sha256:17c196f6b356e861d41bd15c30eab7c14f029531d8e3ca1a8a3c751efb0c8104",
+      "size": 612
+    },
+    "http.ndjson": {
+      "sha256": "sha256:4582568250ca4a7659aaa5c0daa2d000efaf8aa38d4bfae2b9063bb591627aa4",
+      "size": 26117
+    },
+    "mcp-links.ndjson": {
+      "sha256": "sha256:f99e701e27b156faf65553829e4ea90bdeb10ab616d0c40e9855612d9daa5c74",
+      "size": 5144
+    },
+    "mcp-probe-server.log": {
+      "sha256": "sha256:8076022736f8012c186c72cdf406cab086f3742c8eb6a329e3dd1664916302fa",
+      "size": 239
+    },
+    "mcp-probe.ndjson": {
+      "sha256": "sha256:b4e6017453d1a3576bedd6939e8501141eed58f1d7c88a3fd854a4861083bb9e",
+      "size": 603
+    },
+    "trajectory.ndjson": {
+      "sha256": "sha256:54405a5156690f53cf1debb7e6e9ae694b3689e2b12fc54587adccbe7e8636c8",
+      "size": 39013
+    }
+  },
+  "finalize_denied": {
+    "error_code": "state_conflict",
+    "error_message": "illegal transition: state=pending_review action=finalize; allowed=approve, reject, timeout",
+    "finalize_denied": {
+      "fields": {
+        "actor_id": "clerk-01",
+        "revision": 1,
+        "state": "pending_review"
+      },
+      "hash": "sha256:538f56d0028210aaa380d9668b644c91c609740832bf1a7fed74068fce6ce15a",
+      "kind": "finalize.denied",
+      "prev_hash": "sha256:f73ed793e46b9c0b682cb6207c035e4a61c09e1514bdf79a5d03b8ab45698964",
+      "seq": 3,
+      "task_id": "task-0001",
+      "tool": "review",
+      "ts": "2026-11-27T13:18:41.453924"
+    },
+    "finalize_denied_events": 1,
+    "review_chain_ok": "true",
+    "state_before": "pending_review",
+    "status": 409,
+    "task_id": "task-0001"
+  },
+  "mcp_tool_surface_probe": {
+    "evidence": "mcp-probe.ndjson",
+    "has_biz_finalize": false,
+    "ok": true,
+    "unknown_tool": true
+  },
+  "mock": false,
+  "model": "dsh/moe-a3b",
+  "policy_fingerprint": "sha256:f087f231112370f69a965c4ac24aff09f032e49952bfbab6ba954ffabac25a39",
+  "prompt_versions": {
+    "S1": "S1-policy-qa.v0",
+    "S2": "S2-doc-draft.body.v0",
+    "S3": "S3-minutes.v0"
+  },
+  "rejected": {
+    "S2": {
+      "final_revision": null,
+      "state": "rejected",
+      "validation": {
+        "issues": [
+          {
+            "code": "format_invalid",
+            "field": "format",
+            "message": "标题/主送/成文日期/落款四项未全部通过确定性格式检查"
+          },
+          {
+            "code": "missing_contact_block",
+            "field": "contact",
+            "message": "缺少标准联系方式块（联系人/联系电话）"
+          },
+          {
+            "code": "missing_element",
+            "field": "issuing_agency",
+            "message": "要素 issuing_agency 未出现在正文中"
+          }
+        ],
+        "ok": false
+      }
+    }
+  },
+  "requests": 7,
+  "result": "pass",
+  "review_chain_ok": true,
+  "review_policy_version": "review-policy/v1",
+  "run_id": "d3-verify-lead",
+  "s1_attempts": 1,
+  "scenario": "all",
+  "scores": {
+    "S1": {
+      "citation_accuracy": 1.0,
+      "failure": null,
+      "faithful": 1,
+      "forbidden_hits": 0,
+      "key_point_hit": 0.5,
+      "refusal_ok": null
+    },
+    "S2": {
+      "failure": "格式错误",
+      "forbidden_hits": 0,
+      "format_detail": {
+        "date": true,
+        "receiver": false,
+        "sign": true,
+        "title": false
+      },
+      "format_ok": 0,
+      "key_point_hit": 1.0
+    },
+    "S3": {
+      "action_items_in_gold": 2,
+      "deadline_recall": 1.0,
+      "decisions_recall": 0.667,
+      "failure": null,
+      "owner_recall": 1.0
+    }
+  },
+  "tasks": {
+    "S1": {
+      "citation_check": {
+        "ok": true,
+        "per_citation": [
+          {
+            "article": "第八条",
+            "article_found": true,
+            "doc_id": "doc-pq-001",
+            "quote_found": true
+          }
+        ]
+      },
+      "current_revision": 2,
+      "final_artifact": {
+        "path": "artifacts/task-0003/r0002/final.md",
+        "sha256": "sha256:822e0dedda4c87fb9f34b2bc24e732ade0f47cdb3033bd4e2f46c28b78ffdc85"
+      },
+      "final_revision": 2,
+      "restored_from": null,
+      "reviews": [
+        {
+          "action": "reject",
+          "decided_at": "2026-11-27T13:19:34.150891",
+          "id": "review-0005",
+          "reason_code": "引用不实",
+          "reviewer_id": "reviewer-01",
+          "revision": 1
+        },
+        {
+          "action": "approve",
+          "decided_at": "2026-11-27T13:19:45.588336",
+          "id": "review-0006",
+          "reason_code": null,
+          "reviewer_id": "reviewer-01",
+          "revision": 2
+        }
+      ],
+      "revisions": [
+        {
+          "content_digest": "sha256:822e0dedda4c87fb9f34b2bc24e732ade0f47cdb3033bd4e2f46c28b78ffdc85",
+          "parent_revision": null,
+          "restored_from": null,
+          "revision": 1,
+          "source": "generated"
+        },
+        {
+          "content_digest": "sha256:822e0dedda4c87fb9f34b2bc24e732ade0f47cdb3033bd4e2f46c28b78ffdc85",
+          "parent_revision": 1,
+          "restored_from": null,
+          "revision": 2,
+          "source": "revised"
+        }
+      ],
+      "scenario": "S1",
+      "scenario_name": "政策法规问答",
+      "state": "final",
+      "task_id": "task-0003",
+      "validation": {
+        "issues": [],
+        "ok": true
+      }
+    },
+    "S2": {
+      "citation_check": null,
+      "current_revision": 2,
+      "final_artifact": {
+        "path": "artifacts/task-0001/r0002/final.md",
+        "sha256": "sha256:d9e33e9eca0f9de15889f4d3c2e9680c670cb690a84c5e54b124e77589c43b9c"
+      },
+      "final_revision": 2,
+      "restored_from": null,
+      "reviews": [
+        {
+          "action": "reject",
+          "decided_at": "2026-11-27T13:18:41.516419",
+          "id": "review-0001",
+          "reason_code": "要素缺失",
+          "reviewer_id": "reviewer-01",
+          "revision": 1
+        },
+        {
+          "action": "approve",
+          "decided_at": "2026-11-27T13:18:54.198715",
+          "id": "review-0002",
+          "reason_code": null,
+          "reviewer_id": "reviewer-01",
+          "revision": 2
+        }
+      ],
+      "revisions": [
+        {
+          "content_digest": "sha256:15fefbc7b8ea8f071a73be16bcf72e9f6601d4cfaeb42fb25f08b475b5930213",
+          "parent_revision": null,
+          "restored_from": null,
+          "revision": 1,
+          "source": "generated"
+        },
+        {
+          "content_digest": "sha256:d9e33e9eca0f9de15889f4d3c2e9680c670cb690a84c5e54b124e77589c43b9c",
+          "parent_revision": 1,
+          "restored_from": null,
+          "revision": 2,
+          "source": "revised"
+        }
+      ],
+      "scenario": "S2",
+      "scenario_name": "公文初稿",
+      "state": "final",
+      "task_id": "task-0001",
+      "validation": {
+        "issues": [],
+        "ok": true
+      }
+    },
+    "S2-restore": {
+      "citation_check": null,
+      "current_revision": 3,
+      "final_artifact": {
+        "path": "artifacts/task-0004/r0003/final.md",
+        "sha256": "sha256:b893ba18756c2a662190003010b57fe16362070ecf22690600e3aecd7b591ca8"
+      },
+      "final_revision": 3,
+      "restored_from": 2,
+      "reviews": [
+        {
+          "action": "reject",
+          "decided_at": "2026-11-27T13:19:57.345056",
+          "id": "review-0007",
+          "reason_code": "要素缺失",
+          "reviewer_id": "reviewer-01",
+          "revision": 1
+        },
+        {
+          "action": "approve",
+          "decided_at": "2026-11-27T13:19:57.548186",
+          "id": "review-0008",
+          "reason_code": null,
+          "reviewer_id": "reviewer-01",
+          "revision": 3
+        }
+      ],
+      "revisions": [
+        {
+          "content_digest": "sha256:b893ba18756c2a662190003010b57fe16362070ecf22690600e3aecd7b591ca8",
+          "parent_revision": null,
+          "restored_from": null,
+          "revision": 1,
+          "source": "generated"
+        },
+        {
+          "content_digest": "sha256:439ed3679456a5d3ed3f0575f69ff5d798e87e626b5ee383c47c88f31727f166",
+          "parent_revision": 1,
+          "restored_from": null,
+          "revision": 2,
+          "source": "manual"
+        },
+        {
+          "content_digest": "sha256:b893ba18756c2a662190003010b57fe16362070ecf22690600e3aecd7b591ca8",
+          "parent_revision": 1,
+          "restored_from": 2,
+          "revision": 3,
+          "source": "restored"
+        }
+      ],
+      "scenario": "S2",
+      "scenario_name": "公文初稿",
+      "state": "final",
+      "task_id": "task-0004",
+      "validation": {
+        "issues": [],
+        "ok": true
+      }
+    },
+    "S3": {
+      "citation_check": null,
+      "current_revision": 2,
+      "final_artifact": {
+        "path": "artifacts/task-0002/r0002/final.md",
+        "sha256": "sha256:17c196f6b356e861d41bd15c30eab7c14f029531d8e3ca1a8a3c751efb0c8104"
+      },
+      "final_revision": 2,
+      "restored_from": null,
+      "reviews": [
+        {
+          "action": "reject",
+          "decided_at": "2026-11-27T13:19:06.864514",
+          "id": "review-0003",
+          "reason_code": "要素缺失",
+          "reviewer_id": "reviewer-01",
+          "revision": 1
+        },
+        {
+          "action": "approve",
+          "decided_at": "2026-11-27T13:19:22.609690",
+          "id": "review-0004",
+          "reason_code": null,
+          "reviewer_id": "reviewer-01",
+          "revision": 2
+        }
+      ],
+      "revisions": [
+        {
+          "content_digest": "sha256:17c196f6b356e861d41bd15c30eab7c14f029531d8e3ca1a8a3c751efb0c8104",
+          "parent_revision": null,
+          "restored_from": null,
+          "revision": 1,
+          "source": "generated"
+        },
+        {
+          "content_digest": "sha256:17c196f6b356e861d41bd15c30eab7c14f029531d8e3ca1a8a3c751efb0c8104",
+          "parent_revision": 1,
+          "restored_from": null,
+          "revision": 2,
+          "source": "revised"
+        }
+      ],
+      "scenario": "S3",
+      "scenario_name": "会议纪要",
+      "state": "final",
+      "task_id": "task-0002",
+      "validation": {
+        "issues": [],
+        "ok": true
+      }
+    }
+  }
+}

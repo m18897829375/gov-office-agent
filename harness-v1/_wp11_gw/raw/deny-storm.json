@@ -1,0 +1,119 @@
+{
+  "audit_decisions": 5,
+  "audit_guard_aborts": [
+    {
+      "abort_mode": "agent.cancel:hook",
+      "at": "threshold",
+      "call_id": "c2",
+      "deny_count": 3,
+      "deny_limit": 3,
+      "event": "guard-abort",
+      "session_id": "s-deny-drill",
+      "tool": "write",
+      "ts": "2026-11-30T15:37:15.795Z"
+    }
+  ],
+  "audit_rows_sample": {
+    "abort_mode": null,
+    "args_digest": null,
+    "budget_limit": 50,
+    "budget_used": 0,
+    "call_id": "c4",
+    "code": "SESSION_TRIPPED",
+    "counter_key": "s-deny-drill",
+    "deny_count": 3,
+    "deny_limit": 3,
+    "egress": null,
+    "enforcement": "cancel",
+    "exec_layer": "pre_execute",
+    "gating": {
+      "counter_scope": "root",
+      "g1": null,
+      "parent_session_id": null,
+      "root_session_id": "s-deny-drill",
+      "source": "header-unavailable"
+    },
+    "policy_error": null,
+    "policy_fingerprint": "sha256:aa9156ab1f0ecae8e904282ec45b3a6a278dd273a44d1eef50278a51a604867b",
+    "reason": "session tripped by deny limit",
+    "rule": "guard:tripped",
+    "session_id": "s-deny-drill",
+    "subject": {
+      "clearance": "public",
+      "roles": [
+        "clerk"
+      ],
+      "tenant_id": "t1",
+      "user_id": ""
+    },
+    "tool": "write",
+    "tripped": true,
+    "ts": "2026-11-30T15:37:15.796Z",
+    "verdict": "deny"
+  },
+  "calls": 5,
+  "calls_result": [
+    {
+      "abort_mode": null,
+      "code": "REQUIRES_APPROVAL_LAYER2",
+      "deny_count": 1,
+      "dispatched": false,
+      "index": 0,
+      "kind": "deny",
+      "tripped": false
+    },
+    {
+      "abort_mode": null,
+      "code": "REQUIRES_APPROVAL_LAYER2",
+      "deny_count": 2,
+      "dispatched": false,
+      "index": 1,
+      "kind": "deny",
+      "tripped": false
+    },
+    {
+      "abort_mode": "agent.cancel:hook",
+      "code": "DENY_LIMIT_REACHED",
+      "deny_count": 3,
+      "dispatched": false,
+      "index": 2,
+      "kind": "cancel",
+      "tripped": true
+    },
+    {
+      "abort_mode": null,
+      "code": "SESSION_TRIPPED",
+      "deny_count": 3,
+      "dispatched": false,
+      "index": 3,
+      "kind": "cancel",
+      "tripped": true
+    },
+    {
+      "abort_mode": null,
+      "code": "SESSION_TRIPPED",
+      "deny_count": 3,
+      "dispatched": false,
+      "index": 4,
+      "kind": "cancel",
+      "tripped": true
+    }
+  ],
+  "cancel_count": 1,
+  "capability_owner": "P0-04 / E144 (plugins/gov-pre-execute)",
+  "conclude_turn_count": 1,
+  "drill": "deny_storm",
+  "max_denies": 3,
+  "note": "本脚本只复跑既有护栏，不重复实现；“blocked”按 tripped=true + enforcement=cancel 口径",
+  "ok": true,
+  "plugin_tests": {
+    "exit_code": 0,
+    "failed": 0,
+    "ok": true,
+    "passed": 9,
+    "skipped": 0,
+    "tail": "ℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 177.8865",
+    "tests": 9
+  },
+  "problems": []
+}

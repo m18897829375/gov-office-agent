@@ -1,0 +1,34 @@
+Traceback (most recent call last):
+  File "C:\Users\ASUS\Desktop\agent开发项目\_s2flash_20261206\evaluation\serve_submit_only.py", line 18, in <module>
+    uvicorn.run(app,host="127.0.0.1",port=port,log_level="info")
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\main.py", line 617, in run
+    server.run()
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\_compat.py", line 29, in asyncio_run
+    with asyncio.Runner(debug=debug, loop_factory=loop_factory) as runner:
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\asyncio\runners.py", line 59, in __enter__
+    self._lazy_init()
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\asyncio\runners.py", line 144, in _lazy_init
+    self._loop = self._loop_factory()
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\asyncio\windows_events.py", line 315, in __init__
+    super().__init__(proactor)
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\asyncio\proactor_events.py", line 639, in __init__
+    self._make_self_pipe()
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\asyncio\proactor_events.py", line 784, in _make_self_pipe
+    self._ssock, self._csock = socket.socketpair()
+                               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 641, in socketpair
+    csock.connect((addr, port))
+  File "C:\Users\ASUS\Desktop\agent开发项目\_s2flash_20261206\evaluation\serve_submit_only.py", line 11, in guard
+    raise RuntimeError("Submit-copy server has no upstream access")
+RuntimeError: Submit-copy server has no upstream access
+sys:1: RuntimeWarning: coroutine 'Server.serve' was never awaited
+Exception ignored in: <function BaseEventLoop.__del__ at 0x000001A388D31260>
+Traceback (most recent call last):
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\asyncio\base_events.py", line 695, in __del__
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\asyncio\proactor_events.py", line 696, in close
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\asyncio\proactor_events.py", line 776, in _close_self_pipe
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'

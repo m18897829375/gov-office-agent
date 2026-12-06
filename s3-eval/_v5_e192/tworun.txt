@@ -1,0 +1,13 @@
+# 两跑一致（同一输入连跑两次，结果文件 md5 相同）
+
+- run A：run1 @ 2026-11-30T18:12:10  n=227
+  - rescore_v4.jsonl md5 = `00745fd0b1c4fa630442b8be6c701218`
+  - rescore_v5.jsonl md5 = `a73c6aea657f9639170832b03aa9830e`
+- run B：run2 @ 2026-11-30T18:12:12  n=227
+  - rescore_v4.jsonl md5 = `00745fd0b1c4fa630442b8be6c701218`
+  - rescore_v5.jsonl md5 = `a73c6aea657f9639170832b03aa9830e`
+- compare.md 正文（剔除唯一的「生成时间」行）两跑相同：True
+
+## 结论：PASS
+- v4 结果字节一致：True；v5 结果字节一致：True
+- 说明：compare.md 是报告，含生成时间戳，故按「剔除时间戳行」比对；两个结果文件（rescore_v4.jsonl / rescore_v5.jsonl）是逐字节相同。

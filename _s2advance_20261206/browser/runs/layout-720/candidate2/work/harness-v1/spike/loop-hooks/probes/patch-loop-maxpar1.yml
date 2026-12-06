@@ -1,0 +1,9 @@
+# Overlay: mount the probe AND force serial tool dispatch (native maxParallelToolCalls=1).
+# agent-loop config is replaced wholesale, so restate agents: [] from the base bundle.
+- id: agent-loop
+  config:
+    agents: []
+    maxParallelToolCalls: 1
+- insert:
+    - id: gov-loop-probe
+      name: '@gov/loop-probe'

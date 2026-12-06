@@ -1,0 +1,33 @@
+# T42 control-plane policy for the DSH MCP path.
+# DSH's L1 plugin (plugins/gov-pre-execute) has already adjudicated the call;
+# the gateway therefore runs with pre_approved=True. These rules are the
+# *control plane's* own allow-list: unlisted tools are denied by default.
+version: 1
+name: gov-controlplane-dsh
+autonomy_default: approve_writes
+egress:
+  allowlist: []
+rules:
+  - name: allow-lab-write-result
+    tool: "lab.write_result"
+    roles: [reviewer, admin]
+    side_effect: write
+    verdict: allow
+  - name: allow-lab-start-batch
+    tool: "lab.start_batch"
+    roles: [reviewer, admin]
+    side_effect: write
+    verdict: allow
+  - name: allow-lab-finish
+    tool: "lab.finish"
+    roles: [reviewer, admin]
+    side_effect: write
+    verdict: allow
+  - name: allow-lab-undo-write-result
+    tool: "lab.undo_write_result"
+    roles: [reviewer, admin]
+    side_effect: write
+    verdict: allow
+defaults:
+  verdict: deny
+  reason: controlplane_default_deny

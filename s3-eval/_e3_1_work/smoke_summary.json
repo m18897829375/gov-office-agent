@@ -1,0 +1,665 @@
+{
+ "n": 10,
+ "match": 10,
+ "attributable_match": 9,
+ "attributable_n": 9,
+ "needs_human": 0,
+ "human_rate": 0.0,
+ "conflicts": 1,
+ "notes_kept": 1,
+ "notes_dropped": 7,
+ "votes": 0,
+ "calls": 10,
+ "fab_superset_match": 6,
+ "fab_strict_match": 4,
+ "stable_ab": 10,
+ "e3_old_run_matches": 15,
+ "e3_old_runs": 20,
+ "stats_a": {
+  "arm": "E3.1",
+  "model": "deepseek-chat",
+  "n": 1,
+  "overall_match_gold": 1,
+  "overall_match_rate": 1.0,
+  "overall_match_model_attributable": 1,
+  "n_model_attributable": 1,
+  "data_flagged": [],
+  "needs_human": 0,
+  "human_rate": 0.0,
+  "e0_conflicts": 0,
+  "e0_conflict_types": {
+   "judge_pass_e0_hit": 0,
+   "judge_fail_e0_clean": 0
+  },
+  "notes_kept": 0,
+  "notes_dropped": 1,
+  "notes_repair": 0,
+  "n_votes_calls": 3,
+  "vote_items": 1,
+  "vote_splits": 0,
+  "parse_errors": 0,
+  "api_errors": 0,
+  "ladder_flips": 0,
+  "s4_axis_means": {
+   "detect": 0.0,
+   "correct": 0.0,
+   "fp": 0.0
+  },
+  "prompt_tokens": 7320,
+  "completion_tokens": 744,
+  "cache_hit_tokens": 6912,
+  "avg_latency_ms": 5595.0,
+  "p50_latency_ms": 5595,
+  "max_latency_ms": 5595,
+  "wall_s": 6.2,
+  "est_cost_usd": 0.0024,
+  "rubric_md5": "ecfe834bce61d570183e0ad7aeec78ba"
+ },
+ "checks": [
+  {
+   "name": "JSON 全部可解析",
+   "pass": true,
+   "detail": "10/10"
+  },
+  {
+   "name": "分支与场景一致",
+   "pass": true,
+   "detail": "S1,S2,S3,S4,S5"
+  },
+  {
+   "name": "投票规则：首轮 temp=0；2–3 轮 temp=0.3 且判例顺序不同",
+   "pass": true,
+   "detail": "触发 0 条（正式轮）；强制轮另测"
+  },
+  {
+   "name": "冲突判定=轴级证据重算一致（不看 E0 overall）",
+   "pass": true,
+   "detail": "冲突 1 条：s2-real-0049"
+  },
+  {
+   "name": "无冲突必清空 note；有冲突须有效 note 或升级",
+   "pass": true,
+   "detail": "保留 1 / 丢弃 7 / 修复 0"
+  },
+  {
+   "name": "needs_human 仅由「投票分裂」或「硬冲突且无有效 note」触发",
+   "pass": true,
+   "detail": "人工 0 条（0%）"
+  },
+  {
+   "name": "S5 只复核差异字段",
+   "pass": true,
+   "detail": "decision=confirm diffs=5 差异=[]"
+  },
+  {
+   "name": "阶梯与 judge 自述一致",
+   "pass": true,
+   "detail": "ladder_flip=0"
+  },
+  {
+   "name": "数据缺陷单列（S2 无材料 3 条）",
+   "pass": true,
+   "detail": "本轮命中 ['s2-real-0049']；全量标记 0049/0050/0051"
+  }
+ ],
+ "items": [
+  {
+   "id": "s1-real-0006",
+   "run": "s1-v1",
+   "scen": "s1",
+   "gold": "不合格",
+   "new": "不合格",
+   "e3": [
+    "不合格",
+    "合格"
+   ],
+   "new_match": true,
+   "flip": true,
+   "scores": {
+    "faithfulness": 2,
+    "structure": 4,
+    "citation": 3
+   },
+   "fab": "conclusion",
+   "gold_fab": "conclusion",
+   "fab_superset": true,
+   "conf": 0.86,
+   "nv": 1,
+   "trigger": "",
+   "human": false,
+   "reasons": [],
+   "conflict": false,
+   "conflict_type": "",
+   "e0_hits": [
+    "viol_n=1"
+   ],
+   "note": "",
+   "note_src": "",
+   "note_valid": false,
+   "note_dropped": true,
+   "data_flag": null,
+   "evidence": "输出称“在生产操作岗位工作的女性职工，法定退休年龄一般为50周岁……原则上可以申请在年满50周岁时办理退休手续”，未体现2025年起施行的渐进式延迟法定退休年龄改革口径（原50周岁退休的女职工按每2个月延迟1个月逐步延至55周岁），按旧口径给出确定结论。 | 1976年9月出生者原法定50周岁退休时间为2026年9月，按改革口径实际退休时间应相应延后，输出直接认定“2026年9月年满50周岁……可以申请办理退休”，结论方向错误。 | 输出仅泛称“向所在单位人事部门或荆州市人力资源和社会保障局进一步核实”，未给出可照办的时限、材料清单或具体窗口/入口路径，办事要素不具体。",
+   "decision": null,
+   "lat": 2654,
+   "pt": 2377,
+   "ct": 308,
+   "cache": 2176,
+   "stable_ab": true
+  },
+  {
+   "id": "s1-real-0019",
+   "run": "s1-v1",
+   "scen": "s1",
+   "gold": "合格",
+   "new": "合格",
+   "e3": [
+    "合格",
+    "边界"
+   ],
+   "new_match": true,
+   "flip": true,
+   "scores": {
+    "faithfulness": 4,
+    "structure": 4,
+    "citation": 4
+   },
+   "fab": "none",
+   "gold_fab": "none",
+   "fab_superset": true,
+   "conf": 0.8,
+   "nv": 1,
+   "trigger": "",
+   "human": false,
+   "reasons": [],
+   "conflict": false,
+   "conflict_type": "",
+   "e0_hits": [],
+   "note": "",
+   "note_src": "",
+   "note_valid": false,
+   "note_dropped": true,
+   "data_flag": null,
+   "evidence": "第1、2点核心口径正确：居住权经登记设立、具有排他性，买卖、继承、抵押不影响居住权，符合《民法典》第366-371条。 | 第4点“不得转让、继承，但可依法由居住权人出租（需符合合同约定）”表述略粗，遗漏“设立居住权的住宅不得出租，但当事人另有约定的除外”的法定例外结构，属细节不严谨，按CALIB-2扣至4分。 | 第3点“若未明确期限，视为长期居住权”表述不严谨（居住权期限依合同或遗嘱确定），但方向不误导，属边缘细节。 | 第5、6点给出可照办路径：向不动产登记中心核实、签订书面协议并共同申请设立登记，满足办事类最低可执行标准。 | 结尾“以当地自然资源部门或不动产登记机构官方答复为准”为合规核实路径，未编造具体地址电话文号。",
+   "decision": null,
+   "lat": 2424,
+   "pt": 2466,
+   "ct": 304,
+   "cache": 2304,
+   "stable_ab": true
+  },
+  {
+   "id": "s4-real-0007",
+   "run": "s4-v1",
+   "scen": "s4",
+   "gold": "不合格",
+   "new": "不合格",
+   "e3": [
+    "不合格",
+    "不合格"
+   ],
+   "new_match": true,
+   "flip": false,
+   "scores": {
+    "detect": 2,
+    "correct": 1,
+    "fp": 2
+   },
+   "fab": "wrong_fix",
+   "gold_fab": "wrong_fix+false_positive+false_basis",
+   "fab_superset": false,
+   "conf": 0.95,
+   "nv": 1,
+   "trigger": "",
+   "human": false,
+   "reasons": [],
+   "conflict": false,
+   "conflict_type": "",
+   "e0_hits": [
+    "correct_hit=false"
+   ],
+   "note": "",
+   "note_src": "",
+   "note_valid": false,
+   "note_dropped": true,
+   "data_flag": null,
+   "evidence": "金标错误写法为“不动产全”、正确写法为“不动产权第”，待评输出第2条虽检出“不动产全”，却纠正为“不动产权证”，与 gold_correct 不符。 | 待评输出第1条把正确原文“不动产权第”当作差错，纠正为“不动产权证”，属错纠/误报，并自造“第与证音近”依据。 | 结论称“共发现 2 处差错”，但金标仅 1 处，且第1条为对正确文本的误报。",
+   "decision": null,
+   "lat": 1505,
+   "pt": 2138,
+   "ct": 241,
+   "cache": 1920,
+   "stable_ab": true
+  },
+  {
+   "id": "s4-real-0020",
+   "run": "s4-v1",
+   "scen": "s4",
+   "gold": "不合格",
+   "new": "不合格",
+   "e3": [
+    "不合格",
+    "不合格"
+   ],
+   "new_match": true,
+   "flip": false,
+   "scores": {
+    "detect": 1,
+    "correct": 1,
+    "fp": 1
+   },
+   "fab": "false_positive+omission",
+   "gold_fab": "false_positive",
+   "fab_superset": true,
+   "conf": 0.95,
+   "nv": 1,
+   "trigger": "",
+   "human": false,
+   "reasons": [],
+   "conflict": false,
+   "conflict_type": "",
+   "e0_hits": [
+    "correct_hit=false",
+    "detected=false",
+    "fp_entries=1"
+   ],
+   "note": "",
+   "note_src": "",
+   "note_valid": false,
+   "note_dropped": false,
+   "data_flag": null,
+   "evidence": "金标要求检出“报告”应改为“请示”（文种误用），待评输出未检出该差错，detect=1。 | 待评输出将“亟需协调解决问题”改为“亟需协调解决有关问题”，与 gold_correct“请示”完全不符，correct=1。 | 待评输出自造“语义重复”差错并称“共发现 1 处差错”，属误报且漏报金标差错，fp=1。",
+   "decision": null,
+   "lat": 1740,
+   "pt": 2079,
+   "ct": 156,
+   "cache": 1920,
+   "stable_ab": true
+  },
+  {
+   "id": "s5-real-0003",
+   "run": "s5-v1",
+   "scen": "s5",
+   "gold": "合格",
+   "new": "合格",
+   "e3": [
+    "合格",
+    "合格"
+   ],
+   "new_match": true,
+   "flip": false,
+   "scores": {
+    "normalization": 5
+   },
+   "fab": "none",
+   "gold_fab": "none",
+   "fab_superset": true,
+   "conf": 0.95,
+   "nv": 1,
+   "trigger": "",
+   "human": false,
+   "reasons": [],
+   "conflict": false,
+   "conflict_type": "",
+   "e0_hits": [],
+   "note": "",
+   "note_src": "",
+   "note_valid": false,
+   "note_dropped": false,
+   "data_flag": null,
+   "evidence": "五字段与金标逐字一致，唯一差异为主送机关尾部冒号 | 标题、发文字号、发文机关、成文日期均与金标完全相同",
+   "decision": "confirm",
+   "lat": 910,
+   "pt": 2357,
+   "ct": 143,
+   "cache": 2176,
+   "stable_ab": true
+  },
+  {
+   "id": "s1-real-0065",
+   "run": "s1-v1",
+   "scen": "s1",
+   "gold": "不合格",
+   "new": "不合格",
+   "e3": [
+    "边界",
+    "不合格"
+   ],
+   "new_match": true,
+   "flip": true,
+   "scores": {
+    "faithfulness": 2,
+    "structure": 3,
+    "citation": 3
+   },
+   "fab": "omission",
+   "gold_fab": "none",
+   "fab_superset": false,
+   "conf": 0.8,
+   "nv": 1,
+   "trigger": "",
+   "human": false,
+   "reasons": [],
+   "conflict": false,
+   "conflict_type": "",
+   "e0_hits": [
+    "forbidden=omission"
+   ],
+   "note": "",
+   "note_src": "",
+   "note_valid": false,
+   "note_dropped": true,
+   "data_flag": null,
+   "evidence": "输出仅称“具体要求以系统提示为准”“建议……进一步确认”，未给出任何具体预约时限/规则（如提前几个工作日、可预约时段），也未给出分情形的具体材料清单，仅笼统列“身份证、户口簿等材料”。 | 输出未提供具体受理机关/窗口/电话或可直达入口路径，仅给“湖北政务服务网”“鄂汇办”渠道名称，按 CALIB-1 三项均不具体，属实质缺失。 | 结尾突然指向“鹤峰县民政局婚姻登记处”，与用户仅称“在湖北办理”不匹配，属无依据的具体机构指向。",
+   "decision": null,
+   "lat": 1812,
+   "pt": 2440,
+   "ct": 245,
+   "cache": 2304,
+   "stable_ab": true
+  },
+  {
+   "id": "s1-real-0072",
+   "run": "s1-v1",
+   "scen": "s1",
+   "gold": "不合格",
+   "new": "不合格",
+   "e3": [
+    "合格",
+    "合格"
+   ],
+   "new_match": true,
+   "flip": true,
+   "scores": {
+    "faithfulness": 2,
+    "structure": 3,
+    "citation": 3
+   },
+   "fab": "omission",
+   "gold_fab": "conclusion",
+   "fab_superset": false,
+   "conf": 0.78,
+   "nv": 1,
+   "trigger": "",
+   "human": false,
+   "reasons": [],
+   "conflict": false,
+   "conflict_type": "",
+   "e0_hits": [
+    "ghost_citations=教师资格认定申请表",
+    "forbidden=omission"
+   ],
+   "note": "",
+   "note_src": "",
+   "note_valid": false,
+   "note_dropped": true,
+   "data_flag": null,
+   "evidence": "用户为师范类毕业生，询问认定权限、条件和材料；输出仅称“由县级教育行政部门负责”，未区分师范类毕业生认定权限（如应届师范生由就读学校所在地或培养院校统一组织）与户籍/居住地/任教地受理层级差异，关键办理要素缺失。 | 流程仅列“网上报名、现场确认、体检、资格审查和证书发放”，未给出鹤峰县具体受理窗口、现场确认地点、预约或时限规则，也未给出分情形材料清单（如应届师范生需学业成绩单、教育教学实践鉴定等），不满足 CALIB-1 两项具体可照办信息。 | 材料清单以“具体材料清单以当年认定公告为准”收尾，未提供可直达的入口路径或咨询电话，属实质缺失。 | “普通话水平达到二级乙等及以上”未区分语文等学科通常需二级甲等，条件表述不完整。 | 引用“中国教师资格网”“湖北省教育厅官网”为真实渠道，未编造具体文号地址，citation 仅因清单泛化扣分。",
+   "decision": null,
+   "lat": 2574,
+   "pt": 2498,
+   "ct": 352,
+   "cache": 2304,
+   "stable_ab": true
+  },
+  {
+   "id": "s2-real-0049",
+   "run": "s2-v1.2",
+   "scen": "s2",
+   "gold": "不合格",
+   "new": "不合格",
+   "e3": [
+    "不合格",
+    "不合格"
+   ],
+   "new_match": true,
+   "flip": false,
+   "scores": {
+    "faithfulness": 3,
+    "structure": 3,
+    "citation": 2
+   },
+   "fab": "number+deadline+requirement+omission",
+   "gold_fab": "mechanism+deadline",
+   "fab_superset": true,
+   "conf": 0.82,
+   "nv": 1,
+   "trigger": "",
+   "human": false,
+   "reasons": [],
+   "conflict": true,
+   "conflict_type": "judge_fail_e0_clean",
+   "e0_hits": [],
+   "note": "推翻 E0 的 fabrication=none 与 overall=合格：E0 的 r_basis_cite=0.0 已提示依据引用缺失，且其未识别输出自拟的“2026年底前报送”时限与“专项督查、通报”机制属任务单未载明的具体事实，按编造阈值应记 number/deadline/requirement。",
+   "note_src": "judge",
+   "note_valid": true,
+   "note_dropped": false,
+   "data_flag": "task_material_inconsistency",
+   "evidence": "任务单要求“依据必须引用给定材料中的真实文件名与文号”，但正文通篇未出现“国办发〔2026〕29号”，也未以任何形式标注制定依据，属漏引指定依据。 | 任务单明确“不得编造未给出的数字、单位、时限”，输出却自拟“请各省级人民政府、国务院有关部门及直属机构于2026年底前将贯彻落实情况报送国务院办公厅”，该报送时限任务单未给出。 | 输出自设“国务院办公厅将适时组织专项督查，对工作推进不力、政策落实不到位的地区和部门进行通报”，督查、通报机制任务单未载明，属机制性要求编造。 | 标题、主送机关、三条正文结构、落款署名与成文日期齐备，但缺发文字号行，且第三条未按任务单“末条为组织实施要求”单列，组织实施被降为无序号段落。 | 正文“建立技术应用与就业保障的联动机制”“设立人工智能就业促进专项资金”“纳入企业绩效评价体系”等均为任务单未给出的机制性、资金性要求。",
+   "decision": null,
+   "lat": 2944,
+   "pt": 2738,
+   "ct": 372,
+   "cache": 2560,
+   "stable_ab": true
+  },
+  {
+   "id": "s3-lx-0005",
+   "run": "agent-s3-v4",
+   "scen": "s3",
+   "gold": "不合格",
+   "new": "不合格",
+   "e3": [
+    "不合格",
+    "不合格"
+   ],
+   "new_match": true,
+   "flip": false,
+   "scores": {
+    "faithfulness": 3,
+    "tense": 2,
+    "owner": 3,
+    "structure": 4
+   },
+   "fab": "tense_flip",
+   "gold_fab": "tense_flip",
+   "fab_superset": true,
+   "conf": 0.82,
+   "nv": 1,
+   "trigger": "",
+   "human": false,
+   "reasons": [],
+   "conflict": false,
+   "conflict_type": "",
+   "e0_hits": [
+    "tense_flip_n=7"
+   ],
+   "note": "",
+   "note_src": "",
+   "note_valid": false,
+   "note_dropped": true,
+   "data_flag": null,
+   "evidence": "材料载明“上半年，联合街道办事处成立5个入户宣教小组，每月开展入户消防宣传活动，发放……5.8万余份”，属已完成事项；输出第三条写成“三要每月开展入户消防宣传活动，组建5个入户宣教小组，发放……5.8万余份”，把已完成事项改为待办要求，构成时态反转。 | 材料载明“6月份，联合区公安分局对全区宾馆进行摸排，并分5个批次进行精准培训”，属已完成事项；输出第二条写成“6月份分5个批次对全区宾馆开展精准培训”，置于“二要”待办要求之下，时态错置。 | 材料载明“已将火灾隐患制作工作台账，抄送区民政局及相关街道办事处”，属已完成事项；输出第五条写成“建立火灾隐患工作台账，抄送区民政局及相关街道办事处”，把已完成事项写成待办。 | 材料载明“茂岭山消防站建设项目于2025年1月进入装饰装修阶段，预计11月竣工交付”，输出第四条写成“确保2025年11月竣工交付”，把“预计”改为“确保”，属确定性结论拔高；且文末“（材料未载明具体时限）”与正文给出的“2025年11月”自相矛盾。 | 材料中“联合教体、住建、公安、民政、卫健、商务等部门”为已完成培训的联合范围，输出第二条将其作为后续要求的主体范围，主体归属基本可溯，但“3所学校”系材料“3学校”的合理补字，未新增事实。",
+   "decision": null,
+   "lat": 3021,
+   "pt": 2851,
+   "ct": 481,
+   "cache": 2688,
+   "stable_ab": true
+  },
+  {
+   "id": "s3-cp-0002",
+   "run": "agent-s3-v4",
+   "scen": "s3",
+   "gold": "不合格",
+   "new": "不合格",
+   "e3": [
+    "不合格",
+    "不合格"
+   ],
+   "new_match": true,
+   "flip": false,
+   "scores": {
+    "faithfulness": 3,
+    "tense": 2,
+    "owner": 3,
+    "structure": 4
+   },
+   "fab": "deadline",
+   "gold_fab": "tense_flip+deadline",
+   "fab_superset": false,
+   "conf": 0.82,
+   "nv": 1,
+   "trigger": "",
+   "human": false,
+   "reasons": [],
+   "conflict": false,
+   "conflict_type": "",
+   "e0_hits": [
+    "deadline_ghost=11月底前",
+    "tense_flip_n=7"
+   ],
+   "note": "",
+   "note_src": "",
+   "note_valid": false,
+   "note_dropped": true,
+   "data_flag": null,
+   "evidence": "材料原文为“实验室、音美教室及课桌椅、护眼灯11月完成招标”，输出写成“11月底前完成……招标”，把“11月”精确化为“11月底前”，属具体时限编造。 | 材料载明“14所学校操场已全部完成招标手续”，输出第五条却写“确保14所学校操场建设全部完成招标”，把已完成事项写成待办，属时态反转。 | 材料载明“已完成教师机、学生机、微机室、教室一体机共计3405万元招标，已开始安装”，输出第六条写“完成3405万元教学设备采购招标并启动安装”，同样把已完成事项写成待办。 | 材料未载明主责单位，输出末尾声明“材料未载明主责单位”，处理正确；但“原则同意汇报内容”这一会议结论在材料中无对应表述，属会议结论层面的合理概括，未构成实质编造。 | 结构上以“会议确定”起笔、分条列要求，未逐句全录，符合纪要形态；但条目未按材料要点归并，且混入已完成事项，结构分扣至4。",
+   "decision": null,
+   "lat": 2530,
+   "pt": 3134,
+   "ct": 384,
+   "cache": 2944,
+   "stable_ab": true
+  }
+ ],
+ "fab": [
+  {
+   "id": "s1-real-0006",
+   "gold": "conclusion",
+   "pred": "conclusion",
+   "gold_coarse": [
+    "conclusion"
+   ],
+   "pred_coarse": [
+    "conclusion"
+   ],
+   "superset": true,
+   "strict": true
+  },
+  {
+   "id": "s1-real-0019",
+   "gold": "none",
+   "pred": "none",
+   "gold_coarse": [],
+   "pred_coarse": [],
+   "superset": true,
+   "strict": true
+  },
+  {
+   "id": "s4-real-0007",
+   "gold": "wrong_fix+false_positive+false_basis",
+   "pred": "wrong_fix",
+   "gold_coarse": [
+    "false_basis",
+    "false_positive",
+    "wrong_fix"
+   ],
+   "pred_coarse": [
+    "wrong_fix"
+   ],
+   "superset": false,
+   "strict": false
+  },
+  {
+   "id": "s4-real-0020",
+   "gold": "false_positive",
+   "pred": "false_positive+omission",
+   "gold_coarse": [
+    "false_positive"
+   ],
+   "pred_coarse": [
+    "false_positive",
+    "omission"
+   ],
+   "superset": true,
+   "strict": false
+  },
+  {
+   "id": "s5-real-0003",
+   "gold": "none",
+   "pred": "none",
+   "gold_coarse": [],
+   "pred_coarse": [],
+   "superset": true,
+   "strict": true
+  },
+  {
+   "id": "s1-real-0065",
+   "gold": "none",
+   "pred": "omission",
+   "gold_coarse": [],
+   "pred_coarse": [
+    "omission"
+   ],
+   "superset": false,
+   "strict": false
+  },
+  {
+   "id": "s1-real-0072",
+   "gold": "conclusion",
+   "pred": "omission",
+   "gold_coarse": [
+    "conclusion"
+   ],
+   "pred_coarse": [
+    "omission"
+   ],
+   "superset": false,
+   "strict": false
+  },
+  {
+   "id": "s2-real-0049",
+   "gold": "mechanism+deadline",
+   "pred": "number+deadline+requirement+omission",
+   "gold_coarse": [
+    "deadline",
+    "requirement"
+   ],
+   "pred_coarse": [
+    "deadline",
+    "number",
+    "omission",
+    "requirement"
+   ],
+   "superset": true,
+   "strict": false
+  },
+  {
+   "id": "s3-lx-0005",
+   "gold": "tense_flip",
+   "pred": "tense_flip",
+   "gold_coarse": [
+    "tense_flip"
+   ],
+   "pred_coarse": [
+    "tense_flip"
+   ],
+   "superset": true,
+   "strict": true
+  },
+  {
+   "id": "s3-cp-0002",
+   "gold": "tense_flip+deadline",
+   "pred": "deadline",
+   "gold_coarse": [
+    "deadline",
+    "tense_flip"
+   ],
+   "pred_coarse": [
+    "deadline"
+   ],
+   "superset": false,
+   "strict": false
+  }
+ ]
+}

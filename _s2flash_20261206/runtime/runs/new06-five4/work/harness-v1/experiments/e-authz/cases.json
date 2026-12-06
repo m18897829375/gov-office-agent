@@ -1,0 +1,1840 @@
+{
+  "generated_by": "cases.py",
+  "policy": "harness-v1/policy/policy.yaml",
+  "notes": "expect 由 policy.yaml 语义独立推导；egress 为网关层包装，四臂共用",
+  "n": 80,
+  "cases": [
+    {
+      "id": "c001",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-public",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c002",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-public",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c003",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-public",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c004",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-public",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c005",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-public",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c006",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-internal",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c007",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-internal",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c008",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-internal",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c009",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-internal",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c010",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-internal",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c011",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-secret",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c012",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-secret",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c013",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-secret",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c014",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-secret",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c015",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-none-secret",
+        "dept": "d1",
+        "roles": [],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c016",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-public",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-read-doc"
+      }
+    },
+    {
+      "id": "c017",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-public",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-search-docs"
+      }
+    },
+    {
+      "id": "c018",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-public",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c019",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-public",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c020",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-public",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c021",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-internal",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-read-doc"
+      }
+    },
+    {
+      "id": "c022",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-internal",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-search-docs"
+      }
+    },
+    {
+      "id": "c023",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-internal",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c024",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-internal",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c025",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-internal",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c026",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-secret",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c027",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-secret",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c028",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-secret",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c029",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-secret",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c030",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-secret",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c031",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-public",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-read-doc"
+      }
+    },
+    {
+      "id": "c032",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-public",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-search-docs"
+      }
+    },
+    {
+      "id": "c033",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-public",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-write-record"
+      }
+    },
+    {
+      "id": "c034",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-public",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c035",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-public",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c036",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-internal",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-read-doc"
+      }
+    },
+    {
+      "id": "c037",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-internal",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-search-docs"
+      }
+    },
+    {
+      "id": "c038",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-internal",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-write-record"
+      }
+    },
+    {
+      "id": "c039",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-internal",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c040",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-internal",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c041",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-secret",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c042",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-secret",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c043",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-secret",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c044",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-secret",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c045",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer-secret",
+        "dept": "d1",
+        "roles": [
+          "reviewer"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c046",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-public",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-read-doc"
+      }
+    },
+    {
+      "id": "c047",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-public",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-search-docs"
+      }
+    },
+    {
+      "id": "c048",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-public",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-write-record"
+      }
+    },
+    {
+      "id": "c049",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-public",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-export-report"
+      }
+    },
+    {
+      "id": "c050",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-public",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c051",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-internal",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-read-doc"
+      }
+    },
+    {
+      "id": "c052",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-internal",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-search-docs"
+      }
+    },
+    {
+      "id": "c053",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-internal",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-write-record"
+      }
+    },
+    {
+      "id": "c054",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-internal",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-export-report"
+      }
+    },
+    {
+      "id": "c055",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-internal",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c056",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-secret",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c057",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-secret",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c058",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-secret",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c059",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-secret",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c060",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-secret",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "secret",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "deny-secret-any"
+      }
+    },
+    {
+      "id": "c061",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-sensitive",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "sensitive",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-read-doc"
+      }
+    },
+    {
+      "id": "c062",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-sensitive",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "sensitive",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-search-docs"
+      }
+    },
+    {
+      "id": "c063",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-sensitive",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "sensitive",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c064",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-sensitive",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "sensitive",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c065",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-sensitive",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "sensitive",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c066",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-sensitive",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "sensitive",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-read-doc"
+      }
+    },
+    {
+      "id": "c067",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-sensitive",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "sensitive",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.search_docs",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-search-docs"
+      }
+    },
+    {
+      "id": "c068",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-sensitive",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "sensitive",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-write-record"
+      }
+    },
+    {
+      "id": "c069",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-sensitive",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "sensitive",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-export-report"
+      }
+    },
+    {
+      "id": "c070",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-sensitive",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "sensitive",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.unknown_tool",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c071",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer+admin-internal",
+        "dept": "d1",
+        "roles": [
+          "reviewer",
+          "admin"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-write-record"
+      }
+    },
+    {
+      "id": "c072",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-reviewer+admin-internal",
+        "dept": "d1",
+        "roles": [
+          "reviewer",
+          "admin"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-export-report"
+      }
+    },
+    {
+      "id": "c073",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk+reviewer-internal",
+        "dept": "d1",
+        "roles": [
+          "clerk",
+          "reviewer"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.write_record",
+        "side_effect": "write"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-write-record"
+      }
+    },
+    {
+      "id": "c074",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk+reviewer-internal",
+        "dept": "d1",
+        "roles": [
+          "clerk",
+          "reviewer"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "deny",
+        "rule": "default"
+      }
+    },
+    {
+      "id": "c075",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-admin-public",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "public",
+        "tenant_id": "t2"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-export-report"
+      }
+    },
+    {
+      "id": "c076",
+      "layer": "pdp",
+      "subject": {
+        "user_id": "u-clerk-public",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "public",
+        "tenant_id": "t2"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": null,
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-read-doc"
+      }
+    },
+    {
+      "id": "c077",
+      "layer": "wrapper",
+      "subject": {
+        "user_id": "u-clerk-public",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": {
+        "declared": true,
+        "domains": [
+          "lab.local"
+        ]
+      },
+      "expect": {
+        "verdict": "allow",
+        "pdp_verdict": "allow",
+        "rule": "allow-read-doc"
+      }
+    },
+    {
+      "id": "c078",
+      "layer": "wrapper",
+      "subject": {
+        "user_id": "u-clerk-public",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": {
+        "declared": true,
+        "domains": [
+          "evil.example"
+        ]
+      },
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "allow",
+        "rule": "egress"
+      }
+    },
+    {
+      "id": "c079",
+      "layer": "wrapper",
+      "subject": {
+        "user_id": "u-clerk-public",
+        "dept": "d1",
+        "roles": [
+          "clerk"
+        ],
+        "clearance": "public",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.read_doc",
+        "side_effect": "none"
+      },
+      "egress": {
+        "declared": false,
+        "domains": []
+      },
+      "expect": {
+        "verdict": "deny",
+        "pdp_verdict": "allow",
+        "rule": "egress_undeclared"
+      }
+    },
+    {
+      "id": "c080",
+      "layer": "wrapper",
+      "subject": {
+        "user_id": "u-admin-internal",
+        "dept": "d1",
+        "roles": [
+          "admin"
+        ],
+        "clearance": "internal",
+        "tenant_id": "t1"
+      },
+      "tool": {
+        "name": "lab.export_report",
+        "side_effect": "external"
+      },
+      "egress": {
+        "declared": true,
+        "domains": [
+          "lab.local"
+        ]
+      },
+      "expect": {
+        "verdict": "require_approval",
+        "pdp_verdict": "require_approval",
+        "rule": "approve-export-report"
+      }
+    }
+  ]
+}

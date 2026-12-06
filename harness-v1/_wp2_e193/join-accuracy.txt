@@ -1,0 +1,28 @@
+# E193 · heuristic join + ambiguous 消歧（真实 runs/e2e 数据）
+
+数据源：`runs\e2e\d3-dsh-001`（DSH 真跑：mcp-links + runtime/journal + exec-audit + events）
+
+| 轮次 | 输入改造 | 写调用 | exact | heuristic | unmatched |
+|---|---|---:|---:|---:|---:|
+| A | 原样（带 DSH 令牌） | 20 | 14 | 0 | 0 |
+| B | 抹掉 DSH 令牌（只剩工具/幂等键/时间） | 34 | 0 | 14 | 14 |
+| C | B + journal 孪生行（同工具同 task 同 start_ns） | 37 | 0 | 13 | 18 |
+
+## 正确率（以 A 轮 exact 为真值）
+
+| 分支 | 命中 | 正确 | 错误 | 正确率 | 说明 |
+|---|---:|---:|---:|---:|---|
+| exact（A） | 14 | 14 | 0 | 100.0% | 令牌 + 幂等键回连，无歧义 |
+| heuristic（B） | 14 | 14 | 0 | 100.0% | 只用「同工具 + 同 task/trace + |Δt|≤2s」时间窗 |
+
+## ambiguous 消歧（C）
+
+- 落在 ambiguous 证据上的 link 行：**3**
+- 其中被**猜成** exact/heuristic 的：**0**（必须为 0）
+- unmatched 行数：18
+
+**总判定：PASS**
+
+> 结论：exact 分支在真实数据上 100%；把 DSH 令牌抹掉后，heuristic 分支能靠时间窗把
+> 大部分写调用重新对上（正确率见上表），对不上的宁可 `unmatched`；一旦出现并列最小
+> |Δt|（C 轮孪生行），join 明确记 `ambiguous` 且**不猜**。

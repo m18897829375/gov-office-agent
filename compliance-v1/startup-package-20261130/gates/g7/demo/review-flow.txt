@@ -1,0 +1,20 @@
+==============================================================================
+G7 人工复核流程演示（草稿 → 复核 → 批准/驳回 → 定稿）
+==============================================================================
+base = http://127.0.0.1:18311
+run_root = C:\Users\ASUS\Desktop\agent开发项目\compliance-v1\startup-package-20261130\gates\g7\demo-run
+审批台（手工核对用）：http://127.0.0.1:18311/#key=reviewer-key
+生成时间 = 2026-11-30T21:41:50
+
+[1] clerk 建任务 -> 201 task=task-0001 state=draft rev=1
+[2] clerk 提交 -> 200 state=pending_review review=review-0001 allowed_actions=['approve', 'reject', 'timeout']
+[3] clerk 自审（提交人=审核人）-> 403（期望 403） state_after=pending_review（期望 pending_review）
+[4] reviewer 驳回 -> 200 state=rejected review_id=review-0001 reviewer=reviewer-01 reason_code=要素缺失
+[5] clerk 修订 -> 200 state=draft rev=2（父版 1）
+[6] clerk 再提交 -> 200 review=review-0002；待审队列含该单=True（共 1 单）；reviewer 批准 -> 200 state=approved
+[7] clerk 定稿 -> 200 state=final final=artifacts/task-0001/r0002/final.md sha256=sha256:f6fbd55ef8ddba2…
+[8] 导出件标识 -> task-0001-r0002-final.md 显式声明=True 文末标识块=True 零宽水印=True 摘要一致=True 原件未变=True
+[9] 审计链 GET /v1/scenarios/audit?task_id=task-0001 -> 200 X-Chain-Ok=true X-Chain-Events=7
+[10] 现场演示对象 -> 201 task=task-0002 state=pending_review allowed_actions=['approve', 'reject', 'timeout']
+
+DEMO_RESULT PASS steps=10/10

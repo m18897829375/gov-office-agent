@@ -1,0 +1,710 @@
+# WP12 existing-file diff (generated 2026-12-01T18:18:18)# 既有文件 old→new。基线来源：backup/baseline/（scripts/web_server.py 为逐字重建的旧版；# 其余由当前文件反向应用本次替换得到）。--- a/scripts/web_server.py
++++ b/scripts/web_server.py
+@@ -1,11 +1,20 @@
+ """C4 最小 UI 服务（端口 3082）。
+ 
+ - 运行时目录默认 `runs/web-v1`（review.db / artifacts / review_audit.jsonl / trajectory.jsonl）；
+-- 生成器使用 C3 的 `FixtureGenerator`（`mock=true`），C5 会注入真引擎生成器；
++- 生成器三选一（`--engine`）：
++  - `fixture`（默认）：C3 `FixtureGenerator`（`mock=true`），只用于 UI/契约演示；
++  - `real`：C5 `RealGenerator` + 6017 OpenAI 兼容引擎（需 6017 `/health` 200）；
++  - `dsh`（WP12）：**真实 DSH headless 会话**（`DSHGenerator`，模型自己在会话里调业务
++    MCP 工具落稿）。先 bind 真实 socket（`serve_uvicorn`）拿到 base_url，再用该 URL
++    构造生成器（MCP 业务服务器是独立进程，必须走真端口）；服务主线程阻塞等待 Ctrl+C。
+ - 静态页从 `web/` 提供；API 仍是 `create_app()` 的既有 + 场景端点；
+-- 不启 DSH、不调用模型；C5 真引擎需要 6017 `/health` 200；
++- 不启 DSH 的场景下不调用模型；
+ - **D5 追加**：给 `--obs-db` 时挂载 `obs/api.py` 的 `/obs/**` 只读 router，并把 `/timeline`
+   指到 `web/timeline.html`；不给 `--obs-db` 时行为与之前逐字段一致（不新增任何路由）。
++- **WP12 追加**（纯新增，`fixture` / `real` 的既有行为不变）：
++  - `GET /v1/scenarios/dsh-sessions`：只读扫描 `<run_root>/dsh/*/meta.json`，给 UI 展示
++    「这个任务由哪次真实 DSH 会话生成」的证据（空目录返回 `{"items":[],"total":0}`，不 500）；
++  - 该端点 `include_in_schema=False`：不改 `api/openapi.json` 的 path 计数契约。
+ """
+ 
+ from __future__ import annotations
+@@ -14,28 +23,39 @@
+ import json
+ import os
+ import sys
++import time
+ import urllib.request
++from datetime import datetime
+ from pathlib import Path
++from typing import Any
++from urllib.parse import urlsplit
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ for _p in (ROOT, ROOT / "src"):
+     if str(_p) not in sys.path:
+         sys.path.insert(0, str(_p))
+ 
++from fastapi import Request  # noqa: E402
+ from fastapi.responses import FileResponse  # noqa: E402
+ from fastapi.staticfiles import StaticFiles  # noqa: E402
+ 
+ from api.app import create_app  # noqa: E402
++from api.auth import authenticate  # noqa: E402
+ from api.scenarios import ScenarioOptions  # noqa: E402
+ from gov_harness.cli import build_runtime  # noqa: E402
+ from gov_harness.models import SystemClock  # noqa: E402
+ from obs.api import make_router  # noqa: E402
+ from scenarios.artifacts import SCENARIO_POLICY  # noqa: E402
+ from scenarios.engine import OpenAICompatibleEngine  # noqa: E402
+-from scenarios.generator import FixtureGenerator  # noqa: E402
++from scenarios.generator import FixtureGenerator, GenerationError  # noqa: E402
+ from scenarios.real_generator import RealGenerator  # noqa: E402
+ 
+ WEB_DIR = ROOT / "web"
++#: DSH 会话证据根目录（`dsh/run_task.run()` 的落盘位置：`<run_dir>/dsh/<label>/`）
++DSH_RUN_SUBDIR = "dsh"
++DEFAULT_DSH_HOME = ROOT / "dsh" / "dsh-home"
++DEFAULT_DSH_PROFILE = "biz"
++DEFAULT_DSH_TIMEOUT_S = 300.0
+ 
+ DEV_KEYS: dict[str, dict] = {
+     "clerk-key": {
+@@ -105,33 +125,249 @@
+     return None
+ 
+ 
++# ---------------------------------------------------------------------------
++# WP12：DSH 会话证据（只读）
++# ---------------------------------------------------------------------------
++def dsh_evidence_root(run_root: str | Path) -> Path:
++    """DSH 会话证据目录：`<run_root>/dsh`。"""
++    return Path(run_root) / DSH_RUN_SUBDIR
++
++
++def scan_dsh_sessions(run_root: str | Path) -> list[dict[str, Any]]:
++    """扫描 `<run_root>/dsh/*/meta.json`，返回 GUI 需要的会话证据。
++
++    契约（`docs/gui-dsh.md` §3）：每项固定含
++    `label / session_id / business_task_id / stage / elapsed_s / tool_calls /
++    write_tools / events / started_at / profile`，另带失败可见字段
++    （`exit_code / timed_out / launch_error / stderr_path`）。
++
++    - 目录不存在 / 没有任何会话 → `[]`（**不抛错、不 500**）；
++    - 单个 `meta.json` 坏掉（半写入、非 JSON、非对象）→ 跳过该条，其余照常返回；
++    - 排序：`started_at` 倒序（最新会话在第一条）；GUI 取第一条匹配 `business_task_id`。
++    """
++    base = dsh_evidence_root(run_root)
++    if not base.is_dir():
++        return []
++    items: list[dict[str, Any]] = []
++    for meta_path in sorted(base.glob("*/meta.json")):
++        try:
++            raw = json.loads(meta_path.read_text(encoding="utf-8"))
++        except (OSError, ValueError):
++            continue
++        if not isinstance(raw, dict):
++            continue
++        write_tools = raw.get("write_tools")
++        items.append(
++            {
++                "label": str(raw.get("task_id") or meta_path.parent.name),
++                "session_id": raw.get("session_id"),
++                "business_task_id": raw.get("business_task_id"),
++                "stage": raw.get("stage"),
++                "elapsed_s": raw.get("elapsed_s"),
++                "tool_calls": raw.get("tool_calls"),
++                "write_tools": list(write_tools) if isinstance(write_tools, (list, tuple)) else [],
++                "events": raw.get("events"),
++                "started_at": raw.get("started_at"),
++                "profile": raw.get("profile"),
++                # 失败必须显式（UI 红字 + 报告），不得静默当成"没生成"
++                "exit_code": raw.get("exit_code"),
++                "timed_out": bool(raw.get("timed_out")),
++                "launch_error": raw.get("launch_error"),
++                "stderr_path": raw.get("stderr_path"),
++            }
++        )
++    items.sort(
++        key=lambda item: (str(item.get("started_at") or ""), str(item.get("label") or "")),
++        reverse=True,
++    )
++    return items
++
++
++def attach_dsh_sessions_api(app, run_root: str | Path) -> None:
++    """挂 `GET /v1/scenarios/dsh-sessions`（只读；认证口径同 `/v1/scenarios/tasks`）。
++
++    - 认证：`api.auth.authenticate`（static key / hmac / oidc 全走同一套）；
++      任何已认证主体可读（与 `/v1/scenarios/tasks` 一致：clerk / reviewer / admin 都可）；
++    - 未认证 → 既有统一错误体 401（复用 `create_app` 的 `ApiError` handler）；
++    - `include_in_schema=False`：不写进 openapi，避免改动既有 path 计数契约。
++    """
++
++    @app.get("/v1/scenarios/dsh-sessions", include_in_schema=False)
++    def list_dsh_sessions(request: Request) -> dict[str, Any]:  # noqa: D401 - 只读端点
++        state = app.state.gov
++        principal = authenticate(
++            authorization=request.headers.get("Authorization"),
++            dev_subject_header=request.headers.get("X-Subject-JSON"),
++            keys=state.keys,
++            dev_subject=state.dev_subject,
++            provider=state.auth_provider,
++        )
++        request.state.auth_mode = principal.auth_method
++        items = scan_dsh_sessions(run_root)
++        return {"items": items, "total": len(items)}
++
++
++# ---------------------------------------------------------------------------
++# WP12：DSH 生成器（懒构造；先 bind 端口，再拿 base_url 造）
++# ---------------------------------------------------------------------------
++class DSHGeneratorProxy:
++    """dsh 模式的生成器代理：真 `DSHGenerator` 由 `_serve_dsh` 在 bind 之后构造。
++
++    为什么用代理而不是直接 `ScenarioOptions(generator=...)`：
++    - `build_app(engine_kind="dsh")` 必须**不启动 DSH**（测试口径），而 MCP 业务服务器
++      是独立进程、必须回调真实端口 —— 端口只有在 `serve_uvicorn` bind 之后才知道；
++    - `ScenarioApp` 会缓存第一次装配出来的生成器，所以这里缓存的是**代理**，
++      它每次调用才去 holder 里取当前的真生成器（不会把"未就绪"状态缓存死）。
++
++    失败口径（**不回退 fixture**）：
++    - `generate()` / `samples()`：未就绪 → 等 `ready_event`（最多 `ready_wait_s` 秒），
++      仍未就绪 → `GenerationError` → API `502 upstream_unavailable`；
++    - `describe()`：未就绪时返回 `ready=false` 的诚实描述（不阻塞页面）。
++    """
++
++    kind = "dsh"
++
++    def __init__(self, holder: dict[str, Any]) -> None:
++        self._holder = holder
++
++    def _generator(self) -> Any:
++        generator = self._holder.get("generator")
++        if generator is None:
++            event = self._holder.get("ready_event")
++            wait_s = float(self._holder.get("ready_wait_s", 120.0))
++            if event is not None and wait_s > 0:
++                event.wait(wait_s)
++            generator = self._holder.get("generator")
++        if generator is None:
++            raise GenerationError(
++                "dsh engine is not ready: DSHGenerator has not been constructed yet. "
++                "dsh 模式必须先 bind 端口、构造生成器后才会接生成请求；"
++                "直接 build_app(engine_kind='dsh') 只建 app（测试口径），不启动 DSH。"
++            )
++        return generator
++
++    def generate(self, **kwargs: Any) -> Any:
++        return self._generator().generate(**kwargs)
++
++    def samples(self, scenario_key: str) -> dict[str, Any]:
++        return self._generator().samples(scenario_key)
++
++    def describe(self) -> dict[str, Any]:
++        generator = self._holder.get("generator")
++        if generator is None:
++            return {
++                "kind": "dsh",
++                "model": "dsh/moe-a3b",
++                "mock": False,
++                "ready": False,
++                "profile": self._holder.get("profile") or DEFAULT_DSH_PROFILE,
++                "note": (
++                    "DSHGenerator 尚未构造（服务 bind 之后才构造）；"
++                    "此时任何生成请求都会显式 502，不会回退 fixture。"
++                ),
++            }
++        described = dict(generator.describe())
++        described["ready"] = True
++        return described
++
++
++def dsh_generator_from_holder(holder: dict[str, Any]) -> Any:
++    """`ScenarioOptions.generator_factory` 的取值器（服务侧懒取）：返回代理，不构造 DSH。"""
++    return DSHGeneratorProxy(holder)
++
++
++def build_dsh_generator(
++    *,
++    base_url: str,
++    run_root: str | Path,
++    python_exe: str | Path | None = None,
++    dsh_home: str | Path | None = None,
++    dsh_profile: str = DEFAULT_DSH_PROFILE,
++    dsh_timeout: float = DEFAULT_DSH_TIMEOUT_S,
++    session_tag: str = "",
++) -> tuple[Any, Any]:
++    """用**已 bind 的真实 base_url** 构造 `(DSHGenerator, httpx.Client)`。
++
++    - `run_dir=<run_root>`：`dsh/run_task.run()` 会把证据写到 `<run_root>/dsh/<label>/`
++      （prompt.txt / events.jsonl / stderr.log / meta.json / session.v4.jsonl），
++      正好是 `/v1/scenarios/dsh-sessions` 扫描的位置；
++    - `api_base=base_url`：MCP 业务服务器（独立进程）通过它回调本服务；
++    - 不 fallback：`DSHGenerator` 失败一律 `GenerationError` → API 502。
++    """
++    import httpx
++
++    from scenarios.dsh_generator import DSHGenerator
++
++    home = Path(dsh_home or DEFAULT_DSH_HOME)
++    profile = str(dsh_profile or DEFAULT_DSH_PROFILE)
++    if not (home / "profiles" / profile / "cordis.patch.yml").is_file():
++        raise ValueError(
++            f"DSH profile missing: {home / 'profiles' / profile}. "
++            "Run `python dsh/setup_home.py` first."
++        )
++    timeout_s = float(dsh_timeout)
++    client = httpx.Client(
++        base_url=base_url,
++        timeout=max(600.0, timeout_s + 60.0),
++    )
++    generator = DSHGenerator(
++        client,
++        run_dir=Path(run_root),
++        api_base=base_url,
++        python_exe=str(python_exe or sys.executable),
++        profile=profile,
++        dsh_home=home,
++        timeout_s=timeout_s,
++        session_tag=session_tag,
++    )
++    return generator, client
++
++
+ def build_app(
+     port: int = 3082,
+     engine_kind: str = "fixture",
+     obs_db: str | Path | None = None,
+     obs_run_dir: str | Path | None = None,
+     obs_report: str | Path | None = None,
++    dsh_holder: dict[str, Any] | None = None,
+ ):
++    """建 app（不启端口、不起 DSH）。
++
++    `dsh_holder`：dsh 模式的生成器槽位。`build_app` 只把
++    `ScenarioOptions(generator_factory=...)` 装进去，**不构造 `DSHGenerator`**；
++    真正的构造在 `_serve_dsh`（bind 到真实端口之后）由 `build_dsh_generator` 完成。
++    """
+     run_root = Path(
+         os.environ.get("GOV_SCENARIO_RUN_ROOT") or (ROOT / "runs" / "web-v1")
+     )
+     run_root.mkdir(parents=True, exist_ok=True)
+     rt = build_runtime(run_root, clock=SystemClock(), policy_path=SCENARIO_POLICY)
+-    if engine_kind == "real":
++    if engine_kind == "dsh":
++        # 生成器在**服务 bind 之后**才构造（MCP 业务服务器是独立进程，必须走真端口）。
++        # 这里只给工厂：`build_app(engine_kind="dsh")` 本身**不启动 DSH**（测试口径）。
++        holder = dsh_holder if dsh_holder is not None else {}
++        scenario_options = ScenarioOptions(
++            generator_factory=lambda _rt: dsh_generator_from_holder(holder)
++        )
++    elif engine_kind == "real":
+         engine = OpenAICompatibleEngine(
+             base_url=os.environ.get("GOV_ENGINE_BASE_URL", "http://127.0.0.1:6017"),
+             model=os.environ.get("GOV_ENGINE_MODEL", "moe-a3b"),
+             requests_path=run_root / "requests.jsonl",
+         )
+         generator = RealGenerator(engine=engine, clock=rt.clock)
++        scenario_options = ScenarioOptions(generator=generator)
+     else:
+         generator = FixtureGenerator()
++        scenario_options = ScenarioOptions(generator=generator)
+     app = create_app(
+         rt,
+         api_keys=load_keys(),
+         openapi_out=None,
+-        scenario_options=ScenarioOptions(generator=generator),
+-    )
++        scenario_options=scenario_options,
++    )
++    # WP12：只读 DSH 会话证据（三种 engine 都挂；无会话时返回空列表，页面不出现 DSH 字样）
++    attach_dsh_sessions_api(app, run_root)
+     if obs_db:
+         # 只读观测 router：库不存在时 make_router 直接抛错（启动即失败，不静默 200 空树）
+         app.include_router(
+@@ -152,15 +388,104 @@
+     return app, rt, run_root
+ 
+ 
++def _print_banner(run_root: Path, args, health: bool) -> None:
++    print("=" * 72)
++    print("[web] 政务业务闭环 C1–C6 最小 UI")
++    print(f"[web] URL        : http://{args.host}:{args.port}")
++    print(f"[web] run_root   : {run_root}")
++    print(f"[web] audit      : {run_root / 'audit.jsonl'}")
++    print(f"[web] review     : {run_root / 'review_audit.jsonl'}")
++    if args.engine == "dsh":
++        print("[web] generator  : dsh (mock=False；真实 DSH headless 会话 + 业务 MCP)")
++    else:
++        print(f"[web] generator  : {args.engine} (mock={args.engine != 'real'})")
++    print(f"[web] engine 6017: {'OK' if health else 'unreachable（夹具演示不依赖它）'}")
++
++
++def _serve_dsh(app, rt, run_root: Path, args, holder: dict[str, Any]) -> int:
++    """dsh 模式的常驻服务：后台线程 uvicorn + 主线程阻塞等待（Ctrl+C 退出）。"""
++    import threading
++
++    from scenarios.e2e.run_e2e import serve_uvicorn
++
++    holder.setdefault("profile", args.dsh_profile)
++    holder.setdefault("ready_wait_s", 120.0)
++    ready = threading.Event()
++    holder["ready_event"] = ready
++    try:
++        with serve_uvicorn(app, host=args.host, port=args.port, log_level="info") as base_url:
++            try:
++                generator, client = build_dsh_generator(
++                    base_url=base_url,
++                    run_root=run_root,
++                    python_exe=sys.executable,
++                    dsh_home=args.dsh_home,
++                    dsh_profile=args.dsh_profile,
++                    dsh_timeout=args.dsh_timeout,
++                    session_tag=f"gui-{datetime.now().strftime('%Y%m%dT%H%M%S')}",
++                )
++            except ValueError as exc:
++                print(f"[web] {exc}", file=sys.stderr)
++                return 2
++            holder["generator"] = generator
++            holder["client"] = client
++            ready.set()
++            port = urlsplit(base_url).port or args.port
++            print(f"[web] URL        : {base_url}")
++            print(f"[web] 页面       : {base_url}/#key=clerk-key（仅本地开发 key 提示，不打印密钥明文）")
++            print(f"[web] dsh home   : {generator.dsh_home}")
++            print(f"[web] dsh profile: {generator.profile}")
++            print(f"[web] dsh timeout: {args.dsh_timeout:g}s")
++            print(f"[web] dsh 证据   : {dsh_evidence_root(run_root)}/*/meta.json")
++            print("[web] dsh 证据 API: GET /v1/scenarios/dsh-sessions（需 Bearer key）")
++            print_startup_identity(app, args.host, port)
++            print("[web] 就绪：Ctrl+C 退出", flush=True)
++            try:
++                while True:
++                    time.sleep(1.0)
++            except KeyboardInterrupt:
++                print("[web] 收到 Ctrl+C，正在停止服务…", file=sys.stderr)
++            finally:
++                try:
++                    client.close()
++                except Exception:  # noqa: BLE001 - 退出路径不再抛
++                    pass
++    except RuntimeError as exc:
++        print(f"[web] 启动失败（{args.host}:{args.port}）：{exc}", file=sys.stderr)
++        return 2
++    finally:
++        rt.close()
++    return 0
++
++
+ def main(argv: list[str] | None = None) -> int:
+-    parser = argparse.ArgumentParser(description="C4/C5 最小 UI 服务")
++    parser = argparse.ArgumentParser(description="C4/C5 最小 UI 服务（含真实 DSH 会话）")
+     parser.add_argument("--host", default="127.0.0.1")
+     parser.add_argument("--port", type=int, default=3082)
+     parser.add_argument(
+         "--engine",
+-        choices=["fixture", "real"],
++        choices=["fixture", "real", "dsh"],
+         default="fixture",
+-        help="fixture=C3/C4 夹具演示；real=真引擎（需 6017 /health 200）",
++        help=(
++            "fixture=C3/C4 夹具演示；real=真引擎（需 6017 /health 200）；"
++            "dsh=真实 DSH headless 会话（模型 + 业务 MCP，需 6017 /health 200）"
++        ),
++    )
++    parser.add_argument(
++        "--dsh-home",
++        default=str(DEFAULT_DSH_HOME),
++        help=f"DSH home（默认 {DEFAULT_DSH_HOME}）；仅 --engine dsh 使用",
++    )
++    parser.add_argument(
++        "--dsh-profile",
++        default=DEFAULT_DSH_PROFILE,
++        help="DSH profile（默认 biz：只挂 6 个业务 MCP 工具 + L1/L2 插件）",
++    )
++    parser.add_argument(
++        "--dsh-timeout",
++        type=float,
++        default=DEFAULT_DSH_TIMEOUT_S,
++        help="单次 DSH 会话超时秒数（默认 300）",
+     )
+     parser.add_argument(
+         "--obs-db",
+@@ -188,34 +513,41 @@
+         print(f"[web] --obs-db not found: {obs_db}", file=sys.stderr)
+         return 2
+     health = engine_health()
+-    if args.engine == "real" and not health:
++    if args.engine in ("real", "dsh") and not health:
+         print(
+-            "[web] --engine real but 6017 /health is not 200; "
++            f"[web] --engine {args.engine} but 6017 /health is not 200; "
+             "refusing to pretend real. Start the engine or use --engine fixture.",
+             file=sys.stderr,
+         )
+         return 2
++    if args.engine == "dsh":
++        profile_dir = Path(args.dsh_home) / "profiles" / args.dsh_profile
++        if not (profile_dir / "cordis.patch.yml").is_file():
++            print(
++                f"[web] DSH profile missing: {profile_dir}. "
++                "Run `python dsh/setup_home.py` first.",
++                file=sys.stderr,
++            )
++            return 2
++    holder: dict[str, Any] = {}
+     app, rt, run_root = build_app(
+         port=args.port,
+         engine_kind=args.engine,
+         obs_db=obs_db,
+         obs_run_dir=obs_run_dir,
+         obs_report=obs_report,
+-    )
+-    print("=" * 72)
+-    print("[web] 政务业务闭环 C1–C6 最小 UI")
+-    print(f"[web] URL        : http://{args.host}:{args.port}")
+-    print(f"[web] run_root   : {run_root}")
+-    print(f"[web] audit      : {run_root / 'audit.jsonl'}")
+-    print(f"[web] review     : {run_root / 'review_audit.jsonl'}")
+-    print(f"[web] generator  : {args.engine} (mock={args.engine != 'real'})")
+-    print(f"[web] engine 6017: {'OK' if health else 'unreachable（夹具演示不依赖它）'}")
+-    print_startup_identity(app, args.host, args.port)
++        dsh_holder=holder,
++    )
++    _print_banner(run_root, args, health)
+     if obs_db is not None:
+         print(f"[web] obs db     : {obs_db}")
+         print(f"[web] obs run dir: {obs_run_dir if obs_run_dir is not None else '（未给：forward_stalls 记 SKIP）'}")
+         print(f"[web] obs report : {obs_report if obs_report is not None else '（未给）'}")
+         print(f"[web] timeline   : http://{args.host}:{args.port}/timeline")
++    if args.engine == "dsh":
++        print("=" * 72)
++        return _serve_dsh(app, rt, run_root, args, holder)
++    print_startup_identity(app, args.host, args.port)
+     print("=" * 72)
+     import uvicorn  # 延迟导入，避免 --help 也加载
+ 
+@@ -223,6 +555,5 @@
+     return 0
+ 
+ 
+-
+ if __name__ == "__main__":
+     raise SystemExit(main())
+
+--- a/scenarios/e2e/run_e2e.py
++++ b/scenarios/e2e/run_e2e.py
+@@ -149,12 +149,23 @@
+ # 起服（dsh 模式必须真 socket：MCP 业务服务器是独立进程）
+ # ---------------------------------------------------------------------------
+ @contextmanager
+-def serve_uvicorn(app: Any) -> Iterator[str]:
+-    """在后台线程用 uvicorn 起真实 socket；端口从 `server.servers[0].sockets[0]` 取。"""
++def serve_uvicorn(
++    app: Any,
++    *,
++    host: str = "127.0.0.1",
++    port: int = 0,
++    log_level: str = "warning",
++) -> Iterator[str]:
++    """在后台线程用 uvicorn 起真实 socket；端口从 `server.servers[0].sockets[0]` 取。
++
++    `host` / `port` / `log_level` 是 WP12（GUI 触发真实 DSH 会话）加的**可选**参数：
++    e2e 调用方不传 → 与旧行为逐字段一致（127.0.0.1、临时端口、warning）；
++    `scripts/web_server.py --engine dsh` 传固定端口，以便 GUI 直接访问。
++    """
+     import uvicorn
+ 
+     config = uvicorn.Config(
+-        app, host="127.0.0.1", port=0, log_level="warning", lifespan="off"
++        app, host=host, port=int(port), log_level=log_level, lifespan="off"
+     )
+     server = uvicorn.Server(config)
+     thread = threading.Thread(target=server.run, name="e2e-uvicorn", daemon=True)
+@@ -170,9 +181,9 @@
+     sockets = server.servers[0].sockets if server.servers else []
+     if not sockets:
+         raise RuntimeError("uvicorn started but exposes no sockets")
+-    port = sockets[0].getsockname()[1]
++    bound_port = sockets[0].getsockname()[1]
+     try:
+-        yield f"http://127.0.0.1:{port}"
++        yield f"http://127.0.0.1:{bound_port}"
+     finally:
+         server.should_exit = True
+         thread.join(timeout=30)
+
+--- a/web/app.js
++++ b/web/app.js
+@@ -607,6 +607,59 @@
+   for (const btn of $$("#tabs [data-tab]")) btn.classList.toggle("active", btn.dataset.tab === name);
+ }
+ 
++/* DSH 会话证据（WP12）：只读端点 GET /v1/scenarios/dsh-sessions（需 Bearer key）。
++ * - dsh 模式：`<run_root>/dsh/<label>/meta.json` 里 `business_task_id == 本任务 id` 的会话
++ *   就是"这个任务真的由一次 DSH headless 会话生成"的证据；
++ * - fixture / real 模式：服务端返回空列表 → 页面**不出现任何 DSH 字样**；
++ * - 会话失败（launch_error / exit_code≠0 / timed_out）显式红字标出，不静默。
++ */
++const dshState = { sessions: [], loaded: false, error: null };
++
++async function loadDshSessions() {
++  try {
++    const data = await api("/v1/scenarios/dsh-sessions");
++    dshState.sessions = Array.isArray(data && data.items) ? data.items : [];
++    dshState.error = null;
++  } catch (err) {
++    dshState.sessions = [];
++    dshState.error = err.message || String(err);
++  }
++  dshState.loaded = true;
++}
++
++function dshSessionsFor(taskId) {
++  if (!dshState.loaded || !taskId) return [];
++  return dshState.sessions.filter((item) => item && item.business_task_id === taskId);
++}
++
++function dshSessionFailed(session) {
++  const exitCode = session.exit_code;
++  return Boolean(session.launch_error)
++    || Boolean(session.timed_out)
++    || (exitCode !== null && exitCode !== undefined && Number(exitCode) !== 0);
++}
++
++function dshEvidenceHtml(session, count) {
++  const rawId = String(session.session_id || "");
++  // DSH 的 session_id 形如 `session-<uuid>`：直接取前 8 位会永远是 "session-"，
++  // 所以保留前缀、取 uuid 段的前 8 位（等价于"会话号短标识"）。
++  const prefix = rawId.startsWith("session-") ? "session-" : "";
++  const body = prefix ? rawId.slice(prefix.length) : rawId;
++  const shortId = body ? `${prefix}${body.slice(0, 8)}…` : "（无 session_id）…";
++  const elapsed = Number(session.elapsed_s);
++  const elapsedText = Number.isFinite(elapsed) ? elapsed.toFixed(1) : String(session.elapsed_s ?? "—");
++  const toolCalls = session.tool_calls == null ? "—" : String(session.tool_calls);
++  const profile = session.profile == null ? "—" : String(session.profile);
++  const more = count > 1 ? `（另有 ${count - 1} 个会话）` : "";
++  let html = `<span class="dsh-evidence" title="evidence: ${esc(session.label || "")} · ${esc(session.stage || "")}">由 DSH 会话 ${esc(shortId)} 生成 · ${esc(elapsedText)}s · ${esc(toolCalls)} 次工具调用 · profile=${esc(profile)}${esc(more)}</span>`;
++  if (dshSessionFailed(session)) {
++    const why = session.launch_error
++      || (session.timed_out ? "timed_out" : `exit_code=${session.exit_code}`);
++    html += ` <span class="dsh-fail">DSH 会话失败：${esc(String(why))}</span>`;
++  }
++  return html;
++}
++
+ function renderHead() {
+   const t = state.task;
+   const rows = [
+@@ -622,6 +675,8 @@
+     ["控制面任务", esc((t.control && t.control.status) || "—")],
+     ["最终产物", t.final_artifact ? esc(t.final_artifact.path) : "—"],
+   ];
++  const dshSessions = dshSessionsFor(t.id);
++  if (dshSessions.length) rows.push(["DSH 证据", dshEvidenceHtml(dshSessions[0], dshSessions.length)]);
+   $("#task-head").innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("");
+ }
+ 
+@@ -1017,7 +1072,11 @@
+ 
+ async function loadTask() {
+   try {
+-    state.task = await api(`/v1/scenarios/tasks/${encodeURIComponent(state.taskId)}`);
++    const [task] = await Promise.all([
++      api(`/v1/scenarios/tasks/${encodeURIComponent(state.taskId)}`),
++      loadDshSessions(),
++    ]);
++    state.task = task;
+     state.viewRevision = state.task.current_revision;
+     renderHead();
+     renderActions();
+
+--- a/web/style.css
++++ b/web/style.css
+@@ -114,6 +114,16 @@
+ .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; font-size: 13px; }
+ .kv dt { color: var(--muted); }
+ .kv dd { margin: 0; word-break: break-word; }
++
++/* ------------------------------------------------------------ WP12 DSH 证据 */
++/* 任务详情里"这个任务由哪次真实 DSH headless 会话生成"的一行证据（只读）。
++ * fixture/real 模式下 dsh-sessions 返回空列表 → 这一行根本不渲染。 */
++.dsh-evidence {
++  display: inline-block; padding: 1px 8px; border-radius: 6px;
++  font: 12px/1.6 "Cascadia Mono", Consolas, "Courier New", monospace;
++  color: #0b4a6f; background: #eaf4fb; border: 1px solid #b7d8ef;
++}
++.dsh-fail { color: var(--danger); font-size: 12px; font-weight: 600; }
+ 
+ dialog {
+   border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(560px, 92vw);
+
+--- a/web/README.md
++++ b/web/README.md
+@@ -16,6 +16,10 @@
+ - 运行数据在 `runs/web-v1/`：`state.db` / `review.db` / `artifacts/` / `audit.jsonl` / `review_audit.jsonl` / `trajectory.jsonl`。
+ - **默认**生成器是 `FixtureGenerator`（`engine.mock=true`），页面顶部有黄色提示；它只用于 UI/契约演示，不代表模型能力。
+ - **真引擎**（C5）：`powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_web.ps1 -Engine real`；需要 `6017 /health` 200，页面不再显示 mock 横幅，`meta.engine.mock=false`、`model=moe-a3b`。
++- **真实 DSH 会话**（WP12）：`python scripts\web_server.py --port 18303 --engine dsh --dsh-home dsh\dsh-home --dsh-profile biz --dsh-timeout 300`。
++  点【创建草稿】会真跑一次 DSH headless 会话（模型 + 6 个业务 MCP 工具，约 14–25 s），
++  任务详情多一行 `DSH 证据`（`由 DSH 会话 <id>… 生成 · <s>s · <n> 次工具调用 · profile=biz`，
++  数据源 `GET /v1/scenarios/dsh-sessions`）。见 [docs/gui-dsh.md](../docs/gui-dsh.md)。
+ 
+ ## 2. 三步验收（手点）
+ 
+
+--- a/web/index.html
++++ b/web/index.html
+@@ -4,7 +4,7 @@
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>政务业务闭环 · C1–C6</title>
+-  <link rel="stylesheet" href="style.css">
++  <link rel="stylesheet" href="style.css?v=wp12b">
+ </head>
+ <body>
+   <header class="topbar">
+@@ -129,6 +129,6 @@
+     </div>
+   </main>
+ 
+-  <script src="app.js"></script>
++  <script src="app.js?v=wp12b"></script>
+ </body>
+ </html>
+
+--- a/web/task.html
++++ b/web/task.html
+@@ -4,7 +4,7 @@
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>任务详情 · 政务业务闭环</title>
+-  <link rel="stylesheet" href="style.css">
++  <link rel="stylesheet" href="style.css?v=wp12b">
+ </head>
+ <body data-task-page="1">
+   <header class="topbar">
+@@ -86,6 +86,6 @@
+   </dialog>
+ 
+   <div id="toast-host"></div>
+-  <script src="app.js"></script>
++  <script src="app.js?v=wp12b"></script>
+ </body>
+ </html>
+
+--- a/web/timeline.html
++++ b/web/timeline.html
+@@ -4,7 +4,7 @@
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>任务时间线 · 观测树与三条红线</title>
+-  <link rel="stylesheet" href="style.css">
++  <link rel="stylesheet" href="style.css?v=wp12b">
+ </head>
+ <body data-timeline-page="1">
+   <header class="topbar">
+@@ -68,6 +68,6 @@
+   </main>
+ 
+   <div id="toast-host"></div>
+-  <script src="app.js"></script>
++  <script src="app.js?v=wp12b"></script>
+ </body>
+ </html>
+

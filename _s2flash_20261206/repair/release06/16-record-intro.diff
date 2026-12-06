@@ -1,0 +1,33 @@
+--- a/harness-v1/scenarios/s2_handoff.py
++++ b/harness-v1/scenarios/s2_handoff.py
+@@ -89,7 +89,7 @@
+             for c in _CLAUSE.split(s) if c.strip()]
+ 
+ 
+-_RECORD_INTRO = re.compile(r"^(?:本次|本事项)办理记录(?:载明|显示|记载)$")
++_RECORD_INTRO = re.compile(r"^(?:本次|此次|本事项)(?:办理)?记录(?:载明|显示|记载)$")
+ _RECORD_HEADER = re.compile(r"(?:^|[。；;\n])\s*(?:本次|本事项)办理记录[。：:\n]")
+ _NOUN_HEADING = re.compile(r"^(?:办理(?:时限|期限)(?:和|与|及))?报送(?:安排|事项)$")
+ _RECORD_CAVEAT = re.compile(r"仅限|若|如无|如有|如需|如果|除非|例外|除外|前提|但|案例|范例|已废止|其他事项")
+@@ -113,9 +113,6 @@
+     for doc in refs:
+         if doc["title"] in ("本次办理记录","本事项办理记录"):
+             body = doc["text"]
+-            subjects = re.findall(r"(?:^|[。；;\n])\s*(?:事项(?:名称)?|办理事项)[：:]([^。；;\n]+)",body)
+-            if any(subject.strip()!=elements.get("subject") for subject in subjects):
+-                continue
+         elif doc["doc_id"] in verified:
+             marker = _RECORD_HEADER.search(doc["text"])
+             if not marker:
+@@ -125,7 +122,10 @@
+             continue
+         # A subsequent article or different task section is not this record.
+         body = re.split(r"(?:^|[。；;\n])\s*(?:第[一二三四五六七八九十0-9]+条|另项办理记录|其他事项)",body)[0]
+-        if (_RECORD_CAVEAT.search(body) or re.search(r"本记录(?:已)?(?:撤销|作废|失效)|历史样稿|仅供参考",body)
++        subjects = re.findall(r"(?:^|[。；;\n])\s*(?:事项(?:名称)?|办理事项)[：:]([^。；;\n]+)",body)
++        if any(subject.strip()!=elements.get("subject") for subject in subjects):
++            continue
++        if (_RECORD_CAVEAT.search(body) or re.search(r"本记录(?:已)?(?:撤销|作废|失效)|历史(?:样稿|记录|办理记录)|仅供参考",body)
+                 or instruction_conflict({"text":body})):
+             continue
+         for line in _SPLIT.split(body):

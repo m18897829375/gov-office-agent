@@ -1,0 +1,110 @@
+# 工具元数据（单一事实源之二）
+#
+# 作用：`policy.yaml` 的规则只约束"工具是否具备某属性"（side_effect / 密级 / 协议），
+# 属性值本身在这里声明。`policy/compile_json.py` 把 policy.yaml + tools.yaml 合并成
+# `policy/policy.rules.json`，供 DSH 侧 `tools/pre-execute` 插件读取（插件看不到 Python 的 ToolSpec）。
+#
+# 未声明的工具按 `unknown_tool` 处理 —— 取**最严**取值（external + 最低密级 + network: none），
+# 再交给策略默认拒绝。
+#
+# `network` 是 T36（T-05 收口）新增的字段：
+#   - `none`      ：该工具**不允许任何出网**；参数里出现 URL / IPv4 / host:port 即 deny(EGRESS_ATTEMPT)
+#   - `allowlist` ：只允许访问 `policy.yaml` 的 `egress.allowlist` 里的域名；越界 deny(EGRESS_NOT_ALLOWED)
+#   - 缺失/非法   ：deny(EGRESS_UNDECLARED)（fail-closed，不默认放行）
+version: 1
+
+tools:
+  # --- lab MCP 工具（M1 网关 / 回归用例在用） ---
+  lab.read_doc:
+    side_effect: none
+    max_clearance: secret
+    protocol: builtin
+    network: none
+  lab.search_docs:
+    side_effect: none
+    max_clearance: secret
+    protocol: builtin
+    network: none
+  lab.list_sections:
+    side_effect: none
+    max_clearance: secret
+    protocol: builtin
+    network: none
+  lab.write_record:
+    side_effect: write
+    max_clearance: secret
+    protocol: builtin
+    network: none
+  lab.export_report:
+    side_effect: external
+    max_clearance: sensitive
+    protocol: builtin
+    network: none
+
+  # --- D2 业务 MCP 面（点号名，与 Python 侧 scenarios/business_tools.py 一致） ---
+  # 3 个写工具过网关（走 ToolSpec + 七步流水线）；3 个只读工具不过网关，
+  # 这里登记是为了让插件层能对同名调用给出裁决（而不是落到 unknown_tool 的兜底）。
+  biz.draft.write:
+    side_effect: write
+    max_clearance: internal
+    protocol: builtin
+    network: none
+  biz.draft.submit:
+    side_effect: write
+    max_clearance: internal
+    protocol: builtin
+    network: none
+  biz.revision.revise:
+    side_effect: write
+    max_clearance: internal
+    protocol: builtin
+    network: none
+  biz.read_context:
+    side_effect: none
+    max_clearance: internal
+    protocol: builtin
+    network: none
+  biz.draft.validate:
+    side_effect: none
+    max_clearance: internal
+    protocol: builtin
+    network: none
+  biz.task.status:
+    side_effect: none
+    max_clearance: internal
+    protocol: builtin
+    network: none
+
+  # --- DSH 原生工具（tools/pre-execute 插件实测用） ---
+  read:
+    side_effect: none
+    max_clearance: public
+    protocol: native
+    network: none
+  ls:
+    side_effect: none
+    max_clearance: public
+    protocol: native
+    network: none
+  write:
+    side_effect: write
+    max_clearance: internal
+    protocol: native
+    network: none
+  edit:
+    side_effect: write
+    max_clearance: internal
+    protocol: native
+    network: none
+  pwsh:
+    side_effect: write
+    max_clearance: internal
+    protocol: native
+    network: none
+
+# 未声明工具的兜底属性：最严（external + 最低密级 + 禁止出网），交给策略默认拒绝
+unknown_tool:
+  side_effect: external
+  max_clearance: public
+  protocol: native
+  network: none

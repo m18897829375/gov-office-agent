@@ -1,0 +1,136 @@
+{
+  "checked_at": "2026-11-30T23:22:47.509967+08:00",
+  "dedup_window_s": 300.0,
+  "failures": 0,
+  "mode": "dry-run",
+  "occurrences": {
+    "duplicate_side_effects": 2,
+    "forward_stalls": 2,
+    "kv_cache_saturation": 2,
+    "preemption_growth": 2,
+    "ttft_p95": 2,
+    "verify_chain": 2,
+    "waiting_sustained": 2
+  },
+  "ok": true,
+  "passes": 11,
+  "records": 16,
+  "red_lines": [
+    "duplicate_side_effects",
+    "verify_chain",
+    "forward_stalls",
+    "waiting_sustained",
+    "preemption_growth",
+    "kv_cache_saturation",
+    "ttft_p95"
+  ],
+  "rows": [
+    {
+      "actual": 7,
+      "expected": 7,
+      "name": "dry-run 首轮落盘条数",
+      "status": "PASS"
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "dry-run 首轮全部未去重",
+      "status": "PASS"
+    },
+    {
+      "actual": 7,
+      "expected": 7,
+      "name": "同窗口内重复全部被去重",
+      "status": "PASS"
+    },
+    {
+      "actual": [
+        2
+      ],
+      "expected": [
+        2
+      ],
+      "name": "occurrences 累加到 2",
+      "status": "PASS"
+    },
+    {
+      "actual": [
+        false
+      ],
+      "expected": [
+        false
+      ],
+      "name": "窗口外重新触发（去重只压窗口内）",
+      "status": "PASS"
+    },
+    {
+      "actual": [
+        1
+      ],
+      "expected": [
+        1
+      ],
+      "name": "窗口外 occurrences 重置为 1",
+      "status": "PASS"
+    },
+    {
+      "actual": [
+        false
+      ],
+      "expected": [
+        false
+      ],
+      "name": "不同条件（control vs review 断链）不被误去重",
+      "status": "PASS"
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "sink 全部是合法 JSON 行",
+      "status": "PASS"
+    },
+    {
+      "actual": 16,
+      "expected": 16,
+      "name": "sink 行数 == 触发次数",
+      "status": "PASS"
+    },
+    {
+      "actual": 16,
+      "expected": 16,
+      "name": "每条记录带 fired_at + dedup_key",
+      "status": "PASS"
+    },
+    {
+      "actual": 8,
+      "expected": 8,
+      "name": "去重键数 == 七条 + 1 个变体（互不混淆）",
+      "status": "PASS"
+    },
+    {
+      "actual": "env_present=False host_sha8=None",
+      "expected": "未配置则 SKIP（不写真实地址）",
+      "name": "webhook 通道",
+      "status": "SKIP"
+    }
+  ],
+  "schema": 1,
+  "sink": "C:/Users/ASUS/Desktop/agent开发项目/harness-v1/_wp11_ops/alerts/alerts-20261130-dryrun.jsonl",
+  "skips": 1,
+  "synthetic_events": 7,
+  "thresholds": {
+    "kv_cache_high": 0.8,
+    "path": "C:/Users/ASUS/Desktop/agent开发项目/harness-v1/ops/capacity.yaml",
+    "preemption_growth_max": 0,
+    "source": "capacity.yaml",
+    "ttft_p95_ms": 5000,
+    "waiting_sustained_seconds": 5
+  },
+  "tool": "ops/alerts_check.py",
+  "webhook": {
+    "env": "OPS_ALERT_WEBHOOK",
+    "host_sha8": null,
+    "present": false,
+    "token_present": false
+  }
+}

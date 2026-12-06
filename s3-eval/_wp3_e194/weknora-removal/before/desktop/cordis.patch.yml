@@ -1,0 +1,111 @@
+# Your patch layer for this dsh profile, applied after every bundle layer:
+# a top-level YAML array of loader patch entries (id-targeted config
+# overrides, disables, and insert lists; `!!js` expressions allowed).
+- id: ui-settings-general
+  name: "@deepseek-ai/dsh-client-ui-settings-general"
+  config:
+    welcomeNoticeVersion: 2026-08-13.1
+- id: ui-chat
+  name: "@deepseek-ai/dsh-client-ui-chat"
+  config:
+    transcriptView: standard
+    performanceUsage: detailed
+- id: ui-settings
+  name: "@deepseek-ai/dsh-client-ui-settings"
+  config:
+    enabled: true
+- id: ui-settings-account
+  name: "@deepseek-ai/dsh-client-ui-settings-account"
+  config:
+    version: 1
+    step: done
+    usage: detailed
+    developerTools: true
+    purpose: null
+    process: standard
+    completion: api-key
+
+# WeKnora knowledge-base plugin (@wxg-prc-cpg/dsh-weknora), pointed at the
+# local Docker deployment (APP_PORT=8090). The bundle layer's env-driven
+# row is overridden by this literal config after each boot.
+# NOTE: use override (no `insert:`), not insert — the plugin's own
+# cordis.patch.yml already inserts the `weknora` row as a bundle layer;
+# inserting it again causes "duplicate loader entry id" at boot.
+- id: weknora
+  name: "@wxg-prc-cpg/dsh-weknora"
+  config:
+    baseUrl: http://localhost:8090/api/v1
+    apiKey: sk-cvpbA1-dVkHSKAmnf5yHGTA1dfMsBG9boVt9CH-yCDw
+    knowledgeBaseIds: []
+- id: subagent-model-selection-settings
+  name: "@deepseek-ai/dsh-tool-subagent/model-selection-settings"
+  config:
+    enabled: true
+    allowedModels:
+      - provider: deepseek-official
+        model: deepseek-flash
+      - provider: deepseek-account
+        model: deepseek-flash
+      - provider: deepseek-account
+        model: deepseek-v4-pro
+      - provider: moonshotai-cn
+        model: kimi-for-coding
+      - provider: moonshotai-cn
+        model: kimi-for-coding-highspeed
+      - provider: moonshotai-cn
+        model: k3
+- id: llm-deepseek
+  name: "@deepseek-ai/dsh-llm-deepseek-api-key"
+  config:
+    baseURL: https://api.deepseek.com/anthropic
+    models:
+      - id: deepseek-flash
+        name: DeepSeek-V41-Flash
+        contextWindow: 1000000
+        inputModalities:
+          - text
+          - image
+        systemPromptUpdate: in-history
+        toolUpdate: addition-only
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      moonshotai-cn:
+        baseURL: https://api.kimi.com/coding/v1
+        models:
+          - id: kimi-for-coding
+            name: Kimi K2.8 (编程套餐)
+            contextWindow: 1048576
+            maxTokens: 131072
+            input:
+              - text
+              - image
+          - id: kimi-for-coding-highspeed
+            name: Kimi K2.7 Code Highspeed (编程套餐)
+            contextWindow: 262144
+            maxTokens: 131072
+            input:
+              - text
+              - image
+          - id: k3
+            name: Kimi K3 (编程套餐)
+            contextWindow: 1048576
+            maxTokens: 131072
+            input:
+              - text
+              - image
+          - id: k3.1-pro
+            name: "\tK3.1 Pro"
+            contextWindow: 1048576
+            maxTokens: 131072
+            input:
+              - text
+              - image
+        apiKeyEnv: MOONSHOTAI_CN_API_KEY
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: deepseek-official
+    model: deepseek-flash
+    reasoningEffort: max

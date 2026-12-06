@@ -1,0 +1,35 @@
+# 模型注册表（M6-c：主 + 备；字段与 08 §5.1 对齐）
+# 注意：`base_url` 是 DSH 侧 `llm-pi-ai` 用的 vLLM 端点（经隧道/网关），API 不直接调用模型。
+#
+# 为什么 `moe-a3b-backup` 默认 `enabled: false`：
+#   当前只有**一台** vLLM（127.0.0.1:6017，单卡 3090）。把备模型指到同一个端点不是冗余，
+#   是"假高可用"——主模型挂了它一定也挂。因此备条目先声明、默认关闭；等第二台物理实例
+#   就绪后把 `base_url` 改成它的地址并置 `enabled: true` 即可（逻辑已由 M6-c 覆盖并测试）。
+#   需要演练/测试 failover 时用 `api/models.failover.yaml`（两份都启用）。
+version: 1
+models:
+  - id: moe-a3b
+    provider: openai-completions
+    base_url: http://127.0.0.1:6017/v1
+    context_window: 65536
+    max_tokens: 8192
+    clearance_max: secret
+    tier: primary
+    timeout_ms: 120000
+    enabled: true
+    cost_per_1k_in: 0.0
+    cost_per_1k_out: 0.0
+    health: unknown
+
+  - id: moe-a3b-backup
+    provider: openai-completions
+    base_url: http://127.0.0.1:6017/v1
+    context_window: 65536
+    max_tokens: 8192
+    clearance_max: internal
+    tier: backup
+    timeout_ms: 120000
+    enabled: false
+    cost_per_1k_in: 0.0
+    cost_per_1k_out: 0.0
+    health: unknown

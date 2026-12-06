@@ -1,0 +1,153 @@
+{
+  "cross_tenant": {
+    "cross_task_code": "not_found",
+    "cross_task_status": 404,
+    "cross_usage_code": "policy_denied",
+    "cross_usage_status": 403,
+    "own_task_status": 200,
+    "t2_own_usage_status": 200,
+    "t2_own_usage_tenant": "t2"
+  },
+  "denied_operation": {
+    "audit": {
+      "args_digest": "sha256:81fd90455088e61f7f67d114b3089f15d94a836eb64f3e61fd3965eb49a29c43",
+      "chain_ok": true,
+      "expected_args_digest": "sha256:81fd90455088e61f7f67d114b3089f15d94a836eb64f3e61fd3965eb49a29c43",
+      "expected_policy_fingerprint": "sha256:afe537b119175f5fdc97f4414aed411a8c80016bbad53dce369f421e91c20e7d",
+      "kind": "decision.made",
+      "matched_rule": "deny-secret-any",
+      "policy_fingerprint": "sha256:afe537b119175f5fdc97f4414aed411a8c80016bbad53dce369f421e91c20e7d",
+      "subject": {
+        "clearance": "secret",
+        "roles": [
+          "reviewer"
+        ],
+        "tenant_id": "t1",
+        "user_id": "oa-2002"
+      },
+      "tenant_id": "t1"
+    },
+    "error": {
+      "code": "policy_denied",
+      "details": {
+        "matched_rule": "deny-secret-any",
+        "reason": "deny-secret-any:secret_requires_offline_process"
+      },
+      "message": "secret_requires_offline_process",
+      "request_id": "req-d6789770a3ab"
+    },
+    "http_status": 403
+  },
+  "generated_at": "2026-11-30T15:18:53.880051+00:00",
+  "issuer": "http://127.0.0.1:54853",
+  "mode": "mock-idp-offline",
+  "oidc_login": {
+    "authorization_url_sha256": "sha256:b3b3c694774f6a3a7d0a75c357ee867688e62203d45e70e189956aa4d60f5bfa",
+    "authorize_redirect": "http://127.0.0.1:9999/callback?code=<code-redacted>&state=iWZTQtUY2PbHBpTvmKlTXoalX6AY9ROy",
+    "code_redacted": true,
+    "discovery": {
+      "authorization_endpoint": "http://127.0.0.1:54853/authorize",
+      "id_token_signing_alg_values_supported": [
+        "RS256"
+      ],
+      "issuer": "http://127.0.0.1:54853",
+      "jwks_uri": "http://127.0.0.1:54853/jwks",
+      "token_endpoint": "http://127.0.0.1:54853/token"
+    },
+    "gateway": {
+      "models_status": 200,
+      "tool_call_ok": true,
+      "tool_call_status": 200,
+      "usage_status": 200,
+      "usage_tenant": "t1",
+      "x_auth_mode": "oidc"
+    },
+    "state_present": true,
+    "token_set": {
+      "access_token": "eyJhbGciOiJS…(len=754, sha256:42b601492c41ad34)",
+      "claims": {
+        "auth_method": "oidc",
+        "clearance": "public",
+        "dept": "办公室",
+        "expires_at": 1796052533.0,
+        "key_id": "kid:mock-kid-1",
+        "roles": [
+          "clerk"
+        ],
+        "tenant_id": "t1",
+        "user_id": "oa-1001"
+      },
+      "expires_in": 600,
+      "id_token": "eyJhbGciOiJS…(len=778, sha256:019e289d891fdd8b)",
+      "scope": "openid profile",
+      "token_type": "Bearer"
+    }
+  },
+  "role_tool_surface": {
+    "http_same_request_by_role": {
+      "admin": {
+        "lab.read_doc": 200,
+        "lab.search_docs": 200,
+        "lab.write_record": 202
+      },
+      "clerk": {
+        "lab.read_doc": 200,
+        "lab.search_docs": 403,
+        "lab.write_record": 403
+      },
+      "reviewer": {
+        "lab.read_doc": 200,
+        "lab.search_docs": 200,
+        "lab.write_record": 202
+      }
+    },
+    "pilot_policy": {
+      "admin": {
+        "lab.export_report": "require_approval:approve-export-report",
+        "lab.read_doc": "allow:allow-read-doc",
+        "lab.search_docs": "allow:allow-search-docs",
+        "lab.write_record": "require_approval:approve-write-record"
+      },
+      "clerk": {
+        "lab.export_report": "deny:validate:clearance",
+        "lab.read_doc": "allow:allow-read-doc",
+        "lab.search_docs": "deny:validate:clearance",
+        "lab.write_record": "deny:validate:clearance"
+      },
+      "reviewer": {
+        "lab.export_report": "deny:validate:clearance",
+        "lab.read_doc": "allow:allow-read-doc",
+        "lab.search_docs": "allow:allow-search-docs",
+        "lab.write_record": "require_approval:approve-write-record"
+      }
+    },
+    "pilot_policy_file": "_wp11_sso\\evidence\\pilot-policy.yaml",
+    "shipped_policy": {
+      "admin": {
+        "lab.export_report": "deny:validate:egress",
+        "lab.read_doc": "allow:allow-read-doc",
+        "lab.search_docs": "allow:allow-search-docs",
+        "lab.write_record": "require_approval:approve-write-record"
+      },
+      "clerk": {
+        "lab.export_report": "deny:validate:egress",
+        "lab.read_doc": "allow:allow-read-doc",
+        "lab.search_docs": "deny:validate:clearance",
+        "lab.write_record": "deny:validate:clearance"
+      },
+      "reviewer": {
+        "lab.export_report": "deny:validate:egress",
+        "lab.read_doc": "allow:allow-read-doc",
+        "lab.search_docs": "allow:allow-search-docs",
+        "lab.write_record": "require_approval:approve-write-record"
+      }
+    }
+  },
+  "token_discipline": {
+    "audit_contains_access_token": false,
+    "audit_contains_client_secret": false,
+    "leaks": [],
+    "scanned_runtime": "_wp11_sso\\evidence\\runtime",
+    "startup_print": "stdout only (scripts/web_server.py::print_startup_identity)"
+  }
+}

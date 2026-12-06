@@ -1,0 +1,29 @@
+[Unit]
+# 可选组件：OPA sidecar。**默认不启用**（harness-v1 决策：内置 YamlPolicyEngine 为默认 PDP，
+# OPA 仅作可选引擎；见 04 §3 与对比实验 E）。
+#
+# 启用步骤：
+#   1. 把 opa 静态二进制放到 /opt/gov/opa/opa 并 chmod 755（sha256 见 manifest）
+#   2. 把编译好的 policy 放到 /opt/gov/policy/opa.rego
+#   3. systemctl enable --now gov-opa
+#   4. gov.env 里设 GOV_PDP=opa、GOV_OPA_URL=http://127.0.0.1:8181
+#   5. 重启 gov-api：systemctl restart gov-api
+Description=OPA policy sidecar (optional)
+After=network-online.target
+
+[Service]
+Type=simple
+User=gov
+Group=gov
+ExecStart=/opt/gov/opa/opa run --server --addr 127.0.0.1:8181 /opt/gov/policy
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/opt/gov/policy
+ReadWritePaths=/var/lib/gov
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,304 @@
+{
+ "schema": "wp11-verify-1",
+ "generated_at": "2026-11-30T23:12:06+0800",
+ "result": "PASS",
+ "counts": {
+  "pass": 46,
+  "fail": 0,
+  "skip": 1
+ },
+ "sections": {
+  "S1": true,
+  "S2": true,
+  "S3/S4": true,
+  "S5": true,
+  "S6": true,
+  "S7/S9": true,
+  "S8": true
+ },
+ "checks": [
+  {
+   "section": "S1",
+   "check": "frozen 源 14 个 md5 == 基线",
+   "ok": true,
+   "detail": "全部一致（正式集/语料/历史产物零改动）"
+  },
+  {
+   "section": "S1",
+   "check": "reference 漂移 1 个",
+   "ok": null,
+   "detail": "['score_s1_eval_v2.py']（脚本类，非本包写入；不计入失败）"
+  },
+  {
+   "section": "S2",
+   "check": "s1-eval-set-v1.1.jsonl sha256+行数",
+   "ok": true,
+   "detail": "100 行"
+  },
+  {
+   "section": "S2",
+   "check": "s1-rag-gold-v2.jsonl sha256+行数",
+   "ok": true,
+   "detail": "53 行"
+  },
+  {
+   "section": "S2",
+   "check": "proposed_changes.jsonl sha256+行数",
+   "ok": true,
+   "detail": "9 行"
+  },
+  {
+   "section": "S2",
+   "check": "citation-diff.jsonl sha256+行数",
+   "ok": true,
+   "detail": "123 行"
+  },
+  {
+   "section": "S2",
+   "check": "content_digest 可复算",
+   "ok": true,
+   "detail": "ac67a47a70c477333e61b025…"
+  },
+  {
+   "section": "S2",
+   "check": "gem_version 唯一且为常量",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "S3",
+   "check": "行数 100",
+   "ok": true,
+   "detail": "100"
+  },
+  {
+   "section": "S3",
+   "check": "id 顺序与 base 完全一致",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "S3",
+   "check": "每行 = base 字节前缀 + ',' + v2 尾巴",
+   "ok": true,
+   "detail": "异常 []"
+  },
+  {
+   "section": "S3",
+   "check": "原有字段键序未变",
+   "ok": true,
+   "detail": "异常 []"
+  },
+  {
+   "section": "S3",
+   "check": "原有字段值未变",
+   "ok": true,
+   "detail": "异常 []"
+  },
+  {
+   "section": "S3",
+   "check": "追加字段齐全且顺序固定",
+   "ok": true,
+   "detail": "异常 []"
+  },
+  {
+   "section": "S4",
+   "check": "3 个 v2 字段与 eval-100-set-v2.jsonl 深度相等",
+   "ok": true,
+   "detail": "差异 []"
+  },
+  {
+   "section": "S4",
+   "check": "gold_tier_v2 = rebuilt 53 / needs_corpus_add 47",
+   "ok": true,
+   "detail": "{'rebuilt': 53, 'needs_corpus_add': 47}"
+  },
+  {
+   "section": "S4",
+   "check": "引用 123 条 = rebuilt 67 + needs 56",
+   "ok": true,
+   "detail": "123/67/56"
+  },
+  {
+   "section": "S4",
+   "check": "页面替代 38 条 / 条款号修正 2 条",
+   "ok": true,
+   "detail": "38/2"
+  },
+  {
+   "section": "S4",
+   "check": "可落地 doc_id 的引用 = 68（rebuilt 67 + s1b 索引 1）",
+   "ok": true,
+   "detail": "68"
+  },
+  {
+   "section": "S4",
+   "check": "所有 rebuilt 引用都有 doc_id",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "section": "S5",
+   "check": "行数 53",
+   "ok": true,
+   "detail": "53"
+  },
+  {
+   "section": "S5",
+   "check": "每行 = base 字节前缀扩展（原字段逐字保留）",
+   "ok": true,
+   "detail": "前缀异常 [] 值异常 []"
+  },
+  {
+   "section": "S5",
+   "check": "gold_docs_v2 的 doc_id 全部可在语料/补语料落地",
+   "ok": true,
+   "detail": "缺 []"
+  },
+  {
+   "section": "S5",
+   "check": "检索金标变化条数 36 / 不变 17",
+   "ok": true,
+   "detail": "变化 36 条"
+  },
+  {
+   "section": "S5",
+   "check": "gem_version 一致",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "S6",
+   "check": "共 9 条",
+   "ok": true,
+   "detail": "9"
+  },
+  {
+   "section": "S6",
+   "check": "全部 applied=false",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "S6",
+   "check": "5 改标 + 2 条款号 + 2 派生",
+   "ok": true,
+   "detail": "{'unanswerable_label': 5, 'article_number': 2, 'duplicate_citation': 2}"
+  },
+  {
+   "section": "S6",
+   "check": "改标对象 = 集内 5 条「不可回答」",
+   "ok": true,
+   "detail": "['s1-prop-0002', 's1-prop-0010', 's1-real-0006', 's1-real-0013', 's1-real-0014']"
+  },
+  {
+   "section": "S6",
+   "check": "反证未生效：v1.1 里这 5 条仍是「不可回答」",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "S6",
+   "check": "条款号修正对象 = s1-real-0015 / s1-real-0037",
+   "ok": true,
+   "detail": "['s1-real-0015', 's1-real-0037']"
+  },
+  {
+   "section": "S6",
+   "check": "s1-real-0015 建议处置=hold（risk=high）",
+   "ok": true,
+   "detail": "金标正文并列表述了旧条款号，且 forbidden_claims 明确禁止写错条文号；仅因「新条款 quote 分更高」"
+  },
+  {
+   "section": "S6",
+   "check": "s1-real-0037 建议处置=hold（risk=high）",
+   "ok": true,
+   "detail": "金标正文并列表述了旧条款号，且 forbidden_claims 明确禁止写错条文号；仅因「新条款 quote 分更高」"
+  },
+  {
+   "section": "S7",
+   "check": "行数 116 = 71 + 45",
+   "ok": true,
+   "detail": "116"
+  },
+  {
+   "section": "S7",
+   "check": "前 71 行 == 原语料逐行",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "S7",
+   "check": "后 45 行 == 补语料逐行",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "S7",
+   "check": "corpus-base-71.jsonl 与原语料字节相同",
+   "ok": true,
+   "detail": "817c28c0c3a5224e582bde68…"
+  },
+  {
+   "section": "S7",
+   "check": "corpus-additions-45.jsonl 与补语料字节相同",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "S7",
+   "check": "SHA256SUMS.txt 逐条可核",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "S7",
+   "check": "content_digest 可复算",
+   "ok": true,
+   "detail": "deebbc4e430f8ca52fecd7fa…"
+  },
+  {
+   "section": "S7",
+   "check": "116 个 doc_id 无重复",
+   "ok": true,
+   "detail": "116"
+  },
+  {
+   "section": "S7",
+   "check": "归一视图 116 篇（供灌库）",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "S9",
+   "check": "重算 content_digest == 已并入",
+   "ok": true,
+   "detail": "deebbc4e430f8ca52fecd7fa…"
+  },
+  {
+   "section": "S9",
+   "check": "交叉校验 vs _wp10_index 合并视图",
+   "ok": true,
+   "detail": "逐行（去行尾差异）一致"
+  },
+  {
+   "section": "S8",
+   "check": "仓内 .py 无任何 loader 引用本包版本目录",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "section": "S8",
+   "check": "s1-eval-set-v1.jsonl 字节未变",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "section": "S8",
+   "check": "_cache/s1kb/corpus.jsonl 字节未变",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "sources_lock_sha256": "24cad6c83dda551e6c07fda8985d68b8b7414b421ec63c9a40660921bd7907b4"
+}

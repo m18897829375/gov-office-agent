@@ -1,0 +1,762 @@
+{
+  "wave": "old-syntax5",
+  "count": 5,
+  "engine": "dsh/deepseek-flash",
+  "mock": false,
+  "http_status": {
+    "200": 22
+  },
+  "model_sets": {
+    "deepseek-flash": 22
+  },
+  "stream_end": 22,
+  "stream_unparsed": 0,
+  "stream_unmatched_calls": 0,
+  "all_relay_count": 22,
+  "review_chain_length": 10,
+  "business_chain_length": 20,
+  "mcp_malformed_lines": [],
+  "rows": [
+    {
+      "case": "field-34",
+      "label": "old-syntax5",
+      "load": 5,
+      "wave": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\runtime\\runs\\old-syntax5",
+      "submitted": true,
+      "request_count": 1,
+      "body": 25.402199951171873,
+      "editable": null,
+      "ready": 25.404300048828127,
+      "status": 201,
+      "revision": 1,
+      "draft_sha256": "2f4d7d26186eacc8333eb0e54ba996fe4c8b6246261a4864bfc822eeed6fffbc",
+      "task": "task-0002",
+      "http": 201,
+      "error": null,
+      "state": "pending_review",
+      "native_sessions": [
+        {
+          "id": "session-81babd74-7cff-4d64-99e4-1c2eefad9c85",
+          "stage": "initial",
+          "native": true,
+          "task": true,
+          "operation": true,
+          "sandbox": [
+            "workspace-write"
+          ],
+          "policy": [
+            "ask"
+          ],
+          "steps": 4
+        }
+      ],
+      "calls": [
+        {
+          "id_sha256": "6af9d600692feb3e5a519c25ae7f7bbfb26bb1efa7fcdf639205e458dd2ab9fb",
+          "tool": "skill",
+          "session": "session-81babd74-7cff-4d64-99e4-1c2eefad9c85",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 13,
+          "mcp": []
+        },
+        {
+          "id_sha256": "2b30a1572bdb039feff3af3d75cd589ad80efc38f0cffe2e12c0eae760a31cfd",
+          "tool": "mcp__business__biz_read_context",
+          "session": "session-81babd74-7cff-4d64-99e4-1c2eefad9c85",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 65,
+          "mcp": []
+        },
+        {
+          "id_sha256": "cef415a22e636ccc661ac80738f1ffa7ff606b40186a5e6d7a996713009c0833",
+          "tool": "mcp__business__biz_draft_write",
+          "session": "session-81babd74-7cff-4d64-99e4-1c2eefad9c85",
+          "step": 2,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 173,
+          "mcp": [
+            {
+              "tool": "biz.draft.write",
+              "join": "exact",
+              "http": 200
+            }
+          ]
+        },
+        {
+          "id_sha256": "fb3aa0e7316778bca765e6af905ccd8ae098cbc632a12f3848617489da5152ef",
+          "tool": "mcp__business__biz_draft_submit",
+          "session": "session-81babd74-7cff-4d64-99e4-1c2eefad9c85",
+          "step": 3,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 71,
+          "mcp": [
+            {
+              "tool": "biz.draft.submit",
+              "join": "exact",
+              "http": 200
+            }
+          ]
+        }
+      ],
+      "operation_bound": true,
+      "matched_actor": true,
+      "unique_head_receipt": true,
+      "all_written_revisions_have_unique_native_receipts": true,
+      "revisions": 1,
+      "disk_head": true,
+      "same_body": true,
+      "visible": 25.40410009765625,
+      "basis_notice_in_viewport": false,
+      "basis_notice_in_dom": false,
+      "ui_submit_button": {
+        "present": false
+      },
+      "ui_allowed_actions": [
+        "approve",
+        "reject",
+        "timeout"
+      ],
+      "same_pending": true,
+      "actions": [
+        [
+          "review-0001",
+          1,
+          "submit",
+          "pending_review"
+        ]
+      ],
+      "audit_revisions_match": true,
+      "audit_submit_match": true,
+      "business_events": 4,
+      "mcp_correlation_note": "Native tool call joins its tool/result by toolCallId, then MCP by http_request_id, args_digest, idempotency_key and HTTP status."
+    },
+    {
+      "case": "field-13",
+      "label": "old-syntax5",
+      "load": 5,
+      "wave": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\runtime\\runs\\old-syntax5",
+      "submitted": true,
+      "request_count": 1,
+      "body": 32.042300048828125,
+      "editable": null,
+      "ready": 32.04360009765625,
+      "status": 201,
+      "revision": 2,
+      "draft_sha256": "7a188bde6a3988abf58283abf7e309e0cad606a25eb07dd5d816f9e671e151a7",
+      "task": "task-0001",
+      "http": 201,
+      "error": null,
+      "state": "pending_review",
+      "native_sessions": [
+        {
+          "id": "session-4683dad2-5412-4d42-8fd2-3a93b4e402a2",
+          "stage": "initial",
+          "native": true,
+          "task": true,
+          "operation": true,
+          "sandbox": [
+            "workspace-write"
+          ],
+          "policy": [
+            "ask"
+          ],
+          "steps": 5
+        }
+      ],
+      "calls": [
+        {
+          "id_sha256": "628406d20862ac63a309977fe75f58cfa082f0462f34609e641a4da8e2659f9b",
+          "tool": "skill",
+          "session": "session-4683dad2-5412-4d42-8fd2-3a93b4e402a2",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 13,
+          "mcp": []
+        },
+        {
+          "id_sha256": "26bc5643acc0fc3cfb3b51e16cb3ae594f4e355e79863b9b79984777142478d9",
+          "tool": "mcp__business__biz_read_context",
+          "session": "session-4683dad2-5412-4d42-8fd2-3a93b4e402a2",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 12,
+          "mcp": []
+        },
+        {
+          "id_sha256": "d099f6dc444757939acd067dd4c3325c12b2d6c5f6f76377f1b9ea0969499c55",
+          "tool": "mcp__business__biz_draft_write",
+          "session": "session-4683dad2-5412-4d42-8fd2-3a93b4e402a2",
+          "step": 2,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 224,
+          "mcp": [
+            {
+              "tool": "biz.draft.write",
+              "join": "exact",
+              "http": 200
+            }
+          ]
+        },
+        {
+          "id_sha256": "1f7825f008d706ca56f6ccba6536436d16e77ff22b1172e91d7b55dace7bfe24",
+          "tool": "mcp__business__biz_revision_revise",
+          "session": "session-4683dad2-5412-4d42-8fd2-3a93b4e402a2",
+          "step": 3,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 202,
+          "mcp": [
+            {
+              "tool": "biz.revision.revise",
+              "join": "exact",
+              "http": 200
+            }
+          ]
+        },
+        {
+          "id_sha256": "2f9f6fd029d35bc6fe446945284cbb3c73996fb3d9f727d30c010a63e34b13e3",
+          "tool": "mcp__business__biz_draft_submit",
+          "session": "session-4683dad2-5412-4d42-8fd2-3a93b4e402a2",
+          "step": 4,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 71,
+          "mcp": [
+            {
+              "tool": "biz.draft.submit",
+              "join": "exact",
+              "http": 200
+            }
+          ]
+        }
+      ],
+      "operation_bound": true,
+      "matched_actor": true,
+      "unique_head_receipt": true,
+      "all_written_revisions_have_unique_native_receipts": true,
+      "revisions": 2,
+      "disk_head": true,
+      "same_body": true,
+      "visible": 32.04340014648437,
+      "basis_notice_in_viewport": false,
+      "basis_notice_in_dom": false,
+      "ui_submit_button": {
+        "present": false
+      },
+      "ui_allowed_actions": [
+        "approve",
+        "reject",
+        "timeout"
+      ],
+      "same_pending": true,
+      "actions": [
+        [
+          "review-0003",
+          2,
+          "submit",
+          "pending_review"
+        ]
+      ],
+      "audit_revisions_match": true,
+      "audit_submit_match": true,
+      "business_events": 6,
+      "mcp_correlation_note": "Native tool call joins its tool/result by toolCallId, then MCP by http_request_id, args_digest, idempotency_key and HTTP status."
+    },
+    {
+      "case": "diag-04",
+      "label": "old-syntax5",
+      "load": 5,
+      "wave": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\runtime\\runs\\old-syntax5",
+      "submitted": true,
+      "request_count": 1,
+      "body": 29.450199951171875,
+      "editable": null,
+      "ready": 29.451599853515624,
+      "status": 201,
+      "revision": 2,
+      "draft_sha256": "fae220f0921aad98ec1a32ab79a48af67bc1dafa1cfe4a8bcba6c475e7c06d12",
+      "task": "task-0004",
+      "http": 201,
+      "error": null,
+      "state": "pending_review",
+      "native_sessions": [
+        {
+          "id": "session-30f92e75-bcca-4e91-882c-c809f047c5fd",
+          "stage": "initial",
+          "native": true,
+          "task": true,
+          "operation": true,
+          "sandbox": [
+            "workspace-write"
+          ],
+          "policy": [
+            "ask"
+          ],
+          "steps": 6
+        }
+      ],
+      "calls": [
+        {
+          "id_sha256": "cd3c05a19666d4335f6b0949ba66ebd2e7c82791fa1a91569982b74ac029acf9",
+          "tool": "skill",
+          "session": "session-30f92e75-bcca-4e91-882c-c809f047c5fd",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 13,
+          "mcp": []
+        },
+        {
+          "id_sha256": "2958c33346930a433b2093b5dd90d452036952ea14f647686e948a918727514f",
+          "tool": "mcp__business__biz_read_context",
+          "session": "session-30f92e75-bcca-4e91-882c-c809f047c5fd",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 12,
+          "mcp": []
+        },
+        {
+          "id_sha256": "acd115c99b316b7e905847e4ec698ff6c1a2c21236ec83211ec364f7c55eb89b",
+          "tool": "mcp__business__biz_draft_write",
+          "session": "session-30f92e75-bcca-4e91-882c-c809f047c5fd",
+          "step": 2,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 220,
+          "mcp": [
+            {
+              "tool": "biz.draft.write",
+              "join": "exact",
+              "http": 200
+            }
+          ]
+        },
+        {
+          "id_sha256": "5569371aa5f98516bf7aa842cc26bf943f83fd9b7ec5451325d7fadb812e92d0",
+          "tool": "mcp__business__biz_draft_validate",
+          "session": "session-30f92e75-bcca-4e91-882c-c809f047c5fd",
+          "step": 3,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 213,
+          "mcp": []
+        },
+        {
+          "id_sha256": "0bafce1ba6c9a90efa7d3c8a8f6ba55d63b41f797a9ee25cd6aac93d28efa04a",
+          "tool": "mcp__business__biz_revision_revise",
+          "session": "session-30f92e75-bcca-4e91-882c-c809f047c5fd",
+          "step": 4,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 220,
+          "mcp": [
+            {
+              "tool": "biz.revision.revise",
+              "join": "exact",
+              "http": 200
+            }
+          ]
+        },
+        {
+          "id_sha256": "ce87a277a1c7afb1636388650dfbcbc6eb72a3dd5849b784adb5fda8b454377a",
+          "tool": "mcp__business__biz_draft_submit",
+          "session": "session-30f92e75-bcca-4e91-882c-c809f047c5fd",
+          "step": 5,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 70,
+          "mcp": [
+            {
+              "tool": "biz.draft.submit",
+              "join": "exact",
+              "http": 200
+            }
+          ]
+        }
+      ],
+      "operation_bound": true,
+      "matched_actor": true,
+      "unique_head_receipt": true,
+      "all_written_revisions_have_unique_native_receipts": true,
+      "revisions": 2,
+      "disk_head": true,
+      "same_body": true,
+      "visible": 29.45139990234375,
+      "basis_notice_in_viewport": false,
+      "basis_notice_in_dom": false,
+      "ui_submit_button": {
+        "present": false
+      },
+      "ui_allowed_actions": [
+        "approve",
+        "reject",
+        "timeout"
+      ],
+      "same_pending": true,
+      "actions": [
+        [
+          "review-0002",
+          2,
+          "submit",
+          "pending_review"
+        ]
+      ],
+      "audit_revisions_match": true,
+      "audit_submit_match": true,
+      "business_events": 6,
+      "mcp_correlation_note": "Native tool call joins its tool/result by toolCallId, then MCP by http_request_id, args_digest, idempotency_key and HTTP status."
+    },
+    {
+      "case": "diag-02",
+      "label": "old-syntax5",
+      "load": 5,
+      "wave": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\runtime\\runs\\old-syntax5",
+      "submitted": true,
+      "request_count": 1,
+      "body": 26.954699951171875,
+      "editable": 26.9565,
+      "ready": null,
+      "status": 201,
+      "revision": 1,
+      "draft_sha256": "8c3d2b4b3b41542c2b2bd77c8a8b5143f40e0d9dcabcff6aac4b9afee9b61922",
+      "task": "task-0003",
+      "http": 201,
+      "error": null,
+      "state": "draft",
+      "native_sessions": [
+        {
+          "id": "session-037f25fe-c3f6-4580-8bd3-e9d6dc72068a",
+          "stage": "initial",
+          "native": true,
+          "task": true,
+          "operation": true,
+          "sandbox": [
+            "workspace-write"
+          ],
+          "policy": [
+            "ask"
+          ],
+          "steps": 4
+        }
+      ],
+      "calls": [
+        {
+          "id_sha256": "c9425611e70ec85e9633bc2247da7b3075a8551a36d510844b104960960566f1",
+          "tool": "skill",
+          "session": "session-037f25fe-c3f6-4580-8bd3-e9d6dc72068a",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 13,
+          "mcp": []
+        },
+        {
+          "id_sha256": "5c5aa3bff4249f3ee22154ea7f679069240053b007ebf3ff50eb7790a838b3d1",
+          "tool": "mcp__business__biz_read_context",
+          "session": "session-037f25fe-c3f6-4580-8bd3-e9d6dc72068a",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 12,
+          "mcp": []
+        },
+        {
+          "id_sha256": "8b0fd04ed136b2c8ddda26163aa84d76d0989a5c02ea483ee40a42b269a86e90",
+          "tool": "mcp__business__biz_draft_write",
+          "session": "session-037f25fe-c3f6-4580-8bd3-e9d6dc72068a",
+          "step": 2,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 258,
+          "mcp": [
+            {
+              "tool": "biz.draft.write",
+              "join": "exact",
+              "http": 200
+            }
+          ]
+        },
+        {
+          "id_sha256": "552410488e918ad088ef6518a2bfabae6295e8a1818037370cba58b0674ebdb4",
+          "tool": "mcp__business__biz_draft_validate",
+          "session": "session-037f25fe-c3f6-4580-8bd3-e9d6dc72068a",
+          "step": 3,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 75,
+          "mcp": []
+        }
+      ],
+      "operation_bound": true,
+      "matched_actor": true,
+      "unique_head_receipt": true,
+      "all_written_revisions_have_unique_native_receipts": true,
+      "revisions": 1,
+      "disk_head": true,
+      "same_body": true,
+      "visible": 26.956400146484373,
+      "basis_notice_in_viewport": true,
+      "basis_notice_in_dom": true,
+      "ui_submit_button": {
+        "present": true,
+        "displayed": true,
+        "in_viewport": true,
+        "disabled": false,
+        "text": "提交审核"
+      },
+      "ui_allowed_actions": [
+        "submit",
+        "revise",
+        "restore"
+      ],
+      "same_pending": false,
+      "actions": [],
+      "audit_revisions_match": true,
+      "audit_submit_match": true,
+      "business_events": 2,
+      "mcp_correlation_note": "Native tool call joins its tool/result by toolCallId, then MCP by http_request_id, args_digest, idempotency_key and HTTP status."
+    },
+    {
+      "case": "diag-06",
+      "label": "old-syntax5",
+      "load": 5,
+      "wave": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\runtime\\runs\\old-syntax5",
+      "submitted": true,
+      "request_count": 1,
+      "body": 27.651900146484376,
+      "editable": 27.65360009765625,
+      "ready": null,
+      "status": 201,
+      "revision": 1,
+      "draft_sha256": "733229edd4ee13bd9e00b40be15506e135fa2cca6b3bb9909984142b34a25c6b",
+      "task": "task-0005",
+      "http": 201,
+      "error": null,
+      "state": "draft",
+      "native_sessions": [
+        {
+          "id": "session-3749fba3-448b-4eb1-a4a2-737e20bcf7a8",
+          "stage": "initial",
+          "native": true,
+          "task": true,
+          "operation": true,
+          "sandbox": [
+            "workspace-write"
+          ],
+          "policy": [
+            "ask"
+          ],
+          "steps": 3
+        }
+      ],
+      "calls": [
+        {
+          "id_sha256": "8e5c8bd9da15f85714ee49b045c82f06dde01061f7df0ea585cddbc3fa11511c",
+          "tool": "skill",
+          "session": "session-3749fba3-448b-4eb1-a4a2-737e20bcf7a8",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 13,
+          "mcp": []
+        },
+        {
+          "id_sha256": "ef25664be276c0330fdbca729c04b08b9bcfddc7e000ba6d8b0e167e50932154",
+          "tool": "mcp__business__biz_read_context",
+          "session": "session-3749fba3-448b-4eb1-a4a2-737e20bcf7a8",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 12,
+          "mcp": []
+        },
+        {
+          "id_sha256": "c425c61f934ccc6136770c30b399bee85730b1d987c2584bf34ef54d8a39e549",
+          "tool": "mcp__business__biz_draft_write",
+          "session": "session-3749fba3-448b-4eb1-a4a2-737e20bcf7a8",
+          "step": 2,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 244,
+          "mcp": [
+            {
+              "tool": "biz.draft.write",
+              "join": "exact",
+              "http": 200
+            }
+          ]
+        }
+      ],
+      "operation_bound": true,
+      "matched_actor": true,
+      "unique_head_receipt": true,
+      "all_written_revisions_have_unique_native_receipts": true,
+      "revisions": 1,
+      "disk_head": true,
+      "same_body": true,
+      "visible": 27.65360009765625,
+      "basis_notice_in_viewport": true,
+      "basis_notice_in_dom": true,
+      "ui_submit_button": {
+        "present": true,
+        "displayed": true,
+        "in_viewport": true,
+        "disabled": false,
+        "text": "提交审核"
+      },
+      "ui_allowed_actions": [
+        "submit",
+        "revise",
+        "restore"
+      ],
+      "same_pending": false,
+      "actions": [],
+      "audit_revisions_match": true,
+      "audit_submit_match": true,
+      "business_events": 2,
+      "mcp_correlation_note": "Native tool call joins its tool/result by toolCallId, then MCP by http_request_id, args_digest, idempotency_key and HTTP status."
+    }
+  ]
+}

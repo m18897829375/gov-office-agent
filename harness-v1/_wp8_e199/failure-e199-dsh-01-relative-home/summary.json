@@ -1,0 +1,35 @@
+{
+  "created_at": "2026-11-30T19:56:48.441519+08:00",
+  "dsh": {
+    "events_total": 0,
+    "sessions": [
+      {
+        "elapsed_s": 0.266,
+        "event_lines": 0,
+        "events": 0,
+        "events_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-initial-01\\events.jsonl",
+        "exit_code": 1,
+        "meta_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-initial-01\\meta.json",
+        "prompt_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-initial-01\\prompt.txt",
+        "run_label": "S2-initial-01",
+        "scenario": "S2",
+        "session_id": null,
+        "session_locate_error": "no sessionId event in --json stream",
+        "session_path": null,
+        "stage": "initial",
+        "task_id": "task-0001",
+        "timed_out": false,
+        "tool_calls": 0
+      }
+    ],
+    "tool_calls_total": 0
+  },
+  "duration_s": 1.98,
+  "engine": "dsh",
+  "engine_requested": "dsh",
+  "error": "RuntimeError: POST /v1/scenarios/tasks -> 502: {\"error\":{\"code\":\"upstream_unavailable\",\"message\":\"DSH run failed with exit_code=1 (evidence: runs\\\\e2e\\\\e199-dsh\\\\e199-dsh-01\\\\dsh\\\\S2-initial-01\\\\meta.json); stderr tail: arness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh/lib/bin-CwxESKe-.js:214:5)\\r\\n    at async runCli (file:///C:/Users/ASUS/AppData/Local/Programs/DeepSeek%20Harness/resources/a\",\"request_id\":\"req-ede2f02974f4\",\"details\":{\"reason\":\"generation_failed\"}}}",
+  "requests": 1,
+  "result": "fail",
+  "run_id": "e199-dsh-01",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 1321, in main\n    result = run_flows(http_client, reviewer, run_id, dsh_mode=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 400, in run_flows\n    s2_created = create(\"S2\", s2[\"input\"], assemble=False)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 355, in create\n    _check(response, \"POST\", \"/v1/scenarios/tasks\", 201)\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 142, in _check\n    raise RuntimeError(\nRuntimeError: POST /v1/scenarios/tasks -> 502: {\"error\":{\"code\":\"upstream_unavailable\",\"message\":\"DSH run failed with exit_code=1 (evidence: runs\\\\e2e\\\\e199-dsh\\\\e199-dsh-01\\\\dsh\\\\S2-initial-01\\\\meta.json); stderr tail: arness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh/lib/bin-CwxESKe-.js:214:5)\\r\\n    at async runCli (file:///C:/Users/ASUS/AppData/Local/Programs/DeepSeek%20Harness/resources/a\",\"request_id\":\"req-ede2f02974f4\",\"details\":{\"reason\":\"generation_failed\"}}}\n"
+}

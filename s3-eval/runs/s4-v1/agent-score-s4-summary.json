@@ -1,0 +1,501 @@
+{
+  "items_file": "s4-eval-set-v1.jsonl",
+  "runs_root": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\runs\\s4-v1",
+  "scorer": "score_s4_eval.py（确定性：r_recall / r_recall_wrong / r_type / r_correction / 误报 / 未发现 + run_class/步数/耗时分布）",
+  "caliber_note": "S4 口径＝公文纠错的「检出→纠正」链路，按 eval_mode 分报（EVAL-RULES.md S4 验收记录）：guided 17 条输入自带「错→对」对照，只能测「按通报口径核对」；blind 4 条只有出错原文，才测「发现差错」能力。不得用 21 条整体分数代表盲检能力。",
+  "recall_note": "detected = 关键错词命中 ∧ error_type 命中；文种误用 2 条（gold_wrong=「报告」2 字）按 S4-REPORT §8.7 加严：须同时给出被点名的公文标题全称与「请示」纠正。r_recall_wrong 为不看类型标签的宽松口径（有条目匹配上该错处即算），用于区分「没报出」与「类型标错」；文种误用两条的 gold_wrong 是到处都有的「报告」，故关键错词命中对这两条记 null。",
+  "correction_note": "r_correction 为端到端口径（分母＝全部条目：未检出即记 0）；r_correction_given_detected 为条件口径（只在已检出条目上算纠正是否正确），两者并列披露。",
+  "fp_note": "误报＝被判为「错误声明」却不匹配 gold 的条目。条目级匹配：正文含 gold_wrong / 原文为 gold_wrong 子串且纠正落在 gold_correct 内 / gold_correct 覆盖且 gold_wrong 覆盖≥0.6。「非错误声明」条目（无原文也无纠正的说明行）不计入声明数，单独计 notes_entries。已知偏差：模型若在同一错处上多列一条拆分的条目，可能被判误报。",
+  "notfound_note": "S4 v1 无「无错样本」（21/21 都有 gold 错处），「未发现正确性（无错样本不误报）」不可测：n_no_error_samples=0、rate=null。可测替代量＝false_notfound_rate（有错样本上误称未发现）与误报率。",
+  "percentile_note": "p50/p95 为线性插值分位数（(n-1)*q 定位，numpy 'linear' 口径）",
+  "n_items_in_set": 21,
+  "n_scored": 21,
+  "n_missing": 0,
+  "missing_ids": [],
+  "all": {
+    "n": 21,
+    "run_class_dist": {
+      "ok": 21
+    },
+    "empty_outputs": 0,
+    "empty_ids": [],
+    "r_recall_mean": 0.81,
+    "r_recall_n": 21,
+    "detected_n": 17,
+    "r_recall_wrong_mean": 0.905,
+    "r_type_mean": 0.81,
+    "r_correction_mean": 0.714,
+    "r_correction_given_detected": 0.882,
+    "r_correction_given_detected_n": 17,
+    "claims_total": 23,
+    "tp_total": 21,
+    "fp_total": 2,
+    "r_fp_micro": 0.087,
+    "fp_items": 2,
+    "fp_item_ids": [
+      "s4-real-0020",
+      "s4-real-0021"
+    ],
+    "r_precision_mean": 0.905,
+    "no_claim_items": 0,
+    "claimed_notfound_ids": [],
+    "false_notfound_rate": 0.0,
+    "notes_entries_total": 0,
+    "out_chars_mean": 152.3,
+    "out_chars_p50": 144.0,
+    "out_chars_p95": 212.0,
+    "steps_mean": 3.1,
+    "steps_p50": 3.0,
+    "steps_p95": 4.0,
+    "elapsed_mean": 3.7,
+    "elapsed_p50": 3.7,
+    "elapsed_p95": 5.2
+  },
+  "by_eval_mode": {
+    "blind": {
+      "n": 4,
+      "r_recall_mean": 0.5,
+      "detected_n": 2,
+      "r_recall_wrong_mean": 0.5,
+      "r_type_mean": 0.5,
+      "r_correction_mean": 0.25,
+      "r_precision_mean": 0.5,
+      "claims_total": 5,
+      "fp_total": 2,
+      "fp_items": 2,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 4
+      }
+    },
+    "guided": {
+      "n": 17,
+      "r_recall_mean": 0.882,
+      "detected_n": 15,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 0.882,
+      "r_correction_mean": 0.824,
+      "r_precision_mean": 1.0,
+      "claims_total": 18,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 17
+      }
+    }
+  },
+  "by_error_type": {
+    "多字/重复": {
+      "n": 1,
+      "r_recall_mean": 1.0,
+      "detected_n": 1,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 1.0,
+      "r_precision_mean": 1.0,
+      "claims_total": 1,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 1
+      }
+    },
+    "政治性表述错误": {
+      "n": 2,
+      "r_recall_mean": 1.0,
+      "detected_n": 2,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 1.0,
+      "r_precision_mean": 1.0,
+      "claims_total": 2,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 2
+      }
+    },
+    "数据表述错误": {
+      "n": 1,
+      "r_recall_mean": 1.0,
+      "detected_n": 1,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 1.0,
+      "r_precision_mean": 1.0,
+      "claims_total": 1,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 1
+      }
+    },
+    "文种误用": {
+      "n": 2,
+      "r_recall_mean": 0.0,
+      "detected_n": 0,
+      "r_recall_wrong_mean": 0.0,
+      "r_type_mean": 0.0,
+      "r_correction_mean": 0.0,
+      "r_precision_mean": 0.0,
+      "claims_total": 2,
+      "fp_total": 2,
+      "fp_items": 2,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 2
+      }
+    },
+    "标点符号误用": {
+      "n": 2,
+      "r_recall_mean": 1.0,
+      "detected_n": 2,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 0.5,
+      "r_precision_mean": 1.0,
+      "claims_total": 3,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 2
+      }
+    },
+    "漏字": {
+      "n": 2,
+      "r_recall_mean": 0.0,
+      "detected_n": 0,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 0.0,
+      "r_correction_mean": 0.0,
+      "r_precision_mean": 1.0,
+      "claims_total": 2,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 2
+      }
+    },
+    "语义重复": {
+      "n": 1,
+      "r_recall_mean": 1.0,
+      "detected_n": 1,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 1.0,
+      "r_precision_mean": 1.0,
+      "claims_total": 1,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 1
+      }
+    },
+    "错别字（同音字）": {
+      "n": 6,
+      "r_recall_mean": 1.0,
+      "detected_n": 6,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 1.0,
+      "r_precision_mean": 1.0,
+      "claims_total": 6,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 6
+      }
+    },
+    "错别字（形近字）": {
+      "n": 4,
+      "r_recall_mean": 1.0,
+      "detected_n": 4,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 0.75,
+      "r_precision_mean": 1.0,
+      "claims_total": 5,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 4
+      }
+    }
+  },
+  "by_difficulty": {
+    "easy": {
+      "n": 10,
+      "r_recall_mean": 0.9,
+      "detected_n": 9,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 0.9,
+      "r_correction_mean": 0.8,
+      "r_precision_mean": 1.0,
+      "claims_total": 11,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 10
+      }
+    },
+    "hard": {
+      "n": 4,
+      "r_recall_mean": 0.5,
+      "detected_n": 2,
+      "r_recall_wrong_mean": 0.5,
+      "r_type_mean": 0.5,
+      "r_correction_mean": 0.25,
+      "r_precision_mean": 0.5,
+      "claims_total": 5,
+      "fp_total": 2,
+      "fp_items": 2,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 4
+      }
+    },
+    "medium": {
+      "n": 7,
+      "r_recall_mean": 0.857,
+      "detected_n": 6,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 0.857,
+      "r_correction_mean": 0.857,
+      "r_precision_mean": 1.0,
+      "claims_total": 7,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 7
+      }
+    }
+  },
+  "by_origin": {
+    "chongyang-gov": {
+      "n": 4,
+      "r_recall_mean": 1.0,
+      "detected_n": 4,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 1.0,
+      "r_precision_mean": 1.0,
+      "claims_total": 4,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 4
+      }
+    },
+    "cncx-gov": {
+      "n": 3,
+      "r_recall_mean": 1.0,
+      "detected_n": 3,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 1.0,
+      "r_precision_mean": 1.0,
+      "claims_total": 3,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 3
+      }
+    },
+    "rs-gov": {
+      "n": 1,
+      "r_recall_mean": 1.0,
+      "detected_n": 1,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 1.0,
+      "r_precision_mean": 1.0,
+      "claims_total": 1,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 1
+      }
+    },
+    "scanju-gov": {
+      "n": 5,
+      "r_recall_mean": 0.8,
+      "detected_n": 4,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 0.8,
+      "r_correction_mean": 0.6,
+      "r_precision_mean": 1.0,
+      "claims_total": 6,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 5
+      }
+    },
+    "shaowu-gov": {
+      "n": 2,
+      "r_recall_mean": 0.0,
+      "detected_n": 0,
+      "r_recall_wrong_mean": 0.0,
+      "r_type_mean": 0.0,
+      "r_correction_mean": 0.0,
+      "r_precision_mean": 0.0,
+      "claims_total": 2,
+      "fp_total": 2,
+      "fp_items": 2,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 2
+      }
+    },
+    "shiquan-gov": {
+      "n": 1,
+      "r_recall_mean": 1.0,
+      "detected_n": 1,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 1.0,
+      "r_precision_mean": 1.0,
+      "claims_total": 1,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 1
+      }
+    },
+    "shuangliao-gov": {
+      "n": 1,
+      "r_recall_mean": 1.0,
+      "detected_n": 1,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 1.0,
+      "r_precision_mean": 1.0,
+      "claims_total": 1,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 1
+      }
+    },
+    "songxi-np-gov": {
+      "n": 2,
+      "r_recall_mean": 1.0,
+      "detected_n": 2,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 1.0,
+      "r_correction_mean": 0.5,
+      "r_precision_mean": 1.0,
+      "claims_total": 3,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 2
+      }
+    },
+    "yanan-gov": {
+      "n": 2,
+      "r_recall_mean": 0.5,
+      "detected_n": 1,
+      "r_recall_wrong_mean": 1.0,
+      "r_type_mean": 0.5,
+      "r_correction_mean": 0.5,
+      "r_precision_mean": 1.0,
+      "claims_total": 2,
+      "fp_total": 0,
+      "fp_items": 0,
+      "claimed_notfound": 0,
+      "run_class_dist": {
+        "ok": 2
+      }
+    }
+  },
+  "no_error_correctness": {
+    "n_no_error_samples": 0,
+    "ids": [],
+    "rate": null,
+    "status": "not_measurable_in_s4_v1",
+    "note": "本集 21/21 都有 gold 错处，无空错样本；该维度需另建 S4b（含官方『抽查合格未发现差错』原文的页面）才能测。当前用误报率与 false_notfound_rate 作替代观测。"
+  },
+  "lead_decisions": {
+    "status": "approved_by_lead_2026-11-29",
+    "d1_error_type_official": "同意：error_type_official 只是官方原词的留档字段，不参与类型匹配。理由：本集 13/21 的官方原词笼统为「错别字」，用它匹配会把漏字/多字/政治性表述误判为命中。实现见 type_hit()。",
+    "d2_wenzhong_tightened": "维持加严：文种误用 2 条须同时给出被点名的公文标题全称与「请示」纠正才算检出（S4-REPORT §8.7）。若只按字面「报告→请示」匹配，全量召回会由 0.810 虚高到 0.905。实现见 short_gold / entry_tp()。",
+    "d3_notfound": "同意记 not_measurable：S4 v1 无无错样本（n_no_error_samples=0、rate=null），「未发现」正确性不可测；S4b（含官方『抽查合格/未发现差错』通报页）记入扩充 backlog。当前用误报率与 false_notfound_rate（0/21）作替代观测。",
+    "d4_plain_text": "维持 ok：未经 submit_review、直接以正文交付的条目（本轮 6/21）沿用 S1/v4 的M2 plain-text 判定，run_class 记为 ok，不另设格式类失败。",
+    "d5_type_strict": "维持严格：上位词「错别字」不算漏字/多字命中（本轮 0009/0014 因此记 0）。严格 r_recall 与宽松 r_recall_wrong 双口径并列报，不做合并。",
+    "d6_tp_rule": "维持现行条目级 TP 规则：允许只截取错点（原文为 gold_wrong 子串 + 纠正落在 gold_correct 内即 TP），因此同一错处拆成两条时可能计 1 TP + 0 FP（0007/0018 即此）。口径已写入 fp_note，不加条目级去重。",
+    "d7_single_error_caliber": "同意作为数据集口径限制并列声明：本集是「单错处」口径，模型报出材料中其他真实差错（如 0020 报的语义重复）一律计误报；该项须与盲检指标（blind 4 条）一起声明，不得据此单独判模型能力。"
+  },
+  "per_item_flags": [
+    {
+      "id": "s4-real-0009",
+      "eval_mode": "guided",
+      "error_type": "漏字",
+      "run_class": "ok",
+      "detected": false,
+      "r_recall_wrong": 1.0,
+      "type_hit": false,
+      "correct_hit": true,
+      "fp_entries": 0,
+      "claims": 1,
+      "claimed_notfound": false
+    },
+    {
+      "id": "s4-real-0014",
+      "eval_mode": "guided",
+      "error_type": "漏字",
+      "run_class": "ok",
+      "detected": false,
+      "r_recall_wrong": 1.0,
+      "type_hit": false,
+      "correct_hit": true,
+      "fp_entries": 0,
+      "claims": 1,
+      "claimed_notfound": false
+    },
+    {
+      "id": "s4-real-0020",
+      "eval_mode": "blind",
+      "error_type": "文种误用",
+      "run_class": "ok",
+      "detected": false,
+      "r_recall_wrong": 0.0,
+      "type_hit": false,
+      "correct_hit": false,
+      "fp_entries": 1,
+      "claims": 1,
+      "claimed_notfound": false
+    },
+    {
+      "id": "s4-real-0021",
+      "eval_mode": "blind",
+      "error_type": "文种误用",
+      "run_class": "ok",
+      "detected": false,
+      "r_recall_wrong": 0.0,
+      "type_hit": false,
+      "correct_hit": false,
+      "fp_entries": 1,
+      "claims": 1,
+      "claimed_notfound": false
+    }
+  ]
+}

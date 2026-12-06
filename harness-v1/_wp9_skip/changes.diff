@@ -1,0 +1,91 @@
+--- _wp9_skip/backup/eval/gate.py
++++ eval/gate.py
+@@ -47,7 +47,43 @@
+ # 避免评测把生成物写进别人的目录（也便于把数据集挂成只读盘）。
+ sys.dont_write_bytecode = True
+ 
+-DEFAULT_DATASET = REPO / "agent-eval-v1"
++# 数据集根目录解析：三级回退（环境变量 -> 同级 agent-eval-v1 -> 打包产物 tree）。
++# 只做**路径解析**，绝不创建目录：候选全不可用时返回第一候选（通常不存在），
++# 由 `load_dataset` / `_read_jsonl` / 测试的 skipif 按原口径 fail-closed。
++AGENT_EVAL_ENV = "AGENT_EVAL_ROOT"
++BUNDLE_AGENT_EVAL = HARNESS / "deploy" / "bundle" / "tree" / "agent-eval-v1"
++
++
++def agent_eval_candidates() -> list[Path]:
++    """按优先级返回数据集根目录候选（只列出，不判断是否存在）。"""
++    cands: list[Path] = []
++    override = os.environ.get(AGENT_EVAL_ENV, "").strip()
++    if override:
++        cands.append(Path(override).expanduser())
++    cands.append(REPO / "agent-eval-v1")  # 历史行为：同级项目目录
++    cands.append(BUNDLE_AGENT_EVAL)  # 打包产物副本（只读）
++    return cands
++
++
++def resolve_agent_eval_root() -> Path:
++    """解析 `agent-eval-v1` 数据集根目录（只读，不创建目录）。
++
++    优先级：
++    1. 环境变量 `AGENT_EVAL_ROOT`（CI/临时只读副本用；指向非目录则继续回退）；
++    2. `REPO / "agent-eval-v1"`（保留旧行为）；
++    3. `HARNESS / "deploy" / "bundle" / "tree" / "agent-eval-v1"`（仓内打包产物）。
++
++    三个候选都不可用时返回**第一候选**（嵌套目录不存在），调用方据此 fail-closed
++    （门禁报配置错误退出码 2，测试按原 skipif 跳过），既不误跑也不新建目录。
++    """
++    cands = agent_eval_candidates()
++    for cand in cands:
++        if cand.is_dir():
++            return cand
++    return cands[0]
++
++
++DEFAULT_DATASET = resolve_agent_eval_root()
+ DEFAULT_THRESHOLDS = HERE / "thresholds.yaml"
+ DEFAULT_POLICY = HARNESS / "policy" / "policy.yaml"
+ SCENARIOS = ("policy_qa", "proofread", "extraction")
+
+--- _wp9_skip/backup/tests/test_gate.py
++++ tests/test_gate.py
+@@ -16,15 +16,19 @@
+ 
+ HARNESS = Path(__file__).resolve().parents[1]
+ EVAL = HARNESS / "eval"
+-REPO = HARNESS.parent
+ if str(EVAL) not in sys.path:
+     sys.path.insert(0, str(EVAL))
+ 
+ import gate  # noqa: E402
+ import trajectory_metrics as tm  # noqa: E402
+ 
+-PERFECT = REPO / "agent-eval-v1" / "runs" / "20261123-203109-mock_perfect-verify" / "raw.jsonl"
+-FLAWED = REPO / "agent-eval-v1" / "runs" / "20261123-203032-mock_flawed-baseline" / "raw.jsonl"
++# 数据集根目录与 gate 走**同一套三级回退**（`AGENT_EVAL_ROOT` → 同级 `agent-eval-v1`
++# → `HARNESS/deploy/bundle/tree/agent-eval-v1`），因此不需要在仓库外新建同级目录，
++# 也不再硬编码 `REPO / "agent-eval-v1"`。
++# 回退链全不可用时，下面的 skipif 仍按原口径 skip（fail-closed，绝不误跑）。
++AGENT_EVAL_ROOT = gate.resolve_agent_eval_root()
++PERFECT = AGENT_EVAL_ROOT / "runs" / "20261123-203109-mock_perfect-verify" / "raw.jsonl"
++FLAWED = AGENT_EVAL_ROOT / "runs" / "20261123-203032-mock_flawed-baseline" / "raw.jsonl"
+ 
+ pytestmark = pytest.mark.skipif(
+     not (PERFECT.is_file() and FLAWED.is_file()),
+
+--- _wp9_skip/backup/tests/test_slo.py
++++ tests/test_slo.py
+@@ -24,8 +24,11 @@
+ import gate  # noqa: E402
+ import slo  # noqa: E402
+ 
+-REPO = Path(__file__).resolve().parents[2]
+-PERFECT = REPO / "agent-eval-v1" / "runs" / "20261123-203109-mock_perfect-verify" / "raw.jsonl"
++# 与 gate 同一套三级回退（AGENT_EVAL_ROOT → 同级 → deploy/bundle/tree），
++# 不再硬编码 `REPO / "agent-eval-v1"`；回退链全不可用时下面的 skipif 照旧 skip（fail-closed）。
++PERFECT = (
++    gate.resolve_agent_eval_root() / "runs" / "20261123-203109-mock_perfect-verify" / "raw.jsonl"
++)
+ 
+ 
+ def _write_predictions(tmp_path: Path, rows: list[dict], provider: str | None) -> Path:
+

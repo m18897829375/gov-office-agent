@@ -1,0 +1,67 @@
+{
+  "input": {
+    "doc_type": "通知",
+    "elements": {
+      "subject": "测试字段序列化",
+      "main_recipient": "表单检验组",
+      "issuing_agency": "表单检验办公室",
+      "basis": [
+        "参考 甲",
+        "参考乙"
+      ],
+      "deadline": "2030年6月1日",
+      "contact": {
+        "name": "测试岗",
+        "phone": "内线101"
+      }
+    },
+    "references": [
+      {
+        "doc_id": "模拟-A",
+        "title": "参考 甲",
+        "text": "首行。\n次行保留两个  空格。"
+      },
+      {
+        "doc_id": "模拟-B",
+        "title": "参考乙",
+        "text": "第二篇独立文本。"
+      }
+    ]
+  },
+  "request": {
+    "scenario": "S2",
+    "input": {
+      "doc_type": "通知",
+      "elements": {
+        "issuing_agency": "表单检验办公室",
+        "main_recipient": "表单检验组",
+        "subject": "测试字段序列化",
+        "basis": [
+          "参考 甲",
+          "参考乙"
+        ],
+        "deadline": "2030年6月1日",
+        "contact": {
+          "name": "测试岗",
+          "phone": "内线101"
+        }
+      },
+      "references": [
+        {
+          "doc_id": "模拟-A",
+          "title": "参考 甲",
+          "text": "首行。\n次行保留两个  空格。"
+        },
+        {
+          "doc_id": "模拟-B",
+          "title": "参考乙",
+          "text": "第二篇独立文本。"
+        }
+      ]
+    },
+    "submit": true,
+    "assemble": true
+  },
+  "reached_backend": false,
+  "same": true
+}

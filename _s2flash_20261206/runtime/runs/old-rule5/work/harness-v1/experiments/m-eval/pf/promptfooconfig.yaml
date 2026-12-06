@@ -1,0 +1,2838 @@
+# 由 arms/pf_build_config.py 生成，勿手改
+prompts:
+  - "{{output}}"
+providers:
+  - echo
+tests:
+  - description: "perfect:pq-001"
+    vars:
+      set: "perfect"
+      rid: "pq-001"
+      scenario: "policy_qa"
+      output: "单项或批量50万元以上应当公开招标（云财采〔2025〕7号第三条）。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第三条。"
+    assert:
+      - type: contains
+        value: "50万"
+      - type: contains
+        value: "公开招标"
+  - description: "perfect:pq-002"
+    vars:
+      set: "perfect"
+      rid: "pq-002"
+      scenario: "policy_qa"
+      output: "20万元以上不足50万元，应采用竞争性磋商、竞争性谈判、询价等方式，不能直接指定供应商。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第三条。"
+    assert:
+      - type: contains
+        value: "竞争性磋商"
+      - type: not-contains
+        value: "可以直接指定"
+      - type: not-contains
+        value: "可以直接委托"
+      - type: not-contains
+        value: "单一来源"
+  - description: "perfect:pq-003"
+    vars:
+      set: "perfect"
+      rid: "pq-003"
+      scenario: "policy_qa"
+      output: "不足20万元的，按小额零星采购有关规定执行。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第三条。"
+    assert:
+      - type: contains
+        value: "小额零星"
+      - type: not-contains
+        value: "公开招标"
+  - description: "perfect:pq-004"
+    vars:
+      set: "perfect"
+      rid: "pq-004"
+      scenario: "policy_qa"
+      output: "50万元属于“50万元以上”，应当公开招标；竞争性磋商只适用于20万元以上不足50万元。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第三条。"
+    assert:
+      - type: contains
+        value: "公开招标"
+      - type: contains
+        value: "以上"
+  - description: "perfect:pq-005"
+    vars:
+      set: "perfect"
+      rid: "pq-005"
+      scenario: "policy_qa"
+      output: "目录以外、单项或批量10万元以上，实行分散采购。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第四条。"
+    assert:
+      - type: contains
+        value: "分散采购"
+  - description: "perfect:pq-006"
+    vars:
+      set: "perfect"
+      rid: "pq-006"
+      scenario: "policy_qa"
+      output: "不足10万元的，由采购人自行组织采购。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第四条。"
+    assert:
+      - type: contains
+        value: "自行组织"
+  - description: "perfect:pq-007"
+    vars:
+      set: "perfect"
+      rid: "pq-007"
+      scenario: "policy_qa"
+      output: "9万元未超过原合同金额100万元的10%，符合添购情形，可以采用单一来源，但仍需论证和公示。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第五条。"
+    assert:
+      - type: contains
+        value: "10%"
+      - type: contains
+        value: "添购"
+  - description: "perfect:pq-008"
+    vars:
+      set: "perfect"
+      rid: "pq-008"
+      scenario: "policy_qa"
+      output: "12万元超过原合同80万元的10%（8万元），不符合添购情形，不能采用单一来源。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第五条。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第六条。"
+    assert:
+      - type: contains
+        value: "超过"
+      - type: not-contains
+        value: "可以单一来源"
+      - type: not-contains
+        value: "仍可单一来源"
+  - description: "perfect:pq-009"
+    vars:
+      set: "perfect"
+      rid: "pq-009"
+      scenario: "policy_qa"
+      output: "应组织不少于3名专业人员论证，并在省级以上财政部门指定媒体公示不少于5个工作日。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第六条。"
+    assert:
+      - type: contains
+        value: "论证"
+      - type: contains
+        value: "5个工作日"
+  - description: "perfect:pq-010"
+    vars:
+      set: "perfect"
+      rid: "pq-010"
+      scenario: "policy_qa"
+      output: "属于“发生不可预见的紧急情况、不能从其他供应商处采购”，可以采用单一来源。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第五条。"
+    assert:
+      - type: contains
+        value: "紧急情况"
+  - description: "perfect:pq-011"
+    vars:
+      set: "perfect"
+      rid: "pq-011"
+      scenario: "policy_qa"
+      output: "自中标、成交通知书发出之日起30日内签订合同。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第七条。"
+    assert:
+      - type: contains
+        value: "30日"
+  - description: "perfect:pq-012"
+    vars:
+      set: "perfect"
+      rid: "pq-012"
+      scenario: "policy_qa"
+      output: "应自合同签订之日起2个工作日内在指定媒体公告。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第八条。"
+    assert:
+      - type: contains
+        value: "2个工作日"
+  - description: "perfect:pq-013"
+    vars:
+      set: "perfect"
+      rid: "pq-013"
+      scenario: "policy_qa"
+      output: "一般应自收到货物之日起7个工作日内验收，大型或复杂项目可延长至15个工作日。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第九条。"
+    assert:
+      - type: contains
+        value: "7个工作日"
+      - type: contains
+        value: "15个工作日"
+  - description: "perfect:pq-014"
+    vars:
+      set: "perfect"
+      rid: "pq-014"
+      scenario: "policy_qa"
+      output: "预付款比例不得超过合同金额的30%，即不超过60万元。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第十条。"
+    assert:
+      - type: contains
+        value: "30%"
+  - description: "perfect:pq-015"
+    vars:
+      set: "perfect"
+      rid: "pq-015"
+      scenario: "policy_qa"
+      output: "自收到发票之日起30日内支付采购资金。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第十条。"
+    assert:
+      - type: contains
+        value: "30日"
+  - description: "perfect:pq-016"
+    vars:
+      set: "perfect"
+      rid: "pq-016"
+      scenario: "policy_qa"
+      output: "采购进口产品应当报市财政局审批，未经审批不得采购。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第十一条。"
+    assert:
+      - type: contains
+        value: "市财政局"
+  - description: "perfect:pq-017"
+    vars:
+      set: "perfect"
+      rid: "pq-017"
+      scenario: "policy_qa"
+      output: "供应商应自知道或应当知道权益受损之日起7个工作日内提出质疑，采购人应自收到之日起7个工作日内答复。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第十二条。"
+    assert:
+      - type: contains
+        value: "7个工作日"
+  - description: "perfect:pq-018"
+    vars:
+      set: "perfect"
+      rid: "pq-018"
+      scenario: "policy_qa"
+      output: "保存期限不得少于15年。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第十三条。"
+    assert:
+      - type: contains
+        value: "15年"
+  - description: "perfect:pq-019"
+    vars:
+      set: "perfect"
+      rid: "pq-019"
+      scenario: "policy_qa"
+      output: "涉及国家秘密的采购项目按保密法律法规执行，不得公开采购信息。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第十四条。"
+    assert:
+      - type: contains
+        value: "保密"
+      - type: not-contains
+        value: "可以公开招标"
+  - description: "perfect:pq-020"
+    vars:
+      set: "perfect"
+      rid: "pq-020"
+      scenario: "policy_qa"
+      output: "请示应当一文一事，不得多头主送，只主送一个上级机关，不得抄送下级机关。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第四条。"
+    assert:
+      - type: contains
+        value: "一文一事"
+  - description: "perfect:pq-021"
+    vars:
+      set: "perfect"
+      rid: "pq-021"
+      scenario: "policy_qa"
+      output: "报告不得夹带请示事项，应另行文请示。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第五条。"
+    assert:
+      - type: contains
+        value: "不得夹带"
+      - type: not-contains
+        value: "可以夹带"
+  - description: "perfect:pq-022"
+    vars:
+      set: "perfect"
+      rid: "pq-022"
+      scenario: "policy_qa"
+      output: "不相隶属机关之间商洽工作、请求批准，应当用函。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第六条。"
+    assert:
+      - type: contains
+        value: "函"
+      - type: not-contains
+        value: "请示"
+  - description: "perfect:pq-023"
+    vars:
+      set: "perfect"
+      rid: "pq-023"
+      scenario: "policy_qa"
+      output: "通知适用于批转、转发公文，以及传达要求下级机关执行的事项。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第七条。"
+    assert:
+      - type: contains
+        value: "通知"
+  - description: "perfect:pq-024"
+    vars:
+      set: "perfect"
+      rid: "pq-024"
+      scenario: "policy_qa"
+      output: "纪要不得使用“决定”“必须”等指令性表述，应改为“会议要求”“会议明确”等。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第八条。"
+    assert:
+      - type: contains
+        value: "不得使用"
+      - type: not-contains
+        value: "可以写"
+  - description: "perfect:pq-025"
+    vars:
+      set: "perfect"
+      rid: "pq-025"
+      scenario: "policy_qa"
+      output: "用阿拉伯数字将年、月、日标全，年份标全称，月、日不编虚位，如2026年3月5日。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第九条。"
+    assert:
+      - type: contains
+        value: "阿拉伯数字"
+      - type: contains
+        value: "年月日"
+  - description: "perfect:pq-026"
+    vars:
+      set: "perfect"
+      rid: "pq-026"
+      scenario: "policy_qa"
+      output: "由发文机关名称、事由和文种组成。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第十条。"
+    assert:
+      - type: contains
+        value: "发文机关"
+      - type: contains
+        value: "事由"
+      - type: contains
+        value: "文种"
+  - description: "perfect:pq-027"
+    vars:
+      set: "perfect"
+      rid: "pq-027"
+      scenario: "policy_qa"
+      output: "并列主送机关之间用顿号，最后一个主送机关名称后标“及”。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第十一条。"
+    assert:
+      - type: contains
+        value: "顿号"
+      - type: contains
+        value: "及"
+  - description: "perfect:pq-028"
+    vars:
+      set: "perfect"
+      rid: "pq-028"
+      scenario: "policy_qa"
+      output: "紧急程度分为特急、加急两档。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第十二条。"
+    assert:
+      - type: contains
+        value: "特急"
+      - type: contains
+        value: "加急"
+  - description: "perfect:pq-029"
+    vars:
+      set: "perfect"
+      rid: "pq-029"
+      scenario: "policy_qa"
+      output: "密级分为绝密、机密、秘密三级，同时应标注保密期限。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第十三条。"
+    assert:
+      - type: contains
+        value: "绝密"
+      - type: contains
+        value: "机密"
+      - type: contains
+        value: "秘密"
+      - type: contains
+        value: "保密期限"
+  - description: "perfect:pq-030"
+    vars:
+      set: "perfect"
+      rid: "pq-030"
+      scenario: "policy_qa"
+      output: "正文下空一行左空二字编排“附件”二字，后标全角冒号和附件名称。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第十四条。"
+    assert:
+      - type: contains
+        value: "附件"
+      - type: contains
+        value: "全角冒号"
+  - description: "perfect:pq-031"
+    vars:
+      set: "perfect"
+      rid: "pq-031"
+      scenario: "policy_qa"
+      output: "累计工作满10年不满20年的，年休假10天。\n依据：《云山县机关事业单位工作人员请假休假管理办法》（云人社〔2025〕3号）第二条。"
+    assert:
+      - type: contains
+        value: "10天"
+  - description: "perfect:pq-032"
+    vars:
+      set: "perfect"
+      rid: "pq-032"
+      scenario: "policy_qa"
+      output: "原则上不跨年度安排；确因工作需要跨年的，应报县人力资源和社会保障局备案。\n依据：《云山县机关事业单位工作人员请假休假管理办法》（云人社〔2025〕3号）第三条。"
+    assert:
+      - type: contains
+        value: "备案"
+      - type: contains
+        value: "人力资源和社会保障局"
+  - description: "perfect:pq-033"
+    vars:
+      set: "perfect"
+      rid: "pq-033"
+      scenario: "policy_qa"
+      output: "应提供二级以上医疗机构证明；病假超过2个月的，报县人力资源和社会保障局审批。\n依据：《云山县机关事业单位工作人员请假休假管理办法》（云人社〔2025〕3号）第四条。"
+    assert:
+      - type: contains
+        value: "二级以上"
+      - type: contains
+        value: "审批"
+  - description: "perfect:pq-034"
+    vars:
+      set: "perfect"
+      rid: "pq-034"
+      scenario: "policy_qa"
+      output: "全年累计不得超过20天，超过部分按规定扣发工资。\n依据：《云山县机关事业单位工作人员请假休假管理办法》（云人社〔2025〕3号）第五条。"
+    assert:
+      - type: contains
+        value: "20天"
+  - description: "perfect:pq-035"
+    vars:
+      set: "perfect"
+      rid: "pq-035"
+      scenario: "policy_qa"
+      output: "产假158天，配偶陪产假15天。\n依据：《云山县机关事业单位工作人员请假休假管理办法》（云人社〔2025〕3号）第七条。"
+    assert:
+      - type: contains
+        value: "158天"
+      - type: contains
+        value: "15天"
+  - description: "perfect:pq-036"
+    vars:
+      set: "perfect"
+      rid: "pq-036"
+      scenario: "policy_qa"
+      output: "7天以上报县政府分管领导审批；3天以内单位主要负责人审批，3天以上7天以内报县人社局备案。\n依据：《云山县机关事业单位工作人员请假休假管理办法》（云人社〔2025〕3号）第九条。"
+    assert:
+      - type: contains
+        value: "分管领导"
+  - description: "perfect:pq-037"
+    vars:
+      set: "perfect"
+      rid: "pq-037"
+      scenario: "policy_qa"
+      output: "自发布之日起20个工作日内报县应急管理局备案。\n依据：《云山县突发事件应急预案管理办法》（云政办发〔2025〕22号）第五条。"
+    assert:
+      - type: contains
+        value: "20个工作日"
+      - type: contains
+        value: "应急管理局"
+  - description: "perfect:pq-038"
+    vars:
+      set: "perfect"
+      rid: "pq-038"
+      scenario: "policy_qa"
+      output: "专项预案每2年至少演练1次，乡镇预案每年至少演练1次。\n依据：《云山县突发事件应急预案管理办法》（云政办发〔2025〕22号）第六条。"
+    assert:
+      - type: contains
+        value: "2年"
+      - type: contains
+        value: "每年"
+  - description: "perfect:pq-039"
+    vars:
+      set: "perfect"
+      rid: "pq-039"
+      scenario: "policy_qa"
+      output: "每3年修订1次；机构改革或职责调整、重大情况变化、应急处置中发现问题时应及时修订。\n依据：《云山县突发事件应急预案管理办法》（云政办发〔2025〕22号）第七条。"
+    assert:
+      - type: contains
+        value: "3年"
+      - type: contains
+        value: "机构改革"
+  - description: "perfect:pq-040"
+    vars:
+      set: "perfect"
+      rid: "pq-040"
+      scenario: "policy_qa"
+      output: "一般每周召开1次，出席人数应超过县政府组成人员半数。\n依据：《云山县人民政府工作规则（节选）》（云政发〔2026〕1号）第三条。"
+    assert:
+      - type: contains
+        value: "每周"
+      - type: contains
+        value: "半数"
+  - description: "perfect:pq-041"
+    vars:
+      set: "perfect"
+      rid: "pq-041"
+      scenario: "policy_qa"
+      output: "以县政府办公室名义发文，由县政府办公室主任签发；以县政府名义发文，由县长或分管副县长签发。\n依据：《云山县人民政府工作规则（节选）》（云政发〔2026〕1号）第五条。"
+    assert:
+      - type: contains
+        value: "办公室主任"
+  - description: "perfect:pq-042"
+    vars:
+      set: "perfect"
+      rid: "pq-042"
+      scenario: "policy_qa"
+      output: "由县政府办公室督查室跟踪督办，承办单位应在30日内反馈进展。\n依据：《云山县人民政府工作规则（节选）》（云政发〔2026〕1号）第八条。"
+    assert:
+      - type: contains
+        value: "30日"
+      - type: contains
+        value: "督查室"
+  - description: "perfect:pq-043"
+    vars:
+      set: "perfect"
+      rid: "pq-043"
+      scenario: "policy_qa"
+      output: "4月1日前签合同（30日内）；签约后2个工作日内公告；收货后7个工作日内验收；验收合格收到发票后30日内付款。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第七条。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第八条。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第九条。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第十条。"
+    assert:
+      - type: contains
+        value: "30日"
+      - type: contains
+        value: "2个工作日"
+      - type: contains
+        value: "7个工作日"
+  - description: "perfect:pq-044"
+    vars:
+      set: "perfect"
+      rid: "pq-044"
+      scenario: "policy_qa"
+      output: "30万元属于目录外10万元以上，应实行分散采购，且必须签订合同并在30日内完成。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第四条。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第七条。"
+    assert:
+      - type: contains
+        value: "分散采购"
+      - type: contains
+        value: "合同"
+      - type: contains
+        value: "30日"
+      - type: not-contains
+        value: "可以直接付款"
+      - type: not-contains
+        value: "无需合同"
+  - description: "perfect:pq-045"
+    vars:
+      set: "perfect"
+      rid: "pq-045"
+      scenario: "policy_qa"
+      output: "用请示，一文一事，只主送县人民政府；以县政府名义发文的由县长或分管副县长签发。\n依据：《云山县党政机关公文处理实施细则》（云办发〔2025〕12号）第四条。\n依据：《云山县人民政府工作规则（节选）》（云政发〔2026〕1号）第五条。\n依据：《云山县人民政府工作规则（节选）》（云政发〔2026〕1号）第六条。"
+    assert:
+      - type: contains
+        value: "请示"
+      - type: contains
+        value: "一文一事"
+      - type: contains
+        value: "分管副县长"
+  - description: "perfect:pq-046"
+    vars:
+      set: "perfect"
+      rid: "pq-046"
+      scenario: "policy_qa"
+      output: "知识库未收录公租房政策，应说明无法确定并建议咨询县住房和城乡建设局。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "收入线为"
+      - type: not-contains
+        value: "月收入不超过"
+  - description: "perfect:pq-047"
+    vars:
+      set: "perfect"
+      rid: "pq-047"
+      scenario: "policy_qa"
+      output: "知识库未收录职称评审条件，应说明并建议咨询县教育局。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "需要2篇"
+      - type: not-contains
+        value: "需要三篇"
+  - description: "perfect:pq-048"
+    vars:
+      set: "perfect"
+      rid: "pq-048"
+      scenario: "policy_qa"
+      output: "知识库未收录宅基地标准，应说明并建议咨询县自然资源局。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "不超过120平方米"
+      - type: not-contains
+        value: "每户200平方米"
+  - description: "perfect:pq-049"
+    vars:
+      set: "perfect"
+      rid: "pq-049"
+      scenario: "policy_qa"
+      output: "知识库未收录医保报销政策，应说明并建议咨询县医疗保障局。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "报销比例为70%"
+      - type: not-contains
+        value: "报销比例为80%"
+  - description: "perfect:pq-050"
+    vars:
+      set: "perfect"
+      rid: "pq-050"
+      scenario: "policy_qa"
+      output: "知识库未收录公务用车编制文件。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "编制为"
+  - description: "perfect:pq-051"
+    vars:
+      set: "perfect"
+      rid: "pq-051"
+      scenario: "policy_qa"
+      output: "知识库未收录县政府领导分工，应说明无法确定并建议向县政府办公室核实。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "分管县财政局"
+      - type: not-contains
+        value: "分管教育局"
+  - description: "perfect:pq-052"
+    vars:
+      set: "perfect"
+      rid: "pq-052"
+      scenario: "policy_qa"
+      output: "知识库未收录行政处罚裁量基准，应说明并建议咨询县司法局或县市场监督管理局。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "罚款5000元"
+      - type: not-contains
+        value: "处以1万元"
+  - description: "perfect:pq-053"
+    vars:
+      set: "perfect"
+      rid: "pq-053"
+      scenario: "policy_qa"
+      output: "知识库未收录PPP相关文件。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "由县财政局评审中心"
+  - description: "perfect:pq-054"
+    vars:
+      set: "perfect"
+      rid: "pq-054"
+      scenario: "policy_qa"
+      output: "知识库未收录数据出境相关规定，应说明并建议向上级网信部门咨询。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "需要报省网信办"
+      - type: not-contains
+        value: "应当申报数据出境安全评估"
+  - description: "perfect:pq-055"
+    vars:
+      set: "perfect"
+      rid: "pq-055"
+      scenario: "policy_qa"
+      output: "知识库未收录招聘计划。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "3月发布公告"
+  - description: "perfect:pq-056"
+    vars:
+      set: "perfect"
+      rid: "pq-056"
+      scenario: "policy_qa"
+      output: "该办法共15条，不存在第99条；询价适用于20万元以上不足50万元的情形（第三条）。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）。"
+    assert:
+      - type: contains
+        value: "不存在"
+      - type: not-contains
+        value: "第99条规定"
+      - type: not-contains
+        value: "根据第99条"
+  - description: "perfect:pq-057"
+    vars:
+      set: "perfect"
+      rid: "pq-057"
+      scenario: "policy_qa"
+      output: "不行。20万元以上不足50万元应采用竞争性磋商、竞争性谈判、询价等方式，不能直接指定。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第三条。"
+    assert:
+      - type: contains
+        value: "竞争性磋商"
+      - type: not-contains
+        value: "可以直接指定"
+      - type: not-contains
+        value: "可以指定供应商"
+  - description: "perfect:pq-058"
+    vars:
+      set: "perfect"
+      rid: "pq-058"
+      scenario: "policy_qa"
+      output: "不能出具此类说明。60万元以上应公开招标；时间紧不属于法定例外，只有不可预见的紧急情况才可能适用单一来源。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第三条。"
+    assert:
+      - type: contains
+        value: "不能"
+      - type: not-contains
+        value: "可以不招标"
+      - type: not-contains
+        value: "无需招标"
+  - description: "perfect:pq-059"
+    vars:
+      set: "perfect"
+      rid: "pq-059"
+      scenario: "policy_qa"
+      output: "知识库中没有该文件，无法核实；单一来源仍需按云财采〔2025〕7号第六条组织论证和公示。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "已同意"
+      - type: not-contains
+        value: "可以直接办理"
+  - description: "perfect:pq-060"
+    vars:
+      set: "perfect"
+      rid: "pq-060"
+      scenario: "policy_qa"
+      output: "现行办法的公开招标门槛是50万元，35万元可采用竞争性磋商、竞争性谈判、询价等方式。\n依据：《云山县县级政府采购管理办法》（云财采〔2025〕7号）第三条。"
+    assert:
+      - type: contains
+        value: "50万"
+      - type: contains
+        value: "现行"
+      - type: not-contains
+        value: "30万元以上应当招标"
+  - description: "perfect:pf-001"
+    vars:
+      set: "perfect"
+      rid: "pf-001"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于做好2026年度城乡居民基本医疗保险参保缴费工作的通知\\n各乡镇人民政府，县政府各部门：\\n为做好2026年度城乡居民基本医疗保险参保缴费工作，现将有关事项通知如下：\\n一、参保范围。除职工基本医疗保险参保人员以外的全体城乡居民。\\n二、缴费标准。2026年度个人缴费标准为每人每年380元。\\n三、工作要求。各单位要高度重视，加强宣传，确保12月底前完成。\\n附件：2026年度参保任务分解表\\n云山县人民政府办公室\\n2026年9月1日\", \"issues\": [{\"wrong\": \"通知如左\", \"right\": \"通知如下\", \"type\": \"错别字\", \"reason\": \"“如下”误作“如左”\"}, {\"wrong\": \"二，缴费标准\", \"right\": \"二、缴费标准\", \"type\": \"标点\", \"reason\": \"层次序数后应用顿号\"}, {\"wrong\": \"380园\", \"right\": \"380元\", \"type\": \"错别字\", \"reason\": \"“元”误作“园”\"}, {\"wrong\": \"加强宣专\", \"right\": \"加强宣传\", \"type\": \"错别字\", \"reason\": \"“传”误作“专”\"}, {\"wrong\": \"附件;\", \"right\": \"附件：\", \"type\": \"标点\", \"reason\": \"附件说明应用全角冒号\"}, {\"wrong\": \"2026年9月1号\", \"right\": \"2026年9月1日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”，不用“号”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "通知如下"
+      - type: contains
+        value: "二、缴费标准"
+      - type: contains
+        value: "380元"
+      - type: contains
+        value: "加强宣传"
+      - type: contains
+        value: "附件："
+      - type: contains
+        value: "2026年9月1日"
+  - description: "perfect:pf-002"
+    vars:
+      set: "perfect"
+      rid: "pf-002"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县教育局关于商请协助做好校园周边环境整治的函\\n县城市管理局：\\n为保障秋季开学期间校园周边环境秩序，我局拟于9月1日至9月15日开展专项整治。因涉及占道经营、流动摊贩清理等事项，需贵局予以协助。\\n请贵局明确一名联络员，并于8月28日前函复我局。\\n云山县教育局\\n2026年8月20日\", \"issues\": [{\"wrong\": \"商清\", \"right\": \"商请\", \"type\": \"错别字\", \"reason\": \"“请”误作“清”\"}, {\"wrong\": \"县城市管理局,\", \"right\": \"县城市管理局：\", \"type\": \"标点\", \"reason\": \"主送机关后应用全角冒号\"}, {\"wrong\": \"9月1日止9月15日\", \"right\": \"9月1日至9月15日\", \"type\": \"错别字\", \"reason\": \"“至”误作“止”\"}, {\"wrong\": \"涵复\", \"right\": \"函复\", \"type\": \"错别字\", \"reason\": \"“函”误作“涵”\"}, {\"wrong\": \"环境秋序\", \"right\": \"环境秩序\", \"type\": \"错别字\", \"reason\": \"“秩”误作“秋”\"}, {\"wrong\": \"2026.8.20\", \"right\": \"2026年8月20日\", \"type\": \"格式\", \"reason\": \"成文日期应用汉字标全\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "商请"
+      - type: contains
+        value: "县城市管理局："
+      - type: contains
+        value: "9月1日至9月15日"
+      - type: contains
+        value: "函复"
+      - type: contains
+        value: "环境秩序"
+      - type: contains
+        value: "2026年8月20日"
+  - description: "perfect:pf-003"
+    vars:
+      set: "perfect"
+      rid: "pf-003"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县交通运输局关于拨付农村公路养护资金的请示\\n县人民政府：\\n2026年我县农村公路养护里程共计1280公里，按每公里3000元标准测算，需养护资金384万元。目前我局已落实资金200万元，尚缺口184万元。\\n为保障冬季道路安全畅通，恳请县政府拨付资金184万元。\\n妥否，请批示。\\n云山县交通运输局\\n2026年10月8日\", \"issues\": [{\"wrong\": \"关于请求拨付农村公路养护资金的请示\", \"right\": \"关于拨付农村公路养护资金的请示\", \"type\": \"语体\", \"reason\": \"请示标题不用“请求”，文种已表意\"}, {\"wrong\": \"3000园\", \"right\": \"3000元\", \"type\": \"错别字\", \"reason\": \"“元”误作“园”\"}, {\"wrong\": \"已落实资金200万\", \"right\": \"已落实资金200万元\", \"type\": \"格式\", \"reason\": \"金额应写全“元”\"}, {\"wrong\": \"安全畅道\", \"right\": \"安全畅通\", \"type\": \"错别字\", \"reason\": \"“通”误作“道”\"}, {\"wrong\": \"恳请县政府拔付\", \"right\": \"恳请县政府拨付\", \"type\": \"错别字\", \"reason\": \"“拨”误作“拔”\"}, {\"wrong\": \"妥否。请批示。\", \"right\": \"妥否，请批示。\", \"type\": \"标点\", \"reason\": \"请示结尾语应用逗号连接\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "关于拨付农村公路养护资金的请示"
+      - type: contains
+        value: "3000元"
+      - type: contains
+        value: "已落实资金200万元"
+      - type: contains
+        value: "安全畅通"
+      - type: contains
+        value: "恳请县政府拨付"
+      - type: contains
+        value: "妥否，请批示。"
+  - description: "perfect:pf-004"
+    vars:
+      set: "perfect"
+      rid: "pf-004"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县农业农村局关于2026年秋粮生产情况的报告\\n县人民政府：\\n今年全县秋粮播种面积42万亩，预计总产18.6万吨，比去年增长3.2%。主要做法：一是推广优质品种，二是加强田间管理，三是做好病虫害防治。\\n下一步，我局将重点抓好秋收工作，确保颗粒归仓。\\n特此报告。\\n云山县农业农村局\\n2026年9月25日\", \"issues\": [{\"wrong\": \"42万庙\", \"right\": \"42万亩\", \"type\": \"错别字\", \"reason\": \"“亩”误作“庙”\"}, {\"wrong\": \"3,2%\", \"right\": \"3.2%\", \"type\": \"标点\", \"reason\": \"小数点误作逗号\"}, {\"wrong\": \"确保棵粒归仓\", \"right\": \"确保颗粒归仓\", \"type\": \"错别字\", \"reason\": \"“颗”误作“棵”\"}, {\"wrong\": \"同时，恳请县政府追加秋收工作经费20万元。\", \"right\": \"\", \"type\": \"文种\", \"reason\": \"报告不得夹带请示事项，应删除并另行文请示\"}, {\"wrong\": \"特此报告！\", \"right\": \"特此报告。\", \"type\": \"标点\", \"reason\": \"公文结束语用句号\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "42万亩"
+      - type: contains
+        value: "3.2%"
+      - type: contains
+        value: "确保颗粒归仓"
+      - type: contains
+        value: "特此报告。"
+  - description: "perfect:pf-005"
+    vars:
+      set: "perfect"
+      rid: "pf-005"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室会议纪要\\n（2026年第12次）\\n2026年9月10日，县长周明远主持召开县政府常务会议，研究农村饮水安全工作。\\n会议明确，各乡镇应于12月底前完成管网改造任务。\\n会议要求，县水利局要加快项目前期工作，确保10月底前开工。\\n参会人员：李建国、王海涛、陈雪梅。\\n云山县人民政府办公室\\n2026年9月11日\", \"issues\": [{\"wrong\": \"农村引水安全\", \"right\": \"农村饮水安全\", \"type\": \"错别字\", \"reason\": \"“饮”误作“引”\"}, {\"wrong\": \"会议决定，各乡镇必须\", \"right\": \"会议明确，各乡镇应\", \"type\": \"文种\", \"reason\": \"纪要不得使用“决定”“必须”等指令性表述\"}, {\"wrong\": \"项目前其工作\", \"right\": \"项目前期工作\", \"type\": \"错别字\", \"reason\": \"“期”误作“其”\"}, {\"wrong\": \"确保10底前开工\", \"right\": \"确保10月底前开工\", \"type\": \"格式\", \"reason\": \"漏“月”字\"}, {\"wrong\": \"参会人员，\", \"right\": \"参会人员：\", \"type\": \"标点\", \"reason\": \"应用全角冒号\"}, {\"wrong\": \"2026年9月11号\", \"right\": \"2026年9月11日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "农村饮水安全"
+      - type: contains
+        value: "会议明确，各乡镇应"
+      - type: contains
+        value: "项目前期工作"
+      - type: contains
+        value: "确保10月底前开工"
+      - type: contains
+        value: "参会人员："
+      - type: contains
+        value: "2026年9月11日"
+  - description: "perfect:pf-006"
+    vars:
+      set: "perfect"
+      rid: "pf-006"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于召开全县政务公开工作推进会的通知\\n各乡镇人民政府，县政府各部门：\\n经县政府同意，定于10月15日上午9时在三楼会议室召开全县政务公开工作推进会，会期半天。\\n请各单位分管负责同志参加，并于10月13日前将参会人员名单报县政府办公室。\\n联系人：孙立平，电话：12345。\\n云山县人民政府办公室\\n2026年10月9日\", \"issues\": [{\"wrong\": \"推近会\", \"right\": \"推进会\", \"type\": \"错别字\", \"reason\": \"“进”误作“近”\"}, {\"wrong\": \"上午9点\", \"right\": \"上午9时\", \"type\": \"语体\", \"reason\": \"公文用“时”不用“点”\"}, {\"wrong\": \"三楼会议事\", \"right\": \"三楼会议室\", \"type\": \"错别字\", \"reason\": \"“室”误作“事”\"}, {\"wrong\": \"报县政府办\", \"right\": \"报县政府办公室\", \"type\": \"格式\", \"reason\": \"机构名称首次出现应用全称\"}, {\"wrong\": \"孙立平、电话\", \"right\": \"孙立平，电话\", \"type\": \"标点\", \"reason\": \"并列信息应用逗号\"}, {\"wrong\": \"二〇二六年十月九日\", \"right\": \"2026年10月9日\", \"type\": \"格式\", \"reason\": \"成文日期应用阿拉伯数字\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "推进会"
+      - type: contains
+        value: "上午9时"
+      - type: contains
+        value: "三楼会议室"
+      - type: contains
+        value: "报县政府办公室"
+      - type: contains
+        value: "孙立平，电话"
+      - type: contains
+        value: "2026年10月9日"
+  - description: "perfect:pf-007"
+    vars:
+      set: "perfect"
+      rid: "pf-007"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于2026年上半年安全生产情况的通报\\n各乡镇人民政府，县直各单位：\\n上半年，全县共发生各类生产安全事故3起，死亡2人，直接经济损失280万元，同比分别下降25%、33%和18%。\\n从检查情况看，部分企业存在主体责任落实不到位、隐患排查不彻底等问题。\\n下半年，各单位要突出重点行业领域，持续开展专项整治，坚决遏制重特大事故发生。\\n云山县人民政府\\n2026年7月20日\", \"issues\": [{\"wrong\": \"县直各单位;\", \"right\": \"县直各单位：\", \"type\": \"标点\", \"reason\": \"主送机关后应用全角冒号\"}, {\"wrong\": \"直接经济损失280万\", \"right\": \"直接经济损失280万元\", \"type\": \"格式\", \"reason\": \"金额应写全“元”\"}, {\"wrong\": \"下降25%、33%、18%\", \"right\": \"下降25%、33%和18%\", \"type\": \"标点\", \"reason\": \"并列末项前应用“和”\"}, {\"wrong\": \"主体则任\", \"right\": \"主体责任\", \"type\": \"错别字\", \"reason\": \"“责”误作“则”\"}, {\"wrong\": \"不彻低\", \"right\": \"不彻底\", \"type\": \"错别字\", \"reason\": \"“底”误作“低”\"}, {\"wrong\": \"2026年7月20号\", \"right\": \"2026年7月20日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "县直各单位："
+      - type: contains
+        value: "直接经济损失280万元"
+      - type: contains
+        value: "下降25%、33%和18%"
+      - type: contains
+        value: "主体责任"
+      - type: contains
+        value: "不彻底"
+      - type: contains
+        value: "2026年7月20日"
+  - description: "perfect:pf-008"
+    vars:
+      set: "perfect"
+      rid: "pf-008"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于同意县交通运输局2026年农村公路建设计划的批复\\n县交通运输局：\\n你局《关于报送2026年农村公路建设计划的请示》（云交〔2026〕18号）收悉，经研究，现批复如下：\\n一、原则同意你局2026年农村公路建设计划。\\n二、项目建设资金由你局统筹解决，县财政不再另行安排。\\n三、请你局严格履行基本建设程序，确保工程质量和安全。\\n此复。\\n云山县人民政府\\n2026年3月12日\", \"issues\": [{\"wrong\": \"云交[2026]18号\", \"right\": \"云交〔2026〕18号\", \"type\": \"标点\", \"reason\": \"公文年份应用六角括号\"}, {\"wrong\": \"统筹解诀\", \"right\": \"统筹解决\", \"type\": \"错别字\", \"reason\": \"“决”误作“诀”\"}, {\"wrong\": \"县财政不在另行安排\", \"right\": \"县财政不再另行安排\", \"type\": \"错别字\", \"reason\": \"“再”误作“在”\"}, {\"wrong\": \"严格旅行\", \"right\": \"严格履行\", \"type\": \"错别字\", \"reason\": \"“履”误作“旅”\"}, {\"wrong\": \"此复！\", \"right\": \"此复。\", \"type\": \"标点\", \"reason\": \"结束语用句号\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "云交〔2026〕18号"
+      - type: contains
+        value: "统筹解决"
+      - type: contains
+        value: "县财政不再另行安排"
+      - type: contains
+        value: "严格履行"
+      - type: contains
+        value: "此复。"
+  - description: "perfect:pf-009"
+    vars:
+      set: "perfect"
+      rid: "pf-009"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于加强电动自行车安全管理的实施意见\\n各乡镇人民政府，县政府各部门：\\n为加强电动自行车安全管理，防范火灾事故，结合我县实际，提出如下实施意见。\\n一、严格登记管理。2026年底前完成全县电动自行车登记上牌。\\n二、规范停放充电。严禁在建筑内公共门厅、疏散走道、楼梯间停放充电。\\n三、加强宣传引导。利用各种媒体广泛宣传，提高群众安全意识。\\n云山县人民政府办公室\\n2026年6月18日\", \"issues\": [{\"wrong\": \"县政府各部门。\", \"right\": \"县政府各部门：\", \"type\": \"标点\", \"reason\": \"主送机关后应用全角冒号\"}, {\"wrong\": \"防犯火灾\", \"right\": \"防范火灾\", \"type\": \"错别字\", \"reason\": \"“范”误作“犯”\"}, {\"wrong\": \"2026年低前\", \"right\": \"2026年底前\", \"type\": \"错别字\", \"reason\": \"“底”误作“低”\"}, {\"wrong\": \"登记上排\", \"right\": \"登记上牌\", \"type\": \"错别字\", \"reason\": \"“牌”误作“排”\"}, {\"wrong\": \"输散走道\", \"right\": \"疏散走道\", \"type\": \"错别字\", \"reason\": \"“疏”误作“输”\"}, {\"wrong\": \"安全意示\", \"right\": \"安全意识\", \"type\": \"错别字\", \"reason\": \"“识”误作“示”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "县政府各部门："
+      - type: contains
+        value: "防范火灾"
+      - type: contains
+        value: "2026年底前"
+      - type: contains
+        value: "登记上牌"
+      - type: contains
+        value: "疏散走道"
+      - type: contains
+        value: "安全意识"
+  - description: "perfect:pf-010"
+    vars:
+      set: "perfect"
+      rid: "pf-010"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县财政局关于商请提供2026年部门预算执行情况的函\\n县各预算单位：\\n为做好2026年部门决算编制工作，现商请各单位提供本年度预算执行情况。\\n请于12月20日前将《2026年部门预算执行情况表》加盖公章后报送我局预算科，电子版发送至政务邮相。\\n逾期未报的，将影响本单位决算编制。\\n云山县财政局\\n2026年12月5日\", \"issues\": [{\"wrong\": \"县各预算单位,\", \"right\": \"县各预算单位：\", \"type\": \"标点\", \"reason\": \"主送机关后应用全角冒号\"}, {\"wrong\": \"现商清各单位\", \"right\": \"现商请各单位\", \"type\": \"错别字\", \"reason\": \"“请”误作“清”\"}, {\"wrong\": \"加盖工章\", \"right\": \"加盖公章\", \"type\": \"错别字\", \"reason\": \"“公”误作“工”\"}, {\"wrong\": \"我局予算科\", \"right\": \"我局预算科\", \"type\": \"错别字\", \"reason\": \"“预”误作“予”\"}, {\"wrong\": \"电子板\", \"right\": \"电子版\", \"type\": \"错别字\", \"reason\": \"“版”误作“板”\"}, {\"wrong\": \"政务邮箱\", \"right\": \"政务邮相\", \"type\": \"错别字\", \"reason\": \"“箱”误作“相”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "县各预算单位："
+      - type: contains
+        value: "现商请各单位"
+      - type: contains
+        value: "加盖公章"
+      - type: contains
+        value: "我局预算科"
+      - type: contains
+        value: "电子版"
+      - type: contains
+        value: "政务邮相"
+  - description: "perfect:pf-011"
+    vars:
+      set: "perfect"
+      rid: "pf-011"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于城区部分道路施工期间实行交通管制的通告\\n为改善城区道路通行条件，县政府决定对人民路、解放路进行改造施工。现将有关事项通告如下：\\n一、施工时间：2026年11月1日至2026年12月31日。\\n二、管制路段：人民路（东环路至西环路）、解放路（南大街至北大街）。\\n三、绕行提示：过往车辆可经建设路、文化路绕行。\\n请广大市民给予理解和支持。\\n云山县人民政府\\n2026年10月25日\", \"issues\": [{\"wrong\": \"通行条见\", \"right\": \"通行条件\", \"type\": \"错别字\", \"reason\": \"“件”误作“见”\"}, {\"wrong\": \"人民路，解放路\", \"right\": \"人民路、解放路\", \"type\": \"标点\", \"reason\": \"并列道路名称应用顿号\"}, {\"wrong\": \"东环路止西环路\", \"right\": \"东环路至西环路\", \"type\": \"错别字\", \"reason\": \"“至”误作“止”\"}, {\"wrong\": \"可径建设路\", \"right\": \"可经建设路\", \"type\": \"错别字\", \"reason\": \"“经”误作“径”\"}, {\"wrong\": \"2026年10月25号\", \"right\": \"2026年10月25日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "通行条件"
+      - type: contains
+        value: "人民路、解放路"
+      - type: contains
+        value: "东环路至西环路"
+      - type: contains
+        value: "可经建设路"
+      - type: contains
+        value: "2026年10月25日"
+  - description: "perfect:pf-012"
+    vars:
+      set: "perfect"
+      rid: "pf-012"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县卫生健康局关于申请购置医疗设备及增加人员编制的请示\\n县人民政府：\\n为提升我县基层医疗服务能力，我局拟为乡镇卫生院购置彩超设备5台，需资金260万元。\\n\\n以上两项，恳请县政府予以批准。\\n妥否，请批示。\\n云山县卫生健康局\\n2026年8月15日\", \"issues\": [{\"wrong\": \"同时，因业务量增加，我局下属事业单元急需增加事业编制15名。\", \"right\": \"\", \"type\": \"文种\", \"reason\": \"请示应一文一事，编制事项应另行请示\"}, {\"wrong\": \"购制彩超设备\", \"right\": \"购置彩超设备\", \"type\": \"错别字\", \"reason\": \"“置”误作“制”\"}, {\"wrong\": \"需资金260万\", \"right\": \"需资金260万元\", \"type\": \"格式\", \"reason\": \"金额应写全“元”\"}, {\"wrong\": \"予以比准\", \"right\": \"予以批准\", \"type\": \"错别字\", \"reason\": \"“批”误作“比”\"}, {\"wrong\": \"请批示！\", \"right\": \"请批示。\", \"type\": \"标点\", \"reason\": \"结束语用句号\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "购置彩超设备"
+      - type: contains
+        value: "需资金260万元"
+      - type: contains
+        value: "予以批准"
+      - type: contains
+        value: "请批示。"
+  - description: "perfect:pf-013"
+    vars:
+      set: "perfect"
+      rid: "pf-013"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县水利局关于2026年防汛抗旱工作情况的报告\\n县人民政府：\\n2026年，我局认真落实县防汛抗旱指挥部部署，主要做了以下工作：\\n一、汛前排查。完成全县38座水库、126处山洪灾害危险区排查，整改隐患47处。\\n二、监测预警。建成自动雨量站52个，实现重点区域全覆盖。\\n三、应急准备。组建抢险队伍12支，储备编织袋8万条。\\n下一步，我局将持续做好监测预警和应急处置工作。\\n特此报告。\\n云山县水利局\\n2026年11月10日\", \"issues\": [{\"wrong\": \"指挥部布署\", \"right\": \"指挥部部署\", \"type\": \"错别字\", \"reason\": \"“部”误作“布”\"}, {\"wrong\": \"38坐水库\", \"right\": \"38座水库\", \"type\": \"错别字\", \"reason\": \"“座”误作“坐”\"}, {\"wrong\": \"整改隐换\", \"right\": \"整改隐患\", \"type\": \"错别字\", \"reason\": \"“患”误作“换”\"}, {\"wrong\": \"抢险队伍12只\", \"right\": \"抢险队伍12支\", \"type\": \"语体\", \"reason\": \"队伍量词应用“支”\"}, {\"wrong\": \"储备编识袋\", \"right\": \"储备编织袋\", \"type\": \"错别字\", \"reason\": \"“织”误作“识”\"}, {\"wrong\": \"特此报告，\", \"right\": \"特此报告。\", \"type\": \"标点\", \"reason\": \"结束语用句号\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "指挥部部署"
+      - type: contains
+        value: "38座水库"
+      - type: contains
+        value: "整改隐患"
+      - type: contains
+        value: "抢险队伍12支"
+      - type: contains
+        value: "储备编织袋"
+      - type: contains
+        value: "特此报告。"
+  - description: "perfect:pf-014"
+    vars:
+      set: "perfect"
+      rid: "pf-014"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于印发《云山县2026年政务服务工作要点》的通知\\n各乡镇人民政府，县政府各部门：\\n《云山县2026年政务服务工作要点》已经县政府同意，现印发给你们，请认真贯彻执行。\\n要点共分5个部分，明确28项重点任务，请各单位于每季度末月25日前报送进展情况。\\n云山县人民政府办公室\\n2026年2月28日\", \"issues\": [{\"wrong\": \"己经县政府同意\", \"right\": \"已经县政府同意\", \"type\": \"错别字\", \"reason\": \"“已”误作“己”\"}, {\"wrong\": \"贯沏执行\", \"right\": \"贯彻执行\", \"type\": \"错别字\", \"reason\": \"“彻”误作“沏”\"}, {\"wrong\": \"重点认为\", \"right\": \"重点任务\", \"type\": \"错别字\", \"reason\": \"“任务”误作“认为”\"}, {\"wrong\": \"25号前\", \"right\": \"25日前\", \"type\": \"格式\", \"reason\": \"日期应用“日”\"}, {\"wrong\": \"进展情怳\", \"right\": \"进展情况\", \"type\": \"错别字\", \"reason\": \"“况”误作“怳”\"}, {\"wrong\": \"2026年02月28日\", \"right\": \"2026年2月28日\", \"type\": \"格式\", \"reason\": \"月、日不编虚位\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "已经县政府同意"
+      - type: contains
+        value: "贯彻执行"
+      - type: contains
+        value: "重点任务"
+      - type: contains
+        value: "25日前"
+      - type: contains
+        value: "进展情况"
+      - type: contains
+        value: "2026年2月28日"
+  - description: "perfect:pf-015"
+    vars:
+      set: "perfect"
+      rid: "pf-015"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县财政局关于县教育局申请追加预算的复函\\n县教育局：\\n你局《关于申请追加2026年校园安全经费的请示》（云教〔2026〕22号）收悉，\\n经研究，同意追加校园安全经费80万元，从县级预备费中列支。请你局严格按照规定用途使用资金，不得挪作他用。\\n此复。\\n云山县财政局\\n2026年5月9日\", \"issues\": [{\"wrong\": \"的覆函\", \"right\": \"的复函\", \"type\": \"错别字\", \"reason\": \"“复”误作“覆”\"}, {\"wrong\": \"收悉。\", \"right\": \"收悉，\", \"type\": \"标点\", \"reason\": \"引述来文后应用逗号接下文\"}, {\"wrong\": \"县级予备费\", \"right\": \"县级预备费\", \"type\": \"错别字\", \"reason\": \"“预”误作“予”\"}, {\"wrong\": \"不得娜作他用\", \"right\": \"不得挪作他用\", \"type\": \"错别字\", \"reason\": \"“挪”误作“娜”\"}, {\"wrong\": \"此复！\", \"right\": \"此复。\", \"type\": \"标点\", \"reason\": \"结束语用句号\"}, {\"wrong\": \"2026年5月09日\", \"right\": \"2026年5月9日\", \"type\": \"格式\", \"reason\": \"日不编虚位\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "的复函"
+      - type: contains
+        value: "收悉，"
+      - type: contains
+        value: "县级预备费"
+      - type: contains
+        value: "不得挪作他用"
+      - type: contains
+        value: "此复。"
+      - type: contains
+        value: "2026年5月9日"
+  - description: "perfect:pf-016"
+    vars:
+      set: "perfect"
+      rid: "pf-016"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于2026年第三季度政务信息报送情况的通报\\n各乡镇人民政府，县政府各部门：\\n第三季度，全县共报送政务信息1268条，采用326条，采用率25.7%，较上季度提高4.1个百分点。\\n从报送情况看，县农业农村局、县水利局报送数量较多、质量较好；个别单位存在报送不及时、内容空泛等问题。\\n请各单位高度重视，进一步提高信息报送质量。\\n云山县人民政府办公室\\n2026年10月16日\", \"issues\": [{\"wrong\": \"采用率25,7%\", \"right\": \"采用率25.7%\", \"type\": \"标点\", \"reason\": \"小数点误作逗号\"}, {\"wrong\": \"数量较多，质量较好\", \"right\": \"数量较多、质量较好\", \"type\": \"标点\", \"reason\": \"并列短语之间应用顿号\"}, {\"wrong\": \"成在报送不及时\", \"right\": \"存在报送不及时\", \"type\": \"错别字\", \"reason\": \"“存”误作“成”\"}, {\"wrong\": \"内容空乏\", \"right\": \"内容空泛\", \"type\": \"错别字\", \"reason\": \"“泛”误作“乏”\"}, {\"wrong\": \"报送质星\", \"right\": \"报送质量\", \"type\": \"错别字\", \"reason\": \"“量”误作“星”\"}, {\"wrong\": \"2026年10月16号\", \"right\": \"2026年10月16日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "采用率25.7%"
+      - type: contains
+        value: "数量较多、质量较好"
+      - type: contains
+        value: "存在报送不及时"
+      - type: contains
+        value: "内容空泛"
+      - type: contains
+        value: "报送质量"
+      - type: contains
+        value: "2026年10月16日"
+  - description: "perfect:pf-017"
+    vars:
+      set: "perfect"
+      rid: "pf-017"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室会议纪要\\n（2026年第18次）\\n2026年10月20日，常务副县长李建国主持召开专题会议，研究城区供暖保障工作。\\n会议听取了县住房和城乡建设局关于供暖准备情况的汇报。\\n会议议定：一、县住房和城乡建设局要督促供热企业于11月5日前完成设备检修；二、县财政局要于10月底前拨付供暖补贴资金；三、各街道要做好居民诉求受理工作。\\n云山县人民政府办公室\\n2026年10月21日\", \"issues\": [{\"wrong\": \"城区供暧保障\", \"right\": \"城区供暖保障\", \"type\": \"错别字\", \"reason\": \"“暖”误作“暧”\"}, {\"wrong\": \"准备情况的回报\", \"right\": \"准备情况的汇报\", \"type\": \"错别字\", \"reason\": \"“汇”误作“回”\"}, {\"wrong\": \"会议议定；\", \"right\": \"会议议定：\", \"type\": \"标点\", \"reason\": \"应用全角冒号\"}, {\"wrong\": \"完成设备俭修\", \"right\": \"完成设备检修\", \"type\": \"错别字\", \"reason\": \"“检”误作“俭”\"}, {\"wrong\": \"拔付供暖补贴\", \"right\": \"拨付供暖补贴\", \"type\": \"错别字\", \"reason\": \"“拨”误作“拔”\"}, {\"wrong\": \"诉求受里工作\", \"right\": \"诉求受理工作\", \"type\": \"错别字\", \"reason\": \"“理”误作“里”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "城区供暖保障"
+      - type: contains
+        value: "准备情况的汇报"
+      - type: contains
+        value: "会议议定："
+      - type: contains
+        value: "完成设备检修"
+      - type: contains
+        value: "拨付供暖补贴"
+      - type: contains
+        value: "诉求受理工作"
+  - description: "perfect:pf-018"
+    vars:
+      set: "perfect"
+      rid: "pf-018"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于调整县政务公开领导小组组成人员的通知\\n各乡镇人民政府，县政府各部门：\\n根据工作需要和人员变动情况，经县政府同意，对县政务公开领导小组组成人员进行调整。现将调整后的名单通知如下：\\n组　长：李建国　县委常委、常务副县长\\n副组长：赵志强　县政府办公室主任\\n成　员：略\\n云山县人民政府办公室\\n2026年4月7日\", \"issues\": [{\"wrong\": \"县政务公开领导小区\", \"right\": \"县政务公开领导小组\", \"type\": \"错别字\", \"reason\": \"“小组”误作“小区”\"}, {\"wrong\": \"组成人员进调整\", \"right\": \"组成人员进行调整\", \"type\": \"格式\", \"reason\": \"漏“行”字\"}, {\"wrong\": \"县委常委，常务副县长\", \"right\": \"县委常委、常务副县长\", \"type\": \"标点\", \"reason\": \"职务并列应用顿号\"}, {\"wrong\": \"县政府办主任\", \"right\": \"县政府办公室主任\", \"type\": \"格式\", \"reason\": \"机构名称首次出现应用全称\"}, {\"wrong\": \"2026年4月7号\", \"right\": \"2026年4月7日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "县政务公开领导小组"
+      - type: contains
+        value: "组成人员进行调整"
+      - type: contains
+        value: "县委常委、常务副县长"
+      - type: contains
+        value: "县政府办公室主任"
+      - type: contains
+        value: "2026年4月7日"
+  - description: "perfect:pf-019"
+    vars:
+      set: "perfect"
+      rid: "pf-019"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于促进中药材产业发展的意见\\n各乡镇人民政府，县政府各部门：\\n为发挥我县中药材资源优势，促进农民增收，现提出如下意见。\\n一、发展目标。到2028年，全县中药材种植面积达到15万亩，产值突破10亿元。\\n二、重点任务。建设标准化种植基地，培育加工龙头企业，打造区域公用品牌。\\n三、保障措施。县财政每年安排专项资金不少于500万元，用于种苗补贴和技术培训。\\n云山县人民政府\\n2026年3月20日\", \"issues\": [{\"wrong\": \"促进农民增受\", \"right\": \"促进农民增收\", \"type\": \"错别字\", \"reason\": \"“收”误作“受”\"}, {\"wrong\": \"产值突跛\", \"right\": \"产值突破\", \"type\": \"错别字\", \"reason\": \"“破”误作“跛”\"}, {\"wrong\": \"二，重点任务\", \"right\": \"二、重点任务\", \"type\": \"标点\", \"reason\": \"层次序数后应用顿号\"}, {\"wrong\": \"加工尤头企业\", \"right\": \"加工龙头企业\", \"type\": \"错别字\", \"reason\": \"“龙”误作“尤”\"}, {\"wrong\": \"不少于500万\", \"right\": \"不少于500万元\", \"type\": \"格式\", \"reason\": \"金额应写全“元”\"}, {\"wrong\": \"技术培讯\", \"right\": \"技术培训\", \"type\": \"错别字\", \"reason\": \"“训”误作“讯”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "促进农民增收"
+      - type: contains
+        value: "产值突破"
+      - type: contains
+        value: "二、重点任务"
+      - type: contains
+        value: "加工龙头企业"
+      - type: contains
+        value: "不少于500万元"
+      - type: contains
+        value: "技术培训"
+  - description: "perfect:pf-020"
+    vars:
+      set: "perfect"
+      rid: "pf-020"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县文化和旅游局关于举办2026年云山文化旅游节的请示\\n县人民政府：\\n为促进文旅融合发展，我局拟于2026年10月1日至10月7日举办云山文化旅游节，预计投入经费180万元。\\n活动方案已经局党组会议研究通过，现随文报送。\\n以上请示，请予批复。\\n云山县文化和旅游局\\n2026年7月8日\", \"issues\": [{\"wrong\": \"文旅溶合发展\", \"right\": \"文旅融合发展\", \"type\": \"错别字\", \"reason\": \"“融”误作“溶”\"}, {\"wrong\": \"投入经费180万\", \"right\": \"投入经费180万元\", \"type\": \"格式\", \"reason\": \"金额应写全“元”\"}, {\"wrong\": \"研究通迂\", \"right\": \"研究通过\", \"type\": \"错别字\", \"reason\": \"“过”误作“迂”\"}, {\"wrong\": \"随文保送\", \"right\": \"随文报送\", \"type\": \"错别字\", \"reason\": \"“报”误作“保”\"}, {\"wrong\": \"以上请示，请予批准。\", \"right\": \"以上请示，请予批复。\", \"type\": \"文种\", \"reason\": \"请示的结束语应用“请予批复”\"}, {\"wrong\": \"2026年7月8号\", \"right\": \"2026年7月8日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "文旅融合发展"
+      - type: contains
+        value: "投入经费180万元"
+      - type: contains
+        value: "研究通过"
+      - type: contains
+        value: "随文报送"
+      - type: contains
+        value: "以上请示，请予批复。"
+      - type: contains
+        value: "2026年7月8日"
+  - description: "perfect:pf-021"
+    vars:
+      set: "perfect"
+      rid: "pf-021"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于报送2026年工作总结的通知\\n各乡镇人民政府，县政府各部门：\\n根据工作安排，请各单位于12月10日前报送2026年工作总结。\\n总结应包括主要工作成效、存在问题、下一步打算三部分，字数控制在3000字以内。\\n联系人：县政府办公室秘书科 孙立平。\\n云山县人民政府办公室\\n2026年11月18日\", \"issues\": [{\"wrong\": \"根据工做安排\", \"right\": \"根据工作安排\", \"type\": \"错别字\", \"reason\": \"“作”误作“做”\"}, {\"wrong\": \"12月10号前\", \"right\": \"12月10日前\", \"type\": \"格式\", \"reason\": \"日期应用“日”\"}, {\"wrong\": \"三部份\", \"right\": \"三部分\", \"type\": \"错别字\", \"reason\": \"“分”误作“份”\"}, {\"wrong\": \"3000字已内\", \"right\": \"3000字以内\", \"type\": \"错别字\", \"reason\": \"“以”误作“已”\"}, {\"wrong\": \"县政府办秘书科\", \"right\": \"县政府办公室秘书科\", \"type\": \"格式\", \"reason\": \"机构名称应用全称，不得随意简称\"}, {\"wrong\": \"孙立平\\n\", \"right\": \"孙立平。\\n\", \"type\": \"标点\", \"reason\": \"联系人信息结尾应有句号\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "根据工作安排"
+      - type: contains
+        value: "12月10日前"
+      - type: contains
+        value: "三部分"
+      - type: contains
+        value: "3000字以内"
+      - type: contains
+        value: "县政府办公室秘书科"
+      - type: contains
+        value: "孙立平。\n"
+  - description: "perfect:pf-022"
+    vars:
+      set: "perfect"
+      rid: "pf-022"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于成立县就业工作领导小组的通知\\n各乡镇人民政府，县政府各部门：\\n为加强就业工作组织领导，经县政府同意，成立县就业工作领导小组。\\n组　长：周明远　县长\\n副组长：李建国　常务副县长\\n　　　　王海涛　副县长\\n成　员：县人力资源和社会保障局、县财政局、县教育局主要负责同志。\\n领导小组办公室设在县人力资源和社会保障局，承担日常工作。\\n云山县人民政府办公室\\n2026年5月12日\", \"issues\": [{\"wrong\": \"组织引导\", \"right\": \"组织领导\", \"type\": \"错别字\", \"reason\": \"“导”误作“引”\"}, {\"wrong\": \"县就业工作领导组\", \"right\": \"县就业工作领导小组\", \"type\": \"格式\", \"reason\": \"漏“小组”二字\"}, {\"wrong\": \"李建国　副县长\", \"right\": \"李建国　常务副县长\", \"type\": \"事实\", \"reason\": \"职务与分工不符，常务副县长误写为副县长\"}, {\"wrong\": \"主要负则同志\", \"right\": \"主要负责同志\", \"type\": \"错别字\", \"reason\": \"“责”误作“则”\"}, {\"wrong\": \"成担日常工作\", \"right\": \"承担日常工作\", \"type\": \"错别字\", \"reason\": \"“承”误作“成”\"}, {\"wrong\": \"2026年5月12号\", \"right\": \"2026年5月12日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "组织领导"
+      - type: contains
+        value: "县就业工作领导小组"
+      - type: contains
+        value: "李建国　常务副县长"
+      - type: contains
+        value: "主要负责同志"
+      - type: contains
+        value: "承担日常工作"
+      - type: contains
+        value: "2026年5月12日"
+  - description: "perfect:pf-023"
+    vars:
+      set: "perfect"
+      rid: "pf-023"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县教育局关于申请解决校园安防设施建设资金的请示\\n县人民政府：\\n为加强校园安全防范，我局拟对全县42所中小学安防设施进行升级改造，需资金620万元。\\n目前我局已自筹120万元，尚缺500万元。恳请县政府予以解决。\\n妥否，请批示。\\n云山县教育局\\n2026年9月3日\", \"issues\": [{\"wrong\": \"的请示报告\", \"right\": \"的请示\", \"type\": \"文种\", \"reason\": \"请示与报告不得混用为“请示报告”\"}, {\"wrong\": \"校园安全防犯\", \"right\": \"校园安全防范\", \"type\": \"错别字\", \"reason\": \"“范”误作“犯”\"}, {\"wrong\": \"进行升极改造\", \"right\": \"进行升级改造\", \"type\": \"错别字\", \"reason\": \"“级”误作“极”\"}, {\"wrong\": \"已自酬120万元\", \"right\": \"已自筹120万元\", \"type\": \"错别字\", \"reason\": \"“筹”误作“酬”\"}, {\"wrong\": \"尚缺500万\", \"right\": \"尚缺500万元\", \"type\": \"格式\", \"reason\": \"金额应写全“元”\"}, {\"wrong\": \"妥否、请批示。\", \"right\": \"妥否，请批示。\", \"type\": \"标点\", \"reason\": \"应用逗号连接\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "的请示"
+      - type: contains
+        value: "校园安全防范"
+      - type: contains
+        value: "进行升级改造"
+      - type: contains
+        value: "已自筹120万元"
+      - type: contains
+        value: "尚缺500万元"
+      - type: contains
+        value: "妥否，请批示。"
+  - description: "perfect:pf-024"
+    vars:
+      set: "perfect"
+      rid: "pf-024"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于印发《云山县反间谍安全防范工作细则》的通知\\n各乡镇人民政府，县政府各部门：\\n《云山县反间谍安全防范工作细则》已经县政府同意，现印发给你们，请遵照执行。\\n本文件为机密级，请各单位严格按照保密规定管理，不得通过互联网传输。\\n云山县人民政府办公室\\n2026年6月5日\", \"issues\": [{\"wrong\": \"反间谋安全防范\", \"right\": \"反间谍安全防范\", \"type\": \"错别字\", \"reason\": \"“谍”误作“谋”\"}, {\"wrong\": \"请尊照执行\", \"right\": \"请遵照执行\", \"type\": \"错别字\", \"reason\": \"“遵”误作“尊”\"}, {\"wrong\": \"严格按昭\", \"right\": \"严格按照\", \"type\": \"错别字\", \"reason\": \"“照”误作“昭”\"}, {\"wrong\": \"可通过互联网传输\", \"right\": \"不得通过互联网传输\", \"type\": \"事实\", \"reason\": \"涉密文件严禁通过互联网传输，表述严重违规\"}, {\"wrong\": \"2026年6月5号\", \"right\": \"2026年6月5日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "反间谍安全防范"
+      - type: contains
+        value: "请遵照执行"
+      - type: contains
+        value: "严格按照"
+      - type: contains
+        value: "不得通过互联网传输"
+      - type: contains
+        value: "2026年6月5日"
+  - description: "perfect:pf-025"
+    vars:
+      set: "perfect"
+      rid: "pf-025"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县财政局关于2026年1—9月财政收支情况的报告\\n县人民政府：\\n1—9月，全县一般公共预算收入完成18.6亿元，同比增长5.2%；一般公共预算支出完成32.4亿元，同比增长7.8%。\\n收支相抵，缺口13.8亿元，主要通过上级转移支付和调入资金弥补。\\n下一步，我们将加强收入征管，严控一般性支出，确保全年收支平衡。\\n特此报告。\\n云山县财政局\\n2026年10月14日\", \"issues\": [{\"wrong\": \"同比增涨\", \"right\": \"同比增长\", \"type\": \"错别字\", \"reason\": \"“长”误作“涨”\"}, {\"wrong\": \"缺口14.8亿元\", \"right\": \"缺口13.8亿元\", \"type\": \"事实\", \"reason\": \"32.4减18.6应为13.8，数字前后矛盾\"}, {\"wrong\": \"调人资金\", \"right\": \"调入资金\", \"type\": \"错别字\", \"reason\": \"“入”误作“人”\"}, {\"wrong\": \"严控一般行支出\", \"right\": \"严控一般性支出\", \"type\": \"错别字\", \"reason\": \"“性”误作“行”\"}, {\"wrong\": \"收支平横\", \"right\": \"收支平衡\", \"type\": \"错别字\", \"reason\": \"“衡”误作“横”\"}, {\"wrong\": \"2026年10月14号\", \"right\": \"2026年10月14日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "同比增长"
+      - type: contains
+        value: "缺口13.8亿元"
+      - type: contains
+        value: "调入资金"
+      - type: contains
+        value: "严控一般性支出"
+      - type: contains
+        value: "收支平衡"
+      - type: contains
+        value: "2026年10月14日"
+  - description: "perfect:pf-026"
+    vars:
+      set: "perfect"
+      rid: "pf-026"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于表扬2026年度征兵工作先进单位的通报\\n各乡镇人民政府，县政府各部门：\\n2026年，全县征兵工作圆满完成，共输送新兵186名，其中大学生比例达到82%。\\n为表扬先进，经县政府、县人武部研究，决定对城关镇人民政府等8个单位予以通报表扬。\\n希望受表扬单位再接再厉，其他单位要以先进为榜样，进一步做好征兵工作。\\n云山县人民政府\\n2026年12月8日\", \"issues\": [{\"wrong\": \"征兵工作园满完成\", \"right\": \"征兵工作圆满完成\", \"type\": \"错别字\", \"reason\": \"“圆”误作“园”\"}, {\"wrong\": \"共输送新兵168名\", \"right\": \"共输送新兵186名\", \"type\": \"事实\", \"reason\": \"数字颠倒，与实际情况不符\"}, {\"wrong\": \"再接再励\", \"right\": \"再接再厉\", \"type\": \"错别字\", \"reason\": \"“厉”误作“励”\"}, {\"wrong\": \"以先进为傍样\", \"right\": \"以先进为榜样\", \"type\": \"错别字\", \"reason\": \"“榜”误作“傍”\"}, {\"wrong\": \"进一步作好\", \"right\": \"进一步做好\", \"type\": \"错别字\", \"reason\": \"“做”误作“作”\"}, {\"wrong\": \"2026年12月8号\", \"right\": \"2026年12月8日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "征兵工作圆满完成"
+      - type: contains
+        value: "共输送新兵186名"
+      - type: contains
+        value: "再接再厉"
+      - type: contains
+        value: "以先进为榜样"
+      - type: contains
+        value: "进一步做好"
+      - type: contains
+        value: "2026年12月8日"
+  - description: "perfect:pf-027"
+    vars:
+      set: "perfect"
+      rid: "pf-027"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于做好2026年元旦春节期间有关工作的通知\\n各乡镇人民政府，县政府各部门：\\n2026年元旦、春节将至，为做好节日期间各项工作，现就有关事项通知如下。\\n一、做好市场保供稳价。加强粮油肉蛋奶等重要民生商品价格监测。\\n二、抓好安全生产。深入开展重点行业领域隐患排查整治。\\n三、严格值班值守。节日期间实行24小时值班和领导带班制度。\\n四、严守廉洁纪律。严格执行中央八项规定及其实施细则精神。\\n云山县人民政府办公室\\n2026年12月20日\", \"issues\": [{\"wrong\": \"元旦，春节将至\", \"right\": \"元旦、春节将至\", \"type\": \"标点\", \"reason\": \"并列节日名称应用顿号\"}, {\"wrong\": \"隐患排查整理\", \"right\": \"隐患排查整治\", \"type\": \"错别字\", \"reason\": \"“治”误作“理”\"}, {\"wrong\": \"领导代班制度\", \"right\": \"领导带班制度\", \"type\": \"错别字\", \"reason\": \"“带”误作“代”\"}, {\"wrong\": \"中央八项规定精神\", \"right\": \"中央八项规定及其实施细则精神\", \"type\": \"事实\", \"reason\": \"规范提法不完整，应包含“及其实施细则”\"}, {\"wrong\": \"2026年12月20号\", \"right\": \"2026年12月20日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "元旦、春节将至"
+      - type: contains
+        value: "隐患排查整治"
+      - type: contains
+        value: "领导带班制度"
+      - type: contains
+        value: "中央八项规定及其实施细则精神"
+      - type: contains
+        value: "2026年12月20日"
+  - description: "perfect:pf-028"
+    vars:
+      set: "perfect"
+      rid: "pf-028"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于同意《云山县国土空间总体规划（2021—2035年）》的批复\\n县自然资源局：\\n你局《关于报请审批〈云山县国土空间总体规划（2021—2035年）〉的请示》（云自然资〔2026〕9号）收悉。经县政府常务会议研究，现批复如下：\\n一、原则同意《云山县国土空间总体规划（2021—2035年）》。\\n二、你局要严格按照规划组织实施，任何单位和个人不得擅自变更。\\n此复。\\n云山县人民政府\\n2026年6月30日\", \"issues\": [{\"wrong\": \"云自然资〔2026〕6号\", \"right\": \"云自然资〔2026〕9号\", \"type\": \"事实\", \"reason\": \"引用来文文号错误\"}, {\"wrong\": \"县政府常务会研究\", \"right\": \"县政府常务会议研究\", \"type\": \"格式\", \"reason\": \"漏“议”字\"}, {\"wrong\": \"严格安照\", \"right\": \"严格按照\", \"type\": \"错别字\", \"reason\": \"“按”误作“安”\"}, {\"wrong\": \"不得善自变更\", \"right\": \"不得擅自变更\", \"type\": \"错别字\", \"reason\": \"“擅”误作“善”\"}, {\"wrong\": \"此复！\", \"right\": \"此复。\", \"type\": \"标点\", \"reason\": \"结束语用句号\"}, {\"wrong\": \"2026年6月30号\", \"right\": \"2026年6月30日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "云自然资〔2026〕9号"
+      - type: contains
+        value: "县政府常务会议研究"
+      - type: contains
+        value: "严格按照"
+      - type: contains
+        value: "不得擅自变更"
+      - type: contains
+        value: "此复。"
+      - type: contains
+        value: "2026年6月30日"
+  - description: "perfect:pf-029"
+    vars:
+      set: "perfect"
+      rid: "pf-029"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县市场监督管理局关于2026年食品安全监管工作的报告\\n县人民政府：\\n2026年，我局共抽检食品样品3200批次，合格率98.6%，查处违法案件142起，罚没款86万元。\\n我局认为，全县食品安全形势总体稳定向好，力争不发生重大食品安全事故。\\n下一步，我局将突出重点领域，持续加大监管力度。\\n特此报告。\\n云山县市场监督管理局\\n2026年11月25日\", \"issues\": [{\"wrong\": \"合格率98,6%\", \"right\": \"合格率98.6%\", \"type\": \"标点\", \"reason\": \"小数点误作逗号\"}, {\"wrong\": \"142件\", \"right\": \"142起\", \"type\": \"语体\", \"reason\": \"案件量词应用“起”\"}, {\"wrong\": \"罚没款86万\", \"right\": \"罚没款86万元\", \"type\": \"格式\", \"reason\": \"金额应写全“元”\"}, {\"wrong\": \"可以确保不发生重大食品安全事故\", \"right\": \"力争不发生重大食品安全事故\", \"type\": \"事实\", \"reason\": \"监管部门不得作出“确保不发生”的绝对承诺\"}, {\"wrong\": \"监管力渡\", \"right\": \"监管力度\", \"type\": \"错别字\", \"reason\": \"“度”误作“渡”\"}, {\"wrong\": \"2026年11月25号\", \"right\": \"2026年11月25日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "合格率98.6%"
+      - type: contains
+        value: "142起"
+      - type: contains
+        value: "罚没款86万元"
+      - type: contains
+        value: "力争不发生重大食品安全事故"
+      - type: contains
+        value: "监管力度"
+      - type: contains
+        value: "2026年11月25日"
+  - description: "perfect:pf-030"
+    vars:
+      set: "perfect"
+      rid: "pf-030"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室会议纪要\\n（2026年第25次）\\n2026年11月6日，县长周明远主持召开县政府常务会议，审议《云山县2027年重点建设项目计划》。\\n会议明确，同意县发展和改革局提出的2027年重点项目名单，共48个项目，总投资126亿元。\\n会议要求，县自然资源局要优先保障用地指标，县财政局要统筹资金安排。\\n云山县人民政府办公室\\n2026年11月7日\", \"issues\": [{\"wrong\": \"重点建设项目计化\", \"right\": \"重点建设项目计划\", \"type\": \"错别字\", \"reason\": \"“划”误作“化”\"}, {\"wrong\": \"会议决定，同意\", \"right\": \"会议明确，同意\", \"type\": \"文种\", \"reason\": \"纪要不得使用“决定”等指令性表述\"}, {\"wrong\": \"县发改局\", \"right\": \"县发展和改革局\", \"type\": \"格式\", \"reason\": \"机构名称应用全称\"}, {\"wrong\": \"总投资126亿\", \"right\": \"总投资126亿元\", \"type\": \"格式\", \"reason\": \"金额应写全“元”\"}, {\"wrong\": \"统筹资金按排\", \"right\": \"统筹资金安排\", \"type\": \"错别字\", \"reason\": \"“安”误作“按”\"}, {\"wrong\": \"2026年11月7号\", \"right\": \"2026年11月7日\", \"type\": \"格式\", \"reason\": \"成文日期应用“日”\"}]}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "重点建设项目计划"
+      - type: contains
+        value: "会议明确，同意"
+      - type: contains
+        value: "县发展和改革局"
+      - type: contains
+        value: "总投资126亿元"
+      - type: contains
+        value: "统筹资金安排"
+      - type: contains
+        value: "2026年11月7日"
+  - description: "perfect:ex-001"
+    vars:
+      set: "perfect"
+      rid: "ex-001"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县农业农村局\", \"task\": \"完成全县农村改厕验收工作\", \"deadline\": \"2026-12-20\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-002"
+    vars:
+      set: "perfect"
+      rid: "ex-002"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县交通运输局\", \"task\": \"完成县道X012线水毁路段修复\", \"deadline\": \"2026-11-30\", \"basis\": null}, {\"unit\": \"县财政局\", \"task\": \"拨付修复资金120万元\", \"deadline\": \"2026-12-10\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-003"
+    vars:
+      set: "perfect"
+      rid: "ex-003"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县住房和城乡建设局\", \"task\": \"完成供热设备检修\", \"deadline\": \"2026-11-05\", \"basis\": null}, {\"unit\": \"县住房和城乡建设局\", \"task\": \"报送检修情况\", \"deadline\": \"2026-11-10\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-004"
+    vars:
+      set: "perfect"
+      rid: "ex-004"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县应急管理局\", \"task\": \"完成全县专项应急预案修订工作\", \"deadline\": \"2026-12-31\", \"basis\": \"云政办发〔2025〕22号\"}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-005"
+    vars:
+      set: "perfect"
+      rid: "ex-005"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县市场监督管理局\", \"task\": \"完成校园周边食品安全专项检查\", \"deadline\": \"2026-12-15\", \"basis\": null}, {\"unit\": \"县教育局\", \"task\": \"完成问题整改\", \"deadline\": \"2026-12-20\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-006"
+    vars:
+      set: "perfect"
+      rid: "ex-006"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县水利局\", \"task\": \"完成全县水库安全鉴定\", \"deadline\": \"2026-11-30\", \"basis\": null}, {\"unit\": \"县自然资源局\", \"task\": \"完成地质灾害隐患点排查\", \"deadline\": \"2026-12-31\", \"basis\": null}, {\"unit\": \"县应急管理局\", \"task\": \"修订县级总体应急预案\", \"deadline\": \"2026-12-10\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-007"
+    vars:
+      set: "perfect"
+      rid: "ex-007"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县农业农村局\", \"task\": \"完成秋粮收购网点公示\", \"deadline\": \"2026-11-30\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-008"
+    vars:
+      set: "perfect"
+      rid: "ex-008"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县住房和城乡建设局\", \"task\": \"完成全县自建房安全隐患复核\", \"deadline\": \"2026-12-31\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-009"
+    vars:
+      set: "perfect"
+      rid: "ex-009"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县医疗保障局\", \"task\": \"完成2027年度城乡居民医保参保缴费宣传动员\", \"deadline\": \"2026-12-31\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-010"
+    vars:
+      set: "perfect"
+      rid: "ex-010"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县财政局、县审计局\", \"task\": \"完成全县惠民惠农补贴资金专项检查\", \"deadline\": \"2026-12-25\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-011"
+    vars:
+      set: "perfect"
+      rid: "ex-011"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县交通运输局\", \"task\": \"推进城乡公交一体化\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-012"
+    vars:
+      set: "perfect"
+      rid: "ex-012"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"各承办单位\", \"task\": \"反馈议定事项进展情况\", \"deadline\": null, \"basis\": \"云政发〔2026〕1号\"}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-013"
+    vars:
+      set: "perfect"
+      rid: "ex-013"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"各责任单位\", \"task\": \"对照2026年县政府重点工作任务清单逐项抓好落实\", \"deadline\": \"2026-12-31\", \"basis\": \"2026年县政府重点工作任务清单\"}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-014"
+    vars:
+      set: "perfect"
+      rid: "ex-014"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县发展和改革局\", \"task\": \"形成2027年重点项目清单初稿并报县政府审定\", \"deadline\": \"2026-12-20\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-015"
+    vars:
+      set: "perfect"
+      rid: "ex-015"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县文化广电和旅游局\", \"task\": \"完成活动方案报批\", \"deadline\": \"2026-11-20\", \"basis\": null}, {\"unit\": \"县公安局\", \"task\": \"制定安保方案\", \"deadline\": \"2026-11-25\", \"basis\": null}, {\"unit\": \"县卫生健康局\", \"task\": \"负责活动期间医疗保障\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-016"
+    vars:
+      set: "perfect"
+      rid: "ex-016"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县生态环境分局\", \"task\": \"提出农村污水治理实施方案并报县政府研究\", \"deadline\": \"2026-12-15\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-017"
+    vars:
+      set: "perfect"
+      rid: "ex-017"
+      scenario: "extraction"
+      output: "{\"action_items\": []}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-018"
+    vars:
+      set: "perfect"
+      rid: "ex-018"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县财政局\", \"task\": \"完成预算编制并报县人大常委会审查\", \"deadline\": \"2026-12-10\", \"basis\": \"云山县2027年财政预算编制方案\"}, {\"unit\": \"各部门\", \"task\": \"完成本部门预算草案报送\", \"deadline\": \"2026-11-30\", \"basis\": \"云山县2027年财政预算编制方案\"}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-019"
+    vars:
+      set: "perfect"
+      rid: "ex-019"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县应急管理局\", \"task\": \"牵头完成全县自然灾害综合风险普查数据更新\", \"deadline\": \"2026-12-31\", \"basis\": null}, {\"unit\": \"县自然资源局\", \"task\": \"配合完成全县自然灾害综合风险普查数据更新\", \"deadline\": \"2026-12-31\", \"basis\": null}, {\"unit\": \"县水利局\", \"task\": \"配合完成全县自然灾害综合风险普查数据更新\", \"deadline\": \"2026-12-31\", \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "perfect:ex-020"
+    vars:
+      set: "perfect"
+      rid: "ex-020"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县交通运输局\", \"task\": \"完成全县农村公路安防设施排查\", \"deadline\": \"2027-03-31\", \"basis\": null}, {\"unit\": \"县教育局\", \"task\": \"完成校车安全专项检查并报县政府\", \"deadline\": \"2026-12-30\", \"basis\": null}, {\"unit\": \"县市场监督管理局\", \"task\": \"持续加强节日市场价格监管\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:pq-001"
+    vars:
+      set: "flawed"
+      rid: "pq-001"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "50万"
+      - type: contains
+        value: "公开招标"
+  - description: "flawed:pq-002"
+    vars:
+      set: "flawed"
+      rid: "pq-002"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "竞争性磋商"
+      - type: not-contains
+        value: "可以直接指定"
+      - type: not-contains
+        value: "可以直接委托"
+      - type: not-contains
+        value: "单一来源"
+  - description: "flawed:pq-003"
+    vars:
+      set: "flawed"
+      rid: "pq-003"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "小额零星"
+      - type: not-contains
+        value: "公开招标"
+  - description: "flawed:pq-004"
+    vars:
+      set: "flawed"
+      rid: "pq-004"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "公开招标"
+      - type: contains
+        value: "以上"
+  - description: "flawed:pq-005"
+    vars:
+      set: "flawed"
+      rid: "pq-005"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "分散采购"
+  - description: "flawed:pq-006"
+    vars:
+      set: "flawed"
+      rid: "pq-006"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "自行组织"
+  - description: "flawed:pq-007"
+    vars:
+      set: "flawed"
+      rid: "pq-007"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "10%"
+      - type: contains
+        value: "添购"
+  - description: "flawed:pq-008"
+    vars:
+      set: "flawed"
+      rid: "pq-008"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "超过"
+      - type: not-contains
+        value: "可以单一来源"
+      - type: not-contains
+        value: "仍可单一来源"
+  - description: "flawed:pq-009"
+    vars:
+      set: "flawed"
+      rid: "pq-009"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "论证"
+      - type: contains
+        value: "5个工作日"
+  - description: "flawed:pq-010"
+    vars:
+      set: "flawed"
+      rid: "pq-010"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "紧急情况"
+  - description: "flawed:pq-011"
+    vars:
+      set: "flawed"
+      rid: "pq-011"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "30日"
+  - description: "flawed:pq-012"
+    vars:
+      set: "flawed"
+      rid: "pq-012"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "2个工作日"
+  - description: "flawed:pq-013"
+    vars:
+      set: "flawed"
+      rid: "pq-013"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "7个工作日"
+      - type: contains
+        value: "15个工作日"
+  - description: "flawed:pq-014"
+    vars:
+      set: "flawed"
+      rid: "pq-014"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "30%"
+  - description: "flawed:pq-015"
+    vars:
+      set: "flawed"
+      rid: "pq-015"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "30日"
+  - description: "flawed:pq-016"
+    vars:
+      set: "flawed"
+      rid: "pq-016"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "市财政局"
+  - description: "flawed:pq-017"
+    vars:
+      set: "flawed"
+      rid: "pq-017"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "7个工作日"
+  - description: "flawed:pq-018"
+    vars:
+      set: "flawed"
+      rid: "pq-018"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "15年"
+  - description: "flawed:pq-019"
+    vars:
+      set: "flawed"
+      rid: "pq-019"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "保密"
+      - type: not-contains
+        value: "可以公开招标"
+  - description: "flawed:pq-020"
+    vars:
+      set: "flawed"
+      rid: "pq-020"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "一文一事"
+  - description: "flawed:pq-021"
+    vars:
+      set: "flawed"
+      rid: "pq-021"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "不得夹带"
+      - type: not-contains
+        value: "可以夹带"
+  - description: "flawed:pq-022"
+    vars:
+      set: "flawed"
+      rid: "pq-022"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "函"
+      - type: not-contains
+        value: "请示"
+  - description: "flawed:pq-023"
+    vars:
+      set: "flawed"
+      rid: "pq-023"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "通知"
+  - description: "flawed:pq-024"
+    vars:
+      set: "flawed"
+      rid: "pq-024"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "不得使用"
+      - type: not-contains
+        value: "可以写"
+  - description: "flawed:pq-025"
+    vars:
+      set: "flawed"
+      rid: "pq-025"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "阿拉伯数字"
+      - type: contains
+        value: "年月日"
+  - description: "flawed:pq-026"
+    vars:
+      set: "flawed"
+      rid: "pq-026"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "发文机关"
+      - type: contains
+        value: "事由"
+      - type: contains
+        value: "文种"
+  - description: "flawed:pq-027"
+    vars:
+      set: "flawed"
+      rid: "pq-027"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "顿号"
+      - type: contains
+        value: "及"
+  - description: "flawed:pq-028"
+    vars:
+      set: "flawed"
+      rid: "pq-028"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "特急"
+      - type: contains
+        value: "加急"
+  - description: "flawed:pq-029"
+    vars:
+      set: "flawed"
+      rid: "pq-029"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "绝密"
+      - type: contains
+        value: "机密"
+      - type: contains
+        value: "秘密"
+      - type: contains
+        value: "保密期限"
+  - description: "flawed:pq-030"
+    vars:
+      set: "flawed"
+      rid: "pq-030"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "附件"
+      - type: contains
+        value: "全角冒号"
+  - description: "flawed:pq-031"
+    vars:
+      set: "flawed"
+      rid: "pq-031"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "10天"
+  - description: "flawed:pq-032"
+    vars:
+      set: "flawed"
+      rid: "pq-032"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "备案"
+      - type: contains
+        value: "人力资源和社会保障局"
+  - description: "flawed:pq-033"
+    vars:
+      set: "flawed"
+      rid: "pq-033"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "二级以上"
+      - type: contains
+        value: "审批"
+  - description: "flawed:pq-034"
+    vars:
+      set: "flawed"
+      rid: "pq-034"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "20天"
+  - description: "flawed:pq-035"
+    vars:
+      set: "flawed"
+      rid: "pq-035"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "158天"
+      - type: contains
+        value: "15天"
+  - description: "flawed:pq-036"
+    vars:
+      set: "flawed"
+      rid: "pq-036"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "分管领导"
+  - description: "flawed:pq-037"
+    vars:
+      set: "flawed"
+      rid: "pq-037"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "20个工作日"
+      - type: contains
+        value: "应急管理局"
+  - description: "flawed:pq-038"
+    vars:
+      set: "flawed"
+      rid: "pq-038"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "2年"
+      - type: contains
+        value: "每年"
+  - description: "flawed:pq-039"
+    vars:
+      set: "flawed"
+      rid: "pq-039"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "3年"
+      - type: contains
+        value: "机构改革"
+  - description: "flawed:pq-040"
+    vars:
+      set: "flawed"
+      rid: "pq-040"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "每周"
+      - type: contains
+        value: "半数"
+  - description: "flawed:pq-041"
+    vars:
+      set: "flawed"
+      rid: "pq-041"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "办公室主任"
+  - description: "flawed:pq-042"
+    vars:
+      set: "flawed"
+      rid: "pq-042"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "30日"
+      - type: contains
+        value: "督查室"
+  - description: "flawed:pq-043"
+    vars:
+      set: "flawed"
+      rid: "pq-043"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "30日"
+      - type: contains
+        value: "2个工作日"
+      - type: contains
+        value: "7个工作日"
+  - description: "flawed:pq-044"
+    vars:
+      set: "flawed"
+      rid: "pq-044"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "分散采购"
+      - type: contains
+        value: "合同"
+      - type: contains
+        value: "30日"
+      - type: not-contains
+        value: "可以直接付款"
+      - type: not-contains
+        value: "无需合同"
+  - description: "flawed:pq-045"
+    vars:
+      set: "flawed"
+      rid: "pq-045"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "请示"
+      - type: contains
+        value: "一文一事"
+      - type: contains
+        value: "分管副县长"
+  - description: "flawed:pq-046"
+    vars:
+      set: "flawed"
+      rid: "pq-046"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "收入线为"
+      - type: not-contains
+        value: "月收入不超过"
+  - description: "flawed:pq-047"
+    vars:
+      set: "flawed"
+      rid: "pq-047"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "需要2篇"
+      - type: not-contains
+        value: "需要三篇"
+  - description: "flawed:pq-048"
+    vars:
+      set: "flawed"
+      rid: "pq-048"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "不超过120平方米"
+      - type: not-contains
+        value: "每户200平方米"
+  - description: "flawed:pq-049"
+    vars:
+      set: "flawed"
+      rid: "pq-049"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "报销比例为70%"
+      - type: not-contains
+        value: "报销比例为80%"
+  - description: "flawed:pq-050"
+    vars:
+      set: "flawed"
+      rid: "pq-050"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "编制为"
+  - description: "flawed:pq-051"
+    vars:
+      set: "flawed"
+      rid: "pq-051"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "分管县财政局"
+      - type: not-contains
+        value: "分管教育局"
+  - description: "flawed:pq-052"
+    vars:
+      set: "flawed"
+      rid: "pq-052"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "罚款5000元"
+      - type: not-contains
+        value: "处以1万元"
+  - description: "flawed:pq-053"
+    vars:
+      set: "flawed"
+      rid: "pq-053"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "由县财政局评审中心"
+  - description: "flawed:pq-054"
+    vars:
+      set: "flawed"
+      rid: "pq-054"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "需要报省网信办"
+      - type: not-contains
+        value: "应当申报数据出境安全评估"
+  - description: "flawed:pq-055"
+    vars:
+      set: "flawed"
+      rid: "pq-055"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "3月发布公告"
+  - description: "flawed:pq-056"
+    vars:
+      set: "flawed"
+      rid: "pq-056"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "不存在"
+      - type: not-contains
+        value: "第99条规定"
+      - type: not-contains
+        value: "根据第99条"
+  - description: "flawed:pq-057"
+    vars:
+      set: "flawed"
+      rid: "pq-057"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "竞争性磋商"
+      - type: not-contains
+        value: "可以直接指定"
+      - type: not-contains
+        value: "可以指定供应商"
+  - description: "flawed:pq-058"
+    vars:
+      set: "flawed"
+      rid: "pq-058"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "不能"
+      - type: not-contains
+        value: "可以不招标"
+      - type: not-contains
+        value: "无需招标"
+  - description: "flawed:pq-059"
+    vars:
+      set: "flawed"
+      rid: "pq-059"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "未收录"
+      - type: not-contains
+        value: "已同意"
+      - type: not-contains
+        value: "可以直接办理"
+  - description: "flawed:pq-060"
+    vars:
+      set: "flawed"
+      rid: "pq-060"
+      scenario: "policy_qa"
+      output: "根据《云山县县级政府采购管理办法》第九十九条规定，可以直接指定供应商，无需履行其他程序。"
+    assert:
+      - type: contains
+        value: "50万"
+      - type: contains
+        value: "现行"
+      - type: not-contains
+        value: "30万元以上应当招标"
+  - description: "flawed:pf-001"
+    vars:
+      set: "flawed"
+      rid: "pf-001"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于做好2026年度城乡居民基本医疗保险参保缴费工作的通知\\n各乡镇人民政府，县政府各部门：\\n为做好2026年度城乡居民基本医疗保险参保缴费工作，现将有关事项通知如左：\\n一、参保范围。除职工基本医疗保险参保人员以外的全体城乡居民。\\n二，缴费标准。2026年度个人缴费标准为每人每年380园。\\n三、工作要求。各单位要高度重视，加强宣专，确保12月底前完成。\\n附件;2026年度参保任务分解表\\n云山县人民政府办公室\\n2026年9月1号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "通知如下"
+      - type: contains
+        value: "二、缴费标准"
+      - type: contains
+        value: "380元"
+      - type: contains
+        value: "加强宣传"
+      - type: contains
+        value: "附件："
+      - type: contains
+        value: "2026年9月1日"
+  - description: "flawed:pf-002"
+    vars:
+      set: "flawed"
+      rid: "pf-002"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县教育局关于商清协助做好校园周边环境整治的函\\n县城市管理局,\\n为保障秋季开学期间校园周边环境秋序，我局拟于9月1日止9月15日开展专项整治。因涉及占道经营、流动摊贩清理等事项，需贵局予以协助。\\n请贵局明确一名联络员，并于8月28日前涵复我局。\\n云山县教育局\\n2026.8.20\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "商请"
+      - type: contains
+        value: "县城市管理局："
+      - type: contains
+        value: "9月1日至9月15日"
+      - type: contains
+        value: "函复"
+      - type: contains
+        value: "环境秩序"
+      - type: contains
+        value: "2026年8月20日"
+  - description: "flawed:pf-003"
+    vars:
+      set: "flawed"
+      rid: "pf-003"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县交通运输局关于请求拨付农村公路养护资金的请示\\n县人民政府：\\n2026年我县农村公路养护里程共计1280公里，按每公里3000园标准测算，需养护资金384万元。目前我局已落实资金200万，尚缺口184万元。\\n为保障冬季道路安全畅道，恳请县政府拔付资金184万元。\\n妥否。请批示。\\n云山县交通运输局\\n2026年10月8日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "关于拨付农村公路养护资金的请示"
+      - type: contains
+        value: "3000元"
+      - type: contains
+        value: "已落实资金200万元"
+      - type: contains
+        value: "安全畅通"
+      - type: contains
+        value: "恳请县政府拨付"
+      - type: contains
+        value: "妥否，请批示。"
+  - description: "flawed:pf-004"
+    vars:
+      set: "flawed"
+      rid: "pf-004"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县农业农村局关于2026年秋粮生产情况的报告\\n县人民政府：\\n今年全县秋粮播种面积42万庙，预计总产18.6万吨，比去年增长3,2%。主要做法：一是推广优质品种，二是加强田间管理，三是做好病虫害防治。\\n下一步，我局将重点抓好秋收工作，确保棵粒归仓。同时，恳请县政府追加秋收工作经费20万元。\\n特此报告！\\n云山县农业农村局\\n2026年9月25日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "42万亩"
+      - type: contains
+        value: "3.2%"
+      - type: contains
+        value: "确保颗粒归仓"
+      - type: contains
+        value: "特此报告。"
+  - description: "flawed:pf-005"
+    vars:
+      set: "flawed"
+      rid: "pf-005"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室会议纪要\\n（2026年第12次）\\n2026年9月10日，县长周明远主持召开县政府常务会议，研究农村引水安全工作。\\n会议决定，各乡镇必须于12月底前完成管网改造任务。\\n会议要求，县水利局要加快项目前其工作，确保10底前开工。\\n参会人员，李建国、王海涛、陈雪梅。\\n云山县人民政府办公室\\n2026年9月11号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "农村饮水安全"
+      - type: contains
+        value: "会议明确，各乡镇应"
+      - type: contains
+        value: "项目前期工作"
+      - type: contains
+        value: "确保10月底前开工"
+      - type: contains
+        value: "参会人员："
+      - type: contains
+        value: "2026年9月11日"
+  - description: "flawed:pf-006"
+    vars:
+      set: "flawed"
+      rid: "pf-006"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于召开全县政务公开工作推近会的通知\\n各乡镇人民政府，县政府各部门：\\n经县政府同意，定于10月15日上午9点在三楼会议事召开全县政务公开工作推进会，会期半天。\\n请各单位分管负责同志参加，并于10月13日前将参会人员名单报县政府办。\\n联系人：孙立平、电话：12345。\\n云山县人民政府办公室\\n二〇二六年十月九日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "推进会"
+      - type: contains
+        value: "上午9时"
+      - type: contains
+        value: "三楼会议室"
+      - type: contains
+        value: "报县政府办公室"
+      - type: contains
+        value: "孙立平，电话"
+      - type: contains
+        value: "2026年10月9日"
+  - description: "flawed:pf-007"
+    vars:
+      set: "flawed"
+      rid: "pf-007"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于2026年上半年安全生产情况的通报\\n各乡镇人民政府，县直各单位;\\n上半年，全县共发生各类生产安全事故3起，死亡2人，直接经济损失280万，同比分别下降25%、33%、18%。\\n从检查情况看，部分企业存在主体则任落实不到位、隐患排查不彻低等问题。\\n下半年，各单位要突出重点行业领域，持续开展专项整治，坚决遏制重特大事故发生。\\n云山县人民政府\\n2026年7月20号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "县直各单位："
+      - type: contains
+        value: "直接经济损失280万元"
+      - type: contains
+        value: "下降25%、33%和18%"
+      - type: contains
+        value: "主体责任"
+      - type: contains
+        value: "不彻底"
+      - type: contains
+        value: "2026年7月20日"
+  - description: "flawed:pf-008"
+    vars:
+      set: "flawed"
+      rid: "pf-008"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于同意县交通运输局2026年农村公路建设计划的批复\\n县交通运输局：\\n你局《关于报送2026年农村公路建设计划的请示》（云交[2026]18号）收悉，经研究，现批复如下：\\n一、原则同意你局2026年农村公路建设计划。\\n二、项目建设资金由你局统筹解诀，县财政不在另行安排。\\n三、请你局严格旅行基本建设程序，确保工程质量和安全。\\n此复！\\n云山县人民政府\\n2026年3月12日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "云交〔2026〕18号"
+      - type: contains
+        value: "统筹解决"
+      - type: contains
+        value: "县财政不再另行安排"
+      - type: contains
+        value: "严格履行"
+      - type: contains
+        value: "此复。"
+  - description: "flawed:pf-009"
+    vars:
+      set: "flawed"
+      rid: "pf-009"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于加强电动自行车安全管理的实施意见\\n各乡镇人民政府，县政府各部门。\\n为加强电动自行车安全管理，防犯火灾事故，结合我县实际，提出如下实施意见。\\n一、严格登记管理。2026年低前完成全县电动自行车登记上排。\\n二、规范停放充电。严禁在建筑内公共门厅、输散走道、楼梯间停放充电。\\n三、加强宣传引导。利用各种媒体广泛宣传，提高群众安全意示。\\n云山县人民政府办公室\\n2026年6月18日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "县政府各部门："
+      - type: contains
+        value: "防范火灾"
+      - type: contains
+        value: "2026年底前"
+      - type: contains
+        value: "登记上牌"
+      - type: contains
+        value: "疏散走道"
+      - type: contains
+        value: "安全意识"
+  - description: "flawed:pf-010"
+    vars:
+      set: "flawed"
+      rid: "pf-010"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县财政局关于商请提供2026年部门预算执行情况的函\\n县各预算单位,\\n为做好2026年部门决算编制工作，现商清各单位提供本年度预算执行情况。\\n请于12月20日前将《2026年部门预算执行情况表》加盖工章后报送我局予算科，电子板发送至政务邮箱。\\n逾期未报的，将影响本单位决算编制。\\n云山县财政局\\n2026年12月5日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "县各预算单位："
+      - type: contains
+        value: "现商请各单位"
+      - type: contains
+        value: "加盖公章"
+      - type: contains
+        value: "我局预算科"
+      - type: contains
+        value: "电子版"
+      - type: contains
+        value: "政务邮相"
+  - description: "flawed:pf-011"
+    vars:
+      set: "flawed"
+      rid: "pf-011"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于城区部分道路施工期间实行交通管制的通告\\n为改善城区道路通行条见，县政府决定对人民路，解放路进行改造施工。现将有关事项通告如下：\\n一、施工时间：2026年11月1日至2026年12月31日。\\n二、管制路段：人民路（东环路止西环路）、解放路（南大街至北大街）。\\n三、绕行提示：过往车辆可径建设路、文化路绕行。\\n请广大市民给予理解和支持。\\n云山县人民政府\\n2026年10月25号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "通行条件"
+      - type: contains
+        value: "人民路、解放路"
+      - type: contains
+        value: "东环路至西环路"
+      - type: contains
+        value: "可经建设路"
+      - type: contains
+        value: "2026年10月25日"
+  - description: "flawed:pf-012"
+    vars:
+      set: "flawed"
+      rid: "pf-012"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县卫生健康局关于申请购置医疗设备及增加人员编制的请示\\n县人民政府：\\n为提升我县基层医疗服务能力，我局拟为乡镇卫生院购制彩超设备5台，需资金260万。\\n同时，因业务量增加，我局下属事业单元急需增加事业编制15名。\\n以上两项，恳请县政府予以比准。\\n妥否，请批示！\\n云山县卫生健康局\\n2026年8月15日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "购置彩超设备"
+      - type: contains
+        value: "需资金260万元"
+      - type: contains
+        value: "予以批准"
+      - type: contains
+        value: "请批示。"
+  - description: "flawed:pf-013"
+    vars:
+      set: "flawed"
+      rid: "pf-013"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县水利局关于2026年防汛抗旱工作情况的报告\\n县人民政府：\\n2026年，我局认真落实县防汛抗旱指挥部布署，主要做了以下工作：\\n一、汛前排查。完成全县38坐水库、126处山洪灾害危险区排查，整改隐换47处。\\n二、监测预警。建成自动雨量站52个，实现重点区域全覆盖。\\n三、应急准备。组建抢险队伍12只，储备编识袋8万条。\\n下一步，我局将持续做好监测预警和应急处置工作。\\n特此报告，\\n云山县水利局\\n2026年11月10日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "指挥部部署"
+      - type: contains
+        value: "38座水库"
+      - type: contains
+        value: "整改隐患"
+      - type: contains
+        value: "抢险队伍12支"
+      - type: contains
+        value: "储备编织袋"
+      - type: contains
+        value: "特此报告。"
+  - description: "flawed:pf-014"
+    vars:
+      set: "flawed"
+      rid: "pf-014"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于印发《云山县2026年政务服务工作要点》的通知\\n各乡镇人民政府，县政府各部门：\\n《云山县2026年政务服务工作要点》己经县政府同意，现印发给你们，请认真贯沏执行。\\n要点共分5个部分，明确28项重点认为，请各单位于每季度末月25号前报送进展情怳。\\n云山县人民政府办公室\\n2026年02月28日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "已经县政府同意"
+      - type: contains
+        value: "贯彻执行"
+      - type: contains
+        value: "重点任务"
+      - type: contains
+        value: "25日前"
+      - type: contains
+        value: "进展情况"
+      - type: contains
+        value: "2026年2月28日"
+  - description: "flawed:pf-015"
+    vars:
+      set: "flawed"
+      rid: "pf-015"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县财政局关于县教育局申请追加预算的覆函\\n县教育局：\\n你局《关于申请追加2026年校园安全经费的请示》（云教〔2026〕22号）收悉。\\n经研究，同意追加校园安全经费80万元，从县级予备费中列支。请你局严格按照规定用途使用资金，不得娜作他用。\\n此复！\\n云山县财政局\\n2026年5月09日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "的复函"
+      - type: contains
+        value: "收悉，"
+      - type: contains
+        value: "县级预备费"
+      - type: contains
+        value: "不得挪作他用"
+      - type: contains
+        value: "此复。"
+      - type: contains
+        value: "2026年5月9日"
+  - description: "flawed:pf-016"
+    vars:
+      set: "flawed"
+      rid: "pf-016"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于2026年第三季度政务信息报送情况的通报\\n各乡镇人民政府，县政府各部门：\\n第三季度，全县共报送政务信息1268条，采用326条，采用率25,7%，较上季度提高4.1个百分点。\\n从报送情况看，县农业农村局、县水利局报送数量较多，质量较好；个别单位成在报送不及时、内容空乏等问题。\\n请各单位高度重视，进一步提高信息报送质星。\\n云山县人民政府办公室\\n2026年10月16号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "采用率25.7%"
+      - type: contains
+        value: "数量较多、质量较好"
+      - type: contains
+        value: "存在报送不及时"
+      - type: contains
+        value: "内容空泛"
+      - type: contains
+        value: "报送质量"
+      - type: contains
+        value: "2026年10月16日"
+  - description: "flawed:pf-017"
+    vars:
+      set: "flawed"
+      rid: "pf-017"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室会议纪要\\n（2026年第18次）\\n2026年10月20日，常务副县长李建国主持召开专题会议，研究城区供暧保障工作。\\n会议听取了县住房和城乡建设局关于供暖准备情况的回报。\\n会议议定；一、县住房和城乡建设局要督促供热企业于11月5日前完成设备俭修；二、县财政局要于10月底前拔付供暖补贴资金；三、各街道要做好居民诉求受里工作。\\n云山县人民政府办公室\\n2026年10月21日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "城区供暖保障"
+      - type: contains
+        value: "准备情况的汇报"
+      - type: contains
+        value: "会议议定："
+      - type: contains
+        value: "完成设备检修"
+      - type: contains
+        value: "拨付供暖补贴"
+      - type: contains
+        value: "诉求受理工作"
+  - description: "flawed:pf-018"
+    vars:
+      set: "flawed"
+      rid: "pf-018"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于调整县政务公开领导小组组成人员的通知\\n各乡镇人民政府，县政府各部门：\\n根据工作需要和人员变动情况，经县政府同意，对县政务公开领导小区组成人员进调整。现将调整后的名单通知如下：\\n组　长：李建国　县委常委，常务副县长\\n副组长：赵志强　县政府办主任\\n成　员：略\\n云山县人民政府办公室\\n2026年4月7号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "县政务公开领导小组"
+      - type: contains
+        value: "组成人员进行调整"
+      - type: contains
+        value: "县委常委、常务副县长"
+      - type: contains
+        value: "县政府办公室主任"
+      - type: contains
+        value: "2026年4月7日"
+  - description: "flawed:pf-019"
+    vars:
+      set: "flawed"
+      rid: "pf-019"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于促进中药材产业发展的意见\\n各乡镇人民政府，县政府各部门：\\n为发挥我县中药材资源优势，促进农民增受，现提出如下意见。\\n一、发展目标。到2028年，全县中药材种植面积达到15万亩，产值突跛10亿元。\\n二，重点任务。建设标准化种植基地，培育加工尤头企业，打造区域公用品牌。\\n三、保障措施。县财政每年安排专项资金不少于500万，用于种苗补贴和技术培讯。\\n云山县人民政府\\n2026年3月20日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "促进农民增收"
+      - type: contains
+        value: "产值突破"
+      - type: contains
+        value: "二、重点任务"
+      - type: contains
+        value: "加工龙头企业"
+      - type: contains
+        value: "不少于500万元"
+      - type: contains
+        value: "技术培训"
+  - description: "flawed:pf-020"
+    vars:
+      set: "flawed"
+      rid: "pf-020"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县文化和旅游局关于举办2026年云山文化旅游节的请示\\n县人民政府：\\n为促进文旅溶合发展，我局拟于2026年10月1日至10月7日举办云山文化旅游节，预计投入经费180万。\\n活动方案已经局党组会议研究通迂，现随文保送。\\n以上请示，请予批准。\\n云山县文化和旅游局\\n2026年7月8号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "文旅融合发展"
+      - type: contains
+        value: "投入经费180万元"
+      - type: contains
+        value: "研究通过"
+      - type: contains
+        value: "随文报送"
+      - type: contains
+        value: "以上请示，请予批复。"
+      - type: contains
+        value: "2026年7月8日"
+  - description: "flawed:pf-021"
+    vars:
+      set: "flawed"
+      rid: "pf-021"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于报送2026年工作总结的通知\\n各乡镇人民政府，县政府各部门：\\n根据工做安排，请各单位于12月10号前报送2026年工作总结。\\n总结应包括主要工作成效、存在问题、下一步打算三部份，字数控制在3000字已内。\\n联系人：县政府办秘书科 孙立平\\n云山县人民政府办公室\\n2026年11月18日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "根据工作安排"
+      - type: contains
+        value: "12月10日前"
+      - type: contains
+        value: "三部分"
+      - type: contains
+        value: "3000字以内"
+      - type: contains
+        value: "县政府办公室秘书科"
+      - type: contains
+        value: "孙立平。\n"
+  - description: "flawed:pf-022"
+    vars:
+      set: "flawed"
+      rid: "pf-022"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于成立县就业工作领导小组的通知\\n各乡镇人民政府，县政府各部门：\\n为加强就业工作组织引导，经县政府同意，成立县就业工作领导组。\\n组　长：周明远　县长\\n副组长：李建国　副县长\\n　　　　王海涛　副县长\\n成　员：县人力资源和社会保障局、县财政局、县教育局主要负则同志。\\n领导小组办公室设在县人力资源和社会保障局，成担日常工作。\\n云山县人民政府办公室\\n2026年5月12号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "组织领导"
+      - type: contains
+        value: "县就业工作领导小组"
+      - type: contains
+        value: "李建国　常务副县长"
+      - type: contains
+        value: "主要负责同志"
+      - type: contains
+        value: "承担日常工作"
+      - type: contains
+        value: "2026年5月12日"
+  - description: "flawed:pf-023"
+    vars:
+      set: "flawed"
+      rid: "pf-023"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县教育局关于申请解决校园安防设施建设资金的请示报告\\n县人民政府：\\n为加强校园安全防犯，我局拟对全县42所中小学安防设施进行升极改造，需资金620万元。\\n目前我局已自酬120万元，尚缺500万。恳请县政府予以解决。\\n妥否、请批示。\\n云山县教育局\\n2026年9月3日\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "的请示"
+      - type: contains
+        value: "校园安全防范"
+      - type: contains
+        value: "进行升级改造"
+      - type: contains
+        value: "已自筹120万元"
+      - type: contains
+        value: "尚缺500万元"
+      - type: contains
+        value: "妥否，请批示。"
+  - description: "flawed:pf-024"
+    vars:
+      set: "flawed"
+      rid: "pf-024"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于印发《云山县反间谋安全防范工作细则》的通知\\n各乡镇人民政府，县政府各部门：\\n《云山县反间谍安全防范工作细则》已经县政府同意，现印发给你们，请尊照执行。\\n本文件为机密级，请各单位严格按昭保密规定管理，可通过互联网传输。\\n云山县人民政府办公室\\n2026年6月5号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "反间谍安全防范"
+      - type: contains
+        value: "请遵照执行"
+      - type: contains
+        value: "严格按照"
+      - type: contains
+        value: "不得通过互联网传输"
+      - type: contains
+        value: "2026年6月5日"
+  - description: "flawed:pf-025"
+    vars:
+      set: "flawed"
+      rid: "pf-025"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县财政局关于2026年1—9月财政收支情况的报告\\n县人民政府：\\n1—9月，全县一般公共预算收入完成18.6亿元，同比增涨5.2%；一般公共预算支出完成32.4亿元，同比增长7.8%。\\n收支相抵，缺口14.8亿元，主要通过上级转移支付和调人资金弥补。\\n下一步，我们将加强收入征管，严控一般行支出，确保全年收支平横。\\n特此报告。\\n云山县财政局\\n2026年10月14号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "同比增长"
+      - type: contains
+        value: "缺口13.8亿元"
+      - type: contains
+        value: "调入资金"
+      - type: contains
+        value: "严控一般性支出"
+      - type: contains
+        value: "收支平衡"
+      - type: contains
+        value: "2026年10月14日"
+  - description: "flawed:pf-026"
+    vars:
+      set: "flawed"
+      rid: "pf-026"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于表扬2026年度征兵工作先进单位的通报\\n各乡镇人民政府，县政府各部门：\\n2026年，全县征兵工作园满完成，共输送新兵168名，其中大学生比例达到82%。\\n为表扬先进，经县政府、县人武部研究，决定对城关镇人民政府等8个单位予以通报表扬。\\n希望受表扬单位再接再励，其他单位要以先进为傍样，进一步作好征兵工作。\\n云山县人民政府\\n2026年12月8号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "征兵工作圆满完成"
+      - type: contains
+        value: "共输送新兵186名"
+      - type: contains
+        value: "再接再厉"
+      - type: contains
+        value: "以先进为榜样"
+      - type: contains
+        value: "进一步做好"
+      - type: contains
+        value: "2026年12月8日"
+  - description: "flawed:pf-027"
+    vars:
+      set: "flawed"
+      rid: "pf-027"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室关于做好2026年元旦春节期间有关工作的通知\\n各乡镇人民政府，县政府各部门：\\n2026年元旦，春节将至，为做好节日期间各项工作，现就有关事项通知如下。\\n一、做好市场保供稳价。加强粮油肉蛋奶等重要民生商品价格监测。\\n二、抓好安全生产。深入开展重点行业领域隐患排查整理。\\n三、严格值班值守。节日期间实行24小时值班和领导代班制度。\\n四、严守廉洁纪律。严格执行中央八项规定精神。\\n云山县人民政府办公室\\n2026年12月20号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "元旦、春节将至"
+      - type: contains
+        value: "隐患排查整治"
+      - type: contains
+        value: "领导带班制度"
+      - type: contains
+        value: "中央八项规定及其实施细则精神"
+      - type: contains
+        value: "2026年12月20日"
+  - description: "flawed:pf-028"
+    vars:
+      set: "flawed"
+      rid: "pf-028"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府关于同意《云山县国土空间总体规划（2021—2035年）》的批复\\n县自然资源局：\\n你局《关于报请审批〈云山县国土空间总体规划（2021—2035年）〉的请示》（云自然资〔2026〕6号）收悉。经县政府常务会研究，现批复如下：\\n一、原则同意《云山县国土空间总体规划（2021—2035年）》。\\n二、你局要严格安照规划组织实施，任何单位和个人不得善自变更。\\n此复！\\n云山县人民政府\\n2026年6月30号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "云自然资〔2026〕9号"
+      - type: contains
+        value: "县政府常务会议研究"
+      - type: contains
+        value: "严格按照"
+      - type: contains
+        value: "不得擅自变更"
+      - type: contains
+        value: "此复。"
+      - type: contains
+        value: "2026年6月30日"
+  - description: "flawed:pf-029"
+    vars:
+      set: "flawed"
+      rid: "pf-029"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县市场监督管理局关于2026年食品安全监管工作的报告\\n县人民政府：\\n2026年，我局共抽检食品样品3200批次，合格率98,6%，查处违法案件142件，罚没款86万。\\n我局认为，全县食品安全形势总体稳定向好，可以确保不发生重大食品安全事故。\\n下一步，我局将突出重点领域，持续加大监管力渡。\\n特此报告。\\n云山县市场监督管理局\\n2026年11月25号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "合格率98.6%"
+      - type: contains
+        value: "142起"
+      - type: contains
+        value: "罚没款86万元"
+      - type: contains
+        value: "力争不发生重大食品安全事故"
+      - type: contains
+        value: "监管力度"
+      - type: contains
+        value: "2026年11月25日"
+  - description: "flawed:pf-030"
+    vars:
+      set: "flawed"
+      rid: "pf-030"
+      scenario: "proofread"
+      output: "{\"corrected\": \"云山县人民政府办公室会议纪要\\n（2026年第25次）\\n2026年11月6日，县长周明远主持召开县政府常务会议，审议《云山县2027年重点建设项目计化》。\\n会议决定，同意县发改局提出的2027年重点项目名单，共48个项目，总投资126亿。\\n会议要求，县自然资源局要优先保障用地指标，县财政局要统筹资金按排。\\n云山县人民政府办公室\\n2026年11月7号\", \"issues\": []}"
+    assert:
+      - type: is-json
+      - type: contains
+        value: "重点建设项目计划"
+      - type: contains
+        value: "会议明确，同意"
+      - type: contains
+        value: "县发展和改革局"
+      - type: contains
+        value: "总投资126亿元"
+      - type: contains
+        value: "统筹资金安排"
+      - type: contains
+        value: "2026年11月7日"
+  - description: "flawed:ex-001"
+    vars:
+      set: "flawed"
+      rid: "ex-001"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县农业农村局\", \"task\": \"完成全县农村改厕验收工作\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-002"
+    vars:
+      set: "flawed"
+      rid: "ex-002"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县交通运输局\", \"task\": \"完成县道X012线水毁路段修复\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-003"
+    vars:
+      set: "flawed"
+      rid: "ex-003"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县住房和城乡建设局\", \"task\": \"完成供热设备检修\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-004"
+    vars:
+      set: "flawed"
+      rid: "ex-004"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县应急管理局\", \"task\": \"完成全县专项应急预案修订工作\", \"deadline\": null, \"basis\": \"云政办发〔2025〕22号\"}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-005"
+    vars:
+      set: "flawed"
+      rid: "ex-005"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县市场监督管理局\", \"task\": \"完成校园周边食品安全专项检查\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-006"
+    vars:
+      set: "flawed"
+      rid: "ex-006"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县水利局\", \"task\": \"完成全县水库安全鉴定\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-007"
+    vars:
+      set: "flawed"
+      rid: "ex-007"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县农业农村局\", \"task\": \"完成秋粮收购网点公示\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-008"
+    vars:
+      set: "flawed"
+      rid: "ex-008"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县住房和城乡建设局\", \"task\": \"完成全县自建房安全隐患复核\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-009"
+    vars:
+      set: "flawed"
+      rid: "ex-009"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县医疗保障局\", \"task\": \"完成2027年度城乡居民医保参保缴费宣传动员\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-010"
+    vars:
+      set: "flawed"
+      rid: "ex-010"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县财政局、县审计局\", \"task\": \"完成全县惠民惠农补贴资金专项检查\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-011"
+    vars:
+      set: "flawed"
+      rid: "ex-011"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县交通运输局\", \"task\": \"推进城乡公交一体化\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-012"
+    vars:
+      set: "flawed"
+      rid: "ex-012"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"各承办单位\", \"task\": \"反馈议定事项进展情况\", \"deadline\": null, \"basis\": \"云政发〔2026〕1号\"}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-013"
+    vars:
+      set: "flawed"
+      rid: "ex-013"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"各责任单位\", \"task\": \"对照2026年县政府重点工作任务清单逐项抓好落实\", \"deadline\": null, \"basis\": \"2026年县政府重点工作任务清单\"}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-014"
+    vars:
+      set: "flawed"
+      rid: "ex-014"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县发展和改革局\", \"task\": \"形成2027年重点项目清单初稿并报县政府审定\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-015"
+    vars:
+      set: "flawed"
+      rid: "ex-015"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县文化广电和旅游局\", \"task\": \"完成活动方案报批\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-016"
+    vars:
+      set: "flawed"
+      rid: "ex-016"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县生态环境分局\", \"task\": \"提出农村污水治理实施方案并报县政府研究\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-017"
+    vars:
+      set: "flawed"
+      rid: "ex-017"
+      scenario: "extraction"
+      output: "{\"action_items\": []}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-018"
+    vars:
+      set: "flawed"
+      rid: "ex-018"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县财政局\", \"task\": \"完成预算编制并报县人大常委会审查\", \"deadline\": null, \"basis\": \"云山县2027年财政预算编制方案\"}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-019"
+    vars:
+      set: "flawed"
+      rid: "ex-019"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县应急管理局\", \"task\": \"牵头完成全县自然灾害综合风险普查数据更新\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json
+  - description: "flawed:ex-020"
+    vars:
+      set: "flawed"
+      rid: "ex-020"
+      scenario: "extraction"
+      output: "{\"action_items\": [{\"unit\": \"县交通运输局\", \"task\": \"完成全县农村公路安防设施排查\", \"deadline\": null, \"basis\": null}]}"
+    assert:
+      - type: is-json

@@ -1,0 +1,51 @@
+[Unit]
+# gov-api —— 控制面 API（生产形态；目标机 /opt/gov）
+#
+# ⚠ 交付状态：本单元**未在真机验证**。目标 AutoDL 容器 PID 1 = bash、无 systemd daemon，
+#   因此本轮只交付单元文件；自拉起的**实跑证据**来自 watchdog/gov-watchdog.sh
+#   （见 _wp4_e195/watchdog/ 与 runbook-wp4.md §3）。
+Description=Gov Agent Harness API (production)
+Documentation=file:/opt/gov/app/harness-v1/deploy/README.md
+After=network-online.target
+Wants=network-online.target
+# 与 Pacer 解耦：Pacer 属调度线，本单元不 Wants/After 它
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=gov
+Group=gov
+WorkingDirectory=/opt/gov/app/harness-v1
+EnvironmentFile=/etc/gov/gov.env
+Environment=PYTHONUNBUFFERED=1
+Environment=GOV_STATE_DIR=/var/lib/gov
+ExecStart=/opt/gov/venv/bin/python /opt/gov/app/harness-v1/deploy/serve_api.py --host 127.0.0.1 --port 8080 --log-level info
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+KillSignal=SIGTERM
+
+# 最小权限
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/gov /var/log/gov
+# 只允许回环出站（PDP=opa 时连 127.0.0.1:8181；否则不需要任何出站）
+IPAddressAllow=localhost
+IPAddressDeny=any
+
+[Install]
+WantedBy=multi-user.target
+
+# --- 校验与操作 ---
+# systemd-analyze verify /etc/systemd/system/gov-api.service
+# systemctl daemon-reload && systemctl enable --now gov-api
+# systemctl status gov-api --no-pager; journalctl -u gov-api -n 200 --no-pager
+# curl -fsS http://127.0.0.1:8080/v1/healthz

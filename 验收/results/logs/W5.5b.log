@@ -1,0 +1,20 @@
+$ (C:\Users\ASUS\Desktop\agent开发项目\compliance-v1\startup-package-20261130) C:\Users\ASUS\AppData\Local\Programs\Python\Python311\python.exe gates/G8-evidence/scripts/drill2-audit-tamper.py
+# rc=0 duration=0.67s timed_out=False
+
+----- STDOUT -----
+2026-12-01T11:44:59.108+08:00 DRILL-B-BEGIN out=C:\Users\ASUS\Desktop\agent开发项目\compliance-v1\startup-package-20261130\gates\G8-evidence\drill2
+2026-12-01T11:44:59.108+08:00 CHAIN-ORIGINAL events=5 verify_chain=(True,None) sha256=sha256:39060e0b2cf819ff5542391c6aec71a32cdcff4e883f052367df62c1cdc61e0f
+2026-12-01T11:44:59.118+08:00 TAMPER-T1 line=3 field=fields.reason before='policy: clerk may not write result' after='policy: allow clerk on public docs'
+2026-12-01T11:44:59.118+08:00 CASE-T1-field-value desc=改第 3 行 fields.reason（deny→allow），哈希校验必失败 verify_chain=(False,3) detected=True sha256=sha256:db72bbd9a525ef0962186d9ba9e9f39ae3d1f3261a46b17cf52edf4b3e0d7576
+2026-12-01T11:44:59.118+08:00 TAMPER-T2 line=2 field=seq before=2 after=99
+2026-12-01T11:44:59.118+08:00 CASE-T2-seq-gap desc=改第 2 行 seq（2→99），序号连续性必失败 verify_chain=(False,99) detected=True sha256=sha256:d647e0d0a581efde81657097e99deafab0ee790d93a4110a7409ceabcd8acf6c
+2026-12-01T11:44:59.118+08:00 TAMPER-T3 deleted line=4 (seq=4)
+2026-12-01T11:44:59.118+08:00 CASE-T3-deleted-line desc=删掉第 4 行，后续行的 prev_hash 必对不上 verify_chain=(False,5) detected=True sha256=sha256:cfafb8cc188eac930574b8f23b474aea96db272f180529a3340c66a97d9ef062
+2026-12-01T11:44:59.118+08:00 REOPEN-TAMPERED AuditLog(tampered) raised='existing audit chain broken at seq=3' (期望非空)
+2026-12-01T11:44:59.118+08:00 REOPEN-ORIGINAL append ok seq=6 verify_chain=(True,None)
+2026-12-01T11:44:59.118+08:00 SUMMARY cases=3 detected=3 verdict=PASS
+
+verdict=PASS  cases_detected=3/3
+
+----- STDERR -----
+

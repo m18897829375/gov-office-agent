@@ -1,0 +1,42 @@
+{
+  "records": 1,
+  "total_lines": 1,
+  "invalid_records": 0,
+  "invalid_samples": [],
+  "tasks": 1,
+  "steps_per_task": {
+    "mean": 1.0,
+    "max": 1,
+    "per_task": {
+      "replay-session-1be629e9-c119-477e-9d32-7326a1e71d5e": 1
+    }
+  },
+  "tool_error_rate": 0.0,
+  "retry_rate": 0.0,
+  "duplicate_side_effects": 0,
+  "duplicate_scope": "all_tools（保守口径）",
+  "dedup_hits": 0,
+  "verify_failures": 0,
+  "verify_failures_source": "trajectory_proxy:error_kind=needs_human",
+  "tool_sequence_fingerprint": "sha256:f59ac865a2360a0429c44e818c5601bfa8705baef58b145b158f48df2776d972",
+  "metric_sources": {
+    "side_effect": "conservative_all",
+    "retry": "field_attempt",
+    "verify": "trajectory_proxy:error_kind=needs_human"
+  },
+  "proxy": true,
+  "metric_notes": {
+    "steps_per_task": "每个 task 的 TrajectoryRecord 条数（= 工具调用次数）",
+    "tool_error_rate": "error_kind != null 的记录 / 总记录",
+    "retry_rate": "优先 attempt>1 记录占比（精确）；无该字段时为『同任务内与上一条 (tool, args_digest) 相同』的代理口径",
+    "duplicate_side_effects": "优先 side_effect∈{write,external}（精确）；无该字段时按 write_tools 声明，未声明则保守统计全部工具",
+    "verify_failures": "轨迹代理 = error_kind == needs_human；有审计时以 audit 的 verify.failed 为准",
+    "tool_sequence_fingerprint": "按 task 排序拼接工具名后的 sha256（路径一致性，不做质量判断）"
+  },
+  "_replay": {
+    "records": 1,
+    "invalid": 0,
+    "task_id": "replay-session-1be629e9-c119-477e-9d32-7326a1e71d5e",
+    "verdict_source": "result_derived"
+  }
+}

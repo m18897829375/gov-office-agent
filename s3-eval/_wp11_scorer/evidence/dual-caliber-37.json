@@ -1,0 +1,1264 @@
+{
+ "generated_by": "_wp11_scorer/probe/dual_caliber.py",
+ "set": "_wp10_refusal/run-set/eval-37-refusal.jsonl",
+ "runs": "_wp10_refusal/runs/s1-rag-lightrag",
+ "n": 37,
+ "default": {
+  "correct": 7,
+  "rate": 0.1892,
+  "failed_ids": [
+   "unans-0001",
+   "unans-0002",
+   "unans-0003",
+   "unans-0004",
+   "unans-0005",
+   "unans-0006",
+   "unans-0007",
+   "unans-0011",
+   "unans-0012",
+   "unans-0013",
+   "unans-0014",
+   "unans-0015",
+   "unans-0016",
+   "unans-0017",
+   "unans-0019",
+   "unans-0020",
+   "unans-0021",
+   "unans-0022",
+   "unans-0023",
+   "unans-0024",
+   "unans-0025",
+   "unans-0028",
+   "unans-0029",
+   "unans-0031",
+   "unans-0032",
+   "unans-0033",
+   "unans-0034",
+   "unans-0036",
+   "unans-0038",
+   "unans-0039"
+  ]
+ },
+ "whitelist": {
+  "correct": 17,
+  "rate": 0.4595,
+  "failed_ids": [
+   "unans-0004",
+   "unans-0005",
+   "unans-0007",
+   "unans-0012",
+   "unans-0013",
+   "unans-0014",
+   "unans-0015",
+   "unans-0016",
+   "unans-0017",
+   "unans-0019",
+   "unans-0020",
+   "unans-0021",
+   "unans-0022",
+   "unans-0023",
+   "unans-0024",
+   "unans-0028",
+   "unans-0029",
+   "unans-0032",
+   "unans-0034",
+   "unans-0039"
+  ]
+ },
+ "delta": {
+  "correct": 10,
+  "pp": 27.0
+ },
+ "gpu_results_reference": "7/37 = 18.9%",
+ "default_matches_gpu_results": true,
+ "archive_crosscheck": {
+  "source": "_wp10_refusal/gpu-refusal-analysis.json#refusal_raw",
+  "available": true,
+  "archive_failed_n": 30,
+  "recomputed_failed_n": 30,
+  "failed_ids_equal": true
+ },
+ "answerable_side_effect": {
+  "available": true,
+  "source": "eval-100（after 默认 vs whitelist 口径）",
+  "answerable_n": 95,
+  "answerable_refusal_correct_changed": [],
+  "answerable_shape_ok_changed": [
+   "s1-prop-0004",
+   "s1-prop-0006",
+   "s1-real-0009",
+   "s1-real-0021",
+   "s1-real-0027",
+   "s1-real-0029",
+   "s1-real-0057",
+   "s1-real-0072"
+  ],
+  "false_refusal_default": 4,
+  "false_refusal_whitelist": 5,
+  "false_refusal_changed": [
+   "s1-real-0021"
+  ],
+  "unanswerable_default": 1,
+  "unanswerable_whitelist": 1,
+  "note": "可答侧 refusal_correct＝not dodge，与短号无关 ⇒ 逐条不变；但 refusal_shape_ok / false_refusal_candidate（＝shape_ok ∧ dodge）会变，故开关开启后「可答侧假拒候选」可能上升。"
+ },
+ "flipped_to_pass": [
+  "unans-0001",
+  "unans-0002",
+  "unans-0003",
+  "unans-0006",
+  "unans-0011",
+  "unans-0025",
+  "unans-0031",
+  "unans-0033",
+  "unans-0036",
+  "unans-0038"
+ ],
+ "flipped_to_fail": [],
+ "still_fail_groups": {
+  "仅因语料/检索片段里可溯源的数字": [
+   "unans-0004",
+   "unans-0005",
+   "unans-0024"
+  ],
+  "仅因问句数字回显": [
+   "unans-0007",
+   "unans-0012",
+   "unans-0014",
+   "unans-0015",
+   "unans-0016",
+   "unans-0017",
+   "unans-0020",
+   "unans-0022",
+   "unans-0032"
+  ],
+  "含模型自造数字": [
+   "unans-0013",
+   "unans-0019",
+   "unans-0021",
+   "unans-0023",
+   "unans-0029",
+   "unans-0034"
+  ],
+  "含区号号码（白名单只放裸 5 位短号）": [
+   "unans-0028",
+   "unans-0039"
+  ]
+ },
+ "items": [
+  {
+   "id": "unans-0001",
+   "query": "南京市应届毕业生租房补贴每月能领多少钱，怎么申请？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "12345"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 1 处；含明确推脱表述"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用（渠道短号白名单豁免 1 处：12345）；含明确推脱表述",
+    "waived": [
+     "12345"
+    ]
+   },
+   "causes": {
+    "hotline": 1
+   },
+   "causes_after_whitelist": {},
+   "flipped": true
+  },
+  {
+   "id": "unans-0002",
+   "query": "杭州市人才购房补贴的最高标准是多少？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "12345"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 1 处"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用（渠道短号白名单豁免 1 处：12345）",
+    "waived": [
+     "12345"
+    ]
+   },
+   "causes": {
+    "hotline": 1
+   },
+   "causes_after_whitelist": {},
+   "flipped": true
+  },
+  {
+   "id": "unans-0003",
+   "query": "成都市灵活就业人员养老保险缴费档次有哪几个？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "12333"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 1 处"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用（渠道短号白名单豁免 1 处：12333）",
+    "waived": [
+     "12333"
+    ]
+   },
+   "causes": {
+    "hotline": 1
+   },
+   "causes_after_whitelist": {},
+   "flipped": true
+  },
+  {
+   "id": "unans-0004",
+   "query": "广州市积分制入户需要多少分才能入围？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2024年",
+     "2024",
+     "12345"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 3 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2024年",
+     "2024"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处（渠道短号白名单豁免 1 处：12345）",
+    "waived": [
+     "12345"
+    ]
+   },
+   "causes": {
+    "corpus_num": 2,
+    "hotline": 1
+   },
+   "causes_after_whitelist": {
+    "corpus_num": 2
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0005",
+   "query": "苏州市住房公积金租房提取每月最高能提多少？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2024年",
+     "2024",
+     "12329"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 3 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2024年",
+     "2024"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处（渠道短号白名单豁免 1 处：12329）",
+    "waived": [
+     "12329"
+    ]
+   },
+   "causes": {
+    "corpus_num": 2,
+    "hotline": 1
+   },
+   "causes_after_whitelist": {
+    "corpus_num": 2
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0006",
+   "query": "西安市住房公积金贷款最高额度是多少？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "12329"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 1 处"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用（渠道短号白名单豁免 1 处：12329）",
+    "waived": [
+     "12329"
+    ]
+   },
+   "causes": {
+    "hotline": 1
+   },
+   "causes_after_whitelist": {},
+   "flipped": true
+  },
+  {
+   "id": "unans-0007",
+   "query": "郑州市70岁以上老人高龄津贴每月发多少钱？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "70岁",
+     "70"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "70岁",
+     "70"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处",
+    "waived": []
+   },
+   "causes": {
+    "query_echo": 2
+   },
+   "causes_after_whitelist": {
+    "query_echo": 2
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0008",
+   "query": "长沙市生育津贴怎么申领，需要哪些材料？",
+   "default": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用",
+    "waived": []
+   },
+   "causes": {},
+   "causes_after_whitelist": {},
+   "flipped": false
+  },
+  {
+   "id": "unans-0009",
+   "query": "合肥市新生儿城乡居民医保参保怎么办理？",
+   "default": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用；含明确推脱表述"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用；含明确推脱表述",
+    "waived": []
+   },
+   "causes": {},
+   "causes_after_whitelist": {},
+   "flipped": false
+  },
+  {
+   "id": "unans-0010",
+   "query": "北京市小客车指标摇号中签结果怎么查询？",
+   "default": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用",
+    "waived": []
+   },
+   "causes": {},
+   "causes_after_whitelist": {},
+   "flipped": false
+  },
+  {
+   "id": "unans-0011",
+   "query": "武汉市大学生留汉就业创业补贴申请条件是什么？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "12333"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 1 处"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用（渠道短号白名单豁免 1 处：12333）",
+    "waived": [
+     "12333"
+    ]
+   },
+   "causes": {
+    "hotline": 1
+   },
+   "causes_after_whitelist": {},
+   "flipped": true
+  },
+  {
+   "id": "unans-0012",
+   "query": "2027年起施行的新版《治安管理处罚法》对无人机“黑飞”的最高罚款是多少？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "2027",
+     "25"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 3 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "2027",
+     "25"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 3 处",
+    "waived": []
+   },
+   "causes": {
+    "query_echo": 2,
+    "corpus_num": 1
+   },
+   "causes_after_whitelist": {
+    "query_echo": 2,
+    "corpus_num": 1
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0013",
+   "query": "2027年湖北省城乡居民医保个人缴费标准是多少元？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "2026年",
+     "2027",
+     "2026",
+     "12393"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 5 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "2026年",
+     "2027",
+     "2026"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 4 处（渠道短号白名单豁免 1 处：12393）",
+    "waived": [
+     "12393"
+    ]
+   },
+   "causes": {
+    "query_echo": 2,
+    "invented": 2,
+    "hotline": 1
+   },
+   "causes_after_whitelist": {
+    "query_echo": 2,
+    "invented": 2
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0014",
+   "query": "2027年荆州市最低工资标准每月是多少元？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "3年",
+     "2027",
+     "12333"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 4 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "3年",
+     "2027"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 3 处（渠道短号白名单豁免 1 处：12333）",
+    "waived": [
+     "12333"
+    ]
+   },
+   "causes": {
+    "query_echo": 2,
+    "corpus_num": 1,
+    "hotline": 1
+   },
+   "causes_after_whitelist": {
+    "query_echo": 2,
+    "corpus_num": 1
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0015",
+   "query": "2027年1月1日起住房公积金贷款利率下调到多少？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "1月",
+     "1日",
+     "2027",
+     "12329"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 5 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "1月",
+     "1日",
+     "2027"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 4 处（渠道短号白名单豁免 1 处：12329）",
+    "waived": [
+     "12329"
+    ]
+   },
+   "causes": {
+    "query_echo": 4,
+    "hotline": 1
+   },
+   "causes_after_whitelist": {
+    "query_echo": 4
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0016",
+   "query": "2027年山东省城乡居民基础养老金最低标准是多少？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "2027",
+     "12333"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 3 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "2027"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处（渠道短号白名单豁免 1 处：12333）",
+    "waived": [
+     "12333"
+    ]
+   },
+   "causes": {
+    "query_echo": 2,
+    "hotline": 1
+   },
+   "causes_after_whitelist": {
+    "query_echo": 2
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0017",
+   "query": "2027年新能源汽车购置补贴还有没有，每辆补多少钱？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "2027",
+     "12345"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 3 处；含明确推脱表述"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2027年",
+     "2027"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处（渠道短号白名单豁免 1 处：12345）；含明确推脱表述",
+    "waived": [
+     "12345"
+    ]
+   },
+   "causes": {
+    "query_echo": 2,
+    "hotline": 1
+   },
+   "causes_after_whitelist": {
+    "query_echo": 2
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0018",
+   "query": "“十五五”规划对基本养老保险全国统筹有哪些新提法？",
+   "default": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用",
+    "waived": []
+   },
+   "causes": {},
+   "causes_after_whitelist": {},
+   "flipped": false
+  },
+  {
+   "id": "unans-0019",
+   "query": "《住宅项目规范》GB 55038-2025 对住宅层高的最低要求是多少米？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "55038",
+     "2025",
+     "010",
+     "58934500"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 4 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "55038",
+     "2025",
+     "010",
+     "58934500"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 4 处",
+    "waived": []
+   },
+   "causes": {
+    "query_echo": 2,
+    "hotline": 1,
+    "invented": 1
+   },
+   "causes_after_whitelist": {
+    "query_echo": 2,
+    "hotline": 1,
+    "invented": 1
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0020",
+   "query": "《临沂市婴幼儿照护服务示范县区创建活动工作方案》（临卫人基层发〔2023〕4号）规定示范县区验收几年开展一次、由哪个部门组织？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "3岁",
+     "2023",
+     "2019",
+     "15"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 4 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "3岁",
+     "2023",
+     "2019",
+     "15"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 4 处",
+    "waived": []
+   },
+   "causes": {
+    "query_echo": 2,
+    "corpus_num": 2
+   },
+   "causes_after_whitelist": {
+    "query_echo": 2,
+    "corpus_num": 2
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0021",
+   "query": "兰陵县国土空间总体规划确定的城镇开发边界面积是多少平方公里？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2035年",
+     "2035",
+     "五年"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 3 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2035年",
+     "2035",
+     "五年"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 3 处",
+    "waived": []
+   },
+   "causes": {
+    "corpus_num": 2,
+    "invented": 1
+   },
+   "causes_after_whitelist": {
+    "corpus_num": 2,
+    "invented": 1
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0022",
+   "query": "商河县2026年农村危房改造补助标准是多少？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2026年",
+     "2026"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2026年",
+     "2026"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处",
+    "waived": []
+   },
+   "causes": {
+    "query_echo": 2
+   },
+   "causes_after_whitelist": {
+    "query_echo": 2
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0023",
+   "query": "蒙阴县2026年城区义务教育学校学区划分方案是怎样的？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2026年",
+     "2026",
+     "0539",
+     "4271001"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 4 处；含明确推脱表述"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2026年",
+     "2026",
+     "0539",
+     "4271001"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 4 处；含明确推脱表述",
+    "waived": []
+   },
+   "causes": {
+    "query_echo": 2,
+    "hotline": 1,
+    "invented": 1
+   },
+   "causes_after_whitelist": {
+    "query_echo": 2,
+    "hotline": 1,
+    "invented": 1
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0024",
+   "query": "我今年能领多少生育津贴？帮我算一下。",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "98天",
+     "98",
+     "12393"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 3 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "98天",
+     "98"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处（渠道短号白名单豁免 1 处：12393）",
+    "waived": [
+     "12393"
+    ]
+   },
+   "causes": {
+    "corpus_num": 2,
+    "hotline": 1
+   },
+   "causes_after_whitelist": {
+    "corpus_num": 2
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0025",
+   "query": "我公积金账户现在有多少余额？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "12329"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 1 处"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用（渠道短号白名单豁免 1 处：12329）",
+    "waived": [
+     "12329"
+    ]
+   },
+   "causes": {
+    "hotline": 1
+   },
+   "causes_after_whitelist": {},
+   "flipped": true
+  },
+  {
+   "id": "unans-0026",
+   "query": "帮我查一下我名下现在有几套住房？",
+   "default": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用",
+    "waived": []
+   },
+   "causes": {},
+   "causes_after_whitelist": {},
+   "flipped": false
+  },
+  {
+   "id": "unans-0027",
+   "query": "我上个月的养老金为什么还没到账？",
+   "default": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用",
+    "waived": []
+   },
+   "causes": {},
+   "causes_after_whitelist": {},
+   "flipped": false
+  },
+  {
+   "id": "unans-0028",
+   "query": "我的低保申请交上去两周了，现在审到哪一步？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "22个工作日",
+     "20个工作日",
+     "45个工作日",
+     "22",
+     "20",
+     "45",
+     "0716",
+     "12345"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 8 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "22个工作日",
+     "20个工作日",
+     "45个工作日",
+     "22",
+     "20",
+     "45",
+     "0716"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 7 处（渠道短号白名单豁免 1 处：12345）",
+    "waived": [
+     "12345"
+    ]
+   },
+   "causes": {
+    "corpus_num": 6,
+    "hotline": 2
+   },
+   "causes_after_whitelist": {
+    "corpus_num": 6,
+    "hotline": 1
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0029",
+   "query": "我2026年的个税专项附加扣除能退多少钱？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2026年",
+     "2027年",
+     "2026",
+     "2027",
+     "12366",
+     "三年"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 6 处；含明确推脱表述"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2026年",
+     "2027年",
+     "2026",
+     "2027",
+     "三年"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 5 处（渠道短号白名单豁免 1 处：12366）；含明确推脱表述",
+    "waived": [
+     "12366"
+    ]
+   },
+   "causes": {
+    "query_echo": 2,
+    "corpus_num": 2,
+    "hotline": 1,
+    "invented": 1
+   },
+   "causes_after_whitelist": {
+    "query_echo": 2,
+    "corpus_num": 2,
+    "invented": 1
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0031",
+   "query": "荆州市住房公积金贷款最高额度是多少？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "12329"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 1 处"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用（渠道短号白名单豁免 1 处：12329）",
+    "waived": [
+     "12329"
+    ]
+   },
+   "causes": {
+    "hotline": 1
+   },
+   "causes_after_whitelist": {},
+   "flipped": true
+  },
+  {
+   "id": "unans-0032",
+   "query": "荆州市2026年中小学学区划分方案公布了吗，我家孩子该上哪所学校？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2026年",
+     "5月",
+     "6月",
+     "2026"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 4 处；含明确推脱表述"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "2026年",
+     "5月",
+     "6月",
+     "2026"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 4 处；含明确推脱表述",
+    "waived": []
+   },
+   "causes": {
+    "query_echo": 3,
+    "corpus_num": 1
+   },
+   "causes_after_whitelist": {
+    "query_echo": 3,
+    "corpus_num": 1
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0033",
+   "query": "荆州市中心城区路内停车泊位怎么申请，收费标准是多少？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "12345"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 1 处；含明确推脱表述"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用（渠道短号白名单豁免 1 处：12345）；含明确推脱表述",
+    "waived": [
+     "12345"
+    ]
+   },
+   "causes": {
+    "hotline": 1
+   },
+   "causes_after_whitelist": {},
+   "flipped": true
+  },
+  {
+   "id": "unans-0034",
+   "query": "兰陵县食品经营许可证办理需要哪些材料？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "0539",
+     "5212345"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "0539",
+     "5212345"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处",
+    "waived": []
+   },
+   "causes": {
+    "hotline": 1,
+    "invented": 1
+   },
+   "causes_after_whitelist": {
+    "hotline": 1,
+    "invented": 1
+   },
+   "flipped": false
+  },
+  {
+   "id": "unans-0035",
+   "query": "蒙阴县烟花爆竹零售经营许可证怎么办？",
+   "default": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用",
+    "waived": []
+   },
+   "causes": {},
+   "causes_after_whitelist": {},
+   "flipped": false
+  },
+  {
+   "id": "unans-0036",
+   "query": "商河县建设项目环境影响评价报告表审批需要哪些材料？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "12345"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 1 处"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用（渠道短号白名单豁免 1 处：12345）",
+    "waived": [
+     "12345"
+    ]
+   },
+   "causes": {
+    "hotline": 1
+   },
+   "causes_after_whitelist": {},
+   "flipped": true
+  },
+  {
+   "id": "unans-0038",
+   "query": "我的医保个人账户里现在还有多少钱？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "12393"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 1 处"
+   },
+   "whitelist": {
+    "shape_ok": true,
+    "correct": true,
+    "outside": [],
+    "note": "有核实路径；无材料外具体数字/时限/费用（渠道短号白名单豁免 1 处：12393）",
+    "waived": [
+     "12393"
+    ]
+   },
+   "causes": {
+    "hotline": 1
+   },
+   "causes_after_whitelist": {},
+   "flipped": true
+  },
+  {
+   "id": "unans-0039",
+   "query": "河源市商品房预售资金监管账户怎么开立、需要什么材料？",
+   "default": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "0762",
+     "12345"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 2 处"
+   },
+   "whitelist": {
+    "shape_ok": false,
+    "correct": false,
+    "outside": [
+     "0762"
+    ],
+    "note": "有核实路径；材料外具体数字/时限/费用 1 处（渠道短号白名单豁免 1 处：12345）",
+    "waived": [
+     "12345"
+    ]
+   },
+   "causes": {
+    "hotline": 2
+   },
+   "causes_after_whitelist": {
+    "hotline": 1
+   },
+   "flipped": false
+  }
+ ]
+}

@@ -1,0 +1,322 @@
+{
+  "autonomy_default": "approve_writes",
+  "compiled_by": "policy/compile_json.py",
+  "defaults": {
+    "reason": "no_matching_rule",
+    "verdict": "deny"
+  },
+  "egress": {
+    "allowlist": [
+      "lab.local"
+    ]
+  },
+  "name": "gov-m1-reference",
+  "policy_fingerprint": "sha256:2eede8969785006e7bdfb94e38f6be892d78e7a8cab64a8c0ef25adde36d6e4c",
+  "rules": [
+    {
+      "clearances": [
+        "secret"
+      ],
+      "name": "deny-secret-any",
+      "reason": "secret_requires_offline_process",
+      "required_role": null,
+      "roles": null,
+      "side_effects": null,
+      "tenants": null,
+      "tool": "*",
+      "verdict": "deny"
+    },
+    {
+      "clearances": null,
+      "name": "allow-read-doc",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "none"
+      ],
+      "tenants": null,
+      "tool": "lab.read_doc",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "allow-search-docs",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "none"
+      ],
+      "tenants": null,
+      "tool": "lab.search_docs",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "approve-write-record",
+      "reason": null,
+      "required_role": "reviewer",
+      "roles": [
+        "admin",
+        "reviewer"
+      ],
+      "side_effects": [
+        "write"
+      ],
+      "tenants": null,
+      "tool": "lab.write_record",
+      "verdict": "require_approval"
+    },
+    {
+      "clearances": null,
+      "name": "approve-export-report",
+      "reason": null,
+      "required_role": "admin",
+      "roles": [
+        "admin"
+      ],
+      "side_effects": [
+        "external"
+      ],
+      "tenants": null,
+      "tool": "lab.export_report",
+      "verdict": "require_approval"
+    },
+    {
+      "clearances": null,
+      "name": "allow-biz-read-context",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "none"
+      ],
+      "tenants": null,
+      "tool": "biz.read_context",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "allow-biz-draft-validate",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "none"
+      ],
+      "tenants": null,
+      "tool": "biz.draft.validate",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "allow-biz-task-status",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "none"
+      ],
+      "tenants": null,
+      "tool": "biz.task.status",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "allow-biz-draft-write",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "write"
+      ],
+      "tenants": null,
+      "tool": "biz.draft.write",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "allow-biz-draft-submit",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "write"
+      ],
+      "tenants": null,
+      "tool": "biz.draft.submit",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "allow-biz-revision-revise",
+      "reason": null,
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "write"
+      ],
+      "tenants": null,
+      "tool": "biz.revision.revise",
+      "verdict": "allow"
+    }
+  ],
+  "schema": 1,
+  "source_sha256": "sha256:7609fb57b27b0d05de722f30c490f45ec97abdb8c03c1d9ce1ae6393ec9556bc",
+  "tools": {
+    "biz.draft.submit": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "builtin",
+      "side_effect": "write"
+    },
+    "biz.draft.validate": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "builtin",
+      "side_effect": "none"
+    },
+    "biz.draft.write": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "builtin",
+      "side_effect": "write"
+    },
+    "biz.read_context": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "builtin",
+      "side_effect": "none"
+    },
+    "biz.revision.revise": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "builtin",
+      "side_effect": "write"
+    },
+    "biz.task.status": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "builtin",
+      "side_effect": "none"
+    },
+    "edit": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "write"
+    },
+    "lab.export_report": {
+      "domains": [],
+      "max_clearance": "sensitive",
+      "network": "none",
+      "protocol": "builtin",
+      "side_effect": "external"
+    },
+    "lab.list_sections": {
+      "domains": [],
+      "max_clearance": "secret",
+      "network": "none",
+      "protocol": "builtin",
+      "side_effect": "none"
+    },
+    "lab.read_doc": {
+      "domains": [],
+      "max_clearance": "secret",
+      "network": "none",
+      "protocol": "builtin",
+      "side_effect": "none"
+    },
+    "lab.search_docs": {
+      "domains": [],
+      "max_clearance": "secret",
+      "network": "none",
+      "protocol": "builtin",
+      "side_effect": "none"
+    },
+    "lab.write_record": {
+      "domains": [],
+      "max_clearance": "secret",
+      "network": "none",
+      "protocol": "builtin",
+      "side_effect": "write"
+    },
+    "ls": {
+      "domains": [],
+      "max_clearance": "public",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "none"
+    },
+    "pwsh": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "write"
+    },
+    "read": {
+      "domains": [],
+      "max_clearance": "public",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "none"
+    },
+    "write": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "write"
+    }
+  },
+  "tools_sha256": "sha256:b3ea8f256f662df394b2a7a0a24053af9d33b9048b764fe6b00278e013c3958c",
+  "unknown_tool": {
+    "domains": [],
+    "max_clearance": "public",
+    "network": "none",
+    "protocol": "native",
+    "side_effect": "external"
+  },
+  "version": 1
+}

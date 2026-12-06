@@ -1,0 +1,46 @@
+﻿==============================================================================
+语料 corpus-v1.1 合并计划（dry-run，不落盘）
+==============================================================================
+  源 1  _cache\s1kb\corpus.jsonl  71 篇  md5=ad1a54481d3eefd0a48101e1549c051d
+  源 2  _wp10_index\corpus-additions.jsonl  45 篇  md5=2569c1efd2293c6b0a30da95b9a7cbe2
+  合并  71 + 45 = 116 篇 （字符 382068 + 46779 = 428847）
+  doc_id  原 qa-001..reg-028 / 补 w10-001..w10-045（无冲突）
+------------------------------------------------------------------------------
+  产物                            行        字节  sha256
+  corpus.jsonl                116   1314789  fb15e9f710cb3ed155133397c3c08536…
+  corpus-base-71.jsonl         71   1132842  817c28c0c3a5224e582bde6885cc73e2…
+  corpus-additions-45.jsonl    45    181947  a5c6e135603fcc365f209dbbeacfa6f1…
+  corpus.index.jsonl          116   1288336  71fea66ad2c4207a6a10bcfd158240cc…
+  manifest.json                              （含源哈希与 content_digest）
+  SHA256SUMS.txt                           
+------------------------------------------------------------------------------
+  content_digest = deebbc4e430f8ca52fecd7fa093ca46e61383be472a8a12825d408527fec4075（只覆盖 4 个内容产物，用于幂等判定）
+  交叉校验 vs _wp10_index\index\corpus-combined.jsonl PASS（逐行一致） — 逐行（去行尾差异）一致
+  写入目标 C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_wp11_merge\corpus-v1.1  （不会写 _cache/s1kb）
+
+[apply] 已写入 C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_wp11_merge\corpus-v1.1（run_id=20261130T230829-12c9ae）
+
+== apply 后：源文件相对基线 ==
+  _wp7_e198/eval-100/eval-100-set.jsonl      e7cc1b949c04546d1a396f50b571e212  e7cc1b949c04546d1a396f50b571e212  一致
+  _wp7_e198/eval-100/eval-100-manifest.json  0bc92678e1700fcb127de9c6d001c3d0  0bc92678e1700fcb127de9c6d001c3d0  一致
+  _wp7_e198/unanswerable.jsonl               3814410f02d20c056e42b25f2bec96ec  3814410f02d20c056e42b25f2bec96ec  一致
+  _wp10_gold/eval-100-set-v2.jsonl           7d91f78ed210eb371a5c153f68c8ff72  7d91f78ed210eb371a5c153f68c8ff72  一致
+  _wp10_gold/citation-evidence.jsonl         94bcaa058b518a4237d69caa31038f75  94bcaa058b518a4237d69caa31038f75  一致
+  _wp10_gold/gold_rebuild_check.py           37ed2d9ad6767294ac76971634679b62  37ed2d9ad6767294ac76971634679b62  一致
+  _wp10_index/corpus-additions.jsonl         2569c1efd2293c6b0a30da95b9a7cbe2  2569c1efd2293c6b0a30da95b9a7cbe2  一致
+  _wp10_index/index/_build_stats.json        180343abb738ba386d8400ec7c00d722  180343abb738ba386d8400ec7c00d722  一致
+  _wp10_index/index/corpus-combined.jsonl    08ff91237d15d37dc4c30a01b1960f7d  08ff91237d15d37dc4c30a01b1960f7d  一致
+  _wp10_index/index/chunks-combined.jsonl    90f4215ba43d5aa34193bc79f1a3e72b  90f4215ba43d5aa34193bc79f1a3e72b  一致
+  _cache/s1kb/corpus.jsonl                   ad1a54481d3eefd0a48101e1549c051d  ad1a54481d3eefd0a48101e1549c051d  一致
+  _cache/s1kb/chunks.jsonl                   c2ab08d23f6a3ea87691433da809cde1  c2ab08d23f6a3ea87691433da809cde1  一致
+  _cache/s1kb/corpus_stats.json              f5d7283beab6c0beb95dda40b0a1d783  f5d7283beab6c0beb95dda40b0a1d783  一致
+  s1-rag-gold.jsonl                          f63e6ce22e0adfdf3a7631633adc08a6  f63e6ce22e0adfdf3a7631633adc08a6  一致
+  s1-eval-set-v1.jsonl                       803dcd18053851709f02e1e760685125  803dcd18053851709f02e1e760685125  一致
+  run_s1_rag_eval.py                         bcba9ac6e2808bf22766f404225c77d1  bcba9ac6e2808bf22766f404225c77d1  一致
+  score_s1_eval_v2.py                        9fc532381d92da8270c875893c2b6fee  10f82b00701ee809401fa92995bac757  漂移(参考文件/外部编辑)
+  _wp10_index/build_index.py                 24ee93736721af3f86da67f29aa2510a  24ee93736721af3f86da67f29aa2510a  一致
+  frozen 源 14 个：全部与基线一致
+  reference 漂移 1 个（脚本类，非本包写入）：['score_s1_eval_v2.py']
+  结论：PASS
+[apply] PASS：合并只在 _wp11_merge/ 内落盘
+

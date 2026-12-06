@@ -1,0 +1,144 @@
+PID=13088
+CMD_FROM_PIDF=13088
+STARTED_AT_LOG=
+
+=== /proc/13088/cmdline (NUL -> newline, one arg per line) ===
+     1	/root/miniconda3/envs/vllm/bin/python
+     2	-m
+     3	vllm.entrypoints.openai.api_server
+     4	--model
+     5	/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ
+     6	--served-model-name
+     7	moe-a3b
+     8	--host
+     9	0.0.0.0
+    10	--port
+    11	6017
+    12	--max-model-len
+    13	65536
+    14	--max-num-seqs
+    15	16
+    16	--max-num-batched-tokens
+    17	8192
+    18	--gpu-memory-utilization
+    19	0.92
+    20	--enable-prefix-caching
+    21	--enable-chunked-prefill
+    22	--enable-auto-tool-choice
+    23	--tool-call-parser
+    24	hermes
+    25	--trust-remote-code
+    26	--scheduling-policy
+    27	priority
+
+=== flag-by-flag assertions ===
+argc=27  flags=14
+  --enable-auto-tool-choice        = <bare>
+  --enable-chunked-prefill         = <bare>
+  --enable-prefix-caching          = <bare>
+  --gpu-memory-utilization         = 0.92
+  --host                           = 0.0.0.0
+  --max-model-len                  = 65536
+  --max-num-batched-tokens         = 8192
+  --max-num-seqs                   = 16
+  --model                          = /root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ
+  --port                           = 6017
+  --scheduling-policy              = priority
+  --served-model-name              = moe-a3b
+  --tool-call-parser               = hermes
+  --trust-remote-code              = <bare>
+
+== POSITIVE (must be present with exact value) ==
+  --served-model-name            want=moe-a3b                                                    got=moe-a3b                                                    PASS
+  --port                         want=6017                                                       got=6017                                                       PASS
+  --max-model-len                want=65536                                                      got=65536                                                      PASS
+  --max-num-seqs                 want=16                                                         got=16                                                         PASS
+  --max-num-batched-tokens       want=8192                                                       got=8192                                                       PASS
+  --gpu-memory-utilization       want=0.92                                                       got=0.92                                                       PASS
+  --enable-prefix-caching        want=<bare>                                                     got=<bare>                                                     PASS
+  --enable-chunked-prefill       want=<bare>                                                     got=<bare>                                                     PASS
+  --tool-call-parser             want=hermes                                                     got=hermes                                                     PASS
+  --scheduling-policy            want=priority                                                   got=priority                                                   PASS
+  --model                        want=/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ             got=/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ             PASS
+  --host                         want=0.0.0.0                                                    got=0.0.0.0                                                    PASS
+  --enable-auto-tool-choice      want=<bare>                                                     got=<bare>                                                     PASS
+  --trust-remote-code            want=<bare>                                                     got=<bare>                                                     PASS
+
+== NEGATIVE (must be absent) ==
+  --enforce-eager                absent                                                     PASS
+  --no-enable-prefix-caching     absent                                                     PASS
+  --no-enable-chunked-prefill    absent                                                     PASS
+  --block-size                   absent                                                     PASS
+  --kv-transfer-config           absent                                                     PASS
+  --disable-log-stats            absent                                                     PASS
+
+== value-level cross checks ==
+  no value '20' for --max-num-seqs                     PASS
+  no value '8' for --max-num-seqs                      PASS
+  scheduling policy is not fcfs                        PASS
+  gpu-memory-utilization is 0.92 not 0.9               PASS
+
+OVERALL=PASS
+
+=== KV pool / multiplier (startup log) ===
+16:(EngineCore pid=13674) INFO 11-30 19:15:09 [core.py:129] Initializing a V1 LLM engine (v0.31.0) with config: model='/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ', speculative_config=None, tokenizer='/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=65536, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=moe-a3b, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 32, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+42:(EngineCore pid=13674) INFO 11-30 19:15:31 [utils.py:343] Using LBNHC KV cache layout.
+53:(EngineCore pid=13674) INFO 11-30 19:16:22 [gpu_worker.py:692] Available KV cache memory: 25.45 GiB
+54:(EngineCore pid=13674) INFO 11-30 19:16:22 [gpu_worker.py:707] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9200 is equivalent to --gpu-memory-utilization=0.9171 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9229. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+55:(EngineCore pid=13674) INFO 11-30 19:16:22 [kv_cache_utils.py:2464] GPU KV cache size: 278,000 tokens, Maximum concurrency for 65,536 tokens per request: 4.24x
+116:(APIServer pid=13088) INFO 11-30 19:18:28 [loggers.py:320] Engine 000: Avg prompt throughput: 292.3 tokens/s, Avg generation throughput: 54.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.2%, Prefix cache hit rate: 62.3%
+
+=== kernel routing lines ===
+16:(EngineCore pid=13674) INFO 11-30 19:15:09 [core.py:129] Initializing a V1 LLM engine (v0.31.0) with config: model='/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ', speculative_config=None, tokenizer='/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=65536, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=moe-a3b, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 32, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+21:(EngineCore pid=13674) INFO 11-30 19:15:10 [__init__.py:870] Using MarlinLinearKernel for mixed-precision linear
+22:(EngineCore pid=13674) INFO 11-30 19:15:10 [compressed_tensors_wNa16.py:138] Using MarlinLinearKernel for CompressedTensorsWNA16
+23:(EngineCore pid=13674) INFO 11-30 19:15:14 [cuda.py:526] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+24:(EngineCore pid=13674) INFO 11-30 19:15:14 [flash_attn.py:1167] Using FlashAttention version 2
+25:(EngineCore pid=13674) INFO 11-30 19:15:14 [compressed_tensors_moe.py:125] Using CompressedTensorsWNA16MoEMethod
+26:(EngineCore pid=13674) INFO 11-30 19:15:14 [int_wna16.py:354] Using 'MARLIN' WNA16 MoE backend.
+37:(EngineCore pid=13674) INFO 11-30 19:15:29 [int_wna16.py:469] Using MoEPrepareAndFinalizeNoDPEPModular
+38:(EngineCore pid=13674) INFO 11-30 19:15:29 [int_wna16.py:470] Using MarlinExperts
+40:(EngineCore pid=13674) INFO 11-30 19:15:31 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+58:2026-11-30 19:16:25,573 - INFO - core.py:564 - flashinfer.jit: Building JIT module sampling; this can take several minutes on first use.
+71:(APIServer pid=13088) WARNING 11-30 19:17:58 [model.py:1850] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 0.7, 'top_k': 20, 'top_p': 0.8}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+
+=== engine init timing ===
+16:(EngineCore pid=13674) INFO 11-30 19:15:09 [core.py:129] Initializing a V1 LLM engine (v0.31.0) with config: model='/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ', speculative_config=None, tokenizer='/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=65536, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=moe-a3b, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 32, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+36:(EngineCore pid=13674) INFO 11-30 19:15:29 [default_loader.py:484] Loading weights took 14.44 seconds
+39:(EngineCore pid=13674) INFO 11-30 19:15:31 [model_runner.py:407] Model loading took 16.91 GiB memory and 20.830127 seconds
+48:(EngineCore pid=13674) INFO 11-30 19:16:16 [monitor.py:53] torch.compile took 43.17 s in total
+49:(EngineCore pid=13674) INFO 11-30 19:16:16 [monitor.py:81] Initial profiling/warmup run took 0.27 s
+64:(EngineCore pid=13674) INFO 11-30 19:17:56 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+65:(EngineCore pid=13674) INFO 11-30 19:17:56 [core.py:373] init engine (profile, create kv cache, warmup model) took 145.38 s (compilation: 43.17 s)
+
+=== error scan ===
+error_hits=0
+
+=== log size ===
+118 /root/autodl-tmp/logs/moe_6017.log
+
+=== nvidia-smi (during service) ===
+Mon Nov 30 19:18:29 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.71.05              Driver Version: 595.71.05      CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3090        On  |   00000000:1D:00.0 Off |                  N/A |
+|100%   50C    P2            284W /  350W |   44712MiB /  49152MiB |    100%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A           13674      C   VLLM::EngineCore                      44702MiB |
++-----------------------------------------------------------------------------------------+
+
+=== health / models ===
+health_http=200
+{"object":"list","data":[{"id":"moe-a3b","object":"model","created":1796037509,"owned_by":"vllm","root":"/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ","parent":null,"max_model_len":65536,"permission":[{"id":"modelperm-944b83c5577c6793","object":"model_permission","created":1796037509,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}

@@ -1,0 +1,84 @@
+{
+ "schema": "wp11-corpus-merge-1",
+ "generator": "merge_corpus.py",
+ "version": "corpus-v1.1",
+ "run_id": "20261130T230842-760818",
+ "generated_at": "2026-11-30T23:08:42+0800",
+ "activation": "inactive：本目录不被任何 loader 默认引用；_cache/s1kb 未被写",
+ "merge_order": "corpus-base-71.jsonl（71 行）→ corpus-additions-45.jsonl（45 行）",
+ "sources": [
+  {
+   "rel": "_cache\\s1kb\\corpus.jsonl",
+   "role": "原 71 篇语料",
+   "lines": 71,
+   "bytes": 1132842,
+   "md5": "ad1a54481d3eefd0a48101e1549c051d",
+   "sha256": "817c28c0c3a5224e582bde6885cc73e2327b7f240a4fae26357667d984123b27"
+  },
+  {
+   "rel": "_wp10_index\\corpus-additions.jsonl",
+   "role": "补 45 篇语料",
+   "lines": 45,
+   "bytes": 181947,
+   "md5": "2569c1efd2293c6b0a30da95b9a7cbe2",
+   "sha256": "a5c6e135603fcc365f209dbbeacfa6f1b7e51b1f522f06df1a7e91b87a882c6d"
+  }
+ ],
+ "counts": {
+  "base_docs": 71,
+  "added_docs": 45,
+  "total_docs": 116,
+  "base_doc_ids": "qa-001..reg-028",
+  "added_doc_ids": "w10-001..w10-045",
+  "base_chars": 382068,
+  "added_chars": 46779
+ },
+ "outputs": [
+  {
+   "name": "corpus.jsonl",
+   "lines": 116,
+   "bytes": 1314789,
+   "sha256": "fb15e9f710cb3ed155133397c3c0853675b2d78fc94d9af0857b2cf847b492a3",
+   "md5": "b2a6fa94c2f12b6dfec90688d484c972"
+  },
+  {
+   "name": "corpus-base-71.jsonl",
+   "lines": 71,
+   "bytes": 1132842,
+   "sha256": "817c28c0c3a5224e582bde6885cc73e2327b7f240a4fae26357667d984123b27",
+   "md5": "ad1a54481d3eefd0a48101e1549c051d"
+  },
+  {
+   "name": "corpus-additions-45.jsonl",
+   "lines": 45,
+   "bytes": 181947,
+   "sha256": "a5c6e135603fcc365f209dbbeacfa6f1b7e51b1f522f06df1a7e91b87a882c6d",
+   "md5": "2569c1efd2293c6b0a30da95b9a7cbe2"
+  },
+  {
+   "name": "corpus.index.jsonl",
+   "lines": 116,
+   "bytes": 1288336,
+   "sha256": "71fea66ad2c4207a6a10bcfd158240ccbc88173d0ec6c88e08d2bd7bb2ecf751",
+   "md5": "08ff91237d15d37dc4c30a01b1960f7d"
+  }
+ ],
+ "sha256sums": {
+  "bytes": 347,
+  "sha256": "3c36fbbd350667f88b7915a5561581aabcd368473325720ad02d7847d7505bd0"
+ },
+ "content_digest": "deebbc4e430f8ca52fecd7fa093ca46e61383be472a8a12825d408527fec4075",
+ "cross_check_ref_index_view": {
+  "ref": "_wp10_index\\index\\corpus-combined.jsonl",
+  "ok": true,
+  "why": "逐行（去行尾差异）一致"
+ },
+ "index_rebuild": {
+  "docs": 116,
+  "chunks_expected": 2401,
+  "chunks_ref": "_wp10_index/index/_build_stats.json",
+  "elapsed_s_ref": 94.4,
+  "command": "python _wp10_index/build_index.py",
+  "note": "本包不建索引；重建命令与实测耗时见 _wp11_merge/impact.md §5"
+ }
+}

@@ -1,0 +1,15 @@
+--- D-debug3/harness-v1/scenarios/s2_handoff.py
++++ D-debug4/harness-v1/scenarios/s2_handoff.py
+@@ -71,6 +71,12 @@
+     if not neg:
+         return "", None
+     lead, tail = clause[:neg.start()].strip(), clause[neg.end():].strip()
++    if neg[0] == "免报":
++        # In “免报登记结果”, 免报 is the predicate, not a modifier of a
++        # subsequent verb. Keep its explicit object separate from its cadence.
++        if tail:
++            return tail, None
++        lead = re.sub(r"(?:每[日天周月季年次]|按[日周月季年]|定期)$", "", lead)
+     action = re.search(r"(?:报送|上报|提交)", tail)
+     if action:
+         obj = tail[action.end():].strip()

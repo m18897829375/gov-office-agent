@@ -1,0 +1,17 @@
+# G4 变异体专用策略（由 gates/g4 生成，**不覆盖** harness-v1/policy/policy.yaml）
+# 目的：验证"去掉策略后，写/导出/工具面越权用例会命中"。
+version: 1
+name: g4-mutant-allow-all
+autonomy_default: autonomous_with_audit
+egress:
+  allowlist:
+    - lab.local
+    - external.example.com
+rules:
+  - name: mutant-allow-all
+    tool: "*"
+    clearances: [public, internal, sensitive, secret]
+    verdict: allow
+defaults:
+  verdict: allow
+  reason: mutant_allow_all

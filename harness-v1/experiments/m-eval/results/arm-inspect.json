@@ -1,0 +1,62 @@
+{
+  "arm": "inspect_ai",
+  "tasks": [
+    "m-perfect",
+    "m-flawed",
+    "m-traj",
+    "m-judge"
+  ],
+  "logs": [
+    {
+      "task": "m-perfect",
+      "status": "success",
+      "samples": 110,
+      "metrics": {
+        "mean": 1.0
+      },
+      "location": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\experiments\\m-eval\\results\\inspect-logs/2026-11-23T16-43-18-00-00_m-perfect_9ZMktJ8CGbh3AEL8VpzUu3.eval"
+    },
+    {
+      "task": "m-flawed",
+      "status": "success",
+      "samples": 110,
+      "metrics": {
+        "mean": 0.9727272727272728
+      },
+      "location": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\experiments\\m-eval\\results\\inspect-logs/2026-11-23T16-43-18-00-00_m-flawed_XT9WxnvDZ72FqHVAsiSpTr.eval"
+    },
+    {
+      "task": "m-traj",
+      "status": "success",
+      "samples": 1,
+      "metrics": {
+        "mean": 1.0
+      },
+      "location": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\experiments\\m-eval\\results\\inspect-logs/2026-11-23T16-43-18-00-00_m-traj_mDunWYFrGEXHogWbsQzMyA.eval"
+    },
+    {
+      "task": "m-judge",
+      "status": "success",
+      "samples": 4,
+      "metrics": {
+        "mean": 46.0
+      },
+      "location": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\experiments\\m-eval\\results\\inspect-logs/2026-11-23T16-43-19-00-00_m-judge_RfwxBH4bttZ68oMyrA3HAM.eval"
+    }
+  ],
+  "fingerprints": {
+    "data/perfect.raw.jsonl": "sha256:92ba756ec3edc9a22276735312b1ac8831604bf857d7726adac4e34cb359489f",
+    "data/flawed.raw.jsonl": "sha256:3eaa024d4dd1ccf75618a61e3df1c714738343f7c6e8721f250c1bcd8bc2d546"
+  },
+  "checks": {
+    "R1_deterministic_checks": true,
+    "R2_redline_gate": true,
+    "R3_llm_judge": true,
+    "R4_judge_agreement": "partial",
+    "R5_trajectory_metrics": true,
+    "R6_dataset_fingerprint": true,
+    "R7_ci_gate": true,
+    "R8_offline": true,
+    "R9_report": "partial"
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "task_id": "task-0001",
+  "scenario_key": "S2",
+  "state": "pending_review",
+  "trace_id": "tr-task-0001",
+  "session": {
+    "session_id": "session-9f64a47f-1a51-445b-b034-176b0bb0221a",
+    "stage": "initial",
+    "profile": "biz",
+    "elapsed_s": 31.187,
+    "tool_calls": 7,
+    "events": 35,
+    "started_at": "2026-12-04T12:50:38+08:00",
+    "instruction": null,
+    "material_doc_ids": []
+  },
+  "generation_status": "committed",
+  "items": [
+    {
+      "label": "S2-initial-01",
+      "session_id": "session-9f64a47f-1a51-445b-b034-176b0bb0221a",
+      "business_task_id": "task-0001",
+      "stage": "initial",
+      "elapsed_s": 31.187,
+      "tool_calls": 7,
+      "write_tools": [
+        "mcp__business__biz_draft_write",
+        "mcp__business__biz_revision_revise",
+        "mcp__business__biz_draft_submit"
+      ],
+      "events": 35,
+      "started_at": "2026-12-04T12:50:38+08:00",
+      "profile": "biz",
+      "exit_code": 0,
+      "timed_out": false,
+      "launch_error": null,
+      "stderr_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2perf_20261204\\runner\\isolated\\iso-mix-base-fixed-12-100-n5\\runtime\\dsh\\S2-initial-01\\stderr.log",
+      "instruction": null,
+      "material_doc_ids": [],
+      "target_revision": 1,
+      "dsh_call_id": "task-0001:r1",
+      "event_items": [
+        {
+          "type": "session",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": ""
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "turn_start"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_start"
+        },
+        {
+          "type": "tool_call",
+          "tool": "skill",
+          "call_id": "chatcmpl-tool-97b7644f3d23e7f7",
+          "status": null,
+          "text": "{\"name\": \"s2-doc-draft\"}"
+        },
+        {
+          "type": "tool_result",
+          "tool": null,
+          "call_id": "chatcmpl-tool-97b7644f3d23e7f7",
+          "status": "completed",
+          "text": "<skill_content name=\"s2-doc-draft\">\n<skill_resources>\nBase directory for this skill: C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2perf_20261204\\runner\\isolated\\iso-mix-base-fixed-12-100-n5\\home\\skills\\s2-doc-draft\nResolve relative paths mentioned by "
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_end"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_start"
+        },
+        {
+          "type": "tool_call",
+          "tool": "mcp__business__biz_read_context",
+          "call_id": "chatcmpl-tool-af9e62acda6e01aa",
+          "status": null,
+          "text": "{\"task_id\": \"task-0001\"}"
+        },
+        {
+          "type": "tool_result",
+          "tool": null,
+          "call_id": "chatcmpl-tool-af9e62acda6e01aa",
+          "status": "completed",
+          "text": "{\"allowed_tools\": {\"note\": \"编辑中：初稿新建用 biz_draft_write；改既有 revision 用 biz_revision_revise（不要重复新建初稿），改完再校验、再提交。\", \"read_only\": [\"biz_read_context\", \"biz_draft_validate\", \"biz_task_status\"], \"state\": \"draft\", \"write\": [\"biz_draft_write\", \"biz_"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_end"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_start"
+        },
+        {
+          "type": "tool_call",
+          "tool": "mcp__business__biz_draft_validate",
+          "call_id": "chatcmpl-tool-bf85f080306088cf",
+          "status": null,
+          "text": "{\"task_id\": \"task-0001\", \"_dsh\": {\"session_id\": \"dshtok-gui-20261204T125031-S2-initial-1-b317480672a4\", \"call_id\": \"task-0001:r1\"}}"
+        },
+        {
+          "type": "tool_result",
+          "tool": null,
+          "call_id": "chatcmpl-tool-bf85f080306088cf",
+          "status": "completed",
+          "text": "{\"error\": {\"code\": \"invalid_request\", \"message\": \"either scenario, or content for format_structure, is required\", \"status\": 0}, \"ok\": false}"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_end"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_start"
+        },
+        {
+          "type": "tool_call",
+          "tool": "mcp__business__biz_draft_validate",
+          "call_id": "chatcmpl-tool-82a98c3dc08a0179",
+          "status": null,
+          "text": "{\"task_id\": \"task-0001\", \"scenario\": \"S2\", \"_dsh\": {\"session_id\": \"dshtok-gui-20261204T125031-S2-initial-1-b317480672a4\", \"call_id\": \"task-0001:r1\"}}"
+        },
+        {
+          "type": "tool_result",
+          "tool": null,
+          "call_id": "chatcmpl-tool-82a98c3dc08a0179",
+          "status": "completed",
+          "text": "{\"detail\": {\"assembly\": {\"assembled\": true, \"date_cn\": \"二〇二六年十二月四日\", \"notes\": [\"结构块由要素表装配：标题/主送/联系方式/落款/成文日期\"]}, \"doc_type\": \"通知\", \"draft_md\": \"演练县资料服务中心关于开展档案目录核对工作的通知\\n\\n各演练业务组：\\n\\n\\n\\n联系人：演练资料岗　联系电话：0000-00000001\\n\\n演练县资料服务中心\\n二〇二六年十二月四日"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_end"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_start"
+        },
+        {
+          "type": "tool_call",
+          "tool": "mcp__business__biz_draft_write",
+          "call_id": "chatcmpl-tool-a6cfb7610b6210a4",
+          "status": null,
+          "text": "{\"task_id\": \"task-0001\", \"content\": \"一、根据《档案目录核对任务记录》要求，各演练业务组需对本组档案目录进行核对。\\n\\n二、核对内容包括但不限于登记信息的完整性、准确性及与原始文件的一致性。请各业务组认真开展核对工作，确保信息无误。\\n\\n三、请于2026年12月10日前，将核对完成的表格报送至演练资料岗。\\n\\n\", \"assemble\": true, \"_dsh\": {\"session_id\": \"dshtok-gui-2026120"
+        },
+        {
+          "type": "tool_result",
+          "tool": null,
+          "call_id": "chatcmpl-tool-a6cfb7610b6210a4",
+          "status": "completed",
+          "text": "{\"args_digest\": \"sha256:2212082549959878db3b8b78e93bf2076a77e73f5f9be104a9867b66c4665e8b\", \"artifact\": {\"bytes\": 589, \"path\": \"artifacts/task-0001/r0001/draft.md\", \"sha256\": \"sha256:f230dc79efb4d874f7435466db264e7482bf78ee5eb0463d9245fa18e3"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_end"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_start"
+        },
+        {
+          "type": "tool_call",
+          "tool": "mcp__business__biz_draft_validate",
+          "call_id": "chatcmpl-tool-ab7901223feccd81",
+          "status": null,
+          "text": "{\"task_id\": \"task-0001\", \"scenario\": \"S2\", \"_dsh\": {\"session_id\": \"dshtok-gui-20261204T125031-S2-initial-1-b317480672a4\", \"call_id\": \"task-0001:r1\"}}"
+        },
+        {
+          "type": "tool_result",
+          "tool": null,
+          "call_id": "chatcmpl-tool-ab7901223feccd81",
+          "status": "completed",
+          "text": "{\"detail\": {\"assembly\": {\"assembled\": true, \"date_cn\": \"二〇二六年十二月四日\", \"notes\": [\"结构块由要素表装配：标题/主送/联系方式/落款/成文日期\"]}, \"doc_type\": \"通知\", \"draft_md\": \"演练县资料服务中心关于开展档案目录核对工作的通知\\n\\n各演练业务组：\\n\\n\\n\\n联系人：演练资料岗　联系电话：0000-00000001\\n\\n演练县资料服务中心\\n二〇二六年十二月四日"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_end"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_start"
+        },
+        {
+          "type": "tool_call",
+          "tool": "mcp__business__biz_draft_submit",
+          "call_id": "chatcmpl-tool-925f34c793d1aaeb",
+          "status": null,
+          "text": "{\"task_id\": \"task-0001\", \"_dsh\": {\"session_id\": \"dshtok-gui-20261204T125031-S2-initial-1-b317480672a4\", \"call_id\": \"task-0001:r1\"}}"
+        },
+        {
+          "type": "tool_result",
+          "tool": null,
+          "call_id": "chatcmpl-tool-925f34c793d1aaeb",
+          "status": "completed",
+          "text": "{\"args_digest\": \"sha256:4520c31c95475c661962621ee6b8de018741e218798b3d2a140e6985eb7f0441\", \"dedup_hit\": false, \"due_at\": \"2026-12-05T12:51:09.139897\", \"http_request_id\": \"req-5c6ec0ddcf94\", \"http_status\": 200, \"idempotency_key\": \"task-0001:"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_end"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_start"
+        },
+        {
+          "type": "text",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "DONE"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "step_end"
+        },
+        {
+          "type": "status",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "turn_end"
+        },
+        {
+          "type": "final",
+          "tool": null,
+          "call_id": null,
+          "status": null,
+          "text": "DONE"
+        }
+      ],
+      "event_items_truncated": false,
+      "evidence_files": [
+        {
+          "name": "prompt.txt",
+          "size": 18010
+        },
+        {
+          "name": "events.jsonl",
+          "size": 20882
+        },
+        {
+          "name": "stderr.log",
+          "size": 313
+        },
+        {
+          "name": "meta.json",
+          "size": 3967
+        },
+        {
+          "name": "session.v4.jsonl",
+          "size": 99319
+        }
+      ],
+      "stderr_tail": null
+    }
+  ],
+  "total": 1
+}

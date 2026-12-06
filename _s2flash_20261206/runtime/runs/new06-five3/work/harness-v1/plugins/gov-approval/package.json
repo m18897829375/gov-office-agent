@@ -1,0 +1,16 @@
+{
+  "name": "@gov/approval",
+  "version": "0.1.0",
+  "private": true,
+  "description": "M2 L2: terminal answerer on the DSH approval/request waterfall. Judges by replaying the L1-stored call context (callId -> args), fail-closed with a hard timeout.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./decide": "./lib/decide.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "node --test test/decide.test.js test/plugin.test.js test/parity.test.js"
+  }
+}

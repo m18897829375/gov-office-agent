@@ -1,0 +1,135 @@
+# 生产权限形态 profile 片段（T36 / T-05 收口）—— **只读模板，不自动部署**
+#
+# 用法：把本文件的条目合并进目标 profile 的 cordis.patch.yml（按 id 覆盖，或按 insert 追加），
+#       然后在**目标内网主机**上按 `target-host-checklist.md` 逐项确认。
+#
+# ⚠️ 已知未验证（本机 Windows + AutoDL 容器都无法验证）：
+#   1. `dsh-sandbox-local` 在 Linux 走 bwrap 还是 landlock，取决于宿主是否允许 userns
+#      （E142 实测：AutoDL 容器 seccomp 阻断命名空间创建，只能走 landlock 路径）；
+#   2. 各行的 **row id 与 config schema** 以目标安装版的 `packages.md`/`Config.listConfigs` 为准，
+#      本模板按 0.2.2-rc.5 的包名给出，首次部署必须用 `dsh` 的 inspect 能力核对一遍；
+#   3. Linux 上 `dsh-sandbox-local` 的 landlock ABI 版本需 ≥ 1（`landlock_create_ruleset` 可调用）。
+#
+# 与 E142 的对应：
+#   - 出网不能依赖宿主策略 → 本模板只做"工具级 network 声明"（L1），真实出网隔离见 checklist §6；
+#   - 进程放大必须用 cgroup pids / systemd TasksMax → 见 systemd 片段与 checklist §5；
+#   - 生产 Linux 首选 landlock → 不在此处写 bwrap 专用参数。
+
+# ---- 1. 模型路由（按目标环境改 baseURL；示例走本地隧道） ----
+- id: llm-pi-ai
+  config:
+    providers:
+      moe-a3b:
+        displayName: MoE A3B
+        apiKeyEnv: MOE_A3B_API_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:6017/v1
+        defaultContextWindow: 65536
+        defaultMaxTokens: 8192
+        timeoutMs: 180000
+        streamIdleTimeoutMs: 180000
+        models:
+          - id: moe-a3b
+            name: moe-a3b
+            contextWindow: 65536
+            maxTokens: 8192
+
+- id: agent-default-model
+  config:
+    provider: moe-a3b
+    model: moe-a3b
+
+# ---- 2. 最小工具面（按场景裁剪；工具越少，L1 的策略面越小） ----
+# 生产默认关掉 shell / 网络 / 委派类工具；只保留业务 MCP 与只读文件工具。
+# 注意：DSH 行的 id 与默认表以安装版为准，首次部署用 inspect 核对。
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: web
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: tool-workflow
+  disabled: true
+
+# ---- 3. 沙箱策略 + 本地后端（Linux: landlock/bwrap；Windows: ACL restricted token） ----
+# policy 行决定"每个会话用什么模式"；local 行提供后端（functionally probed, fail-closed）。
+- id: tool-sandbox-policy
+  config:
+    defaultMode: read-only
+    workspaceRoot: /opt/gov/workspace
+    # 允许一次性的按调用升权，但必须经审批（approval-policy: ask + L2 answerer）
+    allowPerCallEscalation: true
+- id: tool-sandbox-local
+  config:
+    # 留空 = 让后端自行探测；目标机首次启动必须看日志确认实际后端
+    backend: auto
+
+# ---- 4. 工具调用超时（与 L1 的 timeout 语义对齐，不重复计时） ----
+- id: tool-call-timeout-policy
+  config:
+    defaultMs: 120000
+    perTool:
+      mcp__deterministic-lab__read_doc: 30000
+      mcp__deterministic-lab__search_docs: 60000
+      mcp__deterministic-lab__write_result: 30000
+      pwsh: 60000
+
+# ---- 5. 会话检查点（模型请求与工具副作用之前落检查点） ----
+- id: session-checkpoint-policy
+  config:
+    beforeModelRequest: true
+    beforeToolSideEffect: true
+
+# ---- 6. 会话持久化（审计与恢复的证据源） ----
+- id: session-persistence-jsonl
+  config:
+    root: /opt/gov/state/sessions
+    compression: none
+
+# ---- 7. 业务 MCP（只允许 allowlist 内的 server；见 supply/） ----
+- insert:
+    - id: mcp-deterministic-lab
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: deterministic-lab
+        transport: stdio
+        command: /opt/gov/venv/bin/python
+        args: ['/opt/gov/app/harness-v1/scripts/deterministic_lab_server.py']
+        cwd: /opt/gov/workspace
+        env:
+          LAB_SCENARIO: normal
+          LAB_STATE_PATH: /opt/gov/state/tool_state.json
+          LAB_RESOURCES: '0'
+          LAB_COMPOSITE: '0'
+          PYTHONUTF8: '1'
+        startupTimeoutMs: 30000
+        toolCallTimeoutMs: 120000
+        failOnStartupError: true
+
+# ---- 8. L1/L2 插件（DSH 内策略执行点 + 审批终端裁决） ----
+# env 必须与 policy 编译产物、审计路径一致；GOV_MAX_DENIES 是拒绝风暴护栏。
+- insert:
+    - id: gov-pre-execute
+      name: '@gov/pre-execute'
+      config:
+        env:
+          GOV_POLICY_JSON: /opt/gov/app/harness-v1/policy/policy.rules.json
+          GOV_SUBJECT_JSON: '{"roles":["clerk"],"clearance":"public","tenant_id":"t1"}'
+          GOV_EXEC_AUDIT_PATH: /opt/gov/state/audit/exec.ndjson
+          GOV_MAX_TOOL_CALLS: '200'
+          GOV_MAX_DENIES: '8'
+          GOV_ABORT_MODE: abort
+          GOV_DEFER_APPROVAL: '1'
+    - id: gov-approval
+      name: '@gov/approval'
+      config:
+        env:
+          GOV_APPROVAL_POLICY_JSON: /opt/gov/app/harness-v1/policy/policy.rules.json
+          GOV_APPROVAL_AUDIT_PATH: /opt/gov/state/audit/approval.ndjson
+          GOV_APPROVAL_TIMEOUT_MS: '2000'

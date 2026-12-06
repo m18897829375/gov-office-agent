@@ -1,0 +1,64 @@
+{
+  "health": {
+    "status": "ok",
+    "version": "m6-c/v1",
+    "policy_fingerprint": "sha256:f087f231112370f69a965c4ac24aff09f032e49952bfbab6ba954ffabac25a39",
+    "model": "deepseek-flash",
+    "router": {
+      "mode": "failover",
+      "ready": true,
+      "active": "deepseek-flash",
+      "models": 1,
+      "models_config_fingerprint": "sha256:5cb5bafc494a4152e0c6eea83dfeb307ec60a7cdceab185a62bd5ff600a234ac"
+    },
+    "tools": 9,
+    "engine": "unknown"
+  },
+  "registry": {
+    "models": [
+      {
+        "id": "deepseek-flash",
+        "provider": "openai-completions",
+        "context_window": 65536,
+        "max_tokens": 8192,
+        "clearance_max": "public",
+        "tier": "primary",
+        "timeout_ms": 180000,
+        "enabled": true,
+        "health": "unknown",
+        "breaker": {
+          "state": "closed",
+          "failures": 0,
+          "opened_at": null,
+          "cooldown_s": 30.0,
+          "failure_threshold": 3
+        }
+      }
+    ],
+    "active": "deepseek-flash",
+    "config_fingerprint": "sha256:5cb5bafc494a4152e0c6eea83dfeb307ec60a7cdceab185a62bd5ff600a234ac"
+  },
+  "scenario": {
+    "kind": "dsh",
+    "model": "dsh/deepseek-flash",
+    "backend": "DeepSeek API",
+    "startup_probe": "local relay route only",
+    "mock": false,
+    "profile": "biz",
+    "api_base": "http://127.0.0.1:63472",
+    "dsh_version": "0.2.2-rc.5",
+    "dsh_home": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\runtime\\runs\\offline-flashhealth02\\home",
+    "dsh_exe": "C:\\Users\\ASUS\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "timeout_s": 300.0,
+    "tool_surface": [
+      "mcp__business__biz_read_context",
+      "mcp__business__biz_draft_write",
+      "mcp__business__biz_draft_validate",
+      "mcp__business__biz_draft_submit",
+      "mcp__business__biz_revision_revise",
+      "mcp__business__biz_task_status"
+    ],
+    "note": "DSH headless 生成器：模型在隔离 profile（只挂业务 MCP + L1/L2）里自己调工具落稿；committed=True，服务端不再二次落稿。",
+    "ready": true
+  }
+}

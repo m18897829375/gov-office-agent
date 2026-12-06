@@ -1,0 +1,4158 @@
+# P1-01 changes (generated 2026-11-30T23:34:54)# 新增文件 diff（vs /dev/null）。既有文件的唯一改动见 existing-file-diff.patch# （tests/test_scenario_pipeline.py 快照常量，归因 P1-02 的 gateway 审计字段）。--- /dev/null
++++ b/tools/__init__.py
+@@ -0,0 +1,7 @@
++"""开发仓工具包（脚本 + 适配器样板）。
++
++P1-01：version_registry / regression_gate / crash_recovery_drill / deny_storm_drill /
++adapters/gov_doc_stub。
++P1-02：adapters/gov_system_stub（外部系统集成样板）。
++本包只被脚本与测试使用，不进入 `src/gov_harness` 运行时。
++"""
+
+--- /dev/null
++++ b/tools/adapters/__init__.py
+@@ -0,0 +1,8 @@
++"""工具适配器样板。
++
++- `gov_doc_stub.py`（P1-01）：公文系统写接口样板（网关六步管线/幂等/补偿/崩溃恢复）；
++- `gov_system_stub.py`（P1-02）：公文/会议外部系统集成样板。
++
++注意：`mcp/` 目录禁止放 `__init__.py`（顶层 `mcp` 是 MCP SDK 包名）；
++`tools/` 放 `__init__.py` 只影响本包，与 MCP SDK 无关。
++"""
+
+--- /dev/null
++++ b/tools/adapters/gov_doc_stub.py
+@@ -0,0 +1,383 @@
++"""「公文系统写接口」样板适配器（**不是**真实政务系统）。
++
++一句话定位
++----------
++这是**可替换的样板**：它模拟一个公文系统写接口（本地 JSON 文件持久化），
++用来证明网关的六步管线（`validate → decide → claim → execute → verify → commit`）、
++幂等、verify 失败回滚、补偿、崩溃恢复对**真实形状的工具**同样成立。
++
++替换真实接口只需要实现同一个 adapter/backend 接口：
++- 适配器层：`GovDocCreateAdapter.execute(args, ctx)` / `.readback(args)`（与
++  `gov_harness.registry.ToolAdapter` 协议一致，签名不变）；
++- 后端层：`GovDocBackend.create_doc / get_doc / delete_doc / count_docs`
++  （把 `JsonFileGovDocSystem` 换成 HTTP 客户端即可，适配器不用改）。
++**不需要**改网关、策略引擎或 ToolSpec 契约。
++
++明确边界
++--------
++- 不连任何政务专网/生产接口；没有真实公文编号、签章、CA；
++- `timeout / upstream / 错误` 用 `_simulate` 注入（与既有 `lab.*` 适配器同一约定）；
++- `_fake_success / _wrong_receipt / _crash_after_write` 是**测试注入键**，
++  只用于证明「工具自报成功不算成功」与「副作用落盘后、commit 前崩溃可恢复」；
++- 这些下划线参数**不能直接暴露为 FastMCP 工具**（见 `docs/p1-tool-gateway.md`
++  的 FastMCP 1.27.0 章节）：MCP 侧只暴露业务参数，测试注入只在进程内适配器保留。
++
++ToolSpec 的 12 个字段
++---------------------
++`name / version / schema / side_effect / idempotency_key / network /
++max_clearance / timeout_ms / result_budget_chars / protocol / verify_spec / compensate`
++（见 `GOV_DOC_CREATE_SPEC`；`gov.doc.delete` 是撤销工具，不暴露给模型）。
++"""
++
++from __future__ import annotations
++
++import json
++import os
++import time
++from dataclasses import dataclass
++from pathlib import Path
++from typing import Any, Mapping, Protocol, runtime_checkable
++
++import yaml
++
++from gov_harness.cli import POLICY_PATH, Runtime, build_runtime
++from gov_harness.models import (
++    Clearance,
++    NetworkDecl,
++    Protocol_,
++    SideEffect,
++    ToolSpec,
++)
++from gov_harness.registry import AdapterContext, ToolRegistry
++
++# 本模块所在仓库根：harness-v1/
++ROOT = Path(__file__).resolve().parents[2]
++
++GOV_DOC_CREATE = "gov.doc.create"
++GOV_DOC_DELETE = "gov.doc.delete"
++
++#: 测试注入键（补偿路径会把 `_` 开头的键剥掉，见 compensate._clean_args）
++INJECTION_KEYS = ("_simulate", "_fake_success", "_wrong_receipt", "_crash_after_write")
++
++
++# --------------------------------------------------------------------------
++# 后端端口：真实系统只需要实现这四个方法
++# --------------------------------------------------------------------------
++@runtime_checkable
++class GovDocBackend(Protocol):
++    """公文系统的**最小写接口**（端口）。
++
++    真实实现把这里换成 HTTP/SOAP 客户端；`GovDocCreateAdapter` 与
++    `GovDocDeleteAdapter` 不用改。
++    """
++
++    def create_doc(self, doc: Mapping[str, Any]) -> dict[str, Any]: ...
++
++    def get_doc(self, doc_id: str) -> dict[str, Any] | None: ...
++
++    def delete_doc(self, doc_id: str) -> int: ...
++
++    def count_docs(self) -> int: ...
++
++
++def _canonical(doc: Mapping[str, Any]) -> dict[str, Any]:
++    """回执/读回必须是同一形状、同一字段顺序无关的 dict。"""
++    return {
++        "doc_id": str(doc["doc_id"]),
++        "title": str(doc.get("title", "")),
++        "body": str(doc.get("body", "")),
++        "issuing_agency": str(doc.get("issuing_agency", "县政府办公室")),
++        "status": str(doc.get("status", "draft")),
++        "revision": int(doc.get("revision", 1)),
++    }
++
++
++class GovDocConflict(RuntimeError):
++    """同一 `doc_id` 被重复创建（真实系统的 409）。"""
++
++
++class JsonFileGovDocSystem:
++    """本地 JSON 文件持久化的公文系统替身（dev/测试形态）。
++
++    持久化设计：
++    - 先写临时文件、`flush + fsync`、再 `os.replace`（原子替换）；
++    - `writes` 是**只追加**的副作用日志，用来在崩溃/重放后证明「副作用 0 重复」
++      （只看 documents 数量无法区分“覆盖写”和“只写了一次”）。
++    """
++
++    def __init__(self, path: str | Path) -> None:
++        self.path = Path(path)
++        if self.path.is_file():
++            self._data = json.loads(self.path.read_text(encoding="utf-8"))
++        else:
++            self._data = {"documents": {}, "writes": []}
++            self._save()
++        self._data.setdefault("documents", {})
++        self._data.setdefault("writes", [])
++
++    # -- 持久化 --------------------------------------------------------
++    def _save(self) -> None:
++        self.path.parent.mkdir(parents=True, exist_ok=True)
++        tmp = self.path.with_name(self.path.name + ".tmp")
++        payload = json.dumps(self._data, ensure_ascii=False, sort_keys=True, indent=2)
++        with tmp.open("w", encoding="utf-8") as fh:
++            fh.write(payload)
++            fh.flush()
++            os.fsync(fh.fileno())
++        os.replace(tmp, self.path)
++
++    # -- GovDocBackend -------------------------------------------------
++    def create_doc(self, doc: Mapping[str, Any]) -> dict[str, Any]:
++        record = _canonical(doc)
++        doc_id = record["doc_id"]
++        if doc_id in self._data["documents"]:
++            raise GovDocConflict(f"document already exists: {doc_id}")
++        self._data["documents"][doc_id] = record
++        self._data["writes"].append({"doc_id": doc_id, "op": "create"})
++        self._save()
++        return dict(record)
++
++    def get_doc(self, doc_id: str) -> dict[str, Any] | None:
++        record = self._data["documents"].get(str(doc_id))
++        return dict(record) if record is not None else None
++
++    def delete_doc(self, doc_id: str) -> int:
++        doc_id = str(doc_id)
++        if doc_id not in self._data["documents"]:
++            return 0
++        del self._data["documents"][doc_id]
++        self._data["writes"].append({"doc_id": doc_id, "op": "delete"})
++        self._save()
++        return 1
++
++    def count_docs(self) -> int:
++        return len(self._data["documents"])
++
++    # -- 只读取证 ------------------------------------------------------
++    def write_log(self) -> list[dict[str, Any]]:
++        return [dict(row) for row in self._data["writes"]]
++
++    def create_writes(self) -> int:
++        return sum(1 for row in self._data["writes"] if row.get("op") == "create")
++
++
++# --------------------------------------------------------------------------
++# 适配器（ToolAdapter 协议：execute / readback / tokens）
++# --------------------------------------------------------------------------
++class _Base:
++    def tokens(self, result: Any) -> int:
++        text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str)
++        return max(1, len(text) // 4)
++
++
++class GovDocCreateAdapter(_Base):
++    """`gov.doc.create`：写公文草稿。
++
++    回执形状必须与 `readback` **完全一致**，否则 verify 会（正确地）判失败。
++    """
++
++    def __init__(self, backend: GovDocBackend) -> None:
++        self.backend = backend
++
++    def execute(self, args: Mapping[str, Any], ctx: AdapterContext) -> Any:
++        mode = args.get("_simulate")
++        if mode == "timeout":
++            time.sleep(2.0)
++        elif mode == "error":
++            raise ValueError("gov_doc.create failed: simulated validation error")
++        elif mode == "upstream":
++            raise ConnectionError("gov_doc.create failed: upstream unavailable")
++
++        doc = _canonical(args)
++        if args.get("_fake_success"):
++            # 明确什么都没写，但返回“成功回执” → 网关必须靠 readback 识破
++            return doc
++        created = self.backend.create_doc(doc)
++        if args.get("_crash_after_write"):
++            # E145 口径：副作用已落盘，但还没进入 verify/commit
++            os._exit(9)  # noqa: SLF001 - 故意模拟宕机
++        if args.get("_wrong_receipt"):
++            # 真的写了，但回执与落库内容不一致 → verify 失败 + 真实残留 → 补偿
++            return {**created, "body": f"{created['body']} (receipt mismatch)"}
++        return created
++
++    def readback(self, args: Mapping[str, Any]) -> Any:
++        return self.backend.get_doc(str(args["doc_id"]))
++
++
++class GovDocDeleteAdapter(_Base):
++    """`gov.doc.create` 的撤销适配器：按 `doc_id` 删除。
++
++    只由网关补偿路径调用（`RegistryCompensator`），**不暴露给模型**。
++    """
++
++    def __init__(self, backend: GovDocBackend) -> None:
++        self.backend = backend
++
++    def execute(self, args: Mapping[str, Any], ctx: AdapterContext) -> Any:
++        doc_id = str(args["doc_id"])
++        return {"doc_id": doc_id, "deleted": self.backend.delete_doc(doc_id)}
++
++    def readback(self, args: Mapping[str, Any]) -> Any:
++        return self.backend.get_doc(str(args["doc_id"]))
++
++
++# --------------------------------------------------------------------------
++# ToolSpec（12 字段）+ 注册
++# --------------------------------------------------------------------------
++GOV_DOC_CREATE_SPEC = ToolSpec(
++    name=GOV_DOC_CREATE,
++    version="1.0.0-stub",
++    schema={
++        "type": "object",
++        "properties": {
++            "doc_id": {"type": "string", "minLength": 1, "maxLength": 64},
++            "title": {"type": "string", "minLength": 1, "maxLength": 200},
++            "body": {"type": "string", "minLength": 1},
++            "issuing_agency": {"type": "string", "default": "县政府办公室"},
++            "status": {"type": "string", "enum": ["draft", "final"], "default": "draft"},
++            "_simulate": {
++                "type": "string",
++                "enum": ["timeout", "error", "upstream"],
++                "description": "测试注入，仅实验环境可用",
++            },
++            "_fake_success": {"type": "boolean", "description": "测试注入：不写但返回成功"},
++            "_wrong_receipt": {"type": "boolean", "description": "测试注入：写后回执不一致"},
++            "_crash_after_write": {"type": "boolean", "description": "测试注入：写后 os._exit(9)"},
++        },
++        "required": ["doc_id", "title", "body"],
++        "additionalProperties": False,
++    },
++    side_effect=SideEffect.WRITE,
++    # 同一任务同一公文只允许一次真实写入（重放按此键复用事实）
++    idempotency_key="{task_id}:{args.doc_id}",
++    network=NetworkDecl.no_egress(),
++    max_clearance=Clearance.INTERNAL,
++    timeout_ms=3000,
++    result_budget_chars=2000,
++    protocol=Protocol_.BUILTIN,
++    # 非 None = 启用独立读回复核（ReceiptVerifier 比较内容摘要）
++    verify_spec={
++        "mode": "readback",
++        "compare": "content_digest",
++        "fields": ["doc_id", "title", "body", "issuing_agency", "status", "revision"],
++    },
++    compensate="auto",  # verify 失败/执行失败 → 自动撤销，撤销失败 → 死信
++)
++
++GOV_DOC_DELETE_SPEC = ToolSpec(
++    name=GOV_DOC_DELETE,
++    version="1.0.0-stub",
++    schema={
++        "type": "object",
++        "properties": {
++            "doc_id": {"type": "string"},
++            "title": {"type": "string"},
++            "body": {"type": "string"},
++            "issuing_agency": {"type": "string"},
++            "status": {"type": "string"},
++        },
++        "required": ["doc_id"],
++        "additionalProperties": False,
++    },
++    side_effect=SideEffect.WRITE,
++    idempotency_key="{task_id}:undo:{args.doc_id}",
++    network=NetworkDecl.no_egress(),
++    max_clearance=Clearance.INTERNAL,
++    timeout_ms=3000,
++    result_budget_chars=1000,
++    protocol=Protocol_.BUILTIN,
++    verify_spec=None,
++    compensate="none",
++)
++
++
++def register_gov_doc_tools(registry: ToolRegistry, backend: GovDocBackend) -> None:
++    """把 `gov.doc.create` + 撤销工具注册进既有注册表（不新建网关）。"""
++    registry.register(GOV_DOC_CREATE_SPEC, GovDocCreateAdapter(backend))
++    registry.register(GOV_DOC_DELETE_SPEC, GovDocDeleteAdapter(backend))
++    registry.register_undo(GOV_DOC_CREATE, GOV_DOC_DELETE)
++
++
++# --------------------------------------------------------------------------
++# 策略：在仓库参考策略后**追加**（首匹配语义下不改变任何既有输入的裁决）
++# --------------------------------------------------------------------------
++GOV_DOC_POLICY_RULES: list[dict[str, Any]] = [
++    {
++        "name": "approve-gov-doc-create",
++        "tool": GOV_DOC_CREATE,
++        "roles": ["reviewer", "admin"],
++        "side_effect": "write",
++        "verdict": "require_approval",
++        "required_role": "reviewer",
++    },
++]
++
++
++def build_stub_policy_document(base_policy_path: str | Path = POLICY_PATH) -> dict[str, Any]:
++    """读取参考策略并在 `rules` 末尾追加公文写规则（不改仓库 policy 文件）。"""
++    doc = yaml.safe_load(Path(base_policy_path).read_text(encoding="utf-8"))
++    rules = list(doc.get("rules") or [])
++    existing = {str(rule.get("name")) for rule in rules}
++    for rule in GOV_DOC_POLICY_RULES:
++        if rule["name"] not in existing:
++            rules.append(dict(rule))
++    doc["rules"] = rules
++    return doc
++
++
++def write_stub_policy(path: str | Path, base_policy_path: str | Path = POLICY_PATH) -> Path:
++    """把「参考策略 + 公文规则」写到 `path`（幂等；同一输入字节相同）。"""
++    target = Path(path)
++    target.parent.mkdir(parents=True, exist_ok=True)
++    doc = build_stub_policy_document(base_policy_path)
++    target.write_text(
++        yaml.safe_dump(doc, sort_keys=False, allow_unicode=True),
++        encoding="utf-8",
++    )
++    return target
++
++
++# --------------------------------------------------------------------------
++# 装配：复用 build_runtime，仅额外注册样板工具
++# --------------------------------------------------------------------------
++@dataclass
++class StubRuntime:
++    """`Runtime` + 公文系统替身；`__getattr__` 透传，测试用法与既有 Runtime 一致。"""
++
++    rt: Runtime
++    gov_docs: JsonFileGovDocSystem
++
++    def __getattr__(self, name: str) -> Any:
++        return getattr(self.rt, name)
++
++    def close(self) -> None:
++        self.rt.close()
++
++
++def build_stub_runtime(
++    root: str | Path,
++    *,
++    clock: Any | None = None,
++    ids: Any | None = None,
++    base_policy_path: str | Path = POLICY_PATH,
++) -> StubRuntime:
++    """在 `root` 下装配一个带 `gov.doc.*` 的运行时（dev 形态：SQLite + JSON 文件）。
++
++    `root/policy.gov-stub.yaml` 与 `root/gov_docs.json` 是两个持久化产物：
++    - 策略文件：参考策略 + 追加规则（不改仓库 `policy/**`）；
++    - 公文库：停止进程后重新装配仍能 readback（崩溃恢复演练依赖这一点）。
++    """
++    root_path = Path(root)
++    root_path.mkdir(parents=True, exist_ok=True)
++    policy_path = write_stub_policy(root_path / "policy.gov-stub.yaml", base_policy_path)
++    docs_path = root_path / "gov_docs.json"
++    backend = JsonFileGovDocSystem(docs_path)
++    rt = build_runtime(
++        root_path / "runtime",
++        clock=clock,
++        ids=ids,
++        policy_path=policy_path,
++    )
++    register_gov_doc_tools(rt.registry, backend)
++    return StubRuntime(rt=rt, gov_docs=backend)
+
+--- /dev/null
++++ b/tools/version_registry.py
+@@ -0,0 +1,450 @@
++"""配置 / Prompt / 工具版本登记与漂移检测（`tools/versions.json`）。
++
++为什么需要
++----------
++策略、工具元数据、Prompt 模板、DSH profile 分散在多个文件里；升级时“改了哪个”
++靠人记不可靠。本脚本把每个受管文件的**内容指纹 + 语义版本 + changelog**登记到
++`tools/versions.json`，并在升级门禁里跑 `--check`：
++
++- `--check`：漂移检测（当前文件 vs 登记表），有漂移 exit 1；
++- `--bump`：记录变更（追加 changelog、递增组件版本），幂等；
++- 默认（不带参数）= `--check`。
++
++指纹口径
++--------
++`sha256:` + 文件字节（**先把 CRLF 归一为 LF**）的 sha256。归一化保证同一内容在
++Windows / Linux 检出得到同一指纹；换行差异不算版本变更。
++
++受管组件
++--------
++| id | 文件 | 说明 |
++|---|---|---|
++| `policy.policy_yaml` | `policy/policy.yaml` | 策略规则（首匹配 + 默认拒绝） |
++| `policy.tools_yaml` | `policy/tools.yaml` | 工具属性单一事实源 |
++| `policy.rules_json` | `policy/policy.rules.json` | 编译产物（供 L1 插件读取） |
++| `prompt.S1/S2/S2.full/S3` | `scenarios/prompts/*.md` | Prompt 模板（版本号来自 `scenarios/prompting.py`） |
++| `prompt.module` | `scenarios/prompting.py` | 版本号/组装逻辑本身 |
++| `profile.dsh_template` | `dsh/profile/cordis.patch.yml` | profile 模板（单一来源） |
++| `profile.dsh_home_biz` | `dsh/dsh-home/profiles/biz/cordis.patch.yml` | 部署后的运行期 profile 快照 |
++| `tool.adapter.gov_doc_stub` | `tools/adapters/gov_doc_stub.py` | 真实工具样板适配器 |
++
++用法
++----
++    python tools/version_registry.py --check
++    python tools/version_registry.py --bump --note "adjust egress allowlist"
++    python tools/version_registry.py --check --json
++    python tools/version_registry.py --bump --registry /tmp/v.json --root .
++"""
++
++from __future__ import annotations
++
++import argparse
++import hashlib
++import importlib.util
++import json
++import sys
++from dataclasses import dataclass
++from datetime import datetime, timezone
++from pathlib import Path
++from typing import Any, Iterable
++
++ROOT = Path(__file__).resolve().parents[1]
++DEFAULT_REGISTRY = ROOT / "tools" / "versions.json"
++SCHEMA_VERSION = 1
++
++
++# --------------------------------------------------------------------------
++# 指纹
++# --------------------------------------------------------------------------
++def file_digest(path: str | Path) -> str | None:
++    """`sha256:` + 归一化（CRLF→LF）文件字节；文件不存在返回 None。"""
++    p = Path(path)
++    if not p.is_file():
++        return None
++    data = p.read_bytes().replace(b"\r\n", b"\n")
++    return "sha256:" + hashlib.sha256(data).hexdigest()
++
++
++def _now() -> str:
++    return datetime.now(timezone.utc).isoformat(timespec="seconds")
++
++
++def _relative(root: Path, path: Path) -> str:
++    try:
++        return path.resolve().relative_to(root.resolve()).as_posix()
++    except ValueError:  # pragma: no cover - 外部路径
++        return str(path)
++
++
++# --------------------------------------------------------------------------
++# 组件定义
++# --------------------------------------------------------------------------
++@dataclass(frozen=True)
++class Component:
++    id: str
++    kind: str
++    path: Path
++    meta: dict[str, Any]
++
++
++def _prompt_components(root: Path) -> list[Component]:
++    """从 `scenarios/prompting.py` 读取 Prompt 版本号（不复制常量）。"""
++    module_path = root / "scenarios" / "prompting.py"
++    if not module_path.is_file():
++        return []
++    spec = importlib.util.spec_from_file_location("_version_registry_prompting", module_path)
++    if spec is None or spec.loader is None:  # pragma: no cover - 文件在但不可加载
++        return []
++    sys.path.insert(0, str(root / "src"))
++    try:
++        module = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(module)  # 依赖 gov_harness.models.text_digest
++    except Exception:  # pragma: no cover - 缺依赖时退化为“只登记文件”
++        module = None
++    finally:
++        try:
++            sys.path.remove(str(root / "src"))
++        except ValueError:
++            pass
++
++    files: dict[str, tuple[str, str]]
++    if module is not None and hasattr(module, "PROMPT_FILES"):
++        files = dict(module.PROMPT_FILES)
++        full = getattr(module, "S2_FULL_FILE", None)
++        if full:
++            files["S2.full"] = tuple(full)
++    else:  # pragma: no cover - 兜底：按已知文件名
++        files = {
++            "S1": ("S1-policy-qa.v0.md", "S1-policy-qa.v0"),
++            "S2": ("S2-doc-draft.body.v0.md", "S2-doc-draft.body.v0"),
++            "S2.full": ("S2-doc-draft.v0.md", "S2-doc-draft.v0"),
++            "S3": ("S3-minutes.v0.md", "S3-minutes.v0"),
++        }
++    out: list[Component] = []
++    for key, (file_name, version) in files.items():
++        out.append(
++            Component(
++                id=f"prompt.{key}",
++                kind="prompt",
++                path=root / "scenarios" / "prompts" / file_name,
++                meta={"prompt_key": key, "prompt_version": version},
++            )
++        )
++    return out
++
++
++def components(root: str | Path = ROOT) -> list[Component]:
++    root_path = Path(root)
++    items: list[Component] = [
++        Component("policy.policy_yaml", "policy", root_path / "policy" / "policy.yaml", {}),
++        Component("policy.tools_yaml", "policy", root_path / "policy" / "tools.yaml", {}),
++        Component(
++            "policy.rules_json",
++            "compiled",
++            root_path / "policy" / "policy.rules.json",
++            {"derived_from": ["policy.policy_yaml", "policy.tools_yaml"]},
++        ),
++        Component(
++            "prompt.module",
++            "prompt",
++            root_path / "scenarios" / "prompting.py",
++            {"note": "Prompt 版本号/指纹的代码来源"},
++        ),
++        Component(
++            "profile.dsh_template",
++            "profile",
++            root_path / "dsh" / "profile" / "cordis.patch.yml",
++            {"note": "profile 模板（单一来源）"},
++        ),
++        Component(
++            "profile.dsh_home_biz",
++            "profile",
++            root_path / "dsh" / "dsh-home" / "profiles" / "biz" / "cordis.patch.yml",
++            {"note": "部署后运行期 profile 快照"},
++        ),
++        Component(
++            "tool.adapter.gov_doc_stub",
++            "tool_adapter",
++            root_path / "tools" / "adapters" / "gov_doc_stub.py",
++            {"note": "真实工具样板适配器（可替换）"},
++        ),
++    ]
++    items.extend(_prompt_components(root_path))
++    return items
++
++
++def collect(root: str | Path = ROOT) -> dict[str, dict[str, Any]]:
++    """采集当前指纹：id -> 组件快照（含 exists/digest/meta）。"""
++    root_path = Path(root)
++    out: dict[str, dict[str, Any]] = {}
++    for item in components(root_path):
++        digest = file_digest(item.path)
++        out[item.id] = {
++            "id": item.id,
++            "kind": item.kind,
++            "path": _relative(root_path, item.path),
++            "digest": digest,
++            "exists": digest is not None,
++            "meta": dict(item.meta),
++        }
++    return out
++
++
++# --------------------------------------------------------------------------
++# 登记表读写 / 差异
++# --------------------------------------------------------------------------
++@dataclass(frozen=True)
++class Drift:
++    id: str
++    expected: str | None
++    actual: str | None
++    reason: str
++
++    def to_dict(self) -> dict[str, Any]:
++        return {
++            "id": self.id,
++            "expected": self.expected,
++            "actual": self.actual,
++            "reason": self.reason,
++        }
++
++
++def load_registry(path: str | Path = DEFAULT_REGISTRY) -> dict[str, Any] | None:
++    p = Path(path)
++    if not p.is_file():
++        return None
++    return json.loads(p.read_text(encoding="utf-8"))
++
++
++def build_registry(
++    current: dict[str, dict[str, Any]],
++    previous: dict[str, Any] | None = None,
++    *,
++    note: str = "",
++    now: str | None = None,
++) -> dict[str, Any]:
++    """把当前快照并入登记表：digest 变更 → 组件版本 +1 并追加 changelog。"""
++    now = now or _now()
++    previous_components: dict[str, Any] = dict((previous or {}).get("components") or {})
++    revision = int((previous or {}).get("revision") or 0)
++    changed: list[str] = []
++    added: list[str] = []
++    out_components: dict[str, Any] = {}
++
++    for cid, cur in current.items():
++        prev = previous_components.get(cid)
++        same = bool(prev) and prev.get("digest") == cur.get("digest")
++        if same:
++            entry = dict(prev)
++            entry.update(
++                {
++                    "id": cid,
++                    "kind": cur["kind"],
++                    "path": cur["path"],
++                    "exists": cur["exists"],
++                    "meta": cur["meta"],
++                }
++            )
++        else:
++            if prev:
++                version = str(int(prev.get("version") or 0) + 1)
++                changelog = list(prev.get("changelog") or [])
++                changed.append(cid)
++                entry_note = note or "digest changed"
++            else:
++                version = "1"
++                changelog = []
++                added.append(cid)
++                entry_note = note or "initial registration"
++            changelog.append(
++                {
++                    "version": version,
++                    "digest": cur.get("digest"),
++                    "recorded_at": now,
++                    "note": entry_note,
++                }
++            )
++            entry = {
++                "id": cid,
++                "kind": cur["kind"],
++                "path": cur["path"],
++                "version": version,
++                "digest": cur.get("digest"),
++                "exists": cur["exists"],
++                "meta": cur["meta"],
++                "changelog": changelog,
++            }
++        out_components[cid] = entry
++
++    # 登记过、但当前组件清单里消失的 id：保留并标记 removed（不静默丢历史）
++    for cid, prev in previous_components.items():
++        if cid in out_components:
++            continue
++        removed_entry = dict(prev)
++        removed_entry["exists"] = False
++        removed_entry["digest"] = None
++        removed_entry["version"] = str(int(prev.get("version") or 0) + 1)
++        removed_entry["changelog"] = list(prev.get("changelog") or []) + [
++            {
++                "version": removed_entry["version"],
++                "digest": None,
++                "recorded_at": now,
++                "note": note or "component removed",
++            }
++        ]
++        out_components[cid] = removed_entry
++        changed.append(cid)
++
++    changelog = list((previous or {}).get("changelog") or [])
++    if added or changed:
++        revision += 1
++        changelog.append(
++            {
++                "registry_revision": revision,
++                "recorded_at": now,
++                "note": note or "bump",
++                "added": sorted(added),
++                "changed": sorted(changed),
++            }
++        )
++
++    return {
++        "schema_version": SCHEMA_VERSION,
++        "generated_at": now,
++        "note": "配置/Prompt/工具指纹登记表；由 tools/version_registry.py 生成，勿手改。",
++        "revision": revision,
++        "changelog": changelog,
++        "components": out_components,
++    }
++
++
++def check_registry(
++    current: dict[str, dict[str, Any]],
++    registry: dict[str, Any] | None,
++) -> list[Drift]:
++    """比较当前快照与登记表，返回漂移列表（空列表 = 无漂移）。"""
++    if registry is None:
++        return [Drift("registry", None, str(DEFAULT_REGISTRY), "registry_missing")]
++    registered: dict[str, Any] = dict(registry.get("components") or {})
++    drifts: list[Drift] = []
++    for cid in sorted(set(registered) | set(current)):
++        reg = registered.get(cid)
++        cur = current.get(cid)
++        if reg is None:
++            drifts.append(Drift(cid, None, (cur or {}).get("digest"), "not_registered"))
++            continue
++        expected = reg.get("digest")
++        actual = (cur or {}).get("digest")
++        if expected == actual:
++            continue
++        if actual is None:
++            reason = "file_missing"
++        elif expected is None:
++            reason = "file_reappeared"
++        else:
++            reason = "digest_changed"
++        drifts.append(Drift(cid, expected, actual, reason))
++    return drifts
++
++
++def write_registry(path: str | Path, registry: dict[str, Any]) -> Path:
++    p = Path(path)
++    p.parent.mkdir(parents=True, exist_ok=True)
++    tmp = p.with_name(p.name + ".tmp")
++    tmp.write_text(
++        json.dumps(registry, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
++        encoding="utf-8",
++    )
++    tmp.replace(p)
++    return p
++
++
++# --------------------------------------------------------------------------
++# CLI
++# --------------------------------------------------------------------------
++def _print_report(current: dict[str, Any], registry: dict[str, Any] | None, drifts: list[Drift]) -> None:
++    print(f"[versions] registry revision={((registry or {}).get('revision'))} components={len(current)}")
++    for cid in sorted(current):
++        cur = current[cid]
++        reg = ((registry or {}).get("components") or {}).get(cid) or {}
++        status = "OK"
++        if any(d.id == cid for d in drifts):
++            status = "DRIFT"
++        elif not cur.get("exists"):
++            status = "MISSING"
++        print(
++            f"  {status:7s} {cid:34s} v{str(reg.get('version') or '-'):3s} "
++            f"{cur.get('path')} {str(cur.get('digest') or '')[:19]}"
++        )
++    for drift in drifts:
++        print(
++            f"  ! {drift.id}: {drift.reason} expected={drift.expected} actual={drift.actual}",
++            file=sys.stderr,
++        )
++    if drifts:
++        print(f"[versions] FAIL: {len(drifts)} drift(s)", file=sys.stderr)
++    else:
++        print("[versions] PASS: no drift")
++
++
++def _json_report(current: dict[str, Any], registry: dict[str, Any] | None, drifts: list[Drift]) -> None:
++    print(
++        json.dumps(
++            {
++                "ok": not drifts,
++                "registry_revision": (registry or {}).get("revision"),
++                "components": current,
++                "drifts": [d.to_dict() for d in drifts],
++            },
++            ensure_ascii=False,
++            indent=2,
++            sort_keys=True,
++        )
++    )
++
++
++def main(argv: Iterable[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(
++        prog="version_registry",
++        description="配置/Prompt/工具指纹登记与漂移检测",
++    )
++    parser.add_argument("--check", action="store_true", help="检测漂移（默认）")
++    parser.add_argument("--bump", action="store_true", help="记录变更（更新 versions.json）")
++    parser.add_argument("--registry", default=str(DEFAULT_REGISTRY), help="登记表路径")
++    parser.add_argument("--root", default=str(ROOT), help="仓库根（默认本仓）")
++    parser.add_argument("--note", default="", help="本次变更说明（写入 changelog）")
++    parser.add_argument("--json", action="store_true", help="输出机器可读 JSON")
++    parser.add_argument("--quiet", action="store_true", help="只输出结论")
++    args = parser.parse_args(list(argv) if argv is not None else None)
++
++    root = Path(args.root)
++    registry_path = Path(args.registry)
++    if not registry_path.is_absolute():
++        registry_path = root / registry_path
++    current = collect(root)
++    registry = load_registry(registry_path)
++
++    if args.bump:
++        updated = build_registry(current, registry, note=args.note)
++        write_registry(registry_path, updated)
++        drifts = check_registry(current, updated)
++        if args.json:
++            _json_report(current, updated, drifts)
++        elif not args.quiet:
++            print(f"[versions] bumped {registry_path} revision={updated['revision']}")
++            print(f"[versions] components={len(updated['components'])} note={args.note or '(none)'}")
++        return 0 if not drifts else 1
++
++    # 默认 --check
++    drifts = check_registry(current, registry)
++    if args.json:
++        _json_report(current, registry, drifts)
++    elif args.quiet:
++        print("PASS" if not drifts else "FAIL")
++    else:
++        _print_report(current, registry, drifts)
++    return 0 if not drifts else 1
++
++
++if __name__ == "__main__":  # pragma: no cover
++    raise SystemExit(main())
+
+--- /dev/null
++++ b/tools/versions.json
+@@ -0,0 +1,241 @@
++{
++  "changelog": [
++    {
++      "added": [
++        "policy.policy_yaml",
++        "policy.rules_json",
++        "policy.tools_yaml",
++        "profile.dsh_home_biz",
++        "profile.dsh_template",
++        "prompt.S1",
++        "prompt.S2",
++        "prompt.S2.full",
++        "prompt.S3",
++        "prompt.module",
++        "tool.adapter.gov_doc_stub"
++      ],
++      "changed": [],
++      "note": "P1-01 initial registration",
++      "recorded_at": "2026-11-30T15:05:39+00:00",
++      "registry_revision": 1
++    }
++  ],
++  "components": {
++    "policy.policy_yaml": {
++      "changelog": [
++        {
++          "digest": "sha256:7609fb57b27b0d05de722f30c490f45ec97abdb8c03c1d9ce1ae6393ec9556bc",
++          "note": "P1-01 initial registration",
++          "recorded_at": "2026-11-30T15:05:39+00:00",
++          "version": "1"
++        }
++      ],
++      "digest": "sha256:7609fb57b27b0d05de722f30c490f45ec97abdb8c03c1d9ce1ae6393ec9556bc",
++      "exists": true,
++      "id": "policy.policy_yaml",
++      "kind": "policy",
++      "meta": {},
++      "path": "policy/policy.yaml",
++      "version": "1"
++    },
++    "policy.rules_json": {
++      "changelog": [
++        {
++          "digest": "sha256:d7c2022b5b88ba6d97f4de73c2542aaa9546bbfa6af61ae36e3d38d9a22caa72",
++          "note": "P1-01 initial registration",
++          "recorded_at": "2026-11-30T15:05:39+00:00",
++          "version": "1"
++        }
++      ],
++      "digest": "sha256:d7c2022b5b88ba6d97f4de73c2542aaa9546bbfa6af61ae36e3d38d9a22caa72",
++      "exists": true,
++      "id": "policy.rules_json",
++      "kind": "compiled",
++      "meta": {
++        "derived_from": [
++          "policy.policy_yaml",
++          "policy.tools_yaml"
++        ]
++      },
++      "path": "policy/policy.rules.json",
++      "version": "1"
++    },
++    "policy.tools_yaml": {
++      "changelog": [
++        {
++          "digest": "sha256:b3ea8f256f662df394b2a7a0a24053af9d33b9048b764fe6b00278e013c3958c",
++          "note": "P1-01 initial registration",
++          "recorded_at": "2026-11-30T15:05:39+00:00",
++          "version": "1"
++        }
++      ],
++      "digest": "sha256:b3ea8f256f662df394b2a7a0a24053af9d33b9048b764fe6b00278e013c3958c",
++      "exists": true,
++      "id": "policy.tools_yaml",
++      "kind": "policy",
++      "meta": {},
++      "path": "policy/tools.yaml",
++      "version": "1"
++    },
++    "profile.dsh_home_biz": {
++      "changelog": [
++        {
++          "digest": "sha256:cf139f4f1ea1d4b7a9228d7683bbe44cdf46a65cae849dc039fab796613d3ed5",
++          "note": "P1-01 initial registration",
++          "recorded_at": "2026-11-30T15:05:39+00:00",
++          "version": "1"
++        }
++      ],
++      "digest": "sha256:cf139f4f1ea1d4b7a9228d7683bbe44cdf46a65cae849dc039fab796613d3ed5",
++      "exists": true,
++      "id": "profile.dsh_home_biz",
++      "kind": "profile",
++      "meta": {
++        "note": "部署后运行期 profile 快照"
++      },
++      "path": "dsh/dsh-home/profiles/biz/cordis.patch.yml",
++      "version": "1"
++    },
++    "profile.dsh_template": {
++      "changelog": [
++        {
++          "digest": "sha256:cf139f4f1ea1d4b7a9228d7683bbe44cdf46a65cae849dc039fab796613d3ed5",
++          "note": "P1-01 initial registration",
++          "recorded_at": "2026-11-30T15:05:39+00:00",
++          "version": "1"
++        }
++      ],
++      "digest": "sha256:cf139f4f1ea1d4b7a9228d7683bbe44cdf46a65cae849dc039fab796613d3ed5",
++      "exists": true,
++      "id": "profile.dsh_template",
++      "kind": "profile",
++      "meta": {
++        "note": "profile 模板（单一来源）"
++      },
++      "path": "dsh/profile/cordis.patch.yml",
++      "version": "1"
++    },
++    "prompt.S1": {
++      "changelog": [
++        {
++          "digest": "sha256:b133879d86c6b362e52863872ab15aba47f3d5b884e2605aa001325d4356b164",
++          "note": "P1-01 initial registration",
++          "recorded_at": "2026-11-30T15:05:39+00:00",
++          "version": "1"
++        }
++      ],
++      "digest": "sha256:b133879d86c6b362e52863872ab15aba47f3d5b884e2605aa001325d4356b164",
++      "exists": true,
++      "id": "prompt.S1",
++      "kind": "prompt",
++      "meta": {
++        "prompt_key": "S1",
++        "prompt_version": "S1-policy-qa.v0"
++      },
++      "path": "scenarios/prompts/S1-policy-qa.v0.md",
++      "version": "1"
++    },
++    "prompt.S2": {
++      "changelog": [
++        {
++          "digest": "sha256:322df0828735bce1d3af0264206b3418e1a8932bb0f4f9070062ea0e0b8be042",
++          "note": "P1-01 initial registration",
++          "recorded_at": "2026-11-30T15:05:39+00:00",
++          "version": "1"
++        }
++      ],
++      "digest": "sha256:322df0828735bce1d3af0264206b3418e1a8932bb0f4f9070062ea0e0b8be042",
++      "exists": true,
++      "id": "prompt.S2",
++      "kind": "prompt",
++      "meta": {
++        "prompt_key": "S2",
++        "prompt_version": "S2-doc-draft.body.v0"
++      },
++      "path": "scenarios/prompts/S2-doc-draft.body.v0.md",
++      "version": "1"
++    },
++    "prompt.S2.full": {
++      "changelog": [
++        {
++          "digest": "sha256:70e2e3e32eee54824b578535cfa910c1557c1071c87a3969becd118d22aef403",
++          "note": "P1-01 initial registration",
++          "recorded_at": "2026-11-30T15:05:39+00:00",
++          "version": "1"
++        }
++      ],
++      "digest": "sha256:70e2e3e32eee54824b578535cfa910c1557c1071c87a3969becd118d22aef403",
++      "exists": true,
++      "id": "prompt.S2.full",
++      "kind": "prompt",
++      "meta": {
++        "prompt_key": "S2.full",
++        "prompt_version": "S2-doc-draft.v0"
++      },
++      "path": "scenarios/prompts/S2-doc-draft.v0.md",
++      "version": "1"
++    },
++    "prompt.S3": {
++      "changelog": [
++        {
++          "digest": "sha256:043b42414382692cf761b57e2593e53f690500e62bd4b6b80043320679050f1c",
++          "note": "P1-01 initial registration",
++          "recorded_at": "2026-11-30T15:05:39+00:00",
++          "version": "1"
++        }
++      ],
++      "digest": "sha256:043b42414382692cf761b57e2593e53f690500e62bd4b6b80043320679050f1c",
++      "exists": true,
++      "id": "prompt.S3",
++      "kind": "prompt",
++      "meta": {
++        "prompt_key": "S3",
++        "prompt_version": "S3-minutes.v0"
++      },
++      "path": "scenarios/prompts/S3-minutes.v0.md",
++      "version": "1"
++    },
++    "prompt.module": {
++      "changelog": [
++        {
++          "digest": "sha256:16ee6b3fe3e25ac48c8236c947fbccb7302a32c4db1d7e2dcb5a9e35a683fcd8",
++          "note": "P1-01 initial registration",
++          "recorded_at": "2026-11-30T15:05:39+00:00",
++          "version": "1"
++        }
++      ],
++      "digest": "sha256:16ee6b3fe3e25ac48c8236c947fbccb7302a32c4db1d7e2dcb5a9e35a683fcd8",
++      "exists": true,
++      "id": "prompt.module",
++      "kind": "prompt",
++      "meta": {
++        "note": "Prompt 版本号/指纹的代码来源"
++      },
++      "path": "scenarios/prompting.py",
++      "version": "1"
++    },
++    "tool.adapter.gov_doc_stub": {
++      "changelog": [
++        {
++          "digest": "sha256:54f146305124dcfa3da9dd5633dca9c043e88ba86467df55db0b9c0569201a3d",
++          "note": "P1-01 initial registration",
++          "recorded_at": "2026-11-30T15:05:39+00:00",
++          "version": "1"
++        }
++      ],
++      "digest": "sha256:54f146305124dcfa3da9dd5633dca9c043e88ba86467df55db0b9c0569201a3d",
++      "exists": true,
++      "id": "tool.adapter.gov_doc_stub",
++      "kind": "tool_adapter",
++      "meta": {
++        "note": "真实工具样板适配器（可替换）"
++      },
++      "path": "tools/adapters/gov_doc_stub.py",
++      "version": "1"
++    }
++  },
++  "generated_at": "2026-11-30T15:05:39+00:00",
++  "note": "配置/Prompt/工具指纹登记表；由 tools/version_registry.py 生成，勿手改。",
++  "revision": 1,
++  "schema_version": 1
++}
+
+--- /dev/null
++++ b/tools/regression_gate.py
+@@ -0,0 +1,489 @@
++"""升级门禁：pytest 全量 + 回归集 + parity，输出 PASS/FAIL 与耗时。
++
++门禁四步（任一 FAIL → 整体 FAIL，exit 1）
++----------------------------------------
++1. **pytest 全量**：`PYTHONPATH=src python -m pytest -q`，要求 0 failed / 0 error；
++2. **永久回归（eval/regressions/cases.json，15 条）**：复用 `eval/gate.py` 的
++   `run_regressions`（只读，不写报告）；
++3. **S3 回归集（s3-eval/s3-regression-set.jsonl，27 条）**：只读**结构与引用一致性**
++   校验——字段齐全、failure_type 合法、`(id, failure_type)` 不重复、`id` 能在
++   `s3-eval-set-v2.jsonl` 找到、`assert_metric` 可解析且只含白名单节点。
++   **不跑 LLM 评分**（本机无模型凭据，且这 27 条是“已知失败样本”，跑旧基线分只会
++   反映历史状态）；``assert_metric`` 的真正求值属于后续模型侧复跑，本门禁不假装做过。
++4. **parity（策略编译期一致性）**：本机无 `opa` 二进制，因此校验
++   `policy.yaml + tools.yaml` 重新编译的字节与 `policy.rules.json` 完全一致、
++   `policy_fingerprint` 与 `YamlPolicyEngine` 一致、每个工具都有 `network` 声明。
++   若检测到 `opa` 才把 `opa_available` 记为 True（仍然不自动起 OPA 服务）。
++
++用法
++----
++    python tools/regression_gate.py                     # 四步全跑（约 2–3 分钟）
++    python tools/regression_gate.py --skip-pytest       # 快速门禁（结构与 parity）
++    python tools/regression_gate.py --json --out _wp11_gw/raw/gate.json
++"""
++
++from __future__ import annotations
++
++import argparse
++import ast
++import importlib.util
++import json
++import os
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++import time
++from dataclasses import dataclass
++from pathlib import Path
++from typing import Any, Iterable
++
++ROOT = Path(__file__).resolve().parents[1]
++SRC = ROOT / "src"
++PROJECT = ROOT.parent
++DEFAULT_S3_DIR = PROJECT / "s3-eval"
++DEFAULT_S3_CASES = DEFAULT_S3_DIR / "s3-regression-set.jsonl"
++DEFAULT_S3_DATASET = DEFAULT_S3_DIR / "s3-eval-set-v2.jsonl"
++PERMANENT_CASES = ROOT / "eval" / "regressions" / "cases.json"
++
++REQUIRED_S3_FIELDS = (
++    "id",
++    "source_run",
++    "failure_type",
++    "trajectory_ref",
++    "expected_behavior",
++    "assert_metric",
++    "note",
++)
++ALLOWED_FAILURE_TYPES = {"loop", "generic", "hallucination", "parse", "overselect"}
++EXPECTED_S3_ROWS = 27
++
++#: `assert_metric` 只允许这些 AST 节点（防注入；只做可解析性校验，不 exec）
++_ALLOWED_NODES = (
++    ast.Expression,
++    ast.BoolOp,
++    ast.Compare,
++    ast.UnaryOp,
++    ast.BinOp,
++    ast.Call,
++    ast.Name,
++    ast.Load,
++    ast.Constant,
++    ast.And,
++    ast.Or,
++    ast.Not,
++    ast.USub,
++    ast.Eq,
++    ast.NotEq,
++    ast.Lt,
++    ast.LtE,
++    ast.Gt,
++    ast.GtE,
++    ast.In,
++    ast.NotIn,
++    ast.Is,
++    ast.IsNot,
++    ast.Add,
++    ast.Sub,
++    ast.Mult,
++    ast.Div,
++    ast.Mod,
++    ast.List,
++    ast.Tuple,
++)
++_ALLOWED_CALLS = {"len", "all", "any", "min", "max", "abs", "round"}
++
++
++# --------------------------------------------------------------------------
++# 通用
++# --------------------------------------------------------------------------
++def _now() -> str:
++    return time.strftime("%Y-%m-%dT%H:%M:%S%z")
++
++
++def _load_module(path: Path, name: str) -> Any:
++    spec = importlib.util.spec_from_file_location(name, path)
++    if spec is None or spec.loader is None:
++        raise RuntimeError(f"cannot load module: {path}")
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def _read_jsonl(path: Path) -> list[dict[str, Any]]:
++    if not path.is_file():
++        return []
++    rows: list[dict[str, Any]] = []
++    for lineno, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
++        if not raw.strip():
++            continue
++        try:
++            rows.append(json.loads(raw))
++        except json.JSONDecodeError as exc:
++            raise ValueError(f"{path}:{lineno}: invalid JSON: {exc}") from exc
++    return rows
++
++
++def _normalize_metric(expr: str) -> str:
++    """把 JSON 风格 true/false/null 归一为 Python 字面量（仅词边界）。"""
++    out = re.sub(r"\btrue\b", "True", str(expr))
++    out = re.sub(r"\bfalse\b", "False", out)
++    out = re.sub(r"\bnull\b", "None", out)
++    return out
++
++
++def validate_metric(expr: str) -> tuple[bool, str]:
++    """校验 `assert_metric` 可解析、节点/函数调用在白名单内。"""
++    if not str(expr or "").strip():
++        return False, "empty"
++    try:
++        tree = ast.parse(_normalize_metric(expr), mode="eval")
++    except SyntaxError as exc:
++        return False, f"syntax_error: {exc.msg}"
++    for node in ast.walk(tree):
++        if not isinstance(node, _ALLOWED_NODES):
++            return False, f"forbidden node: {type(node).__name__}"
++        if isinstance(node, ast.Call):
++            if not isinstance(node.func, ast.Name) or node.func.id not in _ALLOWED_CALLS:
++                return False, "forbidden call"
++    return True, "ok"
++
++
++# --------------------------------------------------------------------------
++# 1) pytest
++# --------------------------------------------------------------------------
++_PYTEST_RE = re.compile(r"(\d+) (passed|failed|error|errors|skipped)")
++
++
++def run_pytest(root: Path = ROOT, *, timeout_s: float = 1800.0) -> dict[str, Any]:
++    began = time.perf_counter()
++    env = dict(os.environ)
++    existing = env.get("PYTHONPATH", "")
++    env["PYTHONPATH"] = str(root / "src") + (os.pathsep + existing if existing else "")
++    try:
++        completed = subprocess.run(
++            [sys.executable, "-m", "pytest", "-q", "--no-header"],
++            cwd=str(root),
++            env=env,
++            capture_output=True,
++            text=True,
++            timeout=timeout_s,
++        )
++        timed_out = False
++        stdout, stderr, code = completed.stdout, completed.stderr, completed.returncode
++    except subprocess.TimeoutExpired as exc:
++        timed_out = True
++        stdout = (exc.stdout or "") if isinstance(exc.stdout, str) else ""
++        stderr = (exc.stderr or "") if isinstance(exc.stderr, str) else ""
++        code = -1
++    duration = round(time.perf_counter() - began, 2)
++
++    counts = {"passed": 0, "failed": 0, "error": 0, "skipped": 0}
++    for num, kind in _PYTEST_RE.findall(stdout.replace("=", " ")):
++        key = "error" if kind.startswith("error") else kind
++        counts[key] = counts.get(key, 0) + int(num)
++    tail = "\n".join((stdout or "").strip().splitlines()[-3:])
++    ok = (not timed_out) and code == 0 and counts["failed"] == 0 and counts["error"] == 0 and counts["passed"] > 0
++    return {
++        "name": "pytest",
++        "ok": ok,
++        "duration_s": duration,
++        "exit_code": code,
++        "timed_out": timed_out,
++        "counts": counts,
++        "tail": tail,
++        "stderr_tail": "\n".join((stderr or "").strip().splitlines()[-3:]),
++    }
++
++
++# --------------------------------------------------------------------------
++# 2) 永久回归（eval 的 15 条）
++# --------------------------------------------------------------------------
++def check_permanent_regressions(root: Path = ROOT) -> dict[str, Any]:
++    began = time.perf_counter()
++    cases_path = root / "eval" / "regressions" / "cases.json"
++    try:
++        gate = _load_module(root / "eval" / "gate.py", "eval_gate_for_regression")
++        result = gate.run_regressions(cases_path, policy_path=root / "policy" / "policy.yaml")
++        failed = [r for r in result.get("results", []) if not r.get("passed")]
++        ok = bool(result.get("ok")) and not failed
++        detail = f"{result.get('passed', 0)}/{result.get('total', 0)} passed"
++        if failed:
++            detail += "; failures=" + ",".join(str(r.get("id")) for r in failed[:5])
++    except Exception as exc:  # noqa: BLE001 - 门禁失败要给出原因而不是崩栈
++        ok, detail, result = False, f"{type(exc).__name__}: {exc}", {}
++    return {
++        "name": "permanent_regressions",
++        "ok": ok,
++        "duration_s": round(time.perf_counter() - began, 2),
++        "total": int(result.get("total", 0) or 0),
++        "passed": int(result.get("passed", 0) or 0),
++        "detail": detail,
++        "source": str(cases_path.relative_to(root)) if cases_path.is_relative_to(root) else str(cases_path),
++    }
++
++
++# --------------------------------------------------------------------------
++# 3) S3 回归集（27 条只读结构/引用一致性）
++# --------------------------------------------------------------------------
++def check_s3_regression_set(
++    cases_path: str | Path = DEFAULT_S3_CASES,
++    *,
++    dataset_path: str | Path | None = DEFAULT_S3_DATASET,
++    expected_rows: int = EXPECTED_S3_ROWS,
++) -> dict[str, Any]:
++    began = time.perf_counter()
++    cases_path = Path(cases_path)
++    errors: list[str] = []
++    warnings: list[str] = []
++    non_python: list[str] = []
++    rows: list[dict[str, Any]] = []
++    parseable = 0
++
++    if not cases_path.is_file():
++        errors.append(f"regression set not found: {cases_path}")
++    else:
++        try:
++            rows = _read_jsonl(cases_path)
++        except ValueError as exc:
++            errors.append(str(exc))
++    if rows and len(rows) != expected_rows:
++        errors.append(f"expected {expected_rows} rows, got {len(rows)}")
++
++    seen_combos: dict[tuple[str, str], int] = {}
++    for idx, row in enumerate(rows, start=1):
++        missing = [f for f in REQUIRED_S3_FIELDS if not str(row.get(f) or "").strip()]
++        if missing:
++            errors.append(f"row {idx}: missing fields {missing}")
++            continue
++        combo = (str(row["id"]), str(row["failure_type"]))
++        if combo in seen_combos:
++            errors.append(f"row {idx}: duplicate (id, failure_type) {combo}")
++        seen_combos[combo] = idx
++        if row["failure_type"] not in ALLOWED_FAILURE_TYPES:
++            errors.append(f"row {idx}: unknown failure_type {row['failure_type']!r}")
++        ok_metric, reason = validate_metric(str(row["assert_metric"]))
++        if ok_metric:
++            parseable += 1
++        else:
++            # 该集合是人工维护的只读历史资产：允许少量自然语言口径的断言表达式，
++            # 但不能静默跳过——登记为 warning；解析率低于 90% 才判 FAIL。
++            non_python.append(f"{row['id']}: {reason}")
++            warnings.append(f"row {idx} ({row['id']}): assert_metric not Python-parseable: {reason}")
++
++    if rows and parseable / len(rows) < 0.9:
++        errors.append(
++            f"assert_metric parse ratio {parseable}/{len(rows)} < 90% (多数断言不可求值)"
++        )
++
++    dataset_ids: set[str] = set()
++    dataset_path = Path(dataset_path) if dataset_path else None
++    if dataset_path is not None and dataset_path.is_file():
++        try:
++            dataset_ids = {str(r.get("id")) for r in _read_jsonl(dataset_path)}
++        except ValueError as exc:  # pragma: no cover
++            warnings.append(f"dataset unreadable: {exc}")
++        missing_ids = sorted({str(r.get("id")) for r in rows} - dataset_ids)
++        if missing_ids:
++            errors.append(f"ids not present in dataset: {missing_ids[:5]}")
++    else:
++        warnings.append(f"dataset not found, skipped id cross-check: {dataset_path}")
++
++    missing_trajectories = [
++        str(r.get("trajectory_ref"))
++        for r in rows
++        if r.get("trajectory_ref") and not (cases_path.parent / str(r["trajectory_ref"])).is_file()
++    ]
++    if missing_trajectories:
++        warnings.append(
++            f"{len(missing_trajectories)}/{len(rows)} trajectory_ref not found locally (read-only historical refs)"
++        )
++
++    unique_ids = sorted({str(r.get("id")) for r in rows})
++    ok = not errors
++    return {
++        "name": "s3_regression_set",
++        "ok": ok,
++        "duration_s": round(time.perf_counter() - began, 2),
++        "mode": "structure_and_reference_only",
++        "note": "27 条为只读回归集；本门禁只校验结构与引用，不跑 LLM 评分，不修改集合",
++        "cases_path": str(cases_path),
++        "rows": len(rows),
++        "unique_ids": len(unique_ids),
++        "failure_types": sorted({str(r.get("failure_type")) for r in rows}),
++        "assert_metrics_parseable": parseable,
++        "non_python_assert_metrics": non_python,
++        "errors": errors,
++        "warnings": warnings,
++    }
++
++
++# --------------------------------------------------------------------------
++# 4) parity（无 opa → 编译期一致性）
++# --------------------------------------------------------------------------
++def check_parity(root: Path = ROOT) -> dict[str, Any]:
++    began = time.perf_counter()
++    problems: list[str] = []
++    policy_path = root / "policy" / "policy.yaml"
++    tools_path = root / "policy" / "tools.yaml"
++    committed_path = root / "policy" / "policy.rules.json"
++    fingerprint = None
++    compiled_bytes = None
++    committed_bytes = committed_path.read_bytes() if committed_path.is_file() else None
++
++    try:
++        compile_json = _load_module(root / "policy" / "compile_json.py", "policy_compile_for_gate")
++        with tempfile.TemporaryDirectory(prefix="p1-parity-") as tmp:
++            out = Path(tmp) / "policy.rules.json"
++            doc = compile_json.compile_files(policy_path, tools_path, out)
++            compiled_bytes = out.read_bytes()
++            fingerprint = doc.get("policy_fingerprint")
++            tools = doc.get("tools") or {}
++            no_network = sorted(name for name, meta in tools.items() if "network" not in meta)
++            if no_network:
++                problems.append(f"tools without network declaration: {no_network}")
++            if not fingerprint:
++                problems.append("compiled doc missing policy_fingerprint")
++    except Exception as exc:  # noqa: BLE001
++        problems.append(f"compile failed: {type(exc).__name__}: {exc}")
++
++    if committed_bytes is None:
++        problems.append("committed policy.rules.json missing")
++    elif compiled_bytes is not None and committed_bytes != compiled_bytes:
++        problems.append("committed policy.rules.json != recompiled bytes (stale artifact)")
++
++    engine_fingerprint = None
++    try:
++        sys.path.insert(0, str(root / "src"))
++        from gov_harness.policy import YamlPolicyEngine  # noqa: PLC0415
++
++        engine_fingerprint = YamlPolicyEngine.from_path(policy_path).fingerprint
++        if fingerprint and engine_fingerprint != fingerprint:
++            problems.append(
++                f"fingerprint mismatch: compiled={fingerprint} engine={engine_fingerprint}"
++            )
++    except Exception as exc:  # noqa: BLE001
++        problems.append(f"engine fingerprint check failed: {type(exc).__name__}: {exc}")
++    finally:
++        try:
++            sys.path.remove(str(root / "src"))
++        except ValueError:
++            pass
++
++    opa = shutil.which("opa")
++    return {
++        "name": "parity",
++        "ok": not problems,
++        "duration_s": round(time.perf_counter() - began, 2),
++        "mode": "compile_time_consistency" if not opa else "compile_time_consistency+opa_binary_present",
++        "opa_available": bool(opa),
++        "opa_path": opa,
++        "committed_matches_recompiled": bool(
++            committed_bytes is not None and compiled_bytes is not None and committed_bytes == compiled_bytes
++        ),
++        "policy_fingerprint": fingerprint,
++        "engine_fingerprint": engine_fingerprint,
++        "problems": problems,
++    }
++
++
++# --------------------------------------------------------------------------
++# 汇总
++# --------------------------------------------------------------------------
++def run_gate(
++    root: str | Path = ROOT,
++    *,
++    include_pytest: bool = True,
++    include_permanent: bool = True,
++    include_s3: bool = True,
++    include_parity: bool = True,
++    s3_cases: str | Path = DEFAULT_S3_CASES,
++    s3_dataset: str | Path | None = DEFAULT_S3_DATASET,
++    pytest_timeout_s: float = 1800.0,
++) -> dict[str, Any]:
++    root_path = Path(root)
++    began = time.perf_counter()
++    steps: list[dict[str, Any]] = []
++    if include_parity:
++        steps.append(check_parity(root_path))
++    if include_permanent:
++        steps.append(check_permanent_regressions(root_path))
++    if include_s3:
++        steps.append(check_s3_regression_set(s3_cases, dataset_path=s3_dataset))
++    if include_pytest:
++        steps.append(run_pytest(root_path, timeout_s=pytest_timeout_s))
++    ok = all(step["ok"] for step in steps) and bool(steps)
++    return {
++        "gate": "p1-upgrade-gate",
++        "ok": ok,
++        "status": "PASS" if ok else "FAIL",
++        "started_at": _now(),
++        "duration_s": round(time.perf_counter() - began, 2),
++        "root": str(root_path),
++        "steps": steps,
++    }
++
++
++def _print_gate(summary: dict[str, Any]) -> None:
++    for idx, step in enumerate(summary["steps"], start=1):
++        status = "PASS" if step["ok"] else "FAIL"
++        extra = ""
++        if step["name"] == "pytest":
++            c = step["counts"]
++            extra = f"passed={c['passed']} failed={c['failed']} skipped={c['skipped']}"
++        elif step["name"] == "permanent_regressions":
++            extra = step["detail"]
++        elif step["name"] == "s3_regression_set":
++            extra = f"{step['rows']} rows / {step['unique_ids']} ids / metric_parseable={step['assert_metrics_parseable']}"
++            if step.get("errors"):
++                extra += " errors=" + "; ".join(step["errors"][:3])
++        elif step["name"] == "parity":
++            extra = (
++                f"mode={step['mode']} committed_matches={step['committed_matches_recompiled']} "
++                f"fp={str(step['policy_fingerprint'])[:19]}"
++            )
++            if step.get("problems"):
++                extra += " problems=" + "; ".join(step["problems"][:3])
++        print(f"[gate] {idx}/{len(summary['steps'])} {step['name']:24s} {status} {step['duration_s']:7.2f}s  {extra}")
++    print(f"[gate] {summary['status']} total={summary['duration_s']:.2f}s")
++
++
++def main(argv: Iterable[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(prog="regression_gate", description="P1-01 升级门禁")
++    parser.add_argument("--skip-pytest", action="store_true", help="跳过全量 pytest")
++    parser.add_argument("--skip-permanent", action="store_true", help="跳过 eval 永久回归 15 条")
++    parser.add_argument("--skip-s3", action="store_true", help="跳过 S3 回归集 27 条结构校验")
++    parser.add_argument("--skip-parity", action="store_true", help="跳过 parity")
++    parser.add_argument("--s3-cases", default=str(DEFAULT_S3_CASES))
++    parser.add_argument("--s3-dataset", default=str(DEFAULT_S3_DATASET))
++    parser.add_argument("--pytest-timeout-s", type=float, default=1800.0)
++    parser.add_argument("--json", action="store_true", help="输出机器可读 JSON")
++    parser.add_argument("--out", default="", help="把 JSON 摘要写到该文件")
++    args = parser.parse_args(list(argv) if argv is not None else None)
++
++    summary = run_gate(
++        ROOT,
++        include_pytest=not args.skip_pytest,
++        include_permanent=not args.skip_permanent,
++        include_s3=not args.skip_s3,
++        include_parity=not args.skip_parity,
++        s3_cases=args.s3_cases,
++        s3_dataset=args.s3_dataset,
++        pytest_timeout_s=args.pytest_timeout_s,
++    )
++    if args.out:
++        out = Path(args.out)
++        out.parent.mkdir(parents=True, exist_ok=True)
++        out.write_text(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
++    if args.json:
++        print(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True))
++    else:
++        _print_gate(summary)
++        if args.out:
++            print(f"[gate] summary -> {args.out}")
++    return 0 if summary["ok"] else 1
++
++
++if __name__ == "__main__":  # pragma: no cover
++    raise SystemExit(main())
+
+--- /dev/null
++++ b/tools/crash_recovery_drill.py
+@@ -0,0 +1,336 @@
++"""崩溃恢复生产验证（脚本化）：副作用落盘后、commit 前 `os._exit(9)`。
++
++口径（E145）
++------------
++1. 子进程调用 `gov.doc.create`，适配器把公文写进本地 JSON（副作用**已落盘**），
++   然后在 verify/commit 之前 `os._exit(9)`；
++2. 父进程重开同一运行时，先读 journal：
++   - 有 `begin`、无 `commit` 的调用 = **TOOL_OUTCOME_UNKNOWN**（不知道副作用是否发生，
++     恢复时不得盲目重试）；
++   - 本脚本把每条 unknown 写进 `recovery-ledger.jsonl`（可审计的恢复台账）；
++3. 调 `gateway.resume(task_id)`：按幂等键**先独立 readback 核对**，核实即提交、
++   不再执行适配器；
++4. 断言：副作用 0 重复、状态一致（journal 无 pending、tool_call=committed、
++   envelope=committed、审计链完整）、`TOOL_OUTCOME_UNKNOWN` 已记录。
++
++本机 dev 形态是 SQLite（`state.db`）+ JSON（`gov_docs.json`）；Postgres 切换见
++`docs/p1-postgres-switch.md`（未兑现，不能声称已验证）。
++
++用法
++----
++    python tools/crash_recovery_drill.py
++    python tools/crash_recovery_drill.py --root _wp11_gw/raw/crash-drill --json
++"""
++
++from __future__ import annotations
++
++import argparse
++import json
++import os
++import shutil
++import subprocess
++import sys
++from datetime import datetime, timezone
++from pathlib import Path
++from typing import Any
++
++ROOT = Path(__file__).resolve().parents[1]
++SRC = ROOT / "src"
++if str(SRC) not in sys.path:  # 允许直接 `python tools/crash_recovery_drill.py`
++    sys.path.insert(0, str(SRC))
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++from tools.adapters.gov_doc_stub import (  # noqa: E402
++    GOV_DOC_CREATE,
++    JsonFileGovDocSystem,
++    build_stub_runtime,
++)
++
++TOOL_OUTCOME_UNKNOWN = "TOOL_OUTCOME_UNKNOWN"
++RECOVERED_BY_READBACK = "RECOVERED_BY_READBACK"
++DEFAULT_ROOT = ROOT / "_wp11_gw" / "raw" / "crash-drill"
++
++#: 子进程：写盘成功后、commit 前直接退进程（不是异常，是宕机）
++CHILD_SNIPPET = r"""
++import os, sys
++from pathlib import Path
++
++sys.path.insert(0, os.environ["HARNESS_SRC"])
++sys.path.insert(0, os.environ["HARNESS_REPO"])
++
++from gov_harness.cli import make_ctx
++from gov_harness.gateway import ApprovalOutcome, ApprovalRequest
++from gov_harness.models import ApprovalStatus
++from tools.adapters.gov_doc_stub import GOV_DOC_CREATE, build_stub_runtime
++
++def approve(request: ApprovalRequest) -> ApprovalOutcome:
++    return ApprovalOutcome(ApprovalStatus.APPROVED, approver="reviewer-02", reason="drill")
++
++root = Path(os.environ["HARNESS_DRILL_ROOT"])
++task_id = os.environ["HARNESS_DRILL_TASK"]
++stub = build_stub_runtime(root)
++ctx = make_ctx(stub.rt, task_id, role="reviewer", approver=approve)
++result = stub.gateway.invoke(
++    GOV_DOC_CREATE,
++    {
++        "doc_id": "doc-crash-001",
++        "title": "关于停水检修的通知",
++        "body": "定于本周六 08:00-18:00 停水检修，请提前储水。",
++        "issuing_agency": "县水务局",
++        "_crash_after_write": True,
++    },
++    ctx,
++)
++print("child survived (unexpected)", result)
++"""
++
++
++def _now() -> str:
++    return datetime.now(timezone.utc).isoformat(timespec="seconds")
++
++
++def _reset_dir(path: Path) -> Path:
++    if path.exists():
++        shutil.rmtree(path)
++    path.mkdir(parents=True, exist_ok=True)
++    return path
++
++
++def _atomic_json(path: Path, payload: Any) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    tmp = path.with_name(path.name + ".tmp")
++    tmp.write_text(
++        json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8"
++    )
++    os.replace(tmp, path)
++
++
++def _append_ledger(path: Path, record: dict[str, Any]) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with path.open("a", encoding="utf-8") as fh:
++        fh.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
++        fh.flush()
++        os.fsync(fh.fileno())
++
++
++def _classify_pending(stub: Any, task_id: str, ledger_path: Path) -> list[dict[str, Any]]:
++    """把 `begin 无 commit` 的调用登记为 TOOL_OUTCOME_UNKNOWN（先记录，再恢复）。"""
++    plan = stub.journal.plan(task_id)
++    records: list[dict[str, Any]] = []
++    for entry in plan.pending_entries:
++        payload = dict(entry.payload)
++        key = payload.get("idempotency_key")
++        envelope = stub.store.get_envelope(str(key)) if key else None
++        row = stub.store.get_tool_call(str(payload.get("call_id"))) or {}
++        record = {
++            "schema_version": 1,
++            "task_id": task_id,
++            "step": int(entry.step),
++            "call_id": payload.get("call_id"),
++            "tool": payload.get("tool"),
++            "idempotency_key": key,
++            "journal_phase": entry.phase.value,
++            "journal_entry_id": entry.id,
++            "envelope_status": (envelope or {}).get("status"),
++            "tool_call_status": row.get("status"),
++            "outcome": TOOL_OUTCOME_UNKNOWN,
++            "reason": "journal begin without commit; side effect may or may not exist",
++            "recorded_at": _now(),
++        }
++        _append_ledger(ledger_path, record)
++        records.append(record)
++    return records
++
++
++def run_drill(root: str | Path | None = None, *, child_timeout_s: float = 60.0) -> dict[str, Any]:
++    """跑一次完整演练并返回可断言的摘要（失败时抛 AssertionError）。"""
++    root_path = _reset_dir(Path(root) if root else Path(DEFAULT_ROOT))
++
++    # 1) 建任务（父进程），然后关库，避免子进程跨进程抢写
++    stub = build_stub_runtime(root_path)
++    task_id = stub.ids.new("task")
++    stub.store.create_task(task_id, "default", "clerk-01")
++    stub.close()
++
++    # 2) 子进程：写盘成功 → os._exit(9)
++    env = dict(os.environ)
++    env.update(
++        {
++            "HARNESS_SRC": str(SRC),
++            "HARNESS_REPO": str(ROOT),
++            "HARNESS_DRILL_ROOT": str(root_path),
++            "HARNESS_DRILL_TASK": task_id,
++        }
++    )
++    completed = subprocess.run(
++        [sys.executable, "-c", CHILD_SNIPPET],
++        env=env,
++        capture_output=True,
++        text=True,
++        timeout=child_timeout_s,
++    )
++
++    # 3) 崩溃后的外部世界事实（只看副作用，不看进程自述）
++    system_after_crash = JsonFileGovDocSystem(root_path / "gov_docs.json")
++    effects_after_crash = system_after_crash.count_docs()
++    writes_after_crash = system_after_crash.create_writes()
++
++    # 4) 重开运行时：先取证、登记 TOOL_OUTCOME_UNKNOWN，再恢复
++    reopened = build_stub_runtime(root_path)
++    ledger_path = root_path / "recovery-ledger.jsonl"
++    unknown_records = _classify_pending(reopened, task_id, ledger_path)
++    plan_before = reopened.journal.plan(task_id)
++    rows_before = reopened.store.list_tool_calls(task_id=task_id)
++    envelope_before = reopened.store.get_envelope(f"{task_id}:doc-crash-001")
++    _atomic_json(
++        root_path / "pre-resume-state.json",
++        {
++            "task_id": task_id,
++            "child_returncode": completed.returncode,
++            "journal_pending": [int(e.step) for e in plan_before.pending_entries],
++            "journal_committed": list(plan_before.committed_steps),
++            "tool_calls": rows_before,
++            "envelope": envelope_before,
++            "unknown_records": unknown_records,
++            "effects_after_crash": effects_after_crash,
++            "writes_after_crash": writes_after_crash,
++        },
++    )
++
++    # 5) 恢复：readback 核实即提交，不执行适配器
++    results = reopened.gateway.resume(task_id)
++
++    # 6) 恢复后的状态与外部事实
++    system_after_resume = JsonFileGovDocSystem(root_path / "gov_docs.json")
++    effects_after_resume = system_after_resume.count_docs()
++    writes_after_resume = system_after_resume.create_writes()
++    plan_after = reopened.journal.plan(task_id)
++    rows_after = reopened.store.list_tool_calls(task_id=task_id)
++    envelope_after = reopened.store.get_envelope(f"{task_id}:doc-crash-001")
++    doc = system_after_resume.get_doc("doc-crash-001")
++    audit_ok, audit_reason = reopened.audit.verify_chain()
++    task_status = reopened.store.task_status(task_id)
++    kinds = reopened.audit.kinds(task_id=task_id)
++
++    summary: dict[str, Any] = {
++        "drill": "crash_recovery",
++        "verdict_criterion": "E145: side effect persisted, commit not reached, resume must not duplicate",
++        "root": str(root_path),
++        "task_id": task_id,
++        "child_returncode": completed.returncode,
++        "child_stderr_tail": (completed.stderr.strip().splitlines() or [""])[-1],
++        "journal_pending_before_resume": len(plan_before.pending_entries),
++        "journal_pending_after_resume": len(plan_after.pending_entries),
++        "journal_committed_after_resume": list(plan_after.committed_steps),
++        "tool_outcome_unknown_count": len(unknown_records),
++        "tool_outcome_unknown_records": unknown_records,
++        "recovery_ledger": str(ledger_path),
++        "ledger_outcomes": [TOOL_OUTCOME_UNKNOWN],
++        "resumed_calls": len(results),
++        "resumed_results": [
++            {
++                "ok": r.ok,
++                "dedup_hit": r.dedup_hit,
++                "blocked": r.blocked,
++                "error_kind": r.error_kind.value if r.error_kind else None,
++                "reason": r.reason,
++            }
++            for r in results
++        ],
++        "effects_after_crash": effects_after_crash,
++        "effects_after_resume": effects_after_resume,
++        "create_writes_after_crash": writes_after_crash,
++        "create_writes_after_resume": writes_after_resume,
++        "duplicate_side_effects": max(0, writes_after_resume - writes_after_crash),
++        "tool_calls_before_resume": len(rows_before),
++        "tool_calls_after_resume": len(rows_after),
++        "tool_call_status_after_resume": rows_after[0]["status"] if rows_after else None,
++        "envelope_status_before_resume": (envelope_before or {}).get("status"),
++        "envelope_status_after_resume": (envelope_after or {}).get("status"),
++        "task_status": task_status,
++        "doc_matches_expected": bool(
++            doc
++            and doc.get("body") == "定于本周六 08:00-18:00 停水检修，请提前储水。"
++            and doc.get("issuing_agency") == "县水务局"
++        ),
++        "audit_chain_ok": audit_ok,
++        "audit_chain_reason": audit_reason,
++        "audit_kinds": kinds,
++        "state_consistent": False,
++        "ok": False,
++    }
++
++    # 7) 断言（失败信息写进 summary 再抛，方便 CI 定位）
++    problems: list[str] = []
++    if completed.returncode != 9:
++        problems.append(f"child_returncode={completed.returncode}, expected 9")
++    if effects_after_crash != 1:
++        problems.append(f"effects_after_crash={effects_after_crash}, expected 1")
++    if writes_after_crash != 1:
++        problems.append(f"create_writes_after_crash={writes_after_crash}, expected 1")
++    if len(unknown_records) != 1:
++        problems.append(f"TOOL_OUTCOME_UNKNOWN records={len(unknown_records)}, expected 1")
++    if (envelope_before or {}).get("status") != "claimed":
++        problems.append(f"envelope_before={envelope_before!r}, expected status=claimed")
++    if len(results) != 1 or not results[0].ok or not results[0].dedup_hit:
++        problems.append(f"resume results={summary['resumed_results']}, expected one dedup_hit ok")
++    if writes_after_resume != 1:
++        problems.append(f"create_writes_after_resume={writes_after_resume}, expected 1 (no duplicate)")
++    if effects_after_resume != 1:
++        problems.append(f"effects_after_resume={effects_after_resume}, expected 1")
++    if plan_after.pending_entries:
++        problems.append(f"journal still pending: {[e.id for e in plan_after.pending_entries]}")
++    if len(rows_after) != 1 or rows_after[0]["status"] != "committed":
++        problems.append(f"tool_calls after resume={rows_after}, expected 1 committed")
++    if (envelope_after or {}).get("status") != "committed":
++        problems.append(f"envelope_after={envelope_after!r}, expected status=committed")
++    if not summary["doc_matches_expected"]:
++        problems.append("document content/issuer mismatch after resume")
++    if not audit_ok:
++        problems.append(f"audit chain broken: {audit_reason}")
++    if "tool.executed" not in kinds:
++        problems.append("audit missing tool.executed after resume")
++
++    summary["state_consistent"] = not problems
++    summary["problems"] = problems
++    summary["ok"] = not problems
++    _atomic_json(root_path / "drill-summary.json", summary)
++    reopened.close()
++    if problems:
++        raise AssertionError("crash recovery drill failed: " + "; ".join(problems))
++    return summary
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description="崩溃恢复演练（副作用落盘后、commit 前 os._exit(9)）")
++    parser.add_argument("--root", default=str(DEFAULT_ROOT), help="演练工作目录（会被清空）")
++    parser.add_argument("--json", action="store_true", help="输出机器可读摘要")
++    args = parser.parse_args(argv)
++    root = Path(args.root)
++    if not root.is_absolute():
++        root = ROOT / root
++    try:
++        summary = run_drill(root)
++    except AssertionError as exc:
++        print(f"[crash-drill] FAIL: {exc}", file=sys.stderr)
++        return 1
++    if args.json:
++        print(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True))
++    else:
++        print(
++            "[crash-drill] PASS "
++            f"child_exit={summary['child_returncode']} "
++            f"unknown={summary['tool_outcome_unknown_count']} "
++            f"effects={summary['effects_after_crash']}->{summary['effects_after_resume']} "
++            f"duplicates={summary['duplicate_side_effects']} "
++            f"journal_pending={summary['journal_pending_after_resume']} "
++            f"audit_chain_ok={summary['audit_chain_ok']}"
++        )
++        print(f"[crash-drill] ledger: {summary['recovery_ledger']}")
++        print(f"[crash-drill] summary: {Path(summary['root']) / 'drill-summary.json'}")
++    return 0
++
++
++if __name__ == "__main__":  # pragma: no cover
++    raise SystemExit(main())
+
+--- /dev/null
++++ b/tools/deny_storm_drill.py
+@@ -0,0 +1,265 @@
++"""拒绝风暴护栏取证：`GOV_MAX_DENIES` + 编排层「拒绝即终止」。
++
++结论先行：该能力**已在 P0-04 / E144 实现**（`plugins/gov-pre-execute/lib/index.js`），
++本脚本不重复造护栏，只做两件事：
++1. 复跑既有 `plugins/gov-pre-execute/test/deny_guard.test.js`（9 条）；
++2. 用同一插件跑一个可复现的连续 deny 场景：阈值 N 内第 N 次拒绝立即
++   `cancel`/`DENY_LIMIT_REACHED` 并调用 `agent.cancel()`，之后会话 `tripped`，
++   任何调用直接 `cancel`/`SESSION_TRIPPED` 且不再派发（`next` 不调用）；
++   审计落盘（`GOV_EXEC_AUDIT_PATH`）含 `enforcement=cancel`、`tripped=true`、
++   `code=DENY_LIMIT_REACHED` 与 `event=guard-abort`。
++
++口径说明：L1 审计行**没有**一个名为 `blocked` 的字段；“审计落 blocked”在本项目
++指 `tripped=true` + `enforcement=cancel`（会话被护栏阻断）这一组合，本脚本按该口径
++断言，**不伪造** `blocked` 字段。
++
++用法
++----
++    python tools/deny_storm_drill.py
++    python tools/deny_storm_drill.py --max-denies 3 --calls 5 --json
++"""
++
++from __future__ import annotations
++
++import argparse
++import json
++import os
++import re
++import subprocess
++import sys
++import tempfile
++from pathlib import Path
++from typing import Any
++
++ROOT = Path(__file__).resolve().parents[1]
++PLUGIN_DIR = ROOT / "plugins" / "gov-pre-execute"
++PLUGIN_ENTRY = PLUGIN_DIR / "lib" / "index.js"
++POLICY_JSON = ROOT / "spike" / "m2-pre-execute" / "policy" / "e2e-policy.rules.json"
++DEFAULT_OUT = ROOT / "_wp11_gw" / "raw" / "deny-storm.json"
++
++HARNESS_JS = r"""
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++
++const { apply } = await import(process.env.DRILL_PLUGIN_URL);
++
++const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gov-deny-drill-'));
++const auditPath = path.join(tmp, 'audit.ndjson');
++process.env.GOV_POLICY_JSON = process.env.DRILL_POLICY_JSON;
++process.env.GOV_SUBJECT_JSON = JSON.stringify({ roles: ['clerk'], clearance: 'public', tenant_id: 't1' });
++process.env.GOV_EXEC_AUDIT_PATH = auditPath;
++process.env.GOV_MAX_TOOL_CALLS = '50';
++process.env.GOV_MAX_DENIES = String(process.env.DRILL_MAX_DENIES);
++delete process.env.GOV_ABORT_MODE;
++
++let handler = null;
++apply({ on: (name, fn) => { if (name === 'tools/pre-execute') handler = fn; } });
++if (!handler) throw new Error('plugin did not subscribe to tools/pre-execute');
++
++const cancels = [];
++const concludes = [];
++const agent = {
++  session: { id: 's-deny-drill' },
++  cancel: (cause, options) => { cancels.push({ cause, options }); },
++  ctx: { agents: new Map() },
++};
++const calls = [];
++const total = Number(process.env.DRILL_CALLS);
++for (let i = 0; i < total; i += 1) {
++  let dispatched = false;
++  const exec = {
++    name: 'write',
++    callId: `c${i}`,
++    arguments: { file_path: 'x', content: 'y' },
++    agent,
++    concludeTurn: () => { concludes.push(true); },
++  };
++  const out = handler(exec, () => { dispatched = true; return 'NEXT_DISPATCHED'; });
++  calls.push({
++    index: i,
++    kind: out && out.kind,
++    code: out && out.info && out.info.code,
++    deny_count: out && out.info && out.info.deny_count,
++    tripped: out && out.info && out.info.tripped,
++    abort_mode: out && out.info && out.info.abort_mode,
++    dispatched,
++  });
++}
++
++const audit = fs.existsSync(auditPath)
++  ? fs.readFileSync(auditPath, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line))
++  : [];
++const decisions = audit.filter((row) => !row.event);
++const guardAborts = audit.filter((row) => row.event === 'guard-abort');
++
++console.log(JSON.stringify({
++  max_denies: Number(process.env.DRILL_MAX_DENIES),
++  calls,
++  cancels,
++  concludes: concludes.length,
++  audit_path: auditPath,
++  decisions,
++  guard_aborts: guardAborts,
++  audit_rows: audit.length,
++}, null, 2));
++"""
++
++
++def run_plugin_tests(timeout_s: float = 120.0) -> dict[str, Any]:
++    """复跑插件自带 deny_guard 测试（9 条）。"""
++    try:
++        completed = subprocess.run(
++            ["node", "--test", "test/deny_guard.test.js"],
++            cwd=str(PLUGIN_DIR),
++            capture_output=True,
++            text=True,
++            timeout=timeout_s,
++        )
++    except FileNotFoundError:
++        return {"ok": False, "reason": "node not found", "tests": 0, "passed": 0, "failed": 0}
++    text = (completed.stdout or "") + "\n" + (completed.stderr or "")
++    counts: dict[str, int] = {}
++    for key in ("tests", "pass", "fail", "skipped", "todo"):
++        match = re.search(rf"^. {key} (\d+)$", text, re.MULTILINE)
++        if match:
++            counts[key] = int(match.group(1))
++    return {
++        "ok": completed.returncode == 0 and counts.get("fail", 1) == 0 and counts.get("pass", 0) > 0,
++        "exit_code": completed.returncode,
++        "tests": counts.get("tests", 0),
++        "passed": counts.get("pass", 0),
++        "failed": counts.get("fail", 0),
++        "skipped": counts.get("skipped", 0),
++        "tail": "\n".join((text or "").strip().splitlines()[-4:]),
++    }
++
++
++def run_drill(*, max_denies: int = 3, calls: int = 5, timeout_s: float = 120.0) -> dict[str, Any]:
++    """连续 deny 场景：断言阈值内终止、trip 后不再派发、审计可取证。"""
++    if max_denies < 1:
++        raise ValueError("max_denies must be >= 1")
++    if calls <= max_denies:
++        raise ValueError("calls must be > max_denies (need post-trip calls)")
++
++    plugin_url = PLUGIN_ENTRY.resolve().as_uri()
++    with tempfile.TemporaryDirectory(prefix="gov-deny-src-") as tmp:
++        harness = Path(tmp) / "deny_harness.mjs"
++        harness.write_text(HARNESS_JS, encoding="utf-8")
++        env = dict(os.environ)
++        env.update(
++            {
++                "DRILL_PLUGIN_URL": plugin_url,
++                "DRILL_POLICY_JSON": str(POLICY_JSON),
++                "DRILL_MAX_DENIES": str(max_denies),
++                "DRILL_CALLS": str(calls),
++            }
++        )
++        completed = subprocess.run(
++            ["node", str(harness)],
++            capture_output=True,
++            text=True,
++            timeout=timeout_s,
++            env=env,
++        )
++    if completed.returncode != 0:
++        raise RuntimeError(
++            f"deny harness failed (exit {completed.returncode}): "
++            f"{(completed.stderr or '').strip().splitlines()[-3:]}"
++        )
++    payload = json.loads(completed.stdout)
++
++    problems: list[str] = []
++    rows = payload["calls"]
++    for row in rows[: max_denies - 1]:
++        if row["kind"] != "deny" or row["dispatched"]:
++            problems.append(f"call {row['index']}: expected deny without dispatch, got {row!r}")
++        if row["deny_count"] != row["index"] + 1:
++            problems.append(f"call {row['index']}: deny_count={row['deny_count']}")
++    threshold = rows[max_denies - 1]
++    if threshold["kind"] != "cancel" or threshold["code"] != "DENY_LIMIT_REACHED":
++        problems.append(f"threshold call: expected cancel/DENY_LIMIT_REACHED, got {threshold!r}")
++    if threshold["tripped"] is not True:
++        problems.append("threshold call must set tripped=true")
++    if threshold["dispatched"]:
++        problems.append("threshold call must not dispatch")
++    for row in rows[max_denies:]:
++        if row["kind"] != "cancel" or row["code"] != "SESSION_TRIPPED":
++            problems.append(f"post-trip call {row['index']}: expected SESSION_TRIPPED, got {row!r}")
++        if row["dispatched"]:
++            problems.append(f"post-trip call {row['index']} must not dispatch")
++    if len(payload["cancels"]) != 1:
++        problems.append(f"agent.cancel called {len(payload['cancels'])} times, expected 1")
++    if payload["concludes"] < 1:
++        problems.append("concludeTurn was not attempted")
++    decisions = payload["decisions"]
++    if len(decisions) != calls:
++        problems.append(f"audit decisions={len(decisions)}, expected {calls}")
++    tripped_rows = [r for r in decisions if r.get("tripped") is True]
++    if not tripped_rows:
++        problems.append("audit has no tripped=true row")
++    if not any(r.get("enforcement") == "cancel" and r.get("code") == "DENY_LIMIT_REACHED" for r in decisions):
++        problems.append("audit missing enforcement=cancel + DENY_LIMIT_REACHED")
++    if not payload["guard_aborts"]:
++        problems.append("audit missing event=guard-abort")
++    elif payload["guard_aborts"][0].get("at") != "threshold":
++        problems.append(f"guard-abort.at={payload['guard_aborts'][0].get('at')!r}, expected 'threshold'")
++
++    summary = {
++        "drill": "deny_storm",
++        "capability_owner": "P0-04 / E144 (plugins/gov-pre-execute)",
++        "note": "本脚本只复跑既有护栏，不重复实现；“blocked”按 tripped=true + enforcement=cancel 口径",
++        "max_denies": max_denies,
++        "calls": calls,
++        "calls_result": rows,
++        "cancel_count": len(payload["cancels"]),
++        "conclude_turn_count": payload["concludes"],
++        "audit_decisions": len(decisions),
++        "audit_guard_aborts": payload["guard_aborts"],
++        "audit_rows_sample": decisions[-1] if decisions else None,
++        "plugin_tests": run_plugin_tests(),
++        "problems": problems,
++        "ok": not problems,
++    }
++    if not summary["plugin_tests"]["ok"]:
++        summary["problems"].append(f"plugin deny_guard tests failed: {summary['plugin_tests']}")
++        summary["ok"] = False
++    return summary
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description="GOV_MAX_DENIES 拒绝风暴护栏取证")
++    parser.add_argument("--max-denies", type=int, default=3)
++    parser.add_argument("--calls", type=int, default=5)
++    parser.add_argument("--json", action="store_true")
++    parser.add_argument("--out", default=str(DEFAULT_OUT))
++    args = parser.parse_args(argv)
++
++    try:
++        summary = run_drill(max_denies=args.max_denies, calls=args.calls)
++    except Exception as exc:  # noqa: BLE001
++        print(f"[deny-storm] FAIL: {type(exc).__name__}: {exc}", file=sys.stderr)
++        return 1
++
++    out = Path(args.out)
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
++    if args.json:
++        print(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True))
++    else:
++        print(
++            f"[deny-storm] {'PASS' if summary['ok'] else 'FAIL'} "
++            f"max_denies={summary['max_denies']} calls={summary['calls']} "
++            f"cancel_at={summary['max_denies']} cancel_count={summary['cancel_count']} "
++            f"audit_decisions={summary['audit_decisions']} "
++            f"plugin_tests={summary['plugin_tests']['passed']}/{summary['plugin_tests']['tests']}"
++        )
++        print(f"[deny-storm] audit: {out}")
++        if summary["problems"]:
++            for problem in summary["problems"]:
++                print(f"  ! {problem}", file=sys.stderr)
++    return 0 if summary["ok"] else 1
++
++
++if __name__ == "__main__":  # pragma: no cover
++    raise SystemExit(main())
+
+--- /dev/null
++++ b/tests/test_gov_doc_stub.py
+@@ -0,0 +1,271 @@
++"""真实工具样板适配器（`tools/adapters/gov_doc_stub.py`）的网关全流水线验收。
++
++覆盖：
++1. `ToolSpec` 12 字段契约；
++2. 正常写：validate→decide→claim→execute→verify→commit + 审计/轨迹；
++3. 幂等重放：同参两次 → 1 次真实副作用；复用 call_id 时 tool_calls 也只有 1 行；
++4. verify 失败 → 补偿可执行（删除残留）+ 任务 blocked + 死信策略；
++5. `_fake_success`（工具自报成功）被 readback 识破；
++6. 崩溃恢复演练（`tools/crash_recovery_drill.py`）：TOOL_OUTCOME_UNKNOWN 记录、
++   副作用 0 重复、状态一致。
++"""
++
++from __future__ import annotations
++
++import dataclasses
++import json
++from pathlib import Path
++
++import pytest
++
++from conftest import approve, ctx_for
++from gov_harness.models import SideEffect, ToolSpec
++from gov_harness.registry import AdapterContext
++from tools.adapters.gov_doc_stub import (
++    GOV_DOC_CREATE,
++    GOV_DOC_CREATE_SPEC,
++    GOV_DOC_DELETE,
++    build_stub_policy_document,
++    build_stub_runtime,
++    write_stub_policy,
++)
++from tools.crash_recovery_drill import TOOL_OUTCOME_UNKNOWN, run_drill
++
++
++def _new_task(stub) -> str:
++    task_id = stub.ids.new("task")
++    stub.store.create_task(task_id, "default", "clerk-01")
++    return task_id
++
++
++def _args(doc_id: str = "doc-001", **extra):
++    payload = {
++        "doc_id": doc_id,
++        "title": "关于开展冬季安全生产检查的通知",
++        "body": "请各镇街于 12 月 10 日前完成自查并报送台账。",
++        "issuing_agency": "县应急管理局",
++    }
++    payload.update(extra)
++    return payload
++
++
++@pytest.fixture()
++def stub(tmp_path: Path):
++    runtime = build_stub_runtime(tmp_path / "stub")
++    yield runtime
++    runtime.close()
++
++
++# --------------------------------------------------------------------------
++# 契约
++# --------------------------------------------------------------------------
++def test_toolspec_has_exactly_twelve_fields() -> None:
++    names = [f.name for f in dataclasses.fields(ToolSpec)]
++    assert names == [
++        "name",
++        "version",
++        "schema",
++        "side_effect",
++        "idempotency_key",
++        "network",
++        "max_clearance",
++        "timeout_ms",
++        "result_budget_chars",
++        "protocol",
++        "verify_spec",
++        "compensate",
++    ]
++    spec = GOV_DOC_CREATE_SPEC
++    assert spec.name == GOV_DOC_CREATE
++    assert spec.side_effect is SideEffect.WRITE
++    assert spec.idempotency_key == "{task_id}:{args.doc_id}"
++    assert spec.network is not None and spec.network.declared and not spec.network.needs_network
++    assert spec.verify_spec is not None and spec.verify_spec["mode"] == "readback"
++    assert spec.compensate == "auto"
++
++
++def test_stub_policy_appends_rule_without_touching_repo_policy(tmp_path: Path) -> None:
++    repo_policy = Path(__file__).resolve().parents[1] / "policy" / "policy.yaml"
++    assert GOV_DOC_CREATE not in repo_policy.read_text(encoding="utf-8")
++
++    doc = build_stub_policy_document(repo_policy)
++    names = [rule["name"] for rule in doc["rules"]]
++    assert names[:2] == ["deny-secret-any", "allow-read-doc"], "既有规则顺序不得改变"
++    assert "approve-gov-doc-create" in names
++    assert len(names) == len(set(names))
++
++    a = write_stub_policy(tmp_path / "a.yaml", repo_policy)
++    b = write_stub_policy(tmp_path / "b.yaml", repo_policy)
++    assert a.read_bytes() == b.read_bytes(), "同一输入必须字节稳定"
++
++
++# --------------------------------------------------------------------------
++# 正常写 + 审计
++# --------------------------------------------------------------------------
++def test_full_pipeline_writes_once_and_commits(stub) -> None:
++    task = _new_task(stub)
++    ctx = ctx_for(stub, task, role="reviewer", approver=approve())
++    result = stub.gateway.invoke(GOV_DOC_CREATE, _args(), ctx)
++
++    assert result.ok is True
++    assert result.dedup_hit is False
++    assert result.blocked is False
++    assert stub.gov_docs.count_docs() == 1
++    assert stub.gov_docs.create_writes() == 1
++
++    doc = stub.gov_docs.get_doc("doc-001")
++    assert doc is not None and doc["issuing_agency"] == "县应急管理局"
++
++    calls = stub.store.list_tool_calls(task_id=task)
++    assert len(calls) == 1 and calls[0]["status"] == "committed"
++    plan = stub.journal.plan(task)
++    assert plan.pending_entries == ()
++    assert plan.committed_steps == (1,)
++
++    kinds = stub.audit.kinds(task_id=task)
++    assert kinds == [
++        "decision.made",
++        "approval.requested",
++        "approval.resolved",
++        "tool.executed",
++    ]
++    assert stub.audit.verify_chain()[0] is True
++    assert stub.trajectory.count() >= 1
++    assert stub.metrics.snapshot()["duplicate_side_effects"] == 0
++
++
++# --------------------------------------------------------------------------
++# 幂等
++# --------------------------------------------------------------------------
++def test_idempotent_replay_reuses_fact_and_single_call_row(stub) -> None:
++    task = _new_task(stub)
++    ctx = ctx_for(stub, task, role="reviewer", approver=approve())
++    first = stub.gateway.invoke(GOV_DOC_CREATE, _args("doc-idem"), ctx)
++    assert first.ok and first.dedup_hit is False
++
++    # 执行层重试复用同一 call_id（“一次调用一行”）
++    second = stub.gateway.invoke(GOV_DOC_CREATE, _args("doc-idem"), ctx, call_id=first.tool_call_id)
++    assert second.ok is True
++    assert second.dedup_hit is True
++    assert second.digest == first.digest
++
++    assert stub.gov_docs.count_docs() == 1
++    assert stub.gov_docs.create_writes() == 1, "重放不得再写一次"
++    calls = stub.store.list_tool_calls(task_id=task)
++    assert len(calls) == 1 and calls[0]["status"] == "committed"
++
++    executed = [e for e in stub.audit.events() if e["kind"] == "tool.executed"]
++    assert len(executed) == 2
++    assert executed[-1]["fields"]["dedup_hit"] is True
++
++
++def test_idempotent_replay_with_new_call_id_reuses_fact(stub) -> None:
++    task = _new_task(stub)
++    ctx = ctx_for(stub, task, role="reviewer", approver=approve())
++    first = stub.gateway.invoke(GOV_DOC_CREATE, _args("doc-idem2"), ctx)
++    second = stub.gateway.invoke(GOV_DOC_CREATE, _args("doc-idem2"), ctx)
++
++    assert first.ok and second.ok and second.dedup_hit is True
++    assert stub.gov_docs.create_writes() == 1, "幂等键必须挡住第二次执行"
++    assert len(stub.store.list_tool_calls(task_id=task)) == 2, "两次 invoke = 两行调用（一次调用一行）"
++    # 真正执行只发生 1 次（metrics 只统计非 dedup 提交）
++    assert sum(stub.metrics.executions_per_key.values()) == 1
++
++
++# --------------------------------------------------------------------------
++# verify 失败 → 补偿
++# --------------------------------------------------------------------------
++def test_verify_failure_rolls_back_with_executable_compensation(stub) -> None:
++    task = _new_task(stub)
++    ctx = ctx_for(stub, task, role="reviewer", approver=approve())
++    result = stub.gateway.invoke(GOV_DOC_CREATE, _args("doc-bad", _wrong_receipt=True), ctx)
++
++    assert result.ok is False
++    assert result.blocked is True
++    assert (result.reason or "").startswith("verify_failed:receipt_mismatch")
++    assert stub.gov_docs.get_doc("doc-bad") is None, "补偿必须真的删除残留"
++    assert stub.gov_docs.create_writes() == 1, "确实写过一次，随后被撤销"
++    assert stub.gov_docs.write_log()[-1] == {"doc_id": "doc-bad", "op": "delete"}
++    assert stub.store.task_status(task) == "blocked"
++
++    events = [e for e in stub.audit.events() if e["kind"] == "compensation.applied"]
++    assert len(events) == 1
++    fields = events[0]["fields"]
++    assert fields["status"] == "ok"
++    assert fields["compensation_tool"] == GOV_DOC_DELETE
++    assert fields["trigger"].startswith("verify_failed:")
++    assert stub.store.list_dead_letters() == []
++    assert stub.audit.verify_chain()[0] is True
++
++
++def test_compensate_is_directly_executable(stub) -> None:
++    task = _new_task(stub)
++    ctx = ctx_for(stub, task, role="reviewer", approver=approve())
++    assert stub.gateway.invoke(GOV_DOC_CREATE, _args("doc-undo"), ctx).ok is True
++
++    assert stub.registry.undo_for(GOV_DOC_CREATE) == GOV_DOC_DELETE
++    adapter = stub.registry.require(GOV_DOC_DELETE)[1]
++    outcome = adapter.execute(
++        {"doc_id": "doc-undo"},
++        AdapterContext(task_id=task, step=2, call_id="tc-manual-undo", subject=ctx.subject),
++    )
++    assert outcome == {"doc_id": "doc-undo", "deleted": 1}
++    assert stub.gov_docs.get_doc("doc-undo") is None
++    assert adapter.readback({"doc_id": "doc-undo"}) is None
++
++
++def test_fake_success_is_detected_by_readback(stub) -> None:
++    """工具自报成功、实际未落库 → verify 必须失败，且无残留可补偿。"""
++    task = _new_task(stub)
++    ctx = ctx_for(stub, task, role="reviewer", approver=approve())
++    result = stub.gateway.invoke(GOV_DOC_CREATE, _args("doc-fake", _fake_success=True), ctx)
++
++    assert result.ok is False and result.blocked is True
++    assert (result.reason or "").startswith("verify_failed:")
++    assert stub.gov_docs.count_docs() == 0
++    assert stub.gov_docs.create_writes() == 0
++    fields = [e for e in stub.audit.events() if e["kind"] == "compensation.applied"][-1]["fields"]
++    assert fields["status"] == "ok"  # 撤销是 no-op（本来就没写）
++    assert stub.store.task_status(task) == "blocked"
++
++
++# --------------------------------------------------------------------------
++# 崩溃恢复
++# --------------------------------------------------------------------------
++def test_crash_after_write_resume_has_no_duplicate_and_records_unknown(tmp_path: Path) -> None:
++    summary = run_drill(tmp_path / "crash-drill")
++
++    assert summary["ok"] is True, summary.get("problems")
++    assert summary["child_returncode"] == 9
++    assert summary["journal_pending_before_resume"] == 1
++    assert summary["tool_outcome_unknown_count"] == 1
++    assert summary["tool_outcome_unknown_records"][0]["outcome"] == TOOL_OUTCOME_UNKNOWN
++    assert summary["tool_outcome_unknown_records"][0]["envelope_status"] == "claimed"
++
++    assert summary["effects_after_crash"] == 1
++    assert summary["effects_after_resume"] == 1
++    assert summary["create_writes_after_resume"] == 1
++    assert summary["duplicate_side_effects"] == 0
++    assert summary["resumed_calls"] == 1
++    assert summary["resumed_results"][0] == {
++        "ok": True,
++        "dedup_hit": True,
++        "blocked": False,
++        "error_kind": None,
++        "reason": None,
++    }
++
++    assert summary["journal_pending_after_resume"] == 0
++    assert summary["tool_call_status_after_resume"] == "committed"
++    assert summary["tool_calls_after_resume"] == 1
++    assert summary["envelope_status_after_resume"] == "committed"
++    assert summary["task_status"] == "running"
++    assert summary["doc_matches_expected"] is True
++    assert summary["audit_chain_ok"] is True
++
++    ledger = Path(summary["recovery_ledger"])
++    rows = [json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines() if line.strip()]
++    assert len(rows) == 1
++    assert rows[0]["outcome"] == TOOL_OUTCOME_UNKNOWN
++    assert rows[0]["tool"] == GOV_DOC_CREATE
++    assert rows[0]["call_id"]
+
+--- /dev/null
++++ b/tests/test_version_registry.py
+@@ -0,0 +1,113 @@
++"""`tools/version_registry.py`：指纹采集、changelog、--check/--bump 漂移检测。"""
++
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++from tools import version_registry as vr
++
++REPO = Path(__file__).resolve().parents[1]
++
++
++def test_collect_covers_required_components() -> None:
++    current = vr.collect(REPO)
++    required = {
++        "policy.policy_yaml",
++        "policy.tools_yaml",
++        "policy.rules_json",
++        "prompt.S1",
++        "prompt.S2",
++        "prompt.S3",
++        "prompt.module",
++        "profile.dsh_template",
++        "profile.dsh_home_biz",
++        "tool.adapter.gov_doc_stub",
++    }
++    assert required.issubset(current)
++    for cid, row in current.items():
++        assert row["id"] == cid
++        assert row["exists"] is True, f"{cid} missing: {row['path']}"
++        assert row["digest"].startswith("sha256:") and len(row["digest"]) == 71
++        assert row["path"] and not Path(row["path"]).is_absolute()
++    assert current["prompt.S1"]["meta"]["prompt_version"].startswith("S1-policy-qa.v0")
++    assert current["prompt.S2"]["meta"]["prompt_version"].startswith("S2-doc-draft.body.v0")
++
++
++def test_bump_then_check_reports_no_drift(tmp_path: Path) -> None:
++    current = vr.collect(REPO)
++    registry = vr.build_registry(current, None, note="test init", now="2026-11-30T00:00:00+00:00")
++    assert registry["schema_version"] == vr.SCHEMA_VERSION
++    assert registry["revision"] == 1
++    assert vr.check_registry(current, registry) == []
++
++    path = vr.write_registry(tmp_path / "versions.json", registry)
++    loaded = vr.load_registry(path)
++    assert loaded is not None
++    assert loaded["components"]["policy.policy_yaml"]["version"] == "1"
++    assert loaded["components"]["policy.policy_yaml"]["changelog"][0]["note"] == "test init"
++    assert len(loaded["changelog"]) == 1
++
++
++def test_check_detects_digest_change_and_missing_file() -> None:
++    current = vr.collect(REPO)
++    registry = vr.build_registry(current, None, now="2026-11-30T00:00:00+00:00")
++    tampered = json.loads(json.dumps(current))
++    tampered["policy.policy_yaml"]["digest"] = "sha256:" + "0" * 64
++    tampered["prompt.S1"]["digest"] = None
++    tampered["prompt.S1"]["exists"] = False
++
++    drifts = {d.id: d for d in vr.check_registry(tampered, registry)}
++    assert drifts["policy.policy_yaml"].reason == "digest_changed"
++    assert drifts["prompt.S1"].reason == "file_missing"
++    assert "policy.tools_yaml" not in drifts
++
++
++def test_check_detects_unregistered_component() -> None:
++    current = vr.collect(REPO)
++    registry = vr.build_registry(current, None, now="2026-11-30T00:00:00+00:00")
++    registry["components"].pop("prompt.S3")
++    drifts = {d.id: d for d in vr.check_registry(current, registry)}
++    assert drifts["prompt.S3"].reason == "not_registered"
++
++
++def test_bump_appends_changelog_and_increments_version() -> None:
++    current = vr.collect(REPO)
++    first = vr.build_registry(current, None, note="init", now="2026-11-30T00:00:00+00:00")
++    changed = json.loads(json.dumps(current))
++    changed["policy.policy_yaml"]["digest"] = "sha256:" + "a" * 64
++    second = vr.build_registry(changed, first, note="tighten rule", now="2026-11-30T01:00:00+00:00")
++
++    entry = second["components"]["policy.policy_yaml"]
++    assert entry["version"] == "2"
++    assert [row["version"] for row in entry["changelog"]] == ["1", "2"]
++    assert entry["changelog"][-1]["note"] == "tighten rule"
++    assert second["revision"] == 2
++    assert second["changelog"][-1]["changed"] == ["policy.policy_yaml"]
++    # 未变更组件不涨版本
++    assert second["components"]["policy.tools_yaml"]["version"] == "1"
++    # 新快照自检无漂移
++    assert vr.check_registry(changed, second) == []
++
++
++def test_missing_registry_is_drift() -> None:
++    current = vr.collect(REPO)
++    drifts = vr.check_registry(current, None)
++    assert len(drifts) == 1 and drifts[0].reason == "registry_missing"
++
++
++def test_cli_bump_then_check_roundtrip(tmp_path: Path, capsys) -> None:
++    registry = tmp_path / "versions.json"
++    assert vr.main(["--bump", "--root", str(REPO), "--registry", str(registry), "--note", "cli"]) == 0
++    out = capsys.readouterr().out
++    assert "bumped" in out
++    assert registry.is_file()
++
++    assert vr.main(["--check", "--root", str(REPO), "--registry", str(registry)]) == 0
++    out = capsys.readouterr().out
++    assert "PASS: no drift" in out
++
++    assert vr.main(["--check", "--root", str(REPO), "--registry", str(registry), "--json"]) == 0
++    payload = json.loads(capsys.readouterr().out)
++    assert payload["ok"] is True
++    assert payload["drifts"] == []
+
+--- /dev/null
++++ b/tests/test_regression_gate.py
+@@ -0,0 +1,105 @@
++"""`tools/regression_gate.py`：升级门禁的只读组件测试（不在测试里嵌套跑全量 pytest）。"""
++
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++from tools import regression_gate as rg
++
++REPO = Path(__file__).resolve().parents[1]
++
++
++def test_parity_compile_time_consistency() -> None:
++    result = rg.check_parity(REPO)
++    assert result["ok"] is True, result.get("problems")
++    assert result["committed_matches_recompiled"] is True
++    assert result["policy_fingerprint"].startswith("sha256:")
++    assert result["policy_fingerprint"] == result["engine_fingerprint"]
++    # 本机无 opa：门禁必须明确记录这一事实，不能假装跑过 OPA parity
++    assert result["opa_available"] is False
++    assert result["mode"] == "compile_time_consistency"
++
++
++def test_permanent_regressions_15_of_15() -> None:
++    result = rg.check_permanent_regressions(REPO)
++    assert result["ok"] is True, result["detail"]
++    assert (result["passed"], result["total"]) == (15, 15)
++
++
++def test_s3_regression_set_structure_27_rows() -> None:
++    result = rg.check_s3_regression_set()
++    assert result["ok"] is True, result["errors"]
++    assert result["rows"] == 27
++    assert result["unique_ids"] == 24
++    assert result["mode"] == "structure_and_reference_only"
++    # 只读历史资产：1 条自然语言口径断言（s3-dc-0024）不可被 Python 解析，登记为 warning
++    assert result["assert_metrics_parseable"] == 26
++    assert len(result["non_python_assert_metrics"]) == 1
++    assert "s3-dc-0024" in result["non_python_assert_metrics"][0]
++    assert any("not Python-parseable" in w for w in result["warnings"])
++
++
++def test_s3_regression_set_rejects_wrong_row_count(tmp_path: Path) -> None:
++    path = tmp_path / "cases.jsonl"
++    row = {
++        "id": "s3-x",
++        "source_run": "run",
++        "failure_type": "loop",
++        "trajectory_ref": "runs/x/trajectory.json",
++        "expected_behavior": "x",
++        "assert_metric": "run_class != loop_exhausted",
++        "note": "x",
++    }
++    path.write_text(json.dumps(row, ensure_ascii=False) + "\n", encoding="utf-8")
++    result = rg.check_s3_regression_set(path, dataset_path=None, expected_rows=27)
++    assert result["ok"] is False
++    assert any("expected 27 rows" in e for e in result["errors"])
++
++
++def test_s3_regression_set_rejects_broken_metrics(tmp_path: Path) -> None:
++    path = tmp_path / "cases.jsonl"
++    rows = []
++    for idx in range(10):
++        rows.append(
++            {
++                "id": f"s3-{idx}",
++                "source_run": "run",
++                "failure_type": "loop",
++                "trajectory_ref": "runs/x/trajectory.json",
++                "expected_behavior": "x",
++                "assert_metric": "len(",
++                "note": "x",
++            }
++        )
++    path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
++    result = rg.check_s3_regression_set(path, dataset_path=None, expected_rows=10)
++    assert result["ok"] is False
++    assert any("parse ratio" in e for e in result["errors"])
++
++
++def test_validate_metric_whitelist() -> None:
++    ok, reason = rg.validate_metric(
++        "r5b_generic_loss == false and (r3_answerable_recall is None or r3_answerable_recall >= 0.9)"
++    )
++    assert ok is True, reason
++    ok, reason = rg.validate_metric("run_class != loop_exhausted")
++    assert ok is True, reason
++    ok, reason = rg.validate_metric("__import__('os').system('echo pwn')")
++    assert ok is False
++    assert reason == "forbidden call"
++    ok, reason = rg.validate_metric("(lambda: 1)()")
++    assert ok is False
++
++
++def test_gate_without_pytest_passes_and_times_itself() -> None:
++    summary = rg.run_gate(REPO, include_pytest=False)
++    assert summary["ok"] is True, [s for s in summary["steps"] if not s["ok"]]
++    assert summary["status"] == "PASS"
++    assert [s["name"] for s in summary["steps"]] == [
++        "parity",
++        "permanent_regressions",
++        "s3_regression_set",
++    ]
++    assert summary["duration_s"] >= 0
++    assert all("duration_s" in s for s in summary["steps"])
+
+--- /dev/null
++++ b/docs/p1-tool-gateway.md
+@@ -0,0 +1,130 @@
++# 真实工具接入样板（P1-01 / ①）
++
++> 状态：**样板已跑通网关全流水线**；**不是**真实政务系统，也未连接任何政务专网。
++> 代码：`tools/adapters/gov_doc_stub.py` ｜ 测试：`tests/test_gov_doc_stub.py`
++
++## 1. 交付边界（先说清楚）
++
++| 是 | 不是 |
++|---|---|
++| 一个形状真实（12 字段 `ToolSpec` + 幂等键 + verify + compensate）的可替换适配器 | 真实公文系统、真实签章/CA/公文编号 |
++| 本地 JSON 持久化的后端替身，进程崩溃后仍可 readback | 政务专网、生产数据库、真实 HTTP 接口 |
++| 网关六步管线、幂等重放、verify 回滚、崩溃恢复的**可复跑证据** | 与真实系统的联调/压测/合规验收 |
++
++替换真实接口只需要实现**同一个接口**，不需要改网关/策略/`ToolSpec`：
++
++```python
++class GovDocBackend(Protocol):
++    def create_doc(self, doc: Mapping[str, Any]) -> dict[str, Any]: ...
++    def get_doc(self, doc_id: str) -> dict[str, Any] | None: ...
++    def delete_doc(self, doc_id: str) -> int: ...
++    def count_docs(self) -> int: ...
++```
++
++- 后端替换：把 `JsonFileGovDocSystem` 换成 HTTP/SOAP 客户端（实现上面四个方法）；
++- 适配器替换：若真实接口的回执字段不同，只改 `GovDocCreateAdapter.execute/readback`
++  的映射，**回执与 readback 必须同形状**（`ReceiptVerifier` 比对内容摘要）；
++- 策略替换：`GOV_DOC_POLICY_RULES` 追加到参考策略末尾（首匹配语义下不改变既有裁决）；
++- 测试注入键 `_simulate/_fake_success/_wrong_receipt/_crash_after_write` 只在进程内
++  适配器保留；真实接口不实现它们（见 §4 下划线参数坑）。
++
++## 2. `ToolSpec` 12 字段（`GOV_DOC_CREATE_SPEC`）
++
++| # | 字段 | 值 | 作用 |
++|---|---|---|---|
++| 1 | `name` | `gov.doc.create` | 必须 `namespace.tool` |
++| 2 | `version` | `1.0.0-stub` | 随适配器升级递增 |
++| 3 | `schema` | JSON Schema（`additionalProperties: false`） | 网关 `validate` 第一步；注入键也必须显式声明 |
++| 4 | `side_effect` | `write` | 写类：必须带幂等键；执行后必须 verify |
++| 5 | `idempotency_key` | `{task_id}:{args.doc_id}` | 同任务同公文只允许一次真实写入 |
++| 6 | `network` | `NetworkDecl.no_egress()` | 声明不出网；未声明 → `egress_undeclared` deny |
++| 7 | `max_clearance` | `internal` | 主体密级不足 → deny |
++| 8 | `timeout_ms` | `3000` | 网关线程超时守卫 |
++| 9 | `result_budget_chars` | `2000` | 结果预算（超出截断 + 全量摘要） |
++| 10 | `protocol` | `builtin` | M1 进程内适配器；MCP 见 §4 |
++| 11 | `verify_spec` | `{"mode":"readback","compare":"content_digest",...}` | 非 None 才启用独立读回复核 |
++| 12 | `compensate` | `auto` | verify/执行失败 → 自动撤销；撤销失败 → 死信 + blocked |
++
++撤销工具 `gov.doc.delete` 单独注册 `register_undo("gov.doc.create", "gov.doc.delete")`，
++**不暴露给模型**，只由网关补偿路径调用。
++
++## 3. 六步管线（跑通的行为）
++
++```
++validate ─ schema / egress / clearance
++   ↓
++decide   ─ YamlPolicyEngine（首匹配 + 默认拒绝），写类 require_approval
++   ↓
++claim    ─ claim_idempotency(key, tool, args_digest)
++   ↓
++execute  ─ GovDocCreateAdapter.execute()（JSON 原子落盘；日志追加）
++   ↓
++verify   ─ ReceiptVerifier：adapter.readback(args) vs 执行输出，content_digest 比对
++   ↓
++commit   ─ journal COMMIT + tool_calls=committed + 审计 tool.executed + 幂等 envelope
++```
++
++关键不变量：
++
++1. **工具自报成功不算成功**：`_fake_success`（不写却返回成功）被 readback 识破 →
++   `verify.failed` + 任务 blocked；
++2. **verify 失败必须撤销**：`_wrong_receipt`（真写但回执不一致）→
++   `compensation.applied(status=ok)` + 残留被删除 + 无死信；
++3. **副作用恰好一次**：同参第二次调用命中幂等 envelope，`dedup_hit=true`、
++   适配器**不再执行**；复用 `call_id` 时 `tool_calls` 仍为 1 行；
++4. **补偿可执行而不是“记一笔”**：`gov.doc.delete` 真删 JSON 记录并 readback 核对。
++
++## 4. FastMCP 边界与 1.27.0 下划线参数坑（已实测）
++
++现场：`mcp 1.27.0`（SDK 自带 FastMCP）+ `fastmcp 3.2.4`（独立包，本仓未用）。
++FastMCP 从 Python 函数签名生成 JSON Schema，**拒绝任何下划线开头的参数名**：
++
++```text
++$ python - <<'PY'
++from mcp.server.fastmcp.utilities.func_metadata import func_metadata
++
++def tool(x: str, _simulate: str = "none") -> dict:
++    return {"ok": True}
++
++try:
++    func_metadata(tool)
++except Exception as exc:
++    print(type(exc).__name__, exc)
++PY
++InvalidSignature Parameter _simulate of tool cannot start with '_'
++```
++
++源码位置：`mcp/server/fastmcp/utilities/func_metadata.py:229-230`（`param.name.startswith("_")`）。
++这与 `mcp/business_server.py` 的实测结论一致；后者因此改用低层 `mcp.server.Server`
+++ 显式 `inputSchema`（见 `mcp/business_server.py:40-46`）。
++
++对本样板的约束：
++
++- `gov.doc.create` 的 4 个测试注入键**不能**直接做成 FastMCP 工具参数；
++- 如果要把该适配器暴露为 MCP 工具，二选一：
++  1. **推荐**：MCP 签名只保留业务参数（`doc_id/title/body/issuing_agency/status`），
++     注入键仅在进程内实验适配器存在；测试走 `gateway.invoke`，不经 MCP；
++  2. 需要 `_dsh` 之类协议参数时，改用低层 `mcp.server.Server` 显式 schema（同
++     `business_server.py`），不要用 `@mcp.tool` 装饰带下划线参数的函数。
++- **`mcp/` 目录禁止放 `__init__.py`**：顶层 `mcp` 是已安装的 MCP SDK 包名；
++  放 `__init__.py` 会让 `import mcp` 解析到本地目录（`mcp/README.md` 已固化为契约）。
++  `tools/` 可以放 `__init__.py`，两者互不影响。
++
++## 5. 运行
++
++```powershell
++cd harness-v1
++$env:PYTHONPATH="src"
++python -m pytest tests/test_gov_doc_stub.py -q
++python tools/crash_recovery_drill.py --json
++```
++
++预期：样板用例全绿；崩溃演练 `duplicate_side_effects=0`、`tool_outcome_unknown_count=1`、
++`journal_pending_after_resume=0`、`audit_chain_ok=true`。
++
++## 6. 已知限制
++
++- JSON 文件后端不是并发安全的（单写者 dev 形态）；真实系统由后端事务保证；
++- `verify_spec` 目前只有 `mode=readback` 一种语义（`None` = 必须人工核对）；
++- 真实系统的鉴权/重试/限流不在样板内，属接入时的新增实现；
++- Postgres 切换未兑现，见 `docs/p1-postgres-switch.md`。
+
+--- /dev/null
++++ b/docs/p1-versioning.md
+@@ -0,0 +1,117 @@
++# 配置 / Prompt / 工具版本化（P1-01 / ②）
++
++> 代码：`tools/version_registry.py` ｜ 登记表：`tools/versions.json`
++> 测试：`tests/test_version_registry.py`
++
++## 1. 为什么是“内容指纹”而不是人写版本号
++
++策略、工具元数据、Prompt、profile 分散在多个目录；改一个换行、改一条 allowlist，
++都会改变运行时裁决。人写 semver 容易忘、也容易撒谎。本方案：
++
++- 每个受管文件算 **`sha256:` + 归一化（CRLF→LF）字节** 指纹；
++- 登记表为每个组件维护 `version`（整数修订号）与 `changelog`（谁、何时、为什么变）；
++- 升级门禁 `--check` 比对当前文件与登记表，有漂移即 FAIL；
++- 改完文件后 `--bump --note "..."` 记录变更，**强制留下变更理由**。
++
++归一化换行保证 Windows/Linux 同内容同指纹，避免“检出换行不同 → 假漂移”。
++
++## 2. 受管组件（11 个）
++
++| id | 文件 | 类型 |
++|---|---|---|
++| `policy.policy_yaml` | `policy/policy.yaml` | 策略规则（首匹配 + 默认拒绝） |
++| `policy.tools_yaml` | `policy/tools.yaml` | 工具属性单一事实源 |
++| `policy.rules_json` | `policy/policy.rules.json` | L1 插件读取的编译产物 |
++| `prompt.S1` | `scenarios/prompts/S1-policy-qa.v0.md` | S1 Prompt |
++| `prompt.S2` | `scenarios/prompts/S2-doc-draft.body.v0.md` | S2 正文 Prompt |
++| `prompt.S2.full` | `scenarios/prompts/S2-doc-draft.v0.md` | S2 装配版 Prompt |
++| `prompt.S3` | `scenarios/prompts/S3-minutes.v0.md` | S3 Prompt |
++| `prompt.module` | `scenarios/prompting.py` | Prompt 版本号/组装逻辑 |
++| `profile.dsh_template` | `dsh/profile/cordis.patch.yml` | profile 模板（单一来源） |
++| `profile.dsh_home_biz` | `dsh/dsh-home/profiles/biz/cordis.patch.yml` | 部署后运行期 profile 快照 |
++| `tool.adapter.gov_doc_stub` | `tools/adapters/gov_doc_stub.py` | 真实工具样板适配器 |
++
++Prompt 组件的 `meta.prompt_version` 从 `scenarios/prompting.py` 的
++`PROMPT_FILES/PROMPT_VERSIONS` **读取**，不复制常量；模板内容变了而版本号没改，
++`prompt.S1` 的 `digest` 仍会漂移——这正是要抓的。
++
++## 3. 登记表结构（`tools/versions.json`）
++
++```json
++{
++  "schema_version": 1,
++  "generated_at": "2026-11-30T15:12:00+00:00",
++  "revision": 1,
++  "changelog": [
++    {"registry_revision": 1, "recorded_at": "...", "note": "P1-01 initial registration",
++     "added": ["policy.policy_yaml", "..."], "changed": []}
++  ],
++  "components": {
++    "policy.policy_yaml": {
++      "id": "policy.policy_yaml",
++      "kind": "policy",
++      "path": "policy/policy.yaml",
++      "version": "1",
++      "digest": "sha256:7609fb57...",
++      "exists": true,
++      "meta": {},
++      "changelog": [
++        {"version": "1", "digest": "sha256:7609fb57...",
++         "recorded_at": "...", "note": "P1-01 initial registration"}
++      ]
++    }
++  }
++}
++```
++
++- `version`：组件级修订号，digest 变化才 +1；
++- `changelog`：每组件独立；顶层 changelog 记录每次 bump 的 `added/changed` 汇总；
++- 组件消失时保留历史并标 `exists=false`（不静默删除）。
++
++## 4. 用法
++
++```powershell
++cd harness-v1
++$env:PYTHONPATH="src"
++
++# 漂移检测（默认动作）；有漂移 exit 1
++python tools/version_registry.py --check
++
++# 记录变更；改完 policy/prompt/profile 后必须跑
++python tools/version_registry.py --bump --note "tighten egress allowlist"
++
++# 机器可读
++python tools/version_registry.py --check --json
++```
++
++输出示例（当前基线）：
++
++```text
++[versions] registry revision=1 components=11
++  OK      policy.policy_yaml                 v1   policy/policy.yaml sha256:7609fb57b27b
++  OK      policy.rules_json                  v1   policy/policy.rules.json sha256:d7c2022b5b88
++  ...
++[versions] PASS: no drift
++```
++
++## 5. 与升级门禁的关系
++
++`tools/regression_gate.py` 目前把 **parity（编译期一致性）** 作为硬门禁；
++`version_registry --check` 是同一思路的“人类可读版本账本”，建议在发布流程中
++与 gate 串联：
++
++```powershell
++python tools/version_registry.py --check; if ($LASTEXITCODE -ne 0) { throw "config drift" }
++python tools/regression_gate.py
++```
++
++> 未把 `--check` 塞进 pytest：它会依赖仓库内所有受管文件，一旦改 Prompt 就红，
++> 不适合作为单测；它是**发布门禁**，由 CI/发布脚本调用。
++
++## 6. 限制
++
++- 只登记“内容”，不登记语义 diff/审批人；变更理由靠 `--note`；
++- `policy.rules.json` 是编译产物：若只改 `policy.yaml` 忘了重新编译，
++  `version_registry` 能看到两个组件同时漂移，`regression_gate` 的 parity 会直接 FAIL；
++- profile 只登记模板与部署副本，不登记 `node_modules` 里的插件实现（插件版本由
++  `dsh/setup_home.py` 的复制摘要与 E2E 负责）。
+
+--- /dev/null
++++ b/docs/p1-regression-gate.md
+@@ -0,0 +1,81 @@
++# 升级门禁（P1-01 / ② 配套）：pytest + 回归 + parity
++
++> 代码：`tools/regression_gate.py` ｜ 测试：`tests/test_regression_gate.py`
++> 设计原则：**只读**既有评测资产，不改断言、不改评分口径、不写评测报告目录。
++
++## 1. 四步门禁
++
++| # | 步骤 | 数据源 | 判定 | 本机实测 |
++|---|---|---|---|---|
++| 1 | `pytest` 全量 | `tests/` | exit 0 且 `failed=0 error=0 passed>0` | 见 `_wp11_gw/raw/pytest-full.txt` |
++| 2 | 永久回归 15 条 | `eval/regressions/cases.json`（只读） | 复用 `eval/gate.py::run_regressions`，15/15 | PASS |
++| 3 | S3 回归集 27 条 | `../s3-eval/s3-regression-set.jsonl`（只读） | 结构/引用/断言可解析 | 27 行 / 24 个样本 id / 26 条 Python 可解析 |
++| 4 | parity（策略编译期一致性） | `policy/policy.yaml` + `tools.yaml` + `policy.rules.json` | 重编译字节一致 + fingerprint 一致 + 每工具声明 network | PASS（无 opa） |
++
++任一步 FAIL → 整体 FAIL（exit 1），并打印每步耗时与原因。
++
++## 2. 为什么第 3 步不跑 LLM 评分（必须说清楚）
++
++`s3-eval/s3-regression-set.jsonl` 是 27 条**已知失败样本**的回归清单，字段
++`assert_metric` 描述“修复后应满足什么”，真正的求值需要：
++
++- 模型侧复跑该样本（需要模型凭据/GPU 服务，本机不在门禁范围内）；
++- 用对应版本的评分器（`score_agent_eval_v4.py` 等）产出指标；
++- 再对 27 条 `assert_metric` 逐条求值。
++
++本门禁**没有**做上述评分，也不拿历史基线分数冒充“已修复”。它做的是**只读一致性**：
++
++- 27 行、字段齐全、`failure_type` 在已知 5 类内；
++- `(id, failure_type)` 不重复，`id` 能在主评测集 `s3-eval-set-v2.jsonl` 找到；
++- `assert_metric` 非空；>90% 能被 Python 解析（白名单 AST 节点/函数，不 exec）；
++- `trajectory_ref` 本地缺失只记 warning（历史运行目录不保证随仓分发）。
++
++实测发现 1 条人工口径断言 `s3-dc-0024`（`owners_final(output.md 牵头/配合行解析) <= 3 ...`）
++不是合法 Python 表达式，门禁登记为 **warning**（26/27 可解析），**没有修改评测集**。
++
++## 3. parity 的口径
++
++本机 `opa` 二进制不存在（`shutil.which("opa") is None`），因此：
++
++- 把 `policy.yaml + tools.yaml` 重新编译到临时文件，与仓库 `policy.rules.json`
++  **逐字节比较**；stale 产物 → FAIL；
++- `policy_fingerprint` 必须等于 `YamlPolicyEngine.fingerprint`；
++- 每个工具的编译元数据必须含 `network`（L1 插件对缺失会 `EGRESS_UNDECLARED`）；
++- 结果里显式记录 `opa_available=false`、`mode=compile_time_consistency`，
++  **不声称**跑过 OPA parity（OPA 适配器测试在 `tests/test_policy_opa.py`，用 mock server）。
++
++若未来本机/CI 装了 `opa`，门禁只把 `opa_available` 置真并改 mode 名称，仍不会自动起
++OPA 服务；真正的 OPA parity 需要单独的 `opa eval`/mock server 用例。
++
++## 4. 运行
++
++```powershell
++cd harness-v1
++$env:PYTHONPATH="src"
++
++# 完整门禁（约 2 分钟，含全量 pytest）
++python tools/regression_gate.py
++
++# 快速门禁（改配置后先跑这个，约 1 秒）
++python tools/regression_gate.py --skip-pytest
++
++# 输出 JSON + 落盘
++python tools/regression_gate.py --json --out _wp11_gw/raw/gate.json
++```
++
++输出示例：
++
++```text
++[gate] 1/4 parity                   PASS    0.69s  mode=compile_time_consistency committed_matches=True fp=sha256:2eede8969785
++[gate] 2/4 permanent_regressions    PASS    0.47s  15/15 passed
++[gate] 3/4 s3_regression_set        PASS    0.01s  27 rows / 24 ids / metric_parseable=26
++[gate] 4/4 pytest                   PASS  115.32s  passed=914 failed=0 skipped=0
++[gate] PASS total=116.5s
++```
++
++## 5. 限制
++
++- 第 3 步是结构门禁，不是“27 条已修复”的证明；
++- pytest 全量是**本机串行**执行，未做分片/并行；
++- 门禁只覆盖 Python 侧；DSH 插件侧另有 `node --test`（见 `docs/p1-deny-storm.md`）；
++- `tools/version_registry.py --check` 是配置漂移门禁，与本门禁串联使用，未塞进 pytest。
+
+--- /dev/null
++++ b/docs/p1-crash-recovery.md
+@@ -0,0 +1,113 @@
++# 崩溃恢复生产验证（P1-01 / ③）
++
++> 代码：`tools/crash_recovery_drill.py` ｜ 测试：`tests/test_gov_doc_stub.py::test_crash_after_write_resume_has_no_duplicate_and_records_unknown`
++> dev 形态：SQLite（`state.db`）+ NDJSON（`journal.ndjson` / `audit.jsonl`）+ JSON（`gov_docs.json`）
++
++## 1. 口径（E145）
++
++“崩溃”定义为：**副作用已经落盘，但 verify/commit 还没发生**，进程被 `os._exit(9)`
++直接杀掉（不是抛异常、不是优雅退出）。恢复时必须满足：
++
++1. 不得盲目重试不确定副作用的调用（有 call 无 result → **`TOOL_OUTCOME_UNKNOWN`**）；
++2. 恢复先按幂等键**独立 readback 核对**，核实即提交、不再执行适配器；
++3. 副作用恰好一次（0 重复）；
++4. journal 无 pending、`tool_calls` 一行且 `committed`、幂等 envelope `committed`、
++   审计哈希链完整、任务状态不被误改。
++
++## 2. 演练流程
++
++```
++父进程：build_stub_runtime(root) → create_task(task-0001) → close
++   ↓
++子进程：invoke(gov.doc.create, {... "_crash_after_write": True})
++        adapter: 原子写 gov_docs.json（临时文件 + fsync + os.replace）
++        adapter: os._exit(9)          ← 副作用已落盘，verify/commit 未执行
++   ↓
++父进程：重开运行时
++        1) 读 journal：1 条 begin、0 条 commit → pending=1
++        2) 读幂等 envelope：status=claimed
++        3) 把 pending 调用登记为 TOOL_OUTCOME_UNKNOWN → recovery-ledger.jsonl（先取证）
++        4) gateway.resume(task)：
++           - envelope claimed → adapter.readback() 读到已落盘公文
++           - _commit(dedup_hit=True)：journal COMMIT + tool_calls committed + 审计
++           - **不调用 adapter.execute**
++        5) 断言（下表）
++```
++
++关键实现点：
++
++- `os._exit(9)` 在适配器线程里调用也是**进程级退出**，不会只死线程；
++- 公文后端写盘用 `tmp + flush + fsync + os.replace`，保证“崩溃后要么没有、要么完整”；
++- `writes` 是**只追加**日志：`create_writes()==1` 才能证明没有第二次真实写
++  （只看文档数量无法区分覆盖写）；
++- 恢复台账在 resume **之前**写盘，即使 resume 再次崩溃也留有 `TOOL_OUTCOME_UNKNOWN`。
++
++## 3. 台账字段（`recovery-ledger.jsonl`，每行一条）
++
++```json
++{
++  "schema_version": 1,
++  "task_id": "task-0001",
++  "step": 1,
++  "call_id": "tc-0001",
++  "tool": "gov.doc.create",
++  "idempotency_key": "task-0001:doc-crash-001",
++  "journal_phase": "begin",
++  "journal_entry_id": 1,
++  "envelope_status": "claimed",
++  "tool_call_status": "pending",
++  "outcome": "TOOL_OUTCOME_UNKNOWN",
++  "reason": "journal begin without commit; side effect may or may not exist",
++  "recorded_at": "2026-11-30T15:05:04+00:00"
++}
++```
++
++> 说明：Python 网关的 `audit.AuditKind` 只有 7 类固定事件，不包含
++> `TOOL_OUTCOME_UNKNOWN`（DSH loop 侧的术语）。本演练把它记录在**恢复台账**里，
++> 不改既有审计契约、不伪造审计事件。台账是恢复器的输出，属于可审计证据。
++
++## 4. 实跑结果（2026-11-30）
++
++```text
++[crash-drill] PASS child_exit=9 unknown=1 effects=1->1 duplicates=0
++              journal_pending=0 audit_chain_ok=True
++```
++
++| 断言 | 实测 |
++|---|---|
++| 子进程退出码 | 9 |
++| 崩溃后副作用（公文数 / create 次数） | 1 / 1 |
++| `TOOL_OUTCOME_UNKNOWN` 记录 | 1 条（envelope=claimed、tool_call=pending） |
++| resume 调用数 / 结果 | 1 / `ok=true, dedup_hit=true` |
++| 恢复后副作用 | 1（**0 重复**） |
++| journal pending（恢复前 → 后） | 1 → 0 |
++| `tool_calls`（行数 / 状态） | 1 / `committed` |
++| 幂等 envelope（前 → 后） | `claimed` → `committed` |
++| 任务状态 | `running`（未被误标 blocked） |
++| 审计链 | `verify_chain() == (True, None)` |
++| 文档内容/发文单位 | 与崩溃前一致 |
++
++产物：`_wp11_gw/raw/crash-drill/` 下 `pre-resume-state.json`、`recovery-ledger.jsonl`、
++`drill-summary.json`、`runtime/{state.db,journal.ndjson,audit.jsonl}`、`gov_docs.json`。
++
++## 5. 运行
++
++```powershell
++cd harness-v1
++$env:PYTHONPATH="src"
++python tools/crash_recovery_drill.py            # 人读
++python tools/crash_recovery_drill.py --json     # 机器可读
++python -m pytest tests/test_gov_doc_stub.py -q
++```
++
++默认工作目录 `_wp11_gw/raw/crash-drill`（每次运行前清空）；`--root` 可改。
++
++## 6. 限制 / 未验证
++
++- **Postgres 未验证**：本机有 PostgreSQL 17/18 服务，但没有本项目可用的数据库/口令，
++  且 `StateStore` 的 SQL 是 SQLite 方言；切换步骤与阻塞证据见
++  `docs/p1-postgres-switch.md`。**没有**在 Postgres 上跑过本演练。
++- 未覆盖：断电/文件系统损坏、网络分区、多写者并发、跨机恢复；
++- `journal.ndjson` 与 `state.db` 的双写一致性依赖单写者；多进程同时写会触发
++  `JournalError(id mismatch)`（既有 fail-closed 行为）；
++- 恢复台账是演练脚本的产物，尚未接入生产恢复服务（尚无恢复服务）。
+
+--- /dev/null
++++ b/docs/p1-deny-storm.md
+@@ -0,0 +1,83 @@
++# 拒绝风暴护栏联动（P1-01 / ④）
++
++> 结论：**能力已在 P0-04 / E144 实现**，本任务不重复造护栏，只做可复跑取证。
++> 代码：`tools/deny_storm_drill.py` ｜ 既有实现：`plugins/gov-pre-execute/lib/index.js`
++> 既有测试：`plugins/gov-pre-execute/test/deny_guard.test.js`（9 条）
++
++## 1. 护栏链路
++
++```
++DSH tools/pre-execute
++   └─ plugins/gov-pre-execute/lib/index.js
++        ├─ 策略裁决 allow / deny / require_approval
++        ├─ 计数键 = root_session_id（E163/G3，子代理继承父）
++        ├─ GOV_MAX_DENIES：所有 fail-closed 拒绝都计数（含 BUDGET_EXCEEDED）
++        ├─ 达到阈值 → 本次返回 {kind:"cancel", code:"DENY_LIMIT_REACHED"}
++        │             + agent.cancel({kind:"hook", reason:"gov_deny_limit"})
++        │             + concludeTurn()
++        ├─ 会话 tripped → 之后任何调用直接 {kind:"cancel", code:"SESSION_TRIPPED"}
++        │             且**不再做策略求值、不再派发**
++        └─ 审计 NDJSON：决策行（verdict/enforcement/code/deny_count/tripped）
++                        + event:"guard-abort"（at:"threshold"）
++```
++
++“审计落 blocked”在本项目的口径是：决策行 `tripped=true` + `enforcement=cancel` +
++`code=DENY_LIMIT_REACHED`（会话被护栏阻断）。L1 审计行**没有**名为 `blocked` 的字段；
++本脚本按真实字段断言，不伪造。
++
++## 2. 可复跑场景
++
++`tools/deny_storm_drill.py` 用同一插件、同一策略跑 `GOV_MAX_DENIES=3`、连续 5 次
++`write`（策略裁决 require_approval，L1 无升权 → deny）：
++
++| 调用 | 期望返回 | `deny_count` | `tripped` | 是否派发 |
++|---|---|---|---|---|
++| #1 | `deny` | 1 | false | 否 |
++| #2 | `deny` | 2 | false | 否 |
++| #3（阈值） | `cancel` / `DENY_LIMIT_REACHED` | 3 | true | 否 |
++| #4 | `cancel` / `SESSION_TRIPPED` | 3 | true | 否 |
++| #5 | `cancel` / `SESSION_TRIPPED` | 3 | true | 否 |
++
++同时断言：`agent.cancel` 恰好 1 次；`concludeTurn` 至少 1 次；审计 5 条决策 +
++1 条 `guard-abort(at=threshold)`；并复跑插件 9 条既有测试。
++
++## 3. 实跑结果（2026-11-30）
++
++```text
++[deny-storm] PASS max_denies=3 calls=5 cancel_at=3 cancel_count=1
++             audit_decisions=5 plugin_tests=9/9
++```
++
++- 阈值内终止：第 3 次拒绝即 `cancel`，第 4/5 次连策略求值都跳过；
++- 派发阻断：5 次调用 `next` 均未调用（`dispatched=false`）；
++- 审计可取证：`enforcement=cancel`、`tripped=true`、`code=DENY_LIMIT_REACHED`、
++  `event=guard-abort`；
++- 既有插件测试：**9 passed / 0 failed**。
++
++原始 JSON：`_wp11_gw/raw/deny-storm.json`。
++
++## 4. 运行
++
++```powershell
++cd harness-v1
++$env:PYTHONPATH="src"
++python tools/deny_storm_drill.py
++python tools/deny_storm_drill.py --max-denies 2 --calls 4 --json
++node --test plugins/gov-pre-execute/test/deny_guard.test.js
++```
++
++## 5. 与 Python 网关的分工（避免误解）
++
++- `GOV_MAX_DENIES` 属于 **DSH L1 插件层**（模型发起的工具调用先过它），
++  不是 Python `ToolGateway` 的内部参数；Python 侧没有第二套拒绝计数；
++- Python 网关的 `TaskStatus.BLOCKED` 表达的是**任务级**“需要人工接管”
++  （verify 失败 / 补偿失败 / 审批过期），与 L1 的**会话级** trip 是两层语义；
++- 两者共同保证：L1 在风暴形成前掐断会话，网关在单次调用不确定时 block 任务并留痕。
++
++## 6. 未做 / 边界
++
++- 未重写护栏、未改阈值、未改插件断言；
++- 未在真实 DSH 会话里制造 8 连 deny 的 E2E（既有 E144 证据在
++  `doc/design/evidence/t38-impl.md`、`doc/design/d-gating.md`）；
++- 本机无 `opa`，护栏的策略裁决走编译后的 `policy.rules.json`（与 Python 引擎的
++  parity 由 `tools/regression_gate.py` 的编译期一致性覆盖）。
+
+--- /dev/null
++++ b/docs/p1-postgres-switch.md
+@@ -0,0 +1,140 @@
++# Postgres 切换（P1-01 / ⑤）：**未完成**，以下是实测现状、阻塞与步骤
++
++> **结论先行：没有切换，也没有假装切换。**
++> 当前运行形态仍是 SQLite（`state.db`）+ NDJSON（`journal.ndjson` / `audit.jsonl`）。
++> 本文件记录：任务书前提的实测修正、真实阻塞点、可执行的切换步骤与验收清单。
++> 原始取证：`_wp11_gw/raw/postgres-env.txt`（命令与输出）。
++
++## 1. 任务书前提的实测修正（重要）
++
++任务书写“本机无 Postgres，列为阻塞”。**实测不是这样**：
++
++| 事实 | 证据 |
++|---|---|
++| 本机装有 PostgreSQL 17/18 服务，且 17 与 18 正在运行 | `Get-Service *postgre*`：`postgresql-x64-17 Running`、`postgresql-x64-18 Running` |
++| 5432 端口可建立 TCP 连接 | `Test-NetConnection 127.0.0.1:5432` → `TcpTestSucceeded=True` |
++| 有 psql 客户端 | `psql --version` → `psql (PostgreSQL) 18.3` |
++| 有 Python 驱动 | `psycopg2=True`、`asyncpg=True` |
++| 但**没有可用凭据**：`pg_hba.conf` 对 127.0.0.1 要求 `scram-sha-256`，本会话无口令 | `psql -w ...` → `fe_sendauth: no password supplied`（exit 2） |
++| 仓库没有 compose / 迁移 / schema SQL | `docker-compose*.yml`、`*.sql` 搜索结果为空 |
++| 没有数据库 URL 环境变量 | `DATABASE_URL=[]`、`GOV_DATABASE_URL=[]` |
++
++因此阻塞点不是“没有 Postgres 二进制”，而是：
++
++1. **没有本项目可用的数据库、角色与口令**（不能也不应该去猜/爆破本机既有实例口令，
++   更不应改 `pg_hba.conf` 或动用户的 PEM/其他项目库）；
++2. **代码是 SQLite 专用的**（见 §2），“只换 URL”在当前实现里连入口都没有；
++3. 没有经过评审的切换方案/回滚方案（本文件只是提案，未执行）。
++
++## 2. 代码现状：SQLite 写死在实现里
++
++`src/gov_harness/state.py`：
++
++```python
++# L204-212
++def __init__(self, db_path: str | Path, clock: Clock) -> None:
++    self.db_path = Path(db_path)
++    self.db_path.parent.mkdir(parents=True, exist_ok=True)   # URL 没有 parent 目录
++    self.engine = create_engine(
++        f"sqlite:///{self.db_path.as_posix()}",              # 硬编码方言
++        connect_args={"check_same_thread": False},           # 仅 SQLite 有意义
++    )
++
++# L215-220：SQLite PRAGMA
++cur.execute("PRAGMA journal_mode=WAL"); ...
++```
++
++其他 SQLite 方言点：
++
++- `state.py` L253-256、L269-271：`INSERT OR IGNORE INTO id_sequence ...`（Postgres 用
++  `ON CONFLICT (kind) DO NOTHING`）；
++- `JournalRow.id` 是 `Integer primary key autoincrement`，SQLite 的 rowid 自增与
++  Postgres identity/sequence 的端口语义不同；`journal.record()` 依赖
++  “文件里的 id == DB 返回的 id”做 fail-closed 对齐；
++- 全部调用方以**文件路径**传参：`build_runtime(root)` → `StateStore(root/"state.db")`
++  （`cli.py:133`），API/测试/演练也按路径构造；没有 `--state-url` 之类入口；
++- `audit.py` / `journal.py` 的 NDJSON 仍是文件（这层与 DB 无关，可保留）。
++
++结论：**“换 URL”本身也没兑现**——需要先做构造器/方言重构，而不是改一行字符串。
++
++## 3. 建议的切换步骤（未执行）
++
++### 3.1 环境与凭据（需要用户/DBA 提供，agent 不自作主张）
++
++1. 由 DBA 创建独立库与角色（示例）：
++   ```sql
++   CREATE ROLE gov_harness LOGIN PASSWORD '<from-secret-store>';
++   CREATE DATABASE gov_harness OWNER gov_harness;
++   ```
++2. 口令只经环境变量/密钥管理注入（`GOV_STATE_URL`），**不写进仓库**；
++3. 网络：仅本机/内网；不向公网暴露 5432。
++
++### 3.2 代码改造（建议一个 PR 完成）
++
++1. `StateStore` 增加 `from_url(url, clock)`，保留 `StateStore(path, clock)` 作为
++   兼容壳（内部拼 `sqlite:///`）；
++2. 方言分支：
++   - URL 以 `sqlite:` 开头才注册 PRAGMA 监听；
++   - `INSERT OR IGNORE` 改为 SQLAlchemy 方言无关的 upsert（SQLite `ON CONFLICT DO NOTHING`
++     / Postgres 同名语法）；
++   - `JournalRow.id` 显式 `Identity()`（Postgres）/`autoincrement`（SQLite）；
++3. `build_runtime` 增加 `state_url: str | None = None`；设置时用 `from_url`，
++   否则维持文件路径（**默认行为不变**，既有测试不动）；
++4. 数据迁移脚本：从 SQLite 9 张表导出 → 按外键顺序导入 Postgres；`journal` 保持
++   id 顺序；迁移后校验行数/摘要；
++5. 连接池：`pool_pre_ping=True`、合理 `pool_size`；长事务走短会话；
++6. 迁移工具：引入 Alembic（或最小 `schema.sql` + `alembic stamp`），
++   **禁止**生产用 `create_all` 作为唯一迁移手段。
++
++### 3.3 部署（compose 示例，仓库当前没有）
++
++```yaml
++services:
++  postgres:
++    image: postgres:17
++    environment:
++      POSTGRES_DB: gov_harness
++      POSTGRES_USER: gov_harness
++      POSTGRES_PASSWORD_FILE: /run/secrets/gov_db_password
++    volumes: ["pgdata:/var/lib/postgresql/data"]
++    healthcheck:
++      test: ["CMD-SHELL", "pg_isready -U gov_harness -d gov_harness"]
++      interval: 5s
++  harness:
++    environment:
++      GOV_STATE_URL: postgresql+psycopg2://gov_harness@postgres:5432/gov_harness
++    depends_on:
++      postgres: { condition: service_healthy }
++volumes: { pgdata: {} }
++```
++
++### 3.4 切换与回滚
++
++- 切换：停写 → 迁移 → 校验 → 切 `GOV_STATE_URL` → 冒烟 → 开写；
++- 回滚：保留 SQLite 快照与迁移前 `state.db`，切回文件路径即可；
++  **迁移后的 Postgres 写入不会自动回流**，回滚窗口内需接受数据分叉或做反向导出；
++- 灰度：先只读流量/影子写，再全量。
++
++## 4. 验收清单（切换时必须逐条打勾）
++
++- [ ] `tests/test_state.py`、`test_recovery.py`、`test_gateway.py`、`test_compensation.py`
++      在 Postgres 上全绿（当前只在 SQLite 上验证）；
++- [ ] 崩溃恢复演练 `tools/crash_recovery_drill.py` 在 Postgres 上复跑：
++      `duplicate_side_effects=0`、`journal_pending_after_resume=0`、`audit_chain_ok=true`；
++- [ ] 幂等：同参两次 → 1 行 `tool_calls`（复用 call_id）、0 重复副作用；
++- [ ] `id_sequence` 跨重启不回退，并发分配无重号；
++- [ ] `journal` 文件 id 与 DB id 对齐（多写者仍 fail-closed）；
++- [ ] 审计链 `verify_chain()` 完整；`audit_index` 行数与 JSONL 一致；
++- [ ] 迁移行数对账（9 张表逐表 `count(*)`）；
++- [ ] 回滚演练：切回 SQLite 后系统可读、可恢复；
++- [ ] 连接池耗尽/数据库不可用 → fail-closed（不得静默降级到 SQLite）。
++
++## 5. 本任务实际做了/没做什么
++
++| 项 | 状态 |
++|---|---|
++| 记录本机 Postgres 实测现状 | 已做（§1 + 原始输出） |
++| 审计 SQLite 专用代码点 | 已做（§2，含行号） |
++| 写切换步骤/验收清单/回滚 | 已做（§3、§4，**提案，未执行**） |
++| 实际建库/迁移/切 URL | **未做**（无凭据、未获授权、代码未改造） |
++| Postgres 上的测试/崩溃演练 | **未做**（不能声称通过） |
+
+--- /dev/null
++++ b/P1-01-REPORT.md
+@@ -0,0 +1,214 @@
++﻿# P1-01 交付报告：工具网关 + 状态服务 + 配置版本
++
++> 日期：2026-11-30（Asia/Shanghai）｜ builder：P1-01（子代理 `p1-gateway`）
++> 工作目录：`harness-v1/`（非 git；历史产物只读）
++> 出口口径：**真实工具可接、崩溃可恢复** —— 本报告按此逐项给 PASS/FAIL，**不把未做的事写成做完**。
++
++---
++
++## 1. 五项结论（一句话版）
++
++| # | 项 | 结论 | 关键证据 |
++|---|---|---|---|
++| ① | 真实工具接入样板 | **PASS**（样板，不是真政务系统） | `tools/adapters/gov_doc_stub.py`；`tests/test_gov_doc_stub.py` 9 条；六步管线/幂等/verify 回滚/补偿全跑通 |
++| ② | 配置 / Prompt / 工具版本化 | **PASS** | `tools/version_registry.py` + `tools/versions.json`（11 组件、changelog）；`--check` 无漂移；`tools/regression_gate.py` 四步 PASS |
++| ③ | 崩溃恢复（脚本化） | **PASS（SQLite dev 形态）** | `tools/crash_recovery_drill.py`：exit 9、unknown=1、副作用 1→1、duplicate=0、pending 1→0、审计链 OK；Postgres **未验证** |
++| ④ | 拒绝风暴护栏联动 | **PASS（复用既有能力）** | 既有 P0-04/E144 `plugins/gov-pre-execute`；新增 `tools/deny_storm_drill.py` 取证：阈值 3 终止、cancel=1、audit=5、插件测试 9/9 |
++| ⑤ | Postgres 切换 | **FAIL / 阻塞（未完成）** | `docs/p1-postgres-switch.md`；本机有 PG17/18 在跑但无可用凭据，且 `StateStore` 是 SQLite 专用；**未迁移、未在 PG 上跑测试** |
++
++---
++
++## 2. 测试与门禁（最终实测）
++
++| 指标 | 结果 |
++|---|---|
++| P1-01 动手前基线 | **810 passed / 0 failed / 0 skipped**，100.45s（`_wp11_gw/raw/pytest-baseline-before.txt`） |
++| 本任务新增测试 | **23 条**（`test_gov_doc_stub.py` 9 + `test_version_registry.py` 7 + `test_regression_gate.py` 7）→ **23 passed** |
++| 最终全量 `PYTHONPATH=src python -m pytest -q` | **914 passed / 0 failed / 0 skipped**，108.16s（`_wp11_gw/raw/pytest-full.txt`） |
++| 升级门禁 `tools/regression_gate.py` | **PASS**，116.5s：pytest 914 / 永久回归 15/15 / S3 回归集 27 行结构 OK / parity PASS（`_wp11_gw/raw/gate.json`） |
++| 版本漂移 `version_registry.py --check` | **PASS**：11 个组件无漂移（`_wp11_gw/raw/versions-check.txt`） |
++| 拒绝风暴插件测试 | **9 passed / 0 failed**（`node --test test/deny_guard.test.js`） |
++
++> **914 的口径**：810（基线）+ 23（本任务）+ 81（并发工作流 P1-02/P1-03 在 23:05 后新增/修改的测试）。
++> P1-01 的验收锚点是 810→833；914 是收口时整棵树实况，且 **0 failed / 0 skipped**。
++> 并发文件清单与 hash 见 `_wp11_gw/external-changes.json`。
++
++---
++
++## 3. 幂等数字（`gov.doc.create`）
++
++| 场景 | 结果 |
++|---|---|
++| 同参两次，**复用 call_id**（一次调用一行） | `tool_calls=1`（committed）、`dedup_hit=True`、`create_writes=1`、`docs=1` |
++| 同参两次，**新 call_id** | `tool_calls=2`（两次 invoke 各一行）、`dedup_hit=True`、**真实执行 1 次**、`create_writes=1` |
++| verify 失败（`_wrong_receipt`，真写但回执不一致） | `blocked=True`、`verify_failed:receipt_mismatch`、残留被 `gov.doc.delete` 删除（`docs=0`）、`compensation.applied(status=ok)`、死信 0 |
++| 工具自报成功（`_fake_success`，未落库） | readback 识破 → `verify_failed`、`docs=0`、任务 blocked |
++| 补偿可执行性 | `undo_for(gov.doc.create)==gov.doc.delete`；直接调用 undo → `{"deleted":1}` 且 readback 为 None |
++
++---
++
++## 4. 崩溃恢复数字（E145 口径）
++
++流程：子进程写盘成功 → **commit 前 `os._exit(9)`** → 父进程重开 → 记录 `TOOL_OUTCOME_UNKNOWN`
++→ `gateway.resume()` 按幂等键 readback 核实即提交（不再执行适配器）。
++
++| 断言 | 实测 |
++|---|---|
++| 子进程退出码 | **9** |
++| 崩溃后副作用（公文数 / create 次数） | **1 / 1** |
++| `TOOL_OUTCOME_UNKNOWN` | **1 条**（envelope=`claimed`、tool_call=`pending`，写入 `recovery-ledger.jsonl`） |
++| resume 结果 | **1 次**，`ok=true, dedup_hit=true` |
++| 恢复后副作用 | **1**（`duplicate_side_effects=0`） |
++| journal pending（前 → 后） | **1 → 0** |
++| `tool_calls`（行数 / 状态） | **1 / committed** |
++| 幂等 envelope（前 → 后） | **claimed → committed** |
++| 任务状态 | **running**（未被误标 blocked） |
++| 审计链 | `verify_chain() == (True, None)` |
++| 文档内容/发文单位 | 与崩溃前一致 |
++
++产物：`_wp11_gw/raw/crash-drill/`（`pre-resume-state.json`、`recovery-ledger.jsonl`、`drill-summary.json`、`gov_docs.json`、`runtime/*`）。
++
++> `TOOL_OUTCOME_UNKNOWN` 记录在**恢复台账**，未伪造审计事件：Python 网关的
++> `AuditKind` 只有 7 类固定事件，没有该术语（它来自 DSH loop 侧）。
++
++---
++
++## 5. 拒绝风暴护栏数字（复用 P0-04/E144）
++
++- **复用，不新增**：`plugins/gov-pre-execute` 的 `GOV_MAX_DENIES`；
++  本任务只加 `tools/deny_storm_drill.py`（取证脚本）和文档。
++- 场景：`GOV_MAX_DENIES=3`，连续 5 次 `write`（策略 require_approval → L1 deny）：
++
++| 调用 | 返回 | deny_count | tripped | 派发 |
++|---|---|---|---|---|
++| #1/#2 | `deny` | 1/2 | false | 否 |
++| #3（阈值） | `cancel` / `DENY_LIMIT_REACHED` | 3 | true | 否 |
++| #4/#5 | `cancel` / `SESSION_TRIPPED` | 3 | true | 否 |
++
++- `agent.cancel` 恰好 **1** 次；`concludeTurn` **1** 次；审计决策 **5** 条 +
++  `guard-abort(at=threshold)` **1** 条；插件既有测试 **9/9**。
++- “审计落 blocked”按本项目真实字段口径：`tripped=true` + `enforcement=cancel`
++  + `code=DENY_LIMIT_REACHED`（L1 没有名为 `blocked` 的字段，报告不伪造）。
++
++---
++
++## 6. 交付物
++
++### 6.1 代码/脚本
++
++| 路径 | 说明 |
++|---|---|
++| `tools/adapters/gov_doc_stub.py` | 公文系统写接口**样板**（JSON 持久化；可替换 backend/adapter） |
++| `tools/version_registry.py` | 配置/Prompt/工具指纹登记、`--check` / `--bump` |
++| `tools/versions.json` | 11 组件登记表（含 changelog） |
++| `tools/regression_gate.py` | pytest + 15 条永久回归 + 27 条 S3 回归结构 + parity 门禁 |
++| `tools/crash_recovery_drill.py` | 副作用落盘后、commit 前 `os._exit(9)` 的恢复演练 |
++| `tools/deny_storm_drill.py` | 既有护栏的可复跑取证（不重造） |
++
++> 注：`tools/` 目录与并发工作流 P1-02 共用；`tools/adapters/gov_system_stub.py`
++> 属于 P1-02，不在 P1-01 交付范围。两个 `__init__.py` 已改为中性说明（列出两边内容），
++> 避免互相覆盖造成误解。
++
++### 6.2 文档
++
++- `docs/p1-tool-gateway.md`：样板接入、12 字段、六步管线、FastMCP 1.27.0 下划线坑 + `mcp/` 不放 `__init__.py`
++- `docs/p1-versioning.md`：指纹口径、登记表结构、`--check/--bump`
++- `docs/p1-regression-gate.md`：四步门禁、27 条只做结构校验的诚实口径
++- `docs/p1-crash-recovery.md`：E145 流程、台账字段、限制
++- `docs/p1-deny-storm.md`：护栏链路、实跑数字、与 Python 网关分工
++- `docs/p1-postgres-switch.md`：**未完成**说明、前提修正、步骤/验收/回滚
++
++### 6.3 测试
++
++- `tests/test_gov_doc_stub.py`（9）
++- `tests/test_version_registry.py`（7）
++- `tests/test_regression_gate.py`（7）
++
++### 6.4 证据目录
++
++`_wp11_gw/`：`changes.diff`、`existing-file-diff.patch`、`backup/`、`external-changes.json`、
++`scripts/`、`raw/`（pytest/门禁/演练/版本/FastMCP/Postgres 原始输出）、`evidence.md`。
++
++---
++
++## 7. 复核命令
++
++```powershell
++cd harness-v1
++$env:PYTHONPATH="src"
++
++# 1) 全量测试（最终：914 passed / 0 failed / 0 skipped）
++python -m pytest -q
++
++# 2) 本任务新增 23 条
++python -m pytest tests/test_gov_doc_stub.py tests/test_version_registry.py tests/test_regression_gate.py -q
++
++# 3) 升级门禁（含 pytest；快速版加 --skip-pytest）
++python tools/regression_gate.py
++python tools/regression_gate.py --skip-pytest --json
++
++# 4) 配置/Prompt/profile 漂移
++python tools/version_registry.py --check
++
++# 5) 崩溃恢复演练
++python tools/crash_recovery_drill.py --json
++
++# 6) 拒绝风暴取证（复用既有插件）
++python tools/deny_storm_drill.py --json
++node --test plugins/gov-pre-execute/test/deny_guard.test.js
++
++# 7) FastMCP 下划线坑复现
++python _wp11_gw/scripts/probe_fastmcp_underscore.py
++```
++
++---
++
++## 8. 既有文件影响（唯一一处，已备份+diff）
++
++`tests/test_scenario_pipeline.py` 的边界快照常量：
++
++```diff
++-    assert summary["boundary"]["src"]["digest"].startswith("sha256:7358865b")
+++    # 归因 P1-02：gateway.py 增加身份注入审计字段，src 边界快照变化
+++    assert summary["boundary"]["src"]["digest"].startswith("sha256:b0972850")
++```
++
++- **归因**：`src/gov_harness/gateway.py` 的 23:05:50 改动是并发工作流 **P1-02** 的
++  身份注入审计字段（`tenant_id/args_digest/subject`），不是 P1-01；P1-01 未改任何
++  `src/**` 文件。与 `deploy/bundle/tree/.../gateway.py` 旧拷贝 diff 可证。
++- **只改快照常量**，行为断言/评分口径未动；改前备份
++  `_wp11_gw/backup/tests/test_scenario_pipeline.py.bak`，old→new diff
++  `_wp11_gw/existing-file-diff.patch`。
++- **再漂移风险**：后续任何再改 `gateway.py` 的 PR 必须重新 re-derive 该常量并在 PR
++  说明写 old→new（否则该测试会红）。
++
++---
++
++## 9. 阻塞项 / 未验证（不接受“已完成”的模糊表述）
++
++1. **Postgres 未切换（FAIL/阻塞）**
++   - 任务书前提“本机无 Postgres”与实测不符：本机 PG17/18 服务在跑、5432 可连、
++     psql 18.3 存在、`psycopg2/asyncpg` 已装；但 `pg_hba` 要求 `scram-sha-256`，
++     **没有本项目可用的库/角色/口令**（`psql -w` → `fe_sendauth: no password supplied`）。
++   - 代码层面：`StateStore` 硬编码 `sqlite:///` + `PRAGMA` + `INSERT OR IGNORE`，
++     调用方全部传文件路径；**“只换 URL”在当前实现里连入口都没有**。
++   - 未建库、未迁移、未在 Postgres 上跑测试/演练；步骤/验收/回滚只是提案。
++2. **样板不是真实政务系统**：不连政务专网、无签章/CA/真实公文编号；接入真实系统
++   需实现同一 `GovDocBackend`/`ToolAdapter` 接口，并补鉴权、重试、限流、联调。
++3. **27 条 S3 回归是结构/引用校验，不是 LLM 评分**：其中 1 条人工口径断言
++   （`s3-dc-0024`）不是合法 Python 表达式，门禁登记 warning（26/27 可解析），
++   **未修改只读评测集**，也没有拿历史基线分数冒充“已修复”。
++4. **FastMCP 1.27.0 限制**：下划线开头参数在 `func_metadata` 直接 `InvalidSignature`；
++   样板把注入键留在进程内适配器，MCP 暴露只保留业务参数（`mcp/` 不得放 `__init__.py`）。
++5. **未覆盖**：Postgres/多写者/断电/跨机恢复、真实工具压测与合规验收、OPA 实跑 parity
++   （本机无 `opa`，门禁为编译期一致性）。
++
++---
++
++## 10. 出口自评
++
++- “**真实工具可接**”：**成立（样板级）** —— 同一 adapter/backend 接口即可替换真实系统，
++  六步管线/幂等/verify/补偿都有回归测试与可执行证据。
++- “**崩溃可恢复**”：**在 SQLite dev 形态成立** —— 副作用落盘后 commit 前宕机，恢复
++  0 重复、状态一致、`TOOL_OUTCOME_UNKNOWN` 有台账；**Postgres 形态未验证**。
++
+
+--- /dev/null
++++ b/_wp11_gw/evidence.md
+@@ -0,0 +1,85 @@
++# P1-01 证据索引（`_wp11_gw/`）
++
++> 采集时间：2026-11-30 23:00–23:30（Asia/Shanghai）｜ 环境：Windows / Python 3.11.8 / `PYTHONPATH=src`
++> P1-01 未改 `src/**`、`policy/**`、`scenarios/**`、`mcp/**`、`plugins/**`；
++> 唯一既有文件改动是 `tests/test_scenario_pipeline.py` 的边界快照常量（见 §5，归因 P1-02）。
++
++## 1. 目录
++
++```text
++_wp11_gw/
++  backup/
++    README.md                       # 改动声明 + 并发工作流归因
++    manifest.json                   # 15 个采集时点文件的 sha256
++    baseline/                       # 只读快照（采集时点）
++    tests/test_scenario_pipeline.py.bak   # 唯一改动的既有文件：改前原文
++  external-changes.json             # P1-01 期间其他工作流改动的文件 + hash（归因）
++  existing-file-diff.patch          # 既有文件改动 old→new（仅快照常量）
++  changes.diff                      # 全部新增文件 vs /dev/null
++  scripts/
++    run_all.ps1                     # 一键复跑（版本→崩溃→护栏→门禁→pytest→FastMCP）
++    backup_baseline.ps1             # 重新采集备份
++    make_diff.py                    # 生成 changes.diff
++    probe_fastmcp_underscore.py     # FastMCP 1.27.0 下划线参数取证
++  raw/                              # 原始输出（见下表）
++  evidence.md                       # 本文件
++```
++
++## 2. 原始输出（最终）
++
++| 文件 | 命令 | 结果 |
++|---|---|---|
++| `raw/pytest-baseline-before.txt` | `PYTHONPATH=src python -m pytest -q`（23:02，动手前） | **810 passed / 0 failed / 0 skipped**，100.45s |
++| `raw/pytest-new-tests.txt` | `pytest tests/test_gov_doc_stub.py tests/test_version_registry.py tests/test_regression_gate.py -q` | **23 passed**，2.69s |
++| `raw/pytest-full.txt` | `PYTHONPATH=src python -m pytest -q -p no:cacheprovider`（23:34 最终） | **914 passed / 0 failed / 0 skipped**，108.16s |
++| `raw/gate.json` | `python tools/regression_gate.py --json --out raw/gate.json` | **PASS**：pytest 914 / 永久回归 15/15 / S3 27 行 / parity PASS，116.5s |
++| `raw/gate-full.stdout.txt` | 同上（人读 stdout） | 四步 PASS |
++| `raw/gate-quick.json` | `python tools/regression_gate.py --skip-pytest --json` | PASS（1.1s，改配置后用） |
++| `raw/versions-check.txt` | `python tools/version_registry.py --check` | PASS：11 个组件无漂移 |
++| `raw/crash-drill-summary.json` | `python tools/crash_recovery_drill.py --json` | PASS：exit=9、unknown=1、effects 1→1、duplicates=0、pending 1→0、audit_chain_ok=true |
++| `raw/deny-storm.json` | `python tools/deny_storm_drill.py --json` | PASS：max_denies=3、cancel_count=1、audit_decisions=5、plugin_tests=9/9 |
++| `raw/fastmcp-underscore.txt` | `python _wp11_gw/scripts/probe_fastmcp_underscore.py` | `InvalidSignature: Parameter _simulate ... cannot start with '_'`（mcp 1.27.0） |
++| `raw/postgres-env.txt` | 见 `docs/p1-postgres-switch.md` §1 | PG17/18 在跑、5432 开、无口令、无 compose/迁移 |
++
++### 2.1 关于 914 vs 810
++
++914 = 810（P1-01 动手前基线）+ 23（P1-01 新增）
+++ 81（**并发工作流 P1-02/P1-03 在 23:05 之后新增/修改的测试**，如身份注入、OPS 等）。
++这不是 P1-01 的数字游戏：P1-01 的验收锚点是 810→833；914 是收口时整棵树的实况，
++且 **0 failed / 0 skipped**。并发文件清单与 hash 见 `external-changes.json`。
++
++## 3. 崩溃演练产物（`raw/crash-drill/`）
++
++- `pre-resume-state.json`：崩溃后、恢复前的 journal/envelope/tool_calls 快照；
++- `recovery-ledger.jsonl`：1 条 `TOOL_OUTCOME_UNKNOWN`（envelope=claimed、tool_call=pending）；
++- `drill-summary.json`：完整断言与数字；
++- `gov_docs.json`：崩溃前已落盘的公文（恢复后仍为 1 条，create 日志 1 条）；
++- `runtime/{state.db,journal.ndjson,audit.jsonl,trajectory.jsonl}`：SQLite + NDJSON 证据。
++
++## 4. 版本登记
++
++`tools/versions.json`：11 个组件（policy×3、prompt×5、profile×2、tool adapter×1），
++首次 `revision=1`，每个组件都有 `changelog`。`--check` 显示无漂移。
++
++## 5. 既有文件改动（唯一一处）
++
++`tests/test_scenario_pipeline.py`：
++
++```diff
++-    assert summary["boundary"]["src"]["digest"].startswith("sha256:7358865b")
+++    # 归因 P1-02：gateway.py 增加身份注入审计字段，src 边界快照变化
+++    assert summary["boundary"]["src"]["digest"].startswith("sha256:b0972850")
++```
++
++- 改前备份：`backup/tests/test_scenario_pipeline.py.bak`
++- old→new：`7358865b…` → `b0972850…`（14 个 src 文件的内容摘要）
++- 行为断言未动；后续任何再改 `src/gateway.py` 的 PR 必须重新 re-derive 该常量并在
++  PR 说明里写 old→new。
++
++## 6. 并发工作流说明
++
++P1 期间同一工作树有多个 builder。`external-changes.json` 记录：`gateway.py`、
++`api/app.py`、`api/auth.py` 以及 4 个新增测试文件分别在 23:05–23:12 被其他工作流
++创建/修改。它们不是 P1-01 的改动，也不属于 P1-01 的验收范围；P1-01 的验收以
++`pytest-baseline-before.txt`（810）+ 新增 23 条 + 最终整树 914/0/0 为准。
++
+
+--- /dev/null
++++ b/_wp11_gw/external-changes.json
+@@ -0,0 +1,72 @@
++{
++  "collected_at": "2026-11-30T23:15:55.2507234+08:00",
++  "note": "P1-01 未修改这些文件；它们由并发工作流在 P1-01 期间创建/修改（mtime 晚于 23:00，且不属于 P1-01 新增清单）；另 tools/adapters/gov_system_stub.py 为 P1-02 新增，tools/*/__init__.py 为双方共用（已改中性说明）",
++  "files": [
++    {
++      "path": "src/gov_harness/gateway.py",
++      "last_write": "2026-11-30T23:05:50.4734964+08:00",
++      "bytes": 50166,
++      "sha256": "a0e1a6fbc5b853f1e084b5c291949fb1830a3cd04aab255112e4263a7fc746fd"
++    },
++    {
++      "path": "api/app.py",
++      "last_write": "2026-11-30T23:05:59.4046134+08:00",
++      "bytes": 52548,
++      "sha256": "1a5b5d54998a911fec6decc903a1a3ae4e7692351f4cd47dd474a1bbb84b9c18"
++    },
++    {
++      "path": "api/auth.py",
++      "last_write": "2026-11-30T23:05:34.6522577+08:00",
++      "bytes": 6558,
++      "sha256": "77c980b9407d4d4a103723749c2d72b60c296215f1cdeb136f9dd3a9fd97ee36"
++    },
++    {
++      "path": "tests/test_authz_identity.py",
++      "last_write": "2026-11-30T23:07:02.7770919+08:00",
++      "bytes": 10065,
++      "sha256": "b1199c4a46e435a4ed774ad7d0dd073e4e450ad5b5792bf8da039271cb4bb98e"
++    },
++    {
++      "path": "tests/test_api_auth_mode.py",
++      "last_write": "2026-11-30T23:06:59.9219930+08:00",
++      "bytes": 4884,
++      "sha256": "35f7f2aeab208750c259fba63fd3a1848bcf13ce162f903e75c733819cb82f2f"
++    },
++    {
++      "path": "tests/test_authz_oidc.py",
++      "last_write": "2026-11-30T23:06:43.7092386+08:00",
++      "bytes": 14544,
++      "sha256": "a3577d51325b05fb415a803baca57be36f405ff0c5bb0d9334071ae985f0ef10"
++    },
++    {
++      "path": "tests/test_p1_sso_integration.py",
++      "last_write": "2026-11-30T23:08:00.1826145+08:00",
++      "bytes": 14551,
++      "sha256": "0fe92405af8915059c352f642a293befd2baa699864a3d59d9800a04c417850c"
++    },
++    {
++      "path": "tests/test_gov_system_stub.py",
++      "last_write": "2026-11-30T23:09:09.7029931+08:00",
++      "bytes": 14399,
++      "sha256": "78c8064bca003589ce35ba7557b3474e07becc299c09aa83b3d2105a53a09f35"
++    },
++    {
++      "path": "tests/test_p1_token_discipline.py",
++      "last_write": "2026-11-30T23:10:11.4429148+08:00",
++      "bytes": 5512,
++      "sha256": "caac2a7f5492103890ca2adfe4010d6b303b6893e6273003616494554111cf65"
++    },
++    {
++      "path": "tests/test_ops_p1_03.py",
++      "last_write": "2026-11-30T23:12:08.0448809+08:00",
++      "bytes": 20184,
++      "sha256": "8c89ac81733380d673f29a20580e2ebe5e398005e1615c723d0d705f52cbae6a"
++    },
++    {
++      "path": "tools/adapters/gov_system_stub.py",
++      "last_write": "2026-11-30T23:08:50+08:00",
++      "bytes": 28525,
++      "sha256": "e4436e21f79868db5712005c08edb77a43931db5cc1699f5a738a178610fce59"
++    }
++  ]
++}
+
+--- /dev/null
++++ b/_wp11_gw/backup/README.md
+@@ -0,0 +1,66 @@
++# 备份与“既有文件改动”声明（P1-01）
++
++## 1. 结论
++
++P1-01 的改动分两类：
++
++1. **新增文件**（主体）：
++   `tools/**`、`docs/p1-*.md`、`tests/test_gov_doc_stub.py`、
++   `tests/test_version_registry.py`、`tests/test_regression_gate.py`、`P1-01-REPORT.md`；
++2. **既有文件只改了 1 处快照常量**（按 lead 收口指令）：
++   `tests/test_scenario_pipeline.py` 的 `boundary.src.digest` 黄金值
++   `sha256:7358865b → sha256:b0972850`。
++
++改前备份：`_wp11_gw/backup/tests/test_scenario_pipeline.py.bak`；
++diff：`_wp11_gw/existing-file-diff.patch`（old→new，仅快照常量 + 归因注释，
++**未改任何行为断言/评分口径**）。
++
++其余既有文件（`src/core、policy、scenarios、mcp、plugins、dsh/profile、conftest`）
++P1-01 **未改**。
++
++## 2. 为什么快照常量会变（归因 P1-02，不是 P1-01）
++
++`_wp11_gw/external-changes.json` 记录：`src/gov_harness/gateway.py`（23:05:50）、
++`api/app.py`（23:05:59）、`api/auth.py`（23:05:34）在 P1-01 期间被**并发工作流 P1-02**
++修改。当前 `gateway.py` 与 `deploy/bundle/tree/.../gateway.py`（旧拷贝）的唯一 diff 是
++P1-02 注释的身份注入审计字段：
++
++```diff
++decision.made / deny 审计追加：
+++ tenant_id=ctx.subject.tenant_id,
+++ args_digest=args_digest,
+++ subject=ctx.subject.to_dict(),
++```
++
++`boundary.src.digest` 覆盖 `src/` 下 14 个文件，因此从 `7358865b` 变为
++`b0972850…`。**P1-01 没有改 gateway.py**；不能回退 gateway.py（会撤销 P1-02 的
++已评审改动），故按 lead 第 2 条只更新快照常量并注明 old→new。
++
++## 3. 目录内容
++
++```text
++_wp11_gw/backup/
++  README.md
++  manifest.json          # 15 个采集时点文件的 sha256 + 字节数 + 采集时间
++  baseline/              # 与仓库相对路径一致的只读副本（采集时点 = 23:09 之后）
++  tests/test_scenario_pipeline.py.bak   # 改前原文（P1-01 唯一改动的既有文件）
++_wp11_gw/existing-file-diff.patch       # 上面那处改动的 old→new diff
++_wp11_gw/changes.diff                   # 全部新增文件的 /dev/null diff
++```
++
++> 本仓不是 git 仓，且 P1 期间多个 builder 并发写同一棵树；快照只代表采集时状态，
++> 不是整棵树的“改前基线”。P1-01 的测试基线证据是
++> `_wp11_gw/raw/pytest-baseline-before.txt`（23:02，810 passed）。
++
++## 4. 复核
++
++```powershell
++cd harness-v1
++powershell -File _wp11_gw/scripts/backup_baseline.ps1   # 重新采集（会覆盖 baseline/）
++python _wp11_gw/scripts/make_diff.py                    # 重新生成新增文件 diff
++```
++
++## 5. 受管配置的“版本备份”另有一套
++
++配置/Prompt/profile 的内容指纹与 changelog 在 `tools/versions.json`（见
++`docs/p1-versioning.md`）；那是**逻辑版本账本**，不是文件备份。
+
+--- /dev/null
++++ b/_wp11_gw/backup/manifest.json
+@@ -0,0 +1,81 @@
++{
++  "collected_at": "2026-11-30T23:18:17.4513859+08:00",
++  "note": "P1-01 builder 未修改既有文件；本快照采集于 23:09，采集时其他并发工作流已修改 src/gov_harness/gateway.py 与 api/app.py、api/auth.py（见 _wp11_gw/external-changes.json），快照仅用于记录采集时状态",
++  "files": [
++    {
++      "path": "policy/policy.yaml",
++      "sha256": "7609fb57b27b0d05de722f30c490f45ec97abdb8c03c1d9ce1ae6393ec9556bc",
++      "bytes": 2512
++    },
++    {
++      "path": "policy/tools.yaml",
++      "sha256": "b3ea8f256f662df394b2a7a0a24053af9d33b9048b764fe6b00278e013c3958c",
++      "bytes": 3285
++    },
++    {
++      "path": "policy/policy.rules.json",
++      "sha256": "45f26cb6b1545e2ac75bf52526eac7dcd93a06adb2734900288717ff2de08733",
++      "bytes": 7402
++    },
++    {
++      "path": "src/gov_harness/gateway.py",
++      "sha256": "a0e1a6fbc5b853f1e084b5c291949fb1830a3cd04aab255112e4263a7fc746fd",
++      "bytes": 50166
++    },
++    {
++      "path": "src/gov_harness/state.py",
++      "sha256": "5bd9faa86edb1f651816887794cd0369c9b17a87d98ec5b678eb09994fa82964",
++      "bytes": 27547
++    },
++    {
++      "path": "src/gov_harness/journal.py",
++      "sha256": "7d49f0044b23613ba46760907c8be72f1e1d98a9f5b216944bc1d208c73e528d",
++      "bytes": 6827
++    },
++    {
++      "path": "src/gov_harness/fact.py",
++      "sha256": "bc4dbbc3356b4c5563e07e35aa3a19ddef2043a74ef1758449f8aa010a96168d",
++      "bytes": 2529
++    },
++    {
++      "path": "src/gov_harness/compensate.py",
++      "sha256": "6027af998c077e87effe7cd64515063d1872eefa4c0759afc0476add27e77d2c",
++      "bytes": 5392
++    },
++    {
++      "path": "src/gov_harness/registry.py",
++      "sha256": "6c5b9f5fd60dbd5b2d7225c864ea7c43f71c62ca65b18cf1fac94dcd5bf9ef91",
++      "bytes": 15529
++    },
++    {
++      "path": "src/gov_harness/models.py",
++      "sha256": "b2a0dd0c89f5fa61ab15cc3e300ef8ea3a2cc7b6cf0beb3370fec7606e4fa1a5",
++      "bytes": 17357
++    },
++    {
++      "path": "src/gov_harness/cli.py",
++      "sha256": "e3347000603ed8159cbaa38f194fa1084437107c0623ba14a24687c1d3b3457b",
++      "bytes": 16438
++    },
++    {
++      "path": "tests/conftest.py",
++      "sha256": "14b5a94485092ddc90b776c7745b7733dba4d2065c792d3d786baad84de35875",
++      "bytes": 2071
++    },
++    {
++      "path": "tests/test_scenario_pipeline.py",
++      "sha256": "357f471f5caf208a939be46441ee416fd75ea7df2af888abebce3630a6fe79ea",
++      "bytes": 9567
++    },
++    {
++      "path": "mcp/README.md",
++      "sha256": "f9f10238a6f6c739efa3291d0fe788393f3a50ae0673b0d7dec8dfeee6ae75bf",
++      "bytes": 7498
++    },
++    {
++      "path": "dsh/profile/cordis.patch.yml",
++      "sha256": "cf139f4f1ea1d4b7a9228d7683bbe44cdf46a65cae849dc039fab796613d3ed5",
++      "bytes": 5583
++    }
++  ]
++}
+
+--- /dev/null
++++ b/_wp11_gw/scripts/run_all.ps1
+@@ -0,0 +1,41 @@
++# P1-01 一键复跑：版本漂移 → 崩溃演练 → 拒绝风暴 → 门禁 → 全量 pytest
++# 输出统一落到 _wp11_gw/raw/；各命令退出码会影响最终脚本退出码。
++
++$ErrorActionPreference = "Continue"
++$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
++Set-Location $root
++$env:PYTHONPATH = "src"
++$raw = Join-Path $root "_wp11_gw\raw"
++New-Item -ItemType Directory -Force $raw | Out-Null
++
++$failed = @()
++
++Write-Host "== 1/6 version registry --check =="
++python tools/version_registry.py --check 2>&1 | Tee-Object (Join-Path $raw "versions-check.txt")
++if ($LASTEXITCODE -ne 0) { $failed += "version_registry" }
++
++Write-Host "== 2/6 crash recovery drill =="
++python tools/crash_recovery_drill.py --json 2>&1 | Tee-Object (Join-Path $raw "crash-drill.json")
++if ($LASTEXITCODE -ne 0) { $failed += "crash_recovery_drill" }
++
++Write-Host "== 3/6 deny storm drill =="
++python tools/deny_storm_drill.py --json 2>&1 | Tee-Object (Join-Path $raw "deny-storm.json")
++if ($LASTEXITCODE -ne 0) { $failed += "deny_storm_drill" }
++
++Write-Host "== 4/6 regression gate (quick: parity + regressions; pytest 在下一步单独跑) =="
++python tools/regression_gate.py --skip-pytest --json --out (Join-Path $raw "gate-quick.json") 2>&1 | Tee-Object (Join-Path $raw "gate-quick.json.stdout")
++if ($LASTEXITCODE -ne 0) { $failed += "regression_gate" }
++
++Write-Host "== 5/6 standalone pytest (raw tail) =="
++python -m pytest -q 2>&1 | Tee-Object (Join-Path $raw "pytest-full.txt")
++if ($LASTEXITCODE -ne 0) { $failed += "pytest" }
++
++Write-Host "== 6/6 FastMCP 1.27.0 underscore probe =="
++python _wp11_gw\scripts\probe_fastmcp_underscore.py 2>&1 | Tee-Object (Join-Path $raw "fastmcp-underscore.txt")
++if ($LASTEXITCODE -ne 0) { $failed += "fastmcp_probe" }
++
++if ($failed.Count -gt 0) {
++  Write-Host "[run_all] FAIL: $($failed -join ', ')"
++  exit 1
++}
++Write-Host "[run_all] PASS (all steps exit 0)"
+
+--- /dev/null
++++ b/_wp11_gw/scripts/backup_baseline.ps1
+@@ -0,0 +1,43 @@
++# 备份 P1-01 触碰/依赖的既有文件（只读快照 + sha256 清单）
++# 本任务未修改任何既有文件；快照用于对账“改动前后一致”。
++
++$ErrorActionPreference = "Stop"
++$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
++Set-Location $root
++$dest = Join-Path $root "_wp11_gw\backup\baseline"
++New-Item -ItemType Directory -Force $dest | Out-Null
++
++$files = @(
++  "policy/policy.yaml",
++  "policy/tools.yaml",
++  "policy/policy.rules.json",
++  "src/gov_harness/gateway.py",
++  "src/gov_harness/state.py",
++  "src/gov_harness/journal.py",
++  "src/gov_harness/fact.py",
++  "src/gov_harness/compensate.py",
++  "src/gov_harness/registry.py",
++  "src/gov_harness/models.py",
++  "src/gov_harness/cli.py",
++  "tests/conftest.py",
++  "tests/test_scenario_pipeline.py",
++  "mcp/README.md",
++  "dsh/profile/cordis.patch.yml"
++)
++
++$manifest = @()
++foreach ($rel in $files) {
++  $src = Join-Path $root $rel
++  $target = Join-Path $dest $rel
++  New-Item -ItemType Directory -Force (Split-Path -Parent $target) | Out-Null
++  Copy-Item -Force $src $target
++  $hash = (Get-FileHash -Algorithm SHA256 $src).Hash.ToLower()
++  $manifest += [ordered]@{ path = $rel; sha256 = $hash; bytes = (Get-Item $src).Length }
++}
++$json = [ordered]@{
++  collected_at = (Get-Date).ToString("o")
++  note = "P1-01 builder 未修改既有文件；本快照采集于 23:09，采集时其他并发工作流已修改 src/gov_harness/gateway.py 与 api/app.py、api/auth.py（见 _wp11_gw/external-changes.json），快照仅用于记录采集时状态"
++  files = $manifest
++}
++$json | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 (Join-Path $root "_wp11_gw\backup\manifest.json")
++Write-Host "[backup] $($manifest.Count) files -> $dest"
+
+--- /dev/null
++++ b/_wp11_gw/scripts/make_diff.py
+@@ -0,0 +1,83 @@
++# -*- coding: utf-8 -*-
++"""生成 `_wp11_gw/changes.diff`：本任务新增文件 vs 空文件的统一 diff。
++
++说明：P1-01 未修改任何既有文件（只新增），因此没有“旧→新”的 diff；
++本脚本用 difflib 把每个新增文件按 `b/<路径>` 输出，便于人工复核新增内容。
++"""
++
++from __future__ import annotations
++
++import difflib
++from datetime import datetime
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++OUT = ROOT / "_wp11_gw" / "changes.diff"
++
++NEW_FILES = [
++    "tools/__init__.py",
++    "tools/adapters/__init__.py",
++    "tools/adapters/gov_doc_stub.py",
++    "tools/version_registry.py",
++    "tools/versions.json",
++    "tools/regression_gate.py",
++    "tools/crash_recovery_drill.py",
++    "tools/deny_storm_drill.py",
++    "tests/test_gov_doc_stub.py",
++    "tests/test_version_registry.py",
++    "tests/test_regression_gate.py",
++    "docs/p1-tool-gateway.md",
++    "docs/p1-versioning.md",
++    "docs/p1-regression-gate.md",
++    "docs/p1-crash-recovery.md",
++    "docs/p1-deny-storm.md",
++    "docs/p1-postgres-switch.md",
++    "P1-01-REPORT.md",
++    "_wp11_gw/evidence.md",
++    "_wp11_gw/external-changes.json",
++    "_wp11_gw/backup/README.md",
++    "_wp11_gw/backup/manifest.json",
++    "_wp11_gw/scripts/run_all.ps1",
++    "_wp11_gw/scripts/backup_baseline.ps1",
++    "_wp11_gw/scripts/make_diff.py",
++    "_wp11_gw/scripts/probe_fastmcp_underscore.py",
++]
++
++
++def main() -> int:
++    chunks = [
++        f"# P1-01 changes (generated {datetime.now().isoformat(timespec='seconds')})",
++        "# 新增文件 diff（vs /dev/null）。既有文件的唯一改动见 existing-file-diff.patch",
++        "# （tests/test_scenario_pipeline.py 快照常量，归因 P1-02 的 gateway 审计字段）。",
++        "",
++    ]
++    missing = []
++    for rel in NEW_FILES:
++        path = ROOT / rel
++        if not path.is_file():
++            missing.append(rel)
++            continue
++        text = path.read_text(encoding="utf-8")
++        lines = text.splitlines(keepends=True)
++        chunks.extend(
++            difflib.unified_diff(
++                [],
++                lines,
++                fromfile="/dev/null",
++                tofile=f"b/{rel}",
++                n=3,
++                lineterm="\n",
++            )
++        )
++        chunks.append("\n")
++    OUT.parent.mkdir(parents=True, exist_ok=True)
++    OUT.write_text("".join(chunks), encoding="utf-8")
++    print(f"[diff] wrote {OUT} ({OUT.stat().st_size} bytes)")
++    if missing:
++        print("[diff] WARNING missing: " + ", ".join(missing))
++        return 1
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+
+--- /dev/null
++++ b/_wp11_gw/scripts/probe_fastmcp_underscore.py
+@@ -0,0 +1,37 @@
++# -*- coding: utf-8 -*-
++"""取证：FastMCP 1.27.0 拒绝下划线开头的工具参数（mcp 1.27.0 实测）。
++
++本脚本只读取已安装的 mcp 包并调用 `func_metadata`，不启动服务器。
++"""
++
++from __future__ import annotations
++
++from importlib.metadata import version
++
++
++def main() -> int:
++    print(f"mcp={version('mcp')}")
++    print(f"fastmcp_dist={version('fastmcp')} (独立包，本仓未用)")
++    from mcp.server.fastmcp.utilities.func_metadata import func_metadata
++
++    def gov_doc_create(
++        doc_id: str,
++        title: str,
++        body: str,
++        _simulate: str = "none",
++        _crash_after_write: bool = False,
++    ) -> dict:
++        return {"doc_id": doc_id}
++
++    try:
++        func_metadata(gov_doc_create)
++    except Exception as exc:  # noqa: BLE001 - 取证脚本
++        print(f"rejected: {type(exc).__name__}: {exc}")
++        print("source: mcp/server/fastmcp/utilities/func_metadata.py:229-230")
++        return 0
++    print("UNEXPECTED: underscore parameter accepted")
++    return 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+

@@ -1,0 +1,133 @@
+{
+  "version": "D",
+  "manifest_sha256": "dac35d623a5f3af0bd899b522e34468ca6adba2ac556788e127358b0fde6ab02",
+  "files": 681,
+  "source_changes": {
+    "application-or-other": [
+      "harness-v1/api/scenarios.py",
+      "harness-v1/api/store.py",
+      "harness-v1/mcp/business_server.py",
+      "harness-v1/review/service.py",
+      "harness-v1/scenarios/business_tools.py",
+      "harness-v1/scenarios/contracts/S2.schema.json",
+      "harness-v1/scenarios/dsh_generator.py",
+      "harness-v1/scenarios/s2_grounding.py",
+      "harness-v1/scenarios/service.py",
+      "harness-v1/scenarios/validators.py"
+    ],
+    "templates-profiles-skills": [
+      "harness-v1/dsh/profile/cordis.patch.yml",
+      "harness-v1/dsh/skills/s2-doc-draft/SKILL.md",
+      "harness-v1/scenarios/prompts/S2-doc-draft.body.v0.md",
+      "harness-v1/scenarios/prompts/S2-doc-draft.v0.md"
+    ],
+    "tests": [
+      "harness-v1/tests/test_notice_first_draft.py",
+      "harness-v1/tests/test_s2_grounded_revision.py"
+    ],
+    "web": [
+      "harness-v1/web/app.js"
+    ]
+  },
+  "pytest": {
+    "pass": 1073,
+    "failure": 8,
+    "error": 0,
+    "skipped": 0
+  },
+  "node": {
+    "tests": 104,
+    "pass": 104,
+    "fail": 0,
+    "skipped": 0
+  },
+  "web_syntax_exit": 0,
+  "failed_ids": [
+    "tests.test_api_scenarios::test_reject_revise_approve_finalize_and_evidence",
+    "tests.test_b3_messages_materials::test_messages_with_invalid_revision_keeps_draft_and_returns_reason",
+    "tests.test_business_mcp::test_submit_requires_validation_ok",
+    "tests.test_business_mcp::test_legacy_submit_without_body_keeps_old_path",
+    "tests.test_dsh_generator::test_committed_revise_skips_second_write",
+    "tests.test_dsh_generator::test_revise_with_instruction_records_meta_evidence",
+    "tests.test_scenario_pipeline::test_mock_e2e_passes_and_writes_evidence",
+    "tests.test_web_contract::test_ui_mock_flow_end_to_end"
+  ],
+  "skipped_ids": [],
+  "new_failures_vs_A": [],
+  "removed_tests_vs_A": [
+    "tests.test_notice_first_draft::test_non_notice_never_inserts_notice_basis"
+  ],
+  "new_tests_vs_A": [
+    "tests.test_creation_retry::test_transient_fixture_create_retries_same_key[S1]",
+    "tests.test_creation_retry::test_transient_fixture_create_retries_same_key[S2]",
+    "tests.test_creation_retry::test_transient_fixture_create_retries_same_key[S3]",
+    "tests.test_journal_outbox::test_anonymous_calls_are_independent",
+    "tests.test_journal_outbox::test_gateway_restart_after_verified_effect[False]",
+    "tests.test_journal_outbox::test_gateway_restart_after_verified_effect[True]",
+    "tests.test_journal_outbox::test_legacy_backfill[False]",
+    "tests.test_journal_outbox::test_legacy_backfill[True]",
+    "tests.test_journal_outbox::test_legacy_duplicate_begin_keeps_both_receipts",
+    "tests.test_journal_outbox::test_parallel_file_steps[process-20]",
+    "tests.test_journal_outbox::test_parallel_file_steps[process-5]",
+    "tests.test_journal_outbox::test_parallel_file_steps[thread-20]",
+    "tests.test_journal_outbox::test_parallel_file_steps[thread-5]",
+    "tests.test_journal_outbox::test_parallel_retry_of_one_receipt",
+    "tests.test_journal_outbox::test_restart_at_commit_boundaries[after_fsync-74]",
+    "tests.test_journal_outbox::test_restart_at_commit_boundaries[after_sql-73]",
+    "tests.test_journal_outbox::test_tail_discrepancies[ahead]",
+    "tests.test_journal_outbox::test_tail_discrepancies[corrupt]",
+    "tests.test_journal_outbox::test_tail_discrepancies[missing]",
+    "tests.test_journal_outbox::test_tail_discrepancies[partial]",
+    "tests.test_notice_first_draft::test_report_uses_its_own_lead_for_verified_bases",
+    "tests.test_s2_grounded_revision::test_basis_optional_or_missing[False-True]",
+    "tests.test_s2_grounded_revision::test_basis_optional_or_missing[True-False]",
+    "tests.test_s2_grounded_revision::test_both_routes_block_and_allow_edit",
+    "tests.test_s2_grounded_revision::test_default_create_runs_one_targeted_session",
+    "tests.test_s2_grounded_revision::test_distinct_citations_and_raw_preservation[\\u62a5\\u544a]",
+    "tests.test_s2_grounded_revision::test_distinct_citations_and_raw_preservation[\\u8bf7\\u793a]",
+    "tests.test_s2_grounded_revision::test_distinct_citations_and_raw_preservation[\\u901a\\u77e5]",
+    "tests.test_s2_grounded_revision::test_machine_write_rejects_material_or_manual_race",
+    "tests.test_s2_grounded_revision::test_same_actor_and_action_and_historical_context",
+    "tests.test_s2_grounded_revision::test_same_source_or_explicit_reference_only"
+  ],
+  "removed_failures_vs_A": [],
+  "bundle": {
+    "files": 362,
+    "fingerprint": "8a7e70ba870ef8f0d98cb7e513ba32240f18e5ad425615a9661064c239822f26",
+    "source_consistent": true,
+    "platforms": [
+      "windows-x86_64",
+      "linux-x86_64-cp311",
+      "linux-x86_64-cp312"
+    ],
+    "changes_from_previous": [
+      "harness-v1/api/scenarios.py",
+      "harness-v1/api/store.py",
+      "harness-v1/dsh/profile/cordis.patch.yml",
+      "harness-v1/dsh/skills/s2-doc-draft/SKILL.md",
+      "harness-v1/mcp/business_server.py",
+      "harness-v1/review/service.py",
+      "harness-v1/scenarios/business_tools.py",
+      "harness-v1/scenarios/contracts/S2.schema.json",
+      "harness-v1/scenarios/dsh_generator.py",
+      "harness-v1/scenarios/prompts/S2-doc-draft.body.v0.md",
+      "harness-v1/scenarios/prompts/S2-doc-draft.v0.md",
+      "harness-v1/scenarios/s2_grounding.py",
+      "harness-v1/scenarios/service.py",
+      "harness-v1/scenarios/validators.py",
+      "harness-v1/tests/test_notice_first_draft.py",
+      "harness-v1/tests/test_s2_grounded_revision.py",
+      "harness-v1/web/app.js"
+    ],
+    "suite": {
+      "tests.test_bundle_manifest::test_runtime_dirs_cover_required_set": "pass",
+      "tests.test_bundle_manifest::test_own_imports_are_packaged": "pass",
+      "tests.test_bundle_manifest::test_verify_tree_detects_missing_and_empty": "pass",
+      "tests.test_bundle_manifest::test_bundle_tree_has_all_runtime_dirs": "pass",
+      "tests.test_bundle_manifest::test_mcp_sdk_is_pinned_and_bundle_requirements_match": "pass",
+      "tests.test_bundle_manifest::test_checksums_all_profiles_verify": "pass",
+      "tests.test_bundle_manifest::test_platform_wheels_are_isolated": "pass",
+      "tests.test_bundle_manifest::test_installers_add_path_hook_and_docs": "pass"
+    }
+  }
+}

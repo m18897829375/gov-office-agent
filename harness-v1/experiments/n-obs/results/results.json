@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-11-24T02:00:00+08:00",
+  "arms": {
+    "A_selfbuilt": {
+      "elapsed_s": [
+        5.126,
+        5.441,
+        5.471
+      ],
+      "elapsed_median_s": 5.441,
+      "tokens": [
+        [
+          12781,
+          107
+        ],
+        [
+          25594,
+          107
+        ],
+        [
+          25594,
+          107
+        ]
+      ],
+      "token_median": [
+        25594,
+        107
+      ],
+      "span_completeness": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "tool_calls_per_run": [
+        3,
+        3,
+        3
+      ],
+      "external_services": 0,
+      "offline": true,
+      "join_key": "sessionId+callId",
+      "license": "自有"
+    },
+    "B_dsh_otel_jaeger": {
+      "elapsed_s": [
+        5.24,
+        5.358,
+        5.3
+      ],
+      "elapsed_median_s": 5.3,
+      "tokens": [
+        [
+          12781,
+          107
+        ],
+        [
+          25594,
+          107
+        ],
+        [
+          25594,
+          107
+        ]
+      ],
+      "token_median": [
+        25594,
+        107
+      ],
+      "events_derived_tree_completeness": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "otel_span_completeness": 0.0,
+      "captured_otlp_requests_without_feedback": 0,
+      "jaeger_services_before_after": [
+        "jaeger"
+      ],
+      "jaeger_control_trace_ingested": true,
+      "external_services": 1,
+      "offline": true,
+      "jaeger_binary": "jaeger 2.23.0 (66,669,045 B tarball; jaeger.exe sha256 be0b2dab...)",
+      "license": "Apache-2.0 (Jaeger)",
+      "join_key": "sessionId (logs) / callId 仅在我们的 audit 侧"
+    },
+    "C_langfuse_core": {
+      "status": "unavailable",
+      "reason": "离线不可部署：需 Postgres + ClickHouse + Redis/Valkey + S3 兼容对象存储 + web + worker",
+      "external_services_min": 4,
+      "license": "MIT core + ee/（只能评估 MIT 部分）"
+    }
+  },
+  "capture_requests": 0,
+  "notes": [
+    "B 臂 3 轮 + 1 轮指向 Jaeger：OTLP 请求 0 条（FEEDBACK_ONLY：无显式 feedback 不导出）",
+    "DSH 遥测包静态核对：dsh-otel 只用 LoggerProvider/BatchLogRecordProcessor（@opentelemetry/sdk-logs），无 TracerProvider/SpanProcessor → 只产 OTLP logs，不产 spans",
+    "Jaeger 控制组：合成 OTLP trace 可入库（服务 t25-control 出现）→ Jaeger 本身可用，问题在 DSH 不产 trace",
+    "首次尝试 insert 适配器失败（base bundle 已挂 sessionTelemetry，重复挂载报 service registered）；改用官方 DSH_TELEMETRY_OTLP_URL 覆盖点"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "audit_chain_ok": true,
+  "audit_chain_reason": null,
+  "audit_kinds": [
+    "decision.made",
+    "approval.requested",
+    "approval.resolved",
+    "tool.executed"
+  ],
+  "child_returncode": 9,
+  "child_stderr_tail": "",
+  "create_writes_after_crash": 1,
+  "create_writes_after_resume": 1,
+  "doc_matches_expected": true,
+  "drill": "crash_recovery",
+  "duplicate_side_effects": 0,
+  "effects_after_crash": 1,
+  "effects_after_resume": 1,
+  "envelope_status_after_resume": "committed",
+  "envelope_status_before_resume": "claimed",
+  "journal_committed_after_resume": [
+    1
+  ],
+  "journal_pending_after_resume": 0,
+  "journal_pending_before_resume": 1,
+  "ledger_outcomes": [
+    "TOOL_OUTCOME_UNKNOWN"
+  ],
+  "ok": true,
+  "problems": [],
+  "recovery_ledger": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\_wp11_gw\\raw\\crash-drill\\recovery-ledger.jsonl",
+  "resumed_calls": 1,
+  "resumed_results": [
+    {
+      "blocked": false,
+      "dedup_hit": true,
+      "error_kind": null,
+      "ok": true,
+      "reason": null
+    }
+  ],
+  "root": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\_wp11_gw\\raw\\crash-drill",
+  "state_consistent": true,
+  "task_id": "task-0001",
+  "task_status": "running",
+  "tool_call_status_after_resume": "committed",
+  "tool_calls_after_resume": 1,
+  "tool_calls_before_resume": 1,
+  "tool_outcome_unknown_count": 1,
+  "tool_outcome_unknown_records": [
+    {
+      "call_id": "tc-0001",
+      "envelope_status": "claimed",
+      "idempotency_key": "task-0001:doc-crash-001",
+      "journal_entry_id": 1,
+      "journal_phase": "begin",
+      "outcome": "TOOL_OUTCOME_UNKNOWN",
+      "reason": "journal begin without commit; side effect may or may not exist",
+      "recorded_at": "2026-11-30T15:16:32+00:00",
+      "schema_version": 1,
+      "step": 1,
+      "task_id": "task-0001",
+      "tool": "gov.doc.create",
+      "tool_call_status": "pending"
+    }
+  ],
+  "verdict_criterion": "E145: side effect persisted, commit not reached, resume must not duplicate"
+}

@@ -1,0 +1,65 @@
+==============================================================================
+WP3-3 权限 / 引用白名单 / 审计溯源 单测（合成标注）
+生成：2026-11-30T18:13:51+0800
+ACL 文件：C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_wp3_e194\index\synthetic_acl.jsonl（合成，5 条）
+policy.yaml 指纹：sha256:7609fb57b27b0d05（与 harness-v1/policy/policy.yaml 同文件）
+==============================================================================
+
+## 1. 正例：clerk@housing / internal 能拿到本部门公开与内部文档
+  kept=['qa-001', 'reg-003']  dropped=['reg-sens-1', 'reg-secret-1', 'reg-019']
+  [PASS] qa-001（public）保留
+  [PASS] reg-003（internal + 本部门）保留
+  [PASS] clerk 未越权拿到 reg-sens-1
+  [PASS] clerk 未越权拿到 reg-secret-1
+  [PASS] clerk 未跨部门拿到 reg-019(health)
+  [PASS] 越权命中数 = 0（在 kept 里）
+  dropped 的判定规则：{'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-secret-1': 'deny-secret-any', 'reg-019': 'department_scope'}
+  [PASS] sensitive 被 clearance 规则拦
+  [PASS] secret 被 deny-secret-any 拦
+  [PASS] 跨部门被 department_scope 拦
+
+## 2. 反例：三种主体的边界（secret 任何角色都不放行）
+  [PASS] clerk 读 secret -> deny — 实际 False/deny-secret-any/secret_requires_offline_process
+  [PASS] admin 读 secret -> deny — 实际 False/deny-secret-any/secret_requires_offline_process
+  [PASS] admin 跨部门读 internal -> allow — 实际 True/allow-search-docs/ok
+  [PASS] reviewer(sensitive) 读 sensitive 本部门 -> allow — 实际 True/allow-search-docs/ok
+  [PASS] clerk(internal) 读 sensitive -> deny — 实际 False/clearance_exceeds_max_clearance/clearance_sensitive_gt_max_internal
+  [PASS] clerk 读无 ACL 记录的文档（默认 internal，跨部门未知 -> 放行） -> allow — 实际 True/allow-search-docs/ok
+
+## 3. 引用白名单（材料∪context∪query∪required_citations，再交 ACL）
+  白名单（无主体）：['住宅专项维修资金管理办法', '中华人民共和国立法法', '未公开的征收补偿测算方案（合成）', '住宅专项维修资金管理办法#第十八条']
+  [PASS] 白名单含材料文件
+  [PASS] 白名单含 query 内文件
+  [PASS] 白名单含 required_citations
+  白名单（clerk@housing）：['住宅专项维修资金管理办法', '中华人民共和国立法法', '住宅专项维修资金管理办法#第十八条']
+  被 ACL 剔除：[{'citation': '未公开的征收补偿测算方案（合成）', 'doc_id': 'reg-sens-1', 'reason': 'clearance_sensitive_gt_max_internal', 'matched_rule': 'clearance_exceeds_max_clearance'}]
+  [PASS] 越权文件被剔出白名单
+  [PASS] 剔除原因可溯源
+  引用判定：ok=['住宅专项维修资金管理办法'] ghost=['不存在的文件'] out_of_clearance=['未公开的征收补偿测算方案（合成）'] precision=0.3333
+  [PASS] 合规引用进 ok
+  [PASS] 越权引用单列 out_of_clearance
+  [PASS] 白名单外引用进 ghost
+
+## 4. 审计：决策字段与 harness-v1 AUDIT_REQUIRED_FIELDS['decision.made'] 对齐
+  事件样例：{"seq": 0, "ts": "2026-11-30T18:13:51+0800", "task_id": "t-pos", "tool": "rag.search_policy", "verdict": "allow", "reason": "ok", "matched_rule": "allow-search-docs", "policy_fingerprint": "sha256:7609fb57b27b0d05", "doc_id": "qa-001", "doc_title": "住宅专项维修资金管理办法问答", "source_url": "https://example.gov.cn/qa-001", "chunk_id": "c1", "score": 0.92, "clearance": "public", "department": "", "principal_role": "clerk", "prin…
+  harness 必需字段：['seq', 'ts', 'task_id', 'tool', 'verdict', 'reason', 'matched_rule', 'policy_fingerprint']
+  [PASS] 事件字段齐全（qa-001） — 缺 []
+  [PASS] 事件字段齐全（reg-003） — 缺 []
+  [PASS] 事件字段齐全（reg-sens-1） — 缺 []
+  [PASS] 事件字段齐全（reg-secret-1） — 缺 []
+  [PASS] 事件字段齐全（reg-019） — 缺 []
+  [PASS] 每条检索结果都有决策事件
+  [PASS] verdict 只有 allow/deny
+  [PASS] policy_fingerprint 落到事件里
+  [PASS] 事件能回溯到 doc_id + chunk_id + score
+  harness 字段校验：已对齐
+
+## 5. 生产接入口
+1. **挂在哪**：三臂共用的适配层入口——`search_policy()` 返回前调用 `filter_results(principal, results, acls)`，返回的 `kept` 才交给上层；`dropped` 与 `audit` 一起写审计。改动只在 `rag_arms/` 与调用方，不动语料与索引。
+2. **ACL 从哪来**：文档入库时打标（`doc_id / clearance / department / source_url`），落成一版 JSONL（本轮合成样本：`_wp3_e194/index/synthetic_acl.jsonl`）。生产接 OA/知识库的权限元数据；无 ACL 的文档按 `internal` 默认（fail-closed 方向）。
+3. **主体从哪来**：登录态 -> `Principal(role, department, max_clearance)`；角色取值与 `policy.yaml` 的 `roles: [clerk, reviewer, admin]` 一致。
+4. **审计**：`audit_event()` 已产出 `decision.made` 的 8 个必需字段，直接 `AuditLog.append(AuditKind.DECISION_MADE, **ev)` 即进哈希链；`policy_fingerprint` 用 `policy_fingerprint('harness-v1/policy/policy.yaml')` 计算，策略改版后指纹变化 -> 可定位「按哪版策略判的」。
+5. **引用侧**：`expected.required_citations` 用 S1b 产出的 `文件#第X条` 形式；`check_citations()` 与 `score_s1_eval_v2.citation_whitelist` 同口径（R4），额外把越权引用单列，避免「用户 query 提到即合法」。
+
+## 6. 结果
+  用例 50 行，FAIL = 0（全部通过）

@@ -1,0 +1,524 @@
+"""D3：DSH headless 驱动（唯一启动入口）。
+
+一次 `run()` = 一次 DSH headless 会话：
+
+1. 组装与 `experiments/n-obs/scripts/run_obs.ps1` **逐字段一致**的启动形态
+   （exe + `--expose-internals <cli>` + `--profile` + `--json` +
+   `--permission-mode workspace-write --approval-policy ask`）；
+2. `DSH_HOME` 指向隔离 home（覆盖 `~/.dsh`），`MOE_A3B_API_KEY=local-vllm-none`，
+   `ELECTRON_RUN_AS_NODE=1`；
+3. prompt 走 stdin（UTF-8，写完关闭），stdout 是 JSONL 事件流，stderr 是诊断日志；
+4. 从 stdout 第一行 `{"type":"session","sessionId":…}` 拿会话号，再到
+   `session-persistence-jsonl.root` 下 `**/session-<id>/session.v4.jsonl` 全局 glob
+   定位原始会话日志（**有 `seq` / `time`(ms)**，可回填耗时），复制进证据目录；
+5. 超时到点 `kill()`，`timed_out=true`；**超时不写进任何工具耗时**。
+
+落盘（`run_dir` 是**运行根**，例如 `runs/e2e/d3-dsh-001`）：
+
+    <run_dir>/dsh/<task_id>/prompt.txt
+    <run_dir>/dsh/<task_id>/events.jsonl
+    <run_dir>/dsh/<task_id>/stderr.log
+    <run_dir>/dsh/<task_id>/meta.json
+    <run_dir>/dsh/<task_id>/session.v4.jsonl   # 定位成功才有；失败不伪造
+
+定位失败时 `session_path=None`，原因写进 `meta.json` 的 `session_locate_error`
+（同时回给调用方），**绝不伪造**会话文件。
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Iterable, Mapping
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_HOME = ROOT / "dsh" / "dsh-home"
+DEFAULT_EXE = Path(
+    r"C:\Users\ASUS\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe"
+)
+#: asar 是**归档文件**（不是目录），`Path.exists()` 看不到里面的路径，所以这里只记录不校验。
+DEFAULT_CLI = Path(
+    r"C:\Users\ASUS\AppData\Local\Programs\DeepSeek Harness\resources\app.asar"
+    r"\dsh\node_modules\@deepseek-ai\dsh-desktop-host\lib\cli.js"
+)
+DEFAULT_PROFILE = "biz"
+#: run_obs.ps1 的 WorkingDirectory（唯一验证过的 cwd；session 目录按它分桶）
+DEFAULT_CWD = ROOT.parent
+DEFAULT_API_KEY_ENV = "MOE_A3B_API_KEY"
+DEFAULT_API_KEY_VALUE = "local-vllm-none"
+DEFAULT_PERMISSION_MODE = "workspace-write"
+DEFAULT_APPROVAL_POLICY = "ask"
+CREATE_NO_WINDOW = 0x08000000
+_SAFE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+# ---------------------------------------------------------------------------
+# 小工具
+# ---------------------------------------------------------------------------
+def _digest(text: str) -> str:
+    return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def safe_name(value: str) -> str:
+    """把 task_id/标签压成可做目录名的字符串（保留 `-`/`.`/`_`）。"""
+    name = _SAFE.sub("-", str(value or "").strip()).strip("-.")
+    return name or "run"
+
+
+def parse_events(text: str) -> tuple[list[dict[str, Any]], int]:
+    """把 `--json` 的 stdout 切成事件对象；返回 `(events, 非空行数)`。
+
+    非 JSON 行（例如 Electron 的杂项输出）**不 Event**、不崩，但计入行数，
+    这样 `event_lines` 与 `events` 的差额本身也是证据（`--json` 口径是否丢事件）。
+    """
+    events: list[dict[str, Any]] = []
+    lines = 0
+    for raw in str(text or "").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        lines += 1
+        try:
+            parsed = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(parsed, dict):
+            events.append(parsed)
+    return events, lines
+
+
+def read_events(path: str | Path) -> list[dict[str, Any]]:
+    """读回 `events.jsonl`（每行一个事件对象；非法行跳过）。"""
+    target = Path(path)
+    if not target.is_file():
+        return []
+    events: list[dict[str, Any]] = []
+    for raw in target.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        try:
+            parsed = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(parsed, dict):
+            events.append(parsed)
+    return events
+
+
+def session_id_of(events: Iterable[Mapping[str, Any]]) -> str:
+    """第一个 `{"type":"session","sessionId":…}` 事件里的会话号。"""
+    for event in events:
+        if str(event.get("type")) == "session":
+            return str(event.get("sessionId") or "")
+    return ""
+
+
+def event_type_counts(events: Iterable[Mapping[str, Any]]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for event in events:
+        key = str(event.get("type") or "unknown")
+        counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
+def count_tool_calls(events: Iterable[Mapping[str, Any]]) -> int:
+    """`tool_calls` 口径 = `--json` 里 `type=="tool_call"` 的事件数。"""
+    return sum(1 for event in events if str(event.get("type")) == "tool_call")
+
+
+def profile_session_root(profile_dir: str | Path) -> Path | None:
+    """从 profile 的 `cordis.patch.yml` 里读 `session-persistence-jsonl.root`。
+
+    只做**窄**解析（不引 YAML 依赖）：找到 `id: session-persistence-jsonl` 之后的
+    第一个 `root:` 标量；读不到返回 None（调用方回落到 `<home>/sessions`）。
+    """
+    patch = Path(profile_dir) / "cordis.patch.yml"
+    if not patch.is_file():
+        return None
+    text = patch.read_text(encoding="utf-8")
+    match = re.search(
+        r"id:\s*session-persistence-jsonl\b([\s\S]{0,800}?)\broot:\s*([^\r\n]+)",
+        text,
+    )
+    if not match:
+        return None
+    raw = match.group(2).strip().strip("'\"")
+    if not raw:
+        return None
+    return Path(raw)
+
+
+def find_session_file(
+    session_root: str | Path, session_id: str
+) -> tuple[Path | None, str]:
+    """在 session root 下全局 glob `**/session-<id>/session.v4.jsonl`。
+
+    - 恰好 1 个命中 → `(path, "")`；
+    - 0 个 → `(None, reason)`；
+    - 多个 → `(None, reason)`（**不赌**，宁可显式失败）。
+    """
+    if not session_id:
+        return None, "no sessionId in --json stream"
+    sid = session_id if session_id.startswith("session-") else f"session-{session_id}"
+    root = Path(session_root)
+    if not root.is_dir():
+        return None, f"session root not found: {root}"
+    matches = sorted(root.glob(f"**/{sid}/session.v4.jsonl"))
+    if len(matches) == 1:
+        return matches[0], ""
+    if not matches:
+        return None, f"no session.v4.jsonl for {sid} under {root}"
+    listed = "; ".join(str(path) for path in matches[:5])
+    return None, f"ambiguous session file for {sid} under {root}: {len(matches)} matches ({listed})"
+
+
+# ---------------------------------------------------------------------------
+# 启动形态
+# ---------------------------------------------------------------------------
+def build_command(
+    *,
+    exe: str | Path,
+    cli: str | Path,
+    profile: str,
+    permission_mode: str = DEFAULT_PERMISSION_MODE,
+    approval_policy: str = DEFAULT_APPROVAL_POLICY,
+) -> list[str]:
+    """与 `run_obs.ps1` 逐参数一致（列表形态由 Windows 自己加引号）。"""
+    return [
+        str(exe),
+        "--expose-internals",
+        str(cli),
+        "--profile",
+        str(profile),
+        "--json",
+        "--permission-mode",
+        str(permission_mode),
+        "--approval-policy",
+        str(approval_policy),
+    ]
+
+
+def build_env(
+    *,
+    dsh_home: str | Path,
+    extra_env: Mapping[str, Any] | None = None,
+    base_env: Mapping[str, str] | None = None,
+) -> dict[str, str]:
+    """子进程环境：隔离 home + 固定 API key + `ELECTRON_RUN_AS_NODE=1` + 覆盖项。"""
+    env = dict(base_env if base_env is not None else os.environ)
+    env["DSH_HOME"] = str(dsh_home)
+    env[DEFAULT_API_KEY_ENV] = DEFAULT_API_KEY_VALUE
+    env["ELECTRON_RUN_AS_NODE"] = "1"
+    # 离线：显式清掉遥测地址（run_obs.ps1 的同一处理）。
+    env.pop("DSH_TELEMETRY_OTLP_URL", None)
+    for key, value in dict(extra_env or {}).items():
+        if value is None:
+            env.pop(str(key), None)
+        else:
+            env[str(key)] = str(value)
+    return env
+
+
+# ---------------------------------------------------------------------------
+# 子进程 seam（单测可替换：`run_task._execute = fake`）
+# ---------------------------------------------------------------------------
+def _execute(
+    command: list[str],
+    *,
+    cwd: str | Path,
+    env: Mapping[str, str],
+    prompt_bytes: bytes,
+    timeout_s: float,
+) -> tuple[bytes, bytes, int, bool, str, float]:
+    """跑一次子进程：返回 `(stdout, stderr, returncode, timed_out, launch_error, elapsed_s)`。
+
+    **超时语义**：到点 `kill()`，`timed_out=True`；调用方必须把超时与工具耗时彻底分开
+    （`run()` 只把 `elapsed_s` 记在本次会话上，不写进任何工具/设备耗时）。
+    """
+    exe_path = Path(command[0])
+    started = time.monotonic()
+    if not exe_path.is_file():
+        return b"", b"", -1, False, f"DSH exe not found: {exe_path}", 0.0
+    creationflags = CREATE_NO_WINDOW if os.name == "nt" else 0
+    try:
+        proc = subprocess.Popen(  # noqa: S603 - 命令来自本模块常量/调用方显式传入
+            command,
+            cwd=str(cwd),
+            env=dict(env),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            creationflags=creationflags,
+        )
+    except OSError as exc:  # 启动失败也要留证据
+        return b"", b"", -1, False, f"{type(exc).__name__}: {exc}", round(
+            time.monotonic() - started, 3
+        )
+    timed_out = False
+    try:
+        stdout_bytes, stderr_bytes = proc.communicate(input=prompt_bytes, timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        try:
+            proc.kill()
+        except OSError:  # pragma: no cover - 已被系统回收
+            pass
+        try:
+            stdout_bytes, stderr_bytes = proc.communicate(timeout=30)
+        except subprocess.TimeoutExpired:  # pragma: no cover - 极端兜底
+            stdout_bytes, stderr_bytes = b"", b""
+    return (
+        stdout_bytes or b"",
+        stderr_bytes or b"",
+        int(proc.returncode if proc.returncode is not None else -1),
+        timed_out,
+        "",
+        round(time.monotonic() - started, 3),
+    )
+
+
+# ---------------------------------------------------------------------------
+# 主入口
+# ---------------------------------------------------------------------------
+def run(
+    prompt: str,
+    *,
+    run_dir: str | Path,
+    task_id: str,
+    timeout_s: float = 180,
+    extra_env: Mapping[str, Any] | None = None,
+    meta_extra: Mapping[str, Any] | None = None,
+    profile: str | None = None,
+    dsh_home: str | Path | None = None,
+    exe: str | Path | None = None,
+    cli: str | Path | None = None,
+    cwd: str | Path | None = None,
+    session_root: str | Path | None = None,
+    permission_mode: str = DEFAULT_PERMISSION_MODE,
+    approval_policy: str = DEFAULT_APPROVAL_POLICY,
+) -> dict[str, Any]:
+    """跑一次 DSH headless；返回证据字典（见模块 docstring）。
+
+    `task_id` 是**本次运行的标签**（用于证据目录名），不是业务 task_id —— 业务
+    task_id 由 MCP 在会话里创建，事后从 `tool_result` 解析。
+    """
+    prompt_text = str(prompt or "")
+    if not prompt_text.strip():
+        raise ValueError("prompt must be a non-empty string")
+    timeout = float(timeout_s)
+    if timeout <= 0:
+        raise ValueError("timeout_s must be > 0")
+
+    label = safe_name(task_id)
+    out_root = Path(run_dir)
+    work = out_root / "dsh" / label
+    work.mkdir(parents=True, exist_ok=True)
+    prompt_path = work / "prompt.txt"
+    events_path = work / "events.jsonl"
+    stderr_path = work / "stderr.log"
+    session_copy = work / "session.v4.jsonl"
+    meta_path = work / "meta.json"
+
+    prompt_bytes = prompt_text.encode("utf-8")
+    prompt_path.write_bytes(prompt_bytes)
+
+    home = Path(dsh_home or os.environ.get("DSH_HOME") or DEFAULT_HOME)
+    profile_name = str(profile or os.environ.get("DSH_PROFILE") or DEFAULT_PROFILE)
+    exe_path = Path(exe or os.environ.get("DSH_EXE") or DEFAULT_EXE)
+    cli_path = Path(cli or os.environ.get("DSH_CLI") or DEFAULT_CLI)
+    work_cwd = Path(cwd or os.environ.get("DSH_CWD") or DEFAULT_CWD)
+    session_root_path = (
+        Path(session_root)
+        if session_root
+        else profile_session_root(home / "profiles" / profile_name) or (home / "sessions")
+    )
+
+    command = build_command(
+        exe=exe_path,
+        cli=cli_path,
+        profile=profile_name,
+        permission_mode=permission_mode,
+        approval_policy=approval_policy,
+    )
+    env = build_env(dsh_home=home, extra_env=extra_env)
+
+    started_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    (
+        stdout_bytes,
+        stderr_bytes,
+        returncode,
+        timed_out,
+        launch_error,
+        elapsed,
+    ) = _execute(
+        command,
+        cwd=work_cwd,
+        env=env,
+        prompt_bytes=prompt_bytes,
+        timeout_s=timeout,
+    )
+    stdout_text = stdout_bytes.decode("utf-8", errors="replace")
+    stderr_text = stderr_bytes.decode("utf-8", errors="replace")
+    events_path.write_bytes(stdout_bytes)
+    stderr_path.write_bytes(stderr_bytes)
+
+    events, event_lines = parse_events(stdout_text)
+    session_id = session_id_of(events)
+    tool_calls = count_tool_calls(events)
+
+    locate_error = ""
+    source_session: Path | None = None
+    session_path: str | None = None
+    if launch_error:
+        locate_error = f"launch failed: {launch_error}"
+    elif not session_id:
+        locate_error = "no sessionId event in --json stream"
+    else:
+        source_session, locate_error = find_session_file(session_root_path, session_id)
+        if source_session is not None:
+            try:
+                shutil.copyfile(source_session, session_copy)
+                session_path = str(session_copy)
+            except OSError as exc:
+                locate_error = f"session file copy failed: {type(exc).__name__}: {exc}"
+
+    meta: dict[str, Any] = {
+        "task_id": str(task_id),
+        "run_dir": str(out_root),
+        "started_at": started_at,
+        "elapsed_s": elapsed,
+        "timeout_s": timeout,
+        "timed_out": timed_out,
+        "exit_code": int(returncode),
+        "launch_error": launch_error or None,
+        "profile": profile_name,
+        "dsh_home": str(home),
+        "dsh_exe": str(exe_path),
+        "dsh_cli": str(cli_path),
+        "cwd": str(work_cwd),
+        "permission_mode": permission_mode,
+        "approval_policy": approval_policy,
+        "session_root": str(session_root_path),
+        "session_id": session_id or None,
+        "session_source_path": str(source_session) if source_session else None,
+        "session_path": session_path,
+        "session_locate_error": locate_error or None,
+        "event_lines": event_lines,
+        "events": len(events),
+        "event_types": event_type_counts(events),
+        "tool_calls": tool_calls,
+        "stderr_bytes": len(stderr_bytes),
+        "prompt_path": str(prompt_path),
+        "prompt_sha256": _digest(prompt_text),
+        "events_path": str(events_path),
+        "stderr_path": str(stderr_path),
+        "env_keys": sorted(
+            key
+            for key in env
+            if key.startswith(("DSH_", "GOV_", "BIZ_", "MOE_"))
+        ),
+    }
+    for key, value in dict(meta_extra or {}).items():
+        meta.setdefault(str(key), value)
+    meta_path.write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+    return {
+        "exit_code": meta["exit_code"],
+        "timed_out": timed_out,
+        "elapsed_s": elapsed,
+        "session_id": session_id or None,
+        "events_path": str(events_path),
+        "session_path": session_path,
+        "events": events,
+        "tool_calls": tool_calls,
+        "stderr_path": str(stderr_path),
+        "prompt_path": str(prompt_path),
+        "meta_path": str(meta_path),
+        "event_lines": event_lines,
+        "meta": meta,
+        "launch_error": launch_error or None,
+        "session_locate_error": locate_error or None,
+        "stderr_tail": stderr_text[-4000:],
+    }
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="D3 DSH headless 驱动（单次会话）")
+    parser.add_argument("--prompt-file", required=True)
+    parser.add_argument("--run-dir", required=True)
+    parser.add_argument("--task-id", required=True)
+    parser.add_argument("--timeout", type=float, default=180.0)
+    parser.add_argument("--profile", default=DEFAULT_PROFILE)
+    parser.add_argument("--dsh-home", default=str(DEFAULT_HOME))
+    parser.add_argument("--json-out", default="")
+    args = parser.parse_args(argv)
+
+    prompt_path = Path(args.prompt_file)
+    if not prompt_path.is_file():
+        print(f"[dsh] prompt file not found: {prompt_path}", file=sys.stderr)
+        return 2
+    result = run(
+        prompt_path.read_text(encoding="utf-8"),
+        run_dir=args.run_dir,
+        task_id=args.task_id,
+        timeout_s=args.timeout,
+        profile=args.profile,
+        dsh_home=args.dsh_home,
+    )
+    payload = {key: value for key, value in result.items() if key not in ("events", "meta")}
+    payload["meta_path"] = result["meta_path"]
+    text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True)
+    if args.json_out:
+        Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.json_out).write_text(text + "\n", encoding="utf-8")
+    print(text)
+    if result["launch_error"]:
+        return 2
+    if result["timed_out"]:
+        return 124
+    return 0 if result["exit_code"] == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+__all__ = [
+    "DEFAULT_APPROVAL_POLICY",
+    "DEFAULT_CLI",
+    "DEFAULT_CWD",
+    "DEFAULT_EXE",
+    "DEFAULT_HOME",
+    "DEFAULT_PERMISSION_MODE",
+    "DEFAULT_PROFILE",
+    "ROOT",
+    "_execute",
+    "build_command",
+    "build_env",
+    "count_tool_calls",
+    "event_type_counts",
+    "find_session_file",
+    "main",
+    "parse_events",
+    "profile_session_root",
+    "read_events",
+    "run",
+    "safe_name",
+    "session_id_of",
+]

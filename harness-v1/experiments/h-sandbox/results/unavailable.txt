@@ -1,0 +1,14 @@
+=== unavailability evidence ===
+bwrap: MISSING
+nsjail: MISSING
+runsc: MISSING
+landlock-restrict: MISSING
+unshare binary: /usr/bin/unshare
+unshare -Urm true: unshare: unshare failed: Operation not permitted
+rc=1
+unshare -Ur --pid --fork true: unshare: unshare failed: Operation not permitted
+rc=1
+CAP_SYS_ADMIN present: CapEff:	00000000a80425fb
+/dev/kvm: MISSING
+seccomp: Seccomp:	2
+Seccomp_filters:	1

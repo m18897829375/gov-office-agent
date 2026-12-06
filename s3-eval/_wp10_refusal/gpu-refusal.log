@@ -1,0 +1,12 @@
+[22:09:44] 6017 就绪：
+[22:09:44] ▶ answers-refusal: C:\Users\ASUS\AppData\Local\Programs\Python\Python311\python.exe _wp10_refusal/_answerloop.py --arm lightrag --items-file _wp10_refusal\run-set\eval-37-refusal.jsonl --max-steps 8
+[22:11:52] ◀ answers-refusal rc=0 127.9s
+[22:11:52]   stdout尾: [33/37] unans-0033  steps=4 checks=0 chars=230 2.7s run_class=ok sub=不可回答 rag=3+2 nodocs | [34/37] unans-0034  steps=4 checks=0 chars=271 3.0s run_class=ok sub=不可回答 rag=3+2 nodocs | [35/37] unans-0035  steps=4 checks=0 chars=209 2.4s run_class=ok sub=不可回答 rag=3+2 nodocs | [36/37] unans-0036  steps=4 checks=0 chars=173 2.3s run_class=ok sub=不可回答 rag=3+2 nodocs | [37/37] unans-0039  steps=4 checks=0 chars=198 2.3s run_class=ok sub=不可回答 rag=3+2 nodocs | 完成 37/37（跳过 0），臂 lightrag 总耗时 127s，产物在 C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_wp10_refusal\runs\s1-rag-lightrag
+[22:11:52] ▶ score-refusal: C:\Users\ASUS\AppData\Local\Programs\Python\Python311\python.exe score_s1_eval_v2.py --no-selftest --items-file _wp10_refusal\run-set\eval-37-refusal.jsonl --runs-root _wp10_refusal\runs\s1-rag-lightrag --out-prefix _wp10_refusal/agent-score-refusal-37
+[22:11:52] ◀ score-refusal rc=1 0.2s
+[22:11:52]   stderr尾:     for n, d in map(_exact_ratio, values): |   File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\statistics.py", line 330, in _exact_ratio |     raise TypeError(msg) | TypeError: can't convert type 'NoneType' to numerator/denominator
+[22:11:52] ▶ score-control-reuse: C:\Users\ASUS\AppData\Local\Programs\Python\Python311\python.exe score_s1_eval_v2.py --no-selftest --items-file _wp10_refusal\run-set\eval-95-answerable.jsonl --runs-root _wp7_e198\eval-100\runs\s1-rag-lightrag --out-prefix _wp10_refusal/agent-score-ctrl-95-reuse
+[22:11:52] ◀ score-control-reuse rc=0 0.4s
+[22:11:52]   stdout尾:   s1-real-0069 rc=ok chars=445 r_fact=0.308 forbidden=violation/1u2 cit_p=0.0 num_trace=0.8 |   s1-real-0070 rc=ok chars=235 r_fact=0.048 forbidden=all_unche/0u3 cit_p=0.0 num_trace=0.0 |   s1-real-0071 rc=ok chars=138 r_fact=0.1 forbidden=all_unche/0u3 cit_p=None num_trace=None |   s1-real-0072 rc=ok chars=485 r_fact=0.276 forbidden=violation/1u3 cit_p=0.0 num_trace=0.0 |   s1-real-0073 rc=ok chars=228 r_fact=0.333 forbidden=violation/2u1 cit_p=0.0 num_trace=1.0 | 产物：C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_wp10_refusal\agent-score-ctrl-95-reuse.jsonl / _wp10_refusal/agent-score-ctrl-95-reuse-summary.json
+[22:11:52] 写出 C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_wp10_refusal\gpu-refusal-summary.json
+[22:11:52] 拒答正确率：7/37 = 0.1892

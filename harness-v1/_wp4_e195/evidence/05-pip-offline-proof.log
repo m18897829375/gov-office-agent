@@ -1,0 +1,13 @@
+-- PIP_NO_INDEX / 索引配置:
+PIP_DISABLE_PIP_VERSION_CHECK=1
+PIP_NO_INDEX=1
+global.index-url='http://mirrors.aliyun.com/pypi/simple'
+global.trusted-host='mirrors.aliyun.com'
+:env:.disable-pip-version-check='1'
+:env:.no-index='1'
+-- 断网 + --no-index 装一个不在 wheels 里的包（必须失败，且无任何下载尝试）:
+Looking in links: ./bundle/wheels-linux-cp312
+ERROR: Could not find a version that satisfies the requirement requests (from versions: none)
+ERROR: No matching distribution found for requests
+-- 已装包数:
+29

@@ -1,0 +1,68 @@
+{
+  "target": "/root/autodl-tmp/gov-deploy-drill/install",
+  "generated_at": "2026-11-24T02:21:06+0800",
+  "elapsed_s": 21.9,
+  "install_info": {
+    "app_version": "harness-v1+m6/m7a",
+    "installed_at": "2026-11-24T02:20:44+08:00",
+    "target": "/root/autodl-tmp/gov-deploy-drill/./install",
+    "bundle": "./bundle",
+    "manifest_sha256": "61bc659ac20795f8eb59a15b412a44668bc21ba20f117d9a4318879d50d57638",
+    "python": "3.12.3",
+    "python_tag": "cp312",
+    "platform": "linux-x86_64",
+    "wheels_dir": "wheels-linux-cp312",
+    "wheels": 29,
+    "previous_version": null,
+    "offline": true
+  },
+  "versions": {
+    "sqlalchemy": "2.0.48",
+    "PyYAML": "6.0.3",
+    "jsonschema": "4.25.1",
+    "pytest": "9.0.3",
+    "fastapi": "0.115.5",
+    "starlette": "0.41.3",
+    "uvicorn": "0.46.0",
+    "httpx": "0.28.1",
+    "pydantic": "2.13.3"
+  },
+  "policy_fingerprint": "sha256:acbd72898e5db4b70a21fc0f505a70a1e45f0d9765eed307eae36d421c9ad3e7",
+  "checks": [
+    {
+      "name": "venv",
+      "ok": true,
+      "detail": "/root/autodl-tmp/gov-deploy-drill/install/venv/bin/python"
+    },
+    {
+      "name": "imports",
+      "ok": true,
+      "detail": "imports-ok\n"
+    },
+    {
+      "name": "policy_compile",
+      "ok": true,
+      "detail": "{\"out\": \"/tmp/verify-policy-bn_hql7w/policy.rules.json\", \"rules\": 5, \"tools\": 10, \"policy_fingerprint\": \"sha256:9867df59fddd7ba3033190ae30d0f2a4a59ee5107c350a2b2795856f5f12d1d5\", \"source_sha256\": \"sha256:acbd72898e5db4b70a21fc0f505a70a1e45f0d9765eed307eae36d421c9ad3e7\"}\n\ncompile_json deterministic match (LF-normalized): True[ok] opa.rego / opa.meta.json 与 policy.yaml 一致\n"
+    },
+    {
+      "name": "gate_regression",
+      "ok": true,
+      "detail": "[gate] PASS（回归套件通过）\n  - regressions: 14/14\n[gate] report: /root/autodl-tmp/gov-deploy-drill/install/app/harness-v1/eval/runs/latest/report.md\n"
+    },
+    {
+      "name": "pytest",
+      "ok": true,
+      "detail": "394 passed, 3 skipped, 1 warning in 19.05s\n........................................................................ [ 18%]\n........................................................................ [ 36%]\n........................sss............................................. [ 54%]\n........................................................................ [ 72%]\n........................................................................ [ 90%]\n.....................................                                    [100%]\n=============================== warnings summary ===============================\n../venv/lib/python3.12/site-packages/starlette/testclient.py:40\n  /root/autodl-tmp/gov-deploy-drill/install/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n394 passed, 3 skipped, 1 warning in 19.05s\n"
+    },
+    {
+      "name": "policy_fingerprint",
+      "ok": true,
+      "detail": "sha256:acbd72898e5db4b70a21fc0f505a70a1e45f0d9765eed307eae36d421c9ad3e7"
+    }
+  ],
+  "passed": true,
+  "excluded": [
+    "test_redteam_js_crosscheck"
+  ],
+  "excluded_reason": "需要 Node 运行时（插件镜像/交叉校验）；离线 Python 包不含 node"
+}

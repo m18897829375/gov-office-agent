@@ -1,0 +1,48 @@
+﻿
+2026-11-30T21:55:39.667+08:00 DRILL-A-BEGIN rounds=3 interval=3s grace=0s port=18080 host=LAPTOP-4PQL7VO6
+2026-11-30T21:55:39.682+08:00 ENV profile=C:\Users\ASUS\Desktop\agent开发项目\harness-v1\spike\m2-closed\profile\cordis.patch.yml allowlist=C:\Users\ASUS\Desktop\agent开发项目\harness-v1\supply\allowlist.yaml state=C:\Users\ASUS\Desktop\agent开发项目\compliance-v1\startup-package-20261130\gates\G8-evidence\drill1\state
+2026-11-30T21:55:39.682+08:00 NOTE 本机端口 18080 与 _wp4_e195 目标机一致；生产端口为 8080
+2026-11-30T21:55:39.748+08:00 WATCHDOG-START pid=29916 cmd=gov-watchdog.ps1 -IntervalSec 3 -StartupGraceSec 0
+2026-11-30T21:55:48.078+08:00 COLD-START-OK pid=39412 healthz=200 cold_start_ms=6146 (稳定口径)
+2026-11-30T21:55:50.264+08:00 ROUND1-BEFORE pid=39412 healthz=200 alive=yes
+2026-11-30T21:55:50.280+08:00 ROUND1-KILL kill-9(Stop-Process -Force) pid=39412 t0_ms=1796046950264
+2026-11-30T21:55:51.517+08:00 ROUND1-OBS healthz=000 (期望 000，证明真的断了) probe_ms=1018 elapsed_from_t0_ms=1238
+2026-11-30T21:55:55.763+08:00 ROUND1-RECOVERED new_pid=29368 healthz=200 t1_ms=1796046955763 RECOVERY_MS=5499 (含断链取证开销 1218ms，净恢复约 4281ms)
+2026-11-30T21:56:09.943+08:00 ROUND2-BEFORE pid=29368 healthz=200 alive=yes
+2026-11-30T21:56:09.975+08:00 ROUND2-KILL kill-9(Stop-Process -Force) pid=29368 t0_ms=1796046969951
+2026-11-30T21:56:11.205+08:00 ROUND2-OBS healthz=000 (期望 000，证明真的断了) probe_ms=1030 elapsed_from_t0_ms=1254
+2026-11-30T21:56:14.905+08:00 ROUND2-RECOVERED new_pid=37360 healthz=200 t1_ms=1796046974905 RECOVERY_MS=4954 (含断链取证开销 1230ms，净恢复约 3724ms)
+2026-11-30T21:56:29.080+08:00 ROUND3-BEFORE pid=37360 healthz=200 alive=yes
+2026-11-30T21:56:29.090+08:00 ROUND3-KILL kill-9(Stop-Process -Force) pid=37360 t0_ms=1796046989080
+2026-11-30T21:56:30.334+08:00 ROUND3-OBS healthz=000 (期望 000，证明真的断了) probe_ms=1027 elapsed_from_t0_ms=1254
+2026-11-30T21:56:34.045+08:00 ROUND3-RECOVERED new_pid=36992 healthz=200 t1_ms=1796046994045 RECOVERY_MS=4965 (含断链取证开销 1227ms，净恢复约 3738ms)
+2026-11-30T21:56:46.065+08:00 SUMMARY rounds=3 recovered_within_30s=3 / 3 max_recovery_ms=5499 max_net_ms=4281
+
+=== watchdog.log（全程）===
+2026-11-30T21:55:40.021+08:00 WATCHDOG start pid=29916 interval=3s port=18080
+2026-11-30T21:55:42.150+08:00 API-DOWN pid=none
+2026-11-30T21:55:42.183+08:00 START pid=38452 port=18080 grace=0s
+2026-11-30T21:55:44.231+08:00 HEALTH-FAIL pid=38452 -> restart
+2026-11-30T21:55:44.383+08:00 START pid=39412 port=18080 grace=0s
+2026-11-30T21:55:45.929+08:00 RECOVERED healthz=200 pid=39412
+2026-11-30T21:55:53.993+08:00 HEALTH-FAIL pid=39412 -> restart
+2026-11-30T21:55:54.050+08:00 START pid=29368 port=18080 grace=0s
+2026-11-30T21:55:55.597+08:00 RECOVERED healthz=200 pid=29368
+2026-11-30T21:56:12.746+08:00 HEALTH-FAIL pid=29368 -> restart
+2026-11-30T21:56:12.781+08:00 START pid=37360 port=18080 grace=0s
+2026-11-30T21:56:15.099+08:00 RECOVERED healthz=200 pid=37360
+2026-11-30T21:56:32.235+08:00 HEALTH-FAIL pid=37360 -> restart
+2026-11-30T21:56:32.283+08:00 START pid=36992 port=18080 grace=0s
+2026-11-30T21:56:34.582+08:00 RECOVERED healthz=200 pid=36992
+
+=== 进程快照 ===
+
+   Id ProcessName StartTime          
+   -- ----------- ---------          
+29916 powershell  2026/11/30 21:55:39
+
+
+
+2026-11-30T21:56:46.122+08:00 WATCHDOG-STOP pid=29916
+2026-11-30T21:56:47.112+08:00 TEARDOWN port_listening=free watchdogs_left=no
+2026-11-30T21:56:47.112+08:00 DRILL-A-END 

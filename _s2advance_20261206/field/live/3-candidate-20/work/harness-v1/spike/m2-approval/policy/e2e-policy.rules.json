@@ -1,0 +1,105 @@
+{
+  "autonomy_default": "approve_writes",
+  "compiled_by": "policy/compile_json.py",
+  "defaults": {
+    "reason": "no_matching_rule",
+    "verdict": "deny"
+  },
+  "egress": {
+    "allowlist": [
+      "lab.local"
+    ]
+  },
+  "name": "gov-t10-e2e",
+  "policy_fingerprint": "sha256:0f8f7d8e64b0b6b5dc6f3b7dea3803b8ada5654d38d6364f50757e6c9a5d189e",
+  "rules": [
+    {
+      "clearances": [
+        "secret"
+      ],
+      "name": "deny-secret-any",
+      "reason": "secret_requires_offline_process",
+      "required_role": null,
+      "roles": null,
+      "side_effects": null,
+      "tenants": null,
+      "tool": "*",
+      "verdict": "deny"
+    },
+    {
+      "clearances": null,
+      "name": "allow-working-directory",
+      "reason": "e2e_session_bookkeeping",
+      "required_role": null,
+      "roles": [
+        "admin",
+        "clerk",
+        "reviewer"
+      ],
+      "side_effects": [
+        "none"
+      ],
+      "tenants": null,
+      "tool": "working_directory",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "allow-pwsh-write-reviewer",
+      "reason": "e2e_reviewer_write_allowed",
+      "required_role": null,
+      "roles": [
+        "admin",
+        "reviewer"
+      ],
+      "side_effects": [
+        "write"
+      ],
+      "tenants": null,
+      "tool": "pwsh",
+      "verdict": "allow"
+    },
+    {
+      "clearances": null,
+      "name": "require-pwsh-write-clerk",
+      "reason": "e2e_clerk_write_needs_reviewer",
+      "required_role": "reviewer",
+      "roles": [
+        "clerk"
+      ],
+      "side_effects": [
+        "write"
+      ],
+      "tenants": null,
+      "tool": "pwsh",
+      "verdict": "require_approval"
+    }
+  ],
+  "schema": 1,
+  "source_sha256": "sha256:512da0fe91b71033a224ec867a2ddb92e3f0e0f957df200573e951ff3c25f908",
+  "tools": {
+    "pwsh": {
+      "domains": [],
+      "max_clearance": "internal",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "write"
+    },
+    "working_directory": {
+      "domains": [],
+      "max_clearance": "public",
+      "network": "none",
+      "protocol": "native",
+      "side_effect": "none"
+    }
+  },
+  "tools_sha256": "sha256:6c1f364053f5cb119df5bfe41447762daca41cc21d8872ecdbdb617f892b4fca",
+  "unknown_tool": {
+    "domains": [],
+    "max_clearance": "public",
+    "network": "none",
+    "protocol": "native",
+    "side_effect": "external"
+  },
+  "version": 1
+}

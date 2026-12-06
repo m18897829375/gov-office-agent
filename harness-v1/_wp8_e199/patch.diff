@@ -1,0 +1,152 @@
+### api/scenarios.py (mtime 1796040204040406000) +5/-0
+--- _wp8_e199/backup/api_scenarios.py.20261130-200309.bak
++++ api/scenarios.py
+@@ -81,4 +81,8 @@
+     source: Literal["generated", "revised", "manual"] = "generated"
+     assemble: bool = True
++    # WP8（e199）：DSH 写工具把 `content`（markdown 正文）与 `output`（结构化事实）
++    # 分开传递 —— 与 `biz.draft.validate` 的 `output` 同口径。缺省 None 时行为不变
++    # （服务端按 content 派生，见 `ScenarioService.commit_draft`）。
++    output: dict[str, Any] | None = None
+ 
+ #: 既有 API 的 SSE 口径（与 api/app.py 的 SSE_EVENT_BY_KIND 保持一致；不改既有端点）
+@@ -521,4 +525,5 @@
+             source=body.source,
+             assemble=body.assemble,
++            output=body.output,
+             via_gateway=True,
+         )
+### scenarios/service.py (mtime 1796040216415195700) +13/-3
+--- _wp8_e199/backup/scenarios_service.py.20261130-200309.bak
++++ scenarios/service.py
+@@ -17,4 +17,5 @@
+ import json
+ import re
++from collections.abc import Mapping
+ from pathlib import Path
+ from typing import Any
+@@ -266,7 +267,7 @@
+         trace_id = str(view.get("trace_id") or f"tr-{task_id}")
+         if via_gateway:
+-            # D3：MCP 写工具只承载 content（没有 output/validation 通道）。DSH 路径的
+-            # 正文是场景产出原文（S1/S3 是严格 JSON、S2 是正文），因此这里按场景用
+-            # eval-v1 的确定性校验**派生** output/validation 再一起落库：
++            # D3：MCP 写工具现在同时承载 `content`（markdown 正文）与 `output`
++            # （结构化事实，WP8/e199 补齐）。DSH 路径的历史形态是只传 content、
++            # 由这里用确定性校验**派生** output/validation：
+             #   - S1 的批准门禁读 `output.citation_check`，没有它任何 S1 都无法批准；
+             #   - 只读校验器不产 tool_calls/journal（E172），派生发生在写调用内部，
+@@ -279,4 +280,13 @@
+                 if derived is not None:
+                     output, validation = derived
++            # WP8（e199）：显式 `output` 且没有 `validation` 时，取 output 内嵌的
++            # `validation`（validate_s1 / validate_s3 的结构）。优先级：
++            #   1) 显式 validation —— 永不覆盖；
++            #   2) output["validation"] —— 仅在 validation 仍为 None 时补；
++            #   3) 两者都没有 —— 保持 None（不伪造，交给 review 门禁显式拒绝）。
++            if validation is None and isinstance(output, Mapping):
++                embedded = output.get("validation")
++                if isinstance(embedded, Mapping):
++                    validation = dict(embedded)
+             return business_tools.write_draft(
+                 self._rt,
+### mcp/business_server.py (mtime 1796040568597415900) +29/-3
+--- _wp8_e199/backup/mcp_business_server.py.20261130-200309.bak
++++ mcp/business_server.py
+@@ -489,7 +489,12 @@
+     source: str = "generated",
+     assemble: bool = True,
++    output: Any = None,
+     _dsh: Any = None,
+ ) -> dict[str, Any]:
+-    """写一版 draft.md：无 task_id 时先 `POST /tasks/open`，再 `POST /tasks/{id}/drafts`。"""
++    """写一版 draft.md：无 task_id 时先 `POST /tasks/open`，再 `POST /tasks/{id}/drafts`。
++
++    `output`（WP8/e199）：结构化模型输出（S1 的 citations / S3 的 decisions），与
++    `content`（markdown 正文）分开传递；缺省 None 时行为与旧版完全一致。
++    """
+     raw_args = {
+         "content": content,
+@@ -502,4 +507,5 @@
+         "source": source,
+         "assemble": assemble,
++        "output": output,
+         "_dsh": _dsh,
+     }
+@@ -565,4 +571,6 @@
+         "assemble": bool(assemble),
+     }
++    if isinstance(output, Mapping):
++        body["output"] = dict(output)
+     if revision not in (None, ""):
+         body["revision"] = revision
+@@ -798,7 +806,11 @@
+     new_revision: int | str | None = None,
+     assemble: bool = True,
++    output: Any = None,
+     _dsh: Any = None,
+ ) -> dict[str, Any]:
+-    """写新 revision（`source="revised"` → 网关工具 `biz.revision.revise`）。"""
++    """写新 revision（`source="revised"` → 网关工具 `biz.revision.revise`）。
++
++    `output`（WP8/e199）：同 `biz_draft_write`，结构化事实与 markdown 正文分开。
++    """
+     digest = args_digest(
+         {
+@@ -807,4 +819,5 @@
+             "new_revision": new_revision,
+             "assemble": assemble,
++            "output": output,
+             "_dsh": _dsh,
+         }
+@@ -819,4 +832,6 @@
+         "assemble": bool(assemble),
+     }
++    if isinstance(output, Mapping):
++        body["output"] = dict(output)
+     if new_revision not in (None, ""):
+         body["revision"] = new_revision
+@@ -937,4 +952,8 @@
+             "source": {"type": "string", "enum": list(REVISION_SOURCES), "default": "generated"},
+             "assemble": {"type": "boolean", "default": True},
++            "output": {
++                "type": ["object", "null"],
++                "description": "结构化模型输出（S1 需要 citations，S3 需要 decisions）；与 content 分开",
++            },
+             "_dsh": _DSH,
+         },
+@@ -947,5 +966,8 @@
+             "content": {"type": "string"},
+             "input": _INPUT,
+-            "output": {"type": "object", "description": "结构化模型输出（S1 需要 citations，S3 需要 decisions）"},
++            "output": {
++                "type": ["object", "null"],
++                "description": "结构化模型输出（S1 需要 citations，S3 需要 decisions）",
++            },
+             "assemble": {"type": "boolean", "default": True},
+             "task_id": {**_TASK_ID, "description": "可选：从任务读 input（只读 GET）"},
+@@ -980,4 +1002,8 @@
+             },
+             "assemble": {"type": "boolean", "default": True},
++            "output": {
++                "type": ["object", "null"],
++                "description": "结构化模型输出（S1 需要 citations，S3 需要 decisions）；与 content 分开",
++            },
+             "_dsh": _DSH,
+         },
+### dsh/run_task.py (mtime 1796040225242879000) +6/-0
+--- _wp8_e199/backup/dsh_run_task.py.20261130-200309.bak
++++ dsh/run_task.py
+@@ -333,5 +333,11 @@
+     prompt_path.write_bytes(prompt_bytes)
+ 
++    # WP8（e199）：`dsh_home` 可能是相对路径（`--dsh-home dsh/dsh-home`）。DSH 子进程
++    # 的 cwd 是 `DEFAULT_CWD`（workspace 根），相对 DSH_HOME 会被解析到错误目录并报
++    # `profile "biz" does not exist`。这里统一按**调用方 cwd** 解析成绝对路径，
++    # 保证 `DSH_HOME` 与 session 目录定位用的是同一个绝对根。
+     home = Path(dsh_home or os.environ.get("DSH_HOME") or DEFAULT_HOME)
++    if not home.is_absolute():
++        home = (Path.cwd() / home).resolve()
+     profile_name = str(profile or os.environ.get("DSH_PROFILE") or DEFAULT_PROFILE)
+     exe_path = Path(exe or os.environ.get("DSH_EXE") or DEFAULT_EXE)
+### tests/test_dsh_generator.py (mtime 1796040233553871200) +新增回归测试 +26/-0

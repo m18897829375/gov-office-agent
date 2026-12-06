@@ -1,0 +1,106 @@
+# T5 loop/hooks spike profile (isolated DSH_HOME: harness-v1/spike/loop-hooks/dsh-home).
+# Mirrors the T4 spike shape; narrows the tool surface to pwsh so every model tool
+# call goes through the tools pipeline we are probing.
+
+- id: llm-pi-ai
+  config:
+    providers:
+      moe-a3b:
+        displayName: MoE A3B (vLLM 6017)
+        apiKeyEnv: MOE_A3B_API_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:6017/v1
+        defaultContextWindow: 65536
+        defaultMaxTokens: 1024
+        timeoutMs: 120000
+        streamIdleTimeoutMs: 120000
+        models:
+          - id: moe-a3b
+            name: moe-a3b
+            contextWindow: 65536
+            maxTokens: 1024
+
+- id: agent-default-model
+  config:
+    provider: moe-a3b
+    model: moe-a3b
+
+- id: llm-deepseek
+  disabled: true
+- id: llm-deepseek-account
+  disabled: true
+
+- id: session-persistence-jsonl
+  config:
+    root: C:/Users/ASUS/Desktop/agent开发项目/harness-v1/spike/loop-hooks/evidence/sessions
+    compression: none
+
+# narrow surface: pwsh is the only business tool the probes use
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: tool-bash
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: web
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: web-search-deepseek
+  disabled: true
+- id: web-deepseek-api
+  disabled: true
+- id: web-fetch-http
+  disabled: true
+- id: subagent
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: subagent-spawn-in-process
+  disabled: true
+- id: subagent-fork-in-process
+  disabled: true
+- id: agent-team
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: workflow-ptc
+  disabled: true
+- id: ptc-runtime
+  disabled: true
+- id: plan-mode
+  disabled: true
+- id: tool-todo
+  disabled: true
+- id: goal
+  disabled: true
+- id: goal-round-driver
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: command-goal
+  disabled: true
+- id: commands
+  disabled: true
+- id: command-feedback
+  disabled: true
+- id: command-compact
+  disabled: true
+- id: skill
+  disabled: true
+- id: skill-filesystem
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: session-title
+  disabled: true
+- id: session-title-llm
+  disabled: true

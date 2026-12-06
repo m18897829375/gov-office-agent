@@ -1,0 +1,24 @@
+# 预算上限（示例值，calibrated=false —— 未用真实政务用量校准）
+#
+# 语义：
+# - `daily_tokens` / `daily_cost` 缺省或为 0 ⇒ 该维度**不限制**；
+# - 两个维度都空 ⇒ 该租户不限制（`check()` 返回 allow / limited=false）；
+# - `warn_at` 是告警比例（默认 0.8），`ratio >= 1.0` 判 block。
+#
+# 为什么示例值很小：本地 `moe-a3b` 的 `cost_per_1k_*` 目前是 0（自建 GPU 无按 token 单价），
+# 所以成本维度在真实环境不会触发；token 维度才是当前可用的熔断手段。
+# 真实试点（40 人）前必须用一周用量分布重新校准并置 calibrated=true。
+version: 1
+calibrated: false
+notes:
+  - 示例值仅用于验证熔断链路，不代表生产配额。
+  - 生产建议按"部门 × 场景"设 token 上限，成本维度等计费口径确定后再开。
+defaults:
+  daily_tokens: 2000000
+  daily_cost: 0
+  warn_at: 0.8
+tenants:
+  t1:
+    daily_tokens: 2000
+    daily_cost: 0
+    warn_at: 0.8

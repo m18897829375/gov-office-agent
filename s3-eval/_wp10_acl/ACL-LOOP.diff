@@ -1,0 +1,450 @@
+--- run_s1_rag_eval.py.bak（改前，WP7 交付版）
++++ run_s1_rag_eval.py（改后，WP10 接线版）
+@@ -31,8 +31,24 @@
+    required_citations），因此 RAG 臂引用检索到的其它法规标题会被记成 ghost citation，
+    这是口径性偏低，已在 rag-l2-results.json 的 caveats 里标注。
+ 4. 轨迹额外记录 `retrievals`（每条检索的 query + 完整 title/url/snippet + 耗时/错误），
+    供 claim 级 faithfulness 脚本做 bigram 支撑判定。
++
++ACL 增量（WP10：权限过滤进答案回路）
++------------------------------------
++`do_search()` 是**唯一检索入口**（prefetch、模型补查、预热都走它）。WP10 在
++`search_policy` 返回之后、`render_retrieval` / `build_material` 拼材料之前插入
++`rag_arms.permission.filter_results`：越权文档在这里被摘掉，**不会**进入
++read_material 返回的【检索资料】、不会进入 lint 白名单、不会进入轨迹里的 results。
++
++- 主体：`--principal-role` / `--principal-department` / `--principal-clearance`
++  （默认 clerk / 本部门(housing) / internal，与 `_wp3_e194`、`_wp7_e198` 的口径一致）。
++- ACL：`--acl-file`（默认 `_wp3_e194/index/synthetic_acl.jsonl`）。文件缺失即拒绝
++  启动（fail-closed），不允许「悄悄无 ACL 跑」。
++- 证据：每条 query 一份 `retrieval_acl`（原条数 / 保留 / 丢弃的 doc_id + 命中规则 +
++  决策审计事件），落 `trajectory.json` 与 `meta.json`；回答定稿后再补一份
++  `acl_citation`（越权文件被引用时单列 `out_of_clearance`）。**评分逻辑未改**：
++  新增字段只做审计，不参与任何分数。
+ 
+ 异常与熔断
+ ----------
+ 检索异常不中止单条：适配器契约本就返回 [] 并把原因写 LAST_ERROR，这里把错误记进
+@@ -205,16 +221,220 @@
+ def numbers_in(text: str) -> set:
+     return {norm_num(x) for x in NUM_RE.findall(ENUM_PREFIX.sub("", text or ""))}
+ 
+ 
++# ---------------------------------------------------------------- ACL 过滤层（WP10）
++# 接线点：do_search() 里 search_policy 之后、拼材料之前。整条答案回路只有这一个
++# 检索入口，所以在这里过滤 = prefetch / 模型补查 / 预热全覆盖。
++ACL_DEFAULT_PATH = DIR / "_wp3_e194" / "index" / "synthetic_acl.jsonl"
++ACL_DEFAULT_ROLE = "clerk"
++ACL_DEFAULT_DEPT = "housing"          # 「本部门」= WP3/WP7 口径里的 housing
++ACL_DEFAULT_CLEARANCE = "internal"
++POLICY_FILE = DIR.parent / "harness-v1" / "policy" / "policy.yaml"
++
++_ACL = {
++    "configured": False,
++    "path": ACL_DEFAULT_PATH,
++    "acls": {},
++    "principal": None,
++    "policy_fp": "",
++}
++
++_NAME_RE = re.compile(r"[^\u4e00-\u9fff0-9A-Za-z]+")
++
++
++def acl_configure(role: str = ACL_DEFAULT_ROLE, department: str = ACL_DEFAULT_DEPT,
++                  max_clearance: str = ACL_DEFAULT_CLEARANCE,
++                  acl_path: str | None = None) -> dict:
++    """配置主体与 ACL 文件。ACL 缺失/为空直接抛错（fail-closed，不静默放行）。"""
++    from rag_arms import permission as pm
++
++    path = Path(acl_path) if acl_path else ACL_DEFAULT_PATH
++    if not path.is_file():
++        raise FileNotFoundError(f"ACL 文件不存在，拒绝在无 ACL 的情况下启动：{path}")
++    acls = pm.load_acl(path)
++    if not acls:
++        raise ValueError(f"ACL 文件解析为空，拒绝启动：{path}")
++    principal = pm.Principal(role=role, department=department or "",
++                             max_clearance=max_clearance)
++    _ACL.update({"configured": True, "path": path, "acls": acls,
++                 "principal": principal,
++                 "policy_fp": pm.policy_fingerprint(POLICY_FILE)})
++    return acl_info()
++
++
++def acl_info() -> dict:
++    """主体 + ACL 版本信息（写进 meta，供审计回溯「按哪版 ACL/策略判的」）。"""
++    p = _ACL.get("principal")
++    return {
++        "acl_path": str(_ACL["path"]),
++        "acl_docs": len(_ACL["acls"]),
++        "policy_fingerprint": _ACL["policy_fp"],
++        "principal": None if p is None else {
++            "role": p.role, "department": p.department,
++            "max_clearance": p.max_clearance},
++    }
++
++
++def _name_norm(s: str) -> str:
++    return _NAME_RE.sub("", s or "")
++
++
++def resolve_doc_acl(r: dict) -> tuple[str, str]:
++    """给一条检索结果找 ACL 归属。
++
++    返回 (doc_id, 来源)。来源用于审计：`doc_id`（适配器直接给了）/ `url` /
++    `title`（按标题反查，口径同 `permission.citation_whitelist`）/ `unlabeled`
++    （未打标 → 交 `permission` 走默认 internal 口径）。
++    WeKnora 与 Milvus 臂的 `search_policy` 契约只回 title/url/snippet/score，
++    不带 doc_id，所以「按标题/URL 反查」是这两臂能吃到 ACL 的唯一途径。
++    """
++    acls = _ACL["acls"]
++    doc_id = str(r.get("doc_id") or "")
++    if doc_id and doc_id in acls:
++        return doc_id, "doc_id"
++    url = str(r.get("url") or "").strip()
++    if url:
++        for a in acls.values():
++            if a.source_url and a.source_url.strip() == url:
++                return a.doc_id, "url"
++    title = _name_norm(str(r.get("title") or ""))
++    if title:
++        # 三级匹配，避免「短 ACL 标题是长 ACL 标题前缀」时认错文档：
++        # ① 归一后完全相同；② ACL 标题被结果标题包含（取最长的那个）；
++        # ③ 结果标题被 ACL 标题包含（取最短的那个）。
++        normed = [(_name_norm(a.title), a) for a in acls.values()]
++        for nt, a in normed:
++            if nt and nt == title:
++                return a.doc_id, "title"
++        inside = [(len(nt), a) for nt, a in normed
++                  if nt and nt in title and min(len(title), len(nt)) >= 6]
++        if inside:
++            return max(inside, key=lambda x: x[0])[1].doc_id, "title"
++        covers = [(len(nt), a) for nt, a in normed
++                  if nt and title in nt and min(len(title), len(nt)) >= 6]
++        if covers:
++            return min(covers, key=lambda x: x[0])[1].doc_id, "title"
++    return doc_id, ("unlabeled" if not doc_id else "doc_id_unlabeled")
++
++
++def acl_filter(query: str, res: dict, step: int | None = None) -> dict:
++    """对一次检索结果施加 ACL：返回证据，并把**保留的**结果写回 res["results"]。
++
++    越权文档只出现在证据的 `dropped` / `audit` 里，绝不回到 `res["results"]`。
++    """
++    from rag_arms import permission as pm
++
++    if not _ACL["configured"]:
++        raise RuntimeError("ACL 未配置：请先调用 acl_configure()（拒绝无 ACL 检索）")
++    principal = _ACL["principal"]
++    raw = list(res.get("results") or [])
++
++    work, sources = [], {}
++    for r in raw:
++        item = dict(r)
++        doc_id, src = resolve_doc_acl(item)
++        item["doc_id"] = doc_id
++        sources[id(item)] = (doc_id, src)
++        work.append(item)
++
++    out = pm.filter_results(principal, work, _ACL["acls"],
++                            task_id=f"rag:{query[:40]}", policy_fp=_ACL["policy_fp"])
++
++    kept = []
++    for r in out["kept"]:
++        doc_id, src = sources[id(r)]
++        clean = {k: v for k, v in r.items() if k != "_acl_src"}
++        clean["doc_id"] = doc_id
++        clean["doc_id_source"] = src
++        kept.append(clean)
++
++    score_by_doc = {}
++    for r in work:
++        score_by_doc.setdefault(str(r.get("doc_id") or ""), r.get("score"))
++    dropped = [{"doc_id": d["doc_id"], "title": d.get("title", ""),
++                "source_url": d.get("source_url", ""),
++                "matched_rule": d["matched_rule"], "reason": d["reason"],
++                "score": score_by_doc.get(d["doc_id"])} for d in out["dropped"]]
++
++    n_unlabeled = sum(1 for _, src in sources.values() if src == "unlabeled")
++    ev = {
++        "step": step,
++        "query": query,
++        "n_raw": len(raw),
++        "n_kept": len(kept),
++        "n_dropped": len(dropped),
++        "n_unlabeled": n_unlabeled,
++        "principal": {"role": principal.role, "department": principal.department,
++                      "max_clearance": principal.max_clearance},
++        "kept": [{"doc_id": r["doc_id"], "doc_id_source": r["doc_id_source"],
++                  "title": r.get("title", ""), "score": r.get("score")} for r in kept],
++        "dropped": dropped,
++        "audit": out["audit"],
++    }
++    res["results"] = kept
++    res["n_raw"] = len(raw)
++    res["acl"] = ev
++    return ev
++
++
++def acl_citation_evidence(text: str, item: dict) -> dict:
++    """回答定稿后的引用侧证据（**只产出证据，不改评分**）。
++
++    越权文件即使被用户在 query 里提到、或被模型写进答复，也单列
++    `out_of_clearance`，与 `permission.check_citations` 同口径。
++    """
++    from rag_arms import permission as pm
++
++    principal = _ACL.get("principal")
++    if not _ACL["configured"] or principal is None:
++        return {"available": False, "reason": "acl_not_configured"}
++    wl = pm.citation_whitelist(item, principal, _ACL["acls"])
++    cc = pm.check_citations(text or "", wl)
++    return {
++        "available": True,
++        "n_citations": cc["n_citations"],
++        "ok": cc["ok"],
++        "ghost": cc["ghost"],
++        "out_of_clearance": cc["out_of_clearance"],
++        "denied_by_acl": [{"citation": x["citation"], "doc_id": x["doc_id"],
++                           "matched_rule": x["matched_rule"]}
++                          for x in wl["denied_by_acl"]],
++    }
++
++
++def acl_stats(evs: list) -> dict:
++    """一条 item 的 ACL 汇总（多轮检索合并）。"""
++    evs = [e for e in (evs or []) if isinstance(e, dict)]
++    rules: dict = {}
++    for e in evs:
++        for d in e.get("dropped") or []:
++            rules[d["matched_rule"]] = rules.get(d["matched_rule"], 0) + 1
++    dropped_ids = sorted({d["doc_id"] for e in evs for d in (e.get("dropped") or [])
++                          if d.get("doc_id")})
++    return {
++        "queries": len(evs),
++        "n_raw": sum(e.get("n_raw") or 0 for e in evs),
++        "n_kept": sum(e.get("n_kept") or 0 for e in evs),
++        "n_dropped": sum(e.get("n_dropped") or 0 for e in evs),
++        "n_unlabeled": sum(e.get("n_unlabeled") or 0 for e in evs),
++        "dropped_doc_ids": dropped_ids,
++        "rules": rules,
++    }
++
++
+ # ---------------------------------------------------------------- 检索层
+ def arm_module(arm: str):
+     mod = __import__(f"arm_{arm}")
+     return mod
+ 
+ 
+-def do_search(mod, query: str) -> dict:
+-    """调一次 search_policy（不抛异常），返回 {results, error, elapsed_ms}。"""
++def do_search(mod, query: str, step: int | None = None) -> dict:
++    """调一次 search_policy（不抛异常）+ **ACL 过滤**，返回 {results, error, elapsed_ms, acl}。
++
++    `results` 是**过滤后**的结果：调用方拿到的就是模型能看到的那些，越权文档
++    已不在其中（证据见 `acl`）。
++    """
+     t0 = time.perf_counter()
+     try:
+         fn = getattr(mod, "search_policy_full", None)
+         if fn is not None:
+@@ -229,8 +449,17 @@
+                    "elapsed_ms": float(getattr(mod, "LAST_ELAPSED_MS", 0.0) or 0.0)}
+     except Exception as exc:  # noqa: BLE001 - 检索失败不中止单条
+         out = {"results": [], "error": f"{type(exc).__name__}: {exc}",
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000, 2)}
++    # ---- WP10 接线点：search_policy 之后、拼材料之前 ----
++    try:
++        acl_filter(query, out, step)
++    except Exception as exc:  # noqa: BLE001 - ACL 是不可绕过的红线：改 fail-closed
++        out["results"] = []
++        out["acl"] = {"step": step, "query": query, "n_raw": None, "n_kept": 0,
++                      "n_dropped": None, "n_unlabeled": None,
++                      "error": f"acl_fail_closed: {type(exc).__name__}: {exc}"}
++        out["error"] = (out["error"] + f" | ACL 过滤失败，已 fail-closed 清空结果：{exc}").strip(" |")
+     return out
+ 
+ 
+ def render_retrieval(res: dict) -> str:
+@@ -413,12 +642,16 @@
+ def run_item(item: dict, mod, max_steps: int = 8) -> dict:
+     query = item["query"]
+     qa_site = item["input"].get("qa_site") or "政府门户网站政策问答"
+ 
+-    # ---- prefetch：本条 query 先检索一次，结果注入 read_material ----
+-    prefetch = do_search(mod, query)
++    # ---- prefetch：本条 query 先检索一次（经 ACL 过滤），结果注入 read_material ----
++    prefetch = do_search(mod, query, step=0)
++    retrieval_acl = [prefetch["acl"]]
+     retrievals = [{"step": 0, "query": query, "prefetch": True,
+-                   "n": len(prefetch["results"]), "error": prefetch["error"],
++                   "n": len(prefetch["results"]),
++                   "n_raw": int(prefetch.get("n_raw") or 0),
++                   "n_dropped": int((prefetch.get("acl") or {}).get("n_dropped") or 0),
++                   "error": prefetch["error"],
+                    "elapsed_ms": prefetch["elapsed_ms"],
+                    "results": prefetch["results"]}]
+     retrieval_text = retrieval_text_of(prefetch["results"])
+     material_text, has_docs, doc_chars = build_material(item, render_retrieval(prefetch))
+@@ -568,15 +801,19 @@
+                 elif not q2:
+                     result = "错误：search_policy 需要 {\"query\": \"检索式\"} 形式的非空字符串。"
+                     traj.append({"step": steps, "tool": name, "schema_rejected": True})
+                 else:
+-                    r = do_search(mod, q2)
++                    r = do_search(mod, q2, step=steps)
+                     if r["error"]:
+                         search_errors += 1
+                     if not r["results"]:
+                         search_empty += 1
++                    retrieval_acl.append(r["acl"])
+                     retrievals.append({"step": steps, "query": q2, "prefetch": False,
+-                                       "n": len(r["results"]), "error": r["error"],
++                                       "n": len(r["results"]),
++                                       "n_raw": int(r.get("n_raw") or 0),
++                                       "n_dropped": int((r.get("acl") or {}).get("n_dropped") or 0),
++                                       "error": r["error"],
+                                        "elapsed_ms": r["elapsed_ms"],
+                                        "results": r["results"]})
+                     retrieval_text = "\n".join(
+                         x for x in (retrieval_text, retrieval_text_of(r["results"])) if x)
+@@ -653,8 +890,11 @@
+         run_class = "gate_violation"
+     else:
+         run_class = "ok"
+ 
++    # ---------- ACL 证据（WP10）----------
++    acl_citation = acl_citation_evidence(final, item)
++
+     return {"id": item["id"], "steps": steps, "checks": checks,
+             "final": final, "trajectory": traj,
+             "material_chars": doc_chars,
+             "run_class": run_class, "dedup_hits": dedup_hits,
+@@ -673,13 +913,18 @@
+             # RAG 专属
+             "retrievals": retrievals,
+             "n_search": n_search,
+             "prefetch_n": len(prefetch["results"]),
++            "prefetch_n_raw": int(prefetch.get("n_raw") or 0),
+             "prefetch_error": prefetch["error"],
+             "prefetch_elapsed_ms": prefetch["elapsed_ms"],
+             "search_empty": search_empty,
+             "search_errors": search_errors,
+-            "retrieved_chars": len(retrieval_text)}
++            "retrieved_chars": len(retrieval_text),
++            # ACL 证据（WP10：每条 query 一份，另附本条汇总与引用侧证据）
++            "retrieval_acl": retrieval_acl,
++            "acl_stats": acl_stats(retrieval_acl),
++            "acl_citation": acl_citation}
+ 
+ 
+ def main() -> int:
+     ap = argparse.ArgumentParser()
+@@ -692,9 +937,38 @@
+                     help="重跑已有非空产物的条目（默认跳过）")
+     ap.add_argument("--max-steps", type=int, default=8)
+     ap.add_argument("--breaker", type=int, default=5,
+                     help="连续 N 条检索报错即认为该臂挂掉并停止（默认 5）")
++    # ---- WP10：答案回路的主体与 ACL 来源 ----
++    ap.add_argument("--principal-role", default=ACL_DEFAULT_ROLE,
++                    choices=["clerk", "reviewer", "admin"],
++                    help=f"检索主体角色（默认 {ACL_DEFAULT_ROLE}）")
++    ap.add_argument("--principal-department", default=ACL_DEFAULT_DEPT,
++                    help=f"检索主体部门（默认 {ACL_DEFAULT_DEPT}=本部门口径；空串=未归属）")
++    ap.add_argument("--principal-clearance", default=ACL_DEFAULT_CLEARANCE,
++                    choices=["public", "internal", "sensitive", "secret"],
++                    help=f"检索主体密级上限（默认 {ACL_DEFAULT_CLEARANCE}）")
++    ap.add_argument("--acl-file", default="",
++                    help="ACL JSONL 路径（默认 _wp3_e194/index/synthetic_acl.jsonl）")
++    ap.add_argument("--out-root", default="",
++                    help="产物根目录（默认 runs/s1-rag-<arm>；分主体重跑时用它隔离，不覆盖历史产物）")
+     args = ap.parse_args()
++
++    # ACL 必须在任何检索之前配好；缺失即拒绝启动（不静默无 ACL 跑）
++    try:
++        info = acl_configure(role=args.principal_role,
++                             department=args.principal_department,
++                             max_clearance=args.principal_clearance,
++                             acl_path=args.acl_file or None)
++    except (FileNotFoundError, ValueError) as exc:
++        print(f"启动中止（ACL fail-closed）：{exc}")
++        print("  说明：本版 runner 要求 ACL 可用；要复现无 ACL 的历史数字，"
++              "请用 _wp10_acl/backup/run_s1_rag_eval.py.bak。")
++        return 2
++    print(f"ACL：{info['acl_path']}（{info['acl_docs']} 条）  "
++          f"主体={info['principal']['role']}/{info['principal']['department'] or '-'}/"
++          f"{info['principal']['max_clearance']}  "
++          f"policy={info['policy_fingerprint'] or '-'}")
+ 
+     src = DIR / args.items_file
+     items = [json.loads(l) for l in src.read_text("utf-8").splitlines() if l.strip()]
+     if args.origin:
+@@ -704,9 +978,10 @@
+         items = [i for i in items if i["id"] in want]
+     if args.limit:
+         items = items[: args.limit]
+ 
+-    out_root = DIR / "runs" / f"s1-rag-{args.arm}"
++    out_root = (Path(args.out_root) if args.out_root
++                else DIR / "runs" / f"s1-rag-{args.arm}")
+     out_root.mkdir(parents=True, exist_ok=True)
+ 
+     t_arm = time.time()
+     mod = arm_module(args.arm)
+@@ -715,8 +990,11 @@
+           f"{len(warm['results'])} 条  error={warm['error'] or '-'}")
+ 
+     print(f"开始 S1-RAG agent 评测：arm={args.arm} {len(items)} 条（out={out_root}）")
+     ok = skipped = 0
++    acl_drop_total = 0          # WP10：本轮 ACL 丢弃的检索结果条数
++    acl_cite_denied = 0         # WP10：答复里出现的越权引用处数
++    acl_items = []              # WP10：发生过 ACL 丢弃的 item id
+     consec_err = 0
+     circuit = False
+     for n, item in enumerate(items, 1):
+         d = out_root / item["id"]
+@@ -775,21 +1053,32 @@
+             # RAG 专属
+             "rag_arm": args.arm,
+             "n_search": res["n_search"],
+             "prefetch_n": res["prefetch_n"],
++            "prefetch_n_raw": res["prefetch_n_raw"],
+             "prefetch_error": res["prefetch_error"],
+             "prefetch_elapsed_ms": res["prefetch_elapsed_ms"],
+             "search_empty": res["search_empty"],
+             "search_errors": res["search_errors"],
+             "retrieved_chars": res["retrieved_chars"],
++            # ACL 证据（WP10）：主体 + 每条 query 一份 + 本条汇总 + 引用侧
++            "acl": info,
++            "retrieval_acl": res["retrieval_acl"],
++            "acl_stats": res["acl_stats"],
++            "acl_citation": res["acl_citation"],
+         }
+         (d / "meta.json").write_text(
+             json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
++        acl_drop_total += res["acl_stats"]["n_dropped"]
++        acl_cite_denied += len(res["acl_citation"].get("out_of_clearance") or [])
++        if res["acl_stats"]["n_dropped"]:
++            acl_items.append(item["id"])
+         if res["final"]:
+             ok += 1
+         print(f"[{n}/{len(items)}] {item['id']}  steps={res['steps']} checks={res['checks']} "
+               f"chars={len(res['final'])} {meta['elapsed_s']}s run_class={res['run_class']}"
+               f" sub={res['sub_scenario']} rag={res['prefetch_n']}+{res['n_search']}"
++              f"{' acl_drop=' + str(res['acl_stats']['n_dropped']) if res['acl_stats']['n_dropped'] else ''}"
+               f"{' nodocs' if not res['has_documents'] else ''}"
+               f"{' force' if res['force_delivered'] else ''}"
+               f"{' degraded' if res['degraded'] else ''}"
+               f"{' trunc=' + str(res['truncation_steps']) if res['truncation_steps'] else ''}"
+@@ -798,8 +1087,11 @@
+               f"{' ERR' if res['prefetch_error'] else ''}")
+     print(f"\n完成 {ok}/{len(items)}（跳过 {skipped}），臂 {args.arm} 总耗时 "
+           f"{time.time() - t_arm:.0f}s，产物在 {out_root}"
+           f"{'（已熔断）' if circuit else ''}")
++    print(f"ACL：共丢弃 {acl_drop_total} 条越权/超范围检索结果"
++          f"（涉及 {len(acl_items)} 条 item：{','.join(acl_items[:8]) or '-'}）；"
++          f"回答里越权引用 {acl_cite_denied} 处")
+     return 0
+ 
+ 
+ if __name__ == "__main__":

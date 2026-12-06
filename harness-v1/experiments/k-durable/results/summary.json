@@ -1,0 +1,43 @@
+{
+  "fact": {
+    "n_per_arm": 50,
+    "rounds": 3,
+    "verify_off_lying_miss_rate_median": 1.0,
+    "verify_on_lying_detect_rate_median": 1.0,
+    "verify_on_honest_false_positive_rate_median": 0.0,
+    "extra_latency_ms_median": 0.0078000000000000005,
+    "pass": {
+      "detect_rate_ge_95pct": true,
+      "false_positive_le_2pct": true,
+      "extra_latency_le_5ms": true
+    }
+  },
+  "k": [
+    {
+      "arm": "selfbuilt",
+      "status": "ok",
+      "duplicate_side_effects_all_zero": true,
+      "recovery_wall_ms_median": 450.793,
+      "rounds": 3
+    },
+    {
+      "arm": "temporal",
+      "status": "ok",
+      "duplicate_side_effects_all_zero": true,
+      "recovery_wall_ms_median": 13033.476,
+      "rounds": 3
+    },
+    {
+      "arm": "dbos",
+      "status": "ok",
+      "duplicate_side_effects_all_zero": true,
+      "recovery_wall_ms_median": 1596.879,
+      "rounds": 3
+    }
+  ],
+  "notes": [
+    "K 三臂在 Linux 远端执行；本机只做汇总",
+    "Temporal 的恢复时间按本次配置（activity start_to_close=2s + 重试）得出，可调",
+    "DBOS 使用 SQLite 系统库；生产默认 Postgres 未验证"
+  ]
+}

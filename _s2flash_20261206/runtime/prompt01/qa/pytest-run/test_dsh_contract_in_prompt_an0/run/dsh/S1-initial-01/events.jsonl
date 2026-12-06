@@ -1,0 +1,10 @@
+{"type": "session", "sessionId": "session-test-0001", "cwd": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\runtime\\prompt01\\candidate"}
+{"type": "status", "phase": "turn_start", "turn": 1}
+{"type": "tool_call", "callId": "call-read", "tool": "mcp__business__biz_read_context", "input": {"scenario": "S1"}}
+{"type": "tool_result", "callId": "call-read", "status": "completed", "result": "{\"ok\": true, \"tool\": \"biz.read_context\", \"read_only\": true}"}
+{"type": "tool_call", "callId": "call-write", "tool": "mcp__business__biz_draft_write", "input": {"task_id": "task-0001", "revision": 1, "_dsh": {"session_id": "dshtok-test-S1-initial-1-765f412da981", "call_id": "task-0001:r1"}}}
+{"type": "tool_result", "callId": "call-write", "status": "completed", "result": "{\"ok\": true, \"tool\": \"biz.draft.write\", \"task_id\": \"task-0001\", \"revision\": 1, \"idempotency_key\": \"task-0001:1\", \"args_digest\": \"sha256:a9cf1ed033e6789328527f1c21b5234ef579d0b82fdf04590646862bda8048c2\", \"dedup_hit\": false, \"artifact\": {\"path\": \"artifacts/task-0001/r0001/draft.md\", \"sha256\": \"sha256:ee643abaf1ac5196a1fb3e90b1e1768410a05f5556723d26cfc309c13a0c0099\", \"bytes\": 353}, \"validation\": {\"ok\": true, \"issues\": []}, \"content\": \"会收回。依据《××县××局县级财政专项资金管理办法（节选）》第八条，项目完成后连续两年未使用的结余资金，由县财政局按百分之百收回统筹使用。因客观原因确需继续使用的，业务主管部门应当在期限届满前三十日提出书面申请，并说明理由和预计使用计划。\", \"state\": \"draft\", \"opened_task\": false, \"http_status\": 200, \"http_request_id\": \"req-e806b102a062\", \"replay\": false, \"join_kind\": \"exact\"}"}
+{"type": "tool_call", "callId": "call-submit", "tool": "mcp__business__biz_draft_submit", "input": {"task_id": "task-0001", "_dsh": {"session_id": "dshtok-test-S1-initial-1-765f412da981"}}}
+{"type": "tool_result", "callId": "call-submit", "status": "completed", "result": "{\"ok\": true, \"tool\": \"biz.draft.submit\"}"}
+{"type": "text", "text": "DONE"}
+{"type": "final", "reason": "completed"}

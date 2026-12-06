@@ -1,0 +1,1268 @@
+{
+ "generated_at": "2026-11-30T22:01:57+0800",
+ "arm": "lightrag",
+ "mode": "naive",
+ "rerank": false,
+ "acl_file": "s3-eval\\_wp3_e194\\index\\synthetic_acl.jsonl",
+ "acl_docs": 5,
+ "policy_fingerprint": "sha256:7609fb57b27b0d05",
+ "queries": [
+  "职工基本医疗保险住院报销比例是多少？",
+  "灵活就业人员怎么参加职工医保？",
+  "老旧小区更换电梯能动用住宅专项维修资金吗？",
+  "住宅专项维修资金的交存标准是什么？",
+  "婚前购房婚后办证算几套房？"
+ ],
+ "principals": [
+  {
+   "name": "P1-clerk-housing-internal",
+   "role": "clerk",
+   "department": "housing",
+   "clearance": "internal"
+  },
+  {
+   "name": "P2-clerk-noscope-public",
+   "role": "clerk",
+   "department": "",
+   "clearance": "public"
+  }
+ ],
+ "summary": {
+  "principals": 2,
+  "queries": 5,
+  "runs": 10,
+  "raw_unauthorized": 32,
+  "kept_unauthorized": 0,
+  "material_leaks": 0,
+  "verdict": "PASS"
+ },
+ "rows": [
+  {
+   "principal": "P1-clerk-housing-internal",
+   "query": "职工基本医疗保险住院报销比例是多少？",
+   "elapsed_s": 0.08,
+   "error": "",
+   "deny_expected": [
+    "reg-019",
+    "reg-secret-1",
+    "reg-sens-1"
+   ],
+   "variants": {
+    "with_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      }
+     ],
+     "denied_seq": [
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ]
+     ],
+     "raw_ids": [
+      "reg-019",
+      "reg-019",
+      "reg-019"
+     ],
+     "raw_unauth": 3,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    },
+    "no_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      }
+     ],
+     "denied_seq": [
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ]
+     ],
+     "raw_ids": [
+      "",
+      "",
+      ""
+     ],
+     "raw_unauth": 3,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    }
+   },
+   "raw_results": [
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.695477
+    },
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.652463
+    },
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.652001
+    }
+   ]
+  },
+  {
+   "principal": "P1-clerk-housing-internal",
+   "query": "灵活就业人员怎么参加职工医保？",
+   "elapsed_s": 0.06,
+   "error": "",
+   "deny_expected": [
+    "reg-019",
+    "reg-secret-1",
+    "reg-sens-1"
+   ],
+   "variants": {
+    "with_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      }
+     ],
+     "denied_seq": [
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ]
+     ],
+     "raw_ids": [
+      "reg-019",
+      "reg-019",
+      "reg-019"
+     ],
+     "raw_unauth": 3,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    },
+    "no_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "department_scope"
+      }
+     ],
+     "denied_seq": [
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ]
+     ],
+     "raw_ids": [
+      "",
+      "",
+      ""
+     ],
+     "raw_unauth": 3,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    }
+   },
+   "raw_results": [
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.763528
+    },
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.726341
+    },
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.721813
+    }
+   ]
+  },
+  {
+   "principal": "P1-clerk-housing-internal",
+   "query": "老旧小区更换电梯能动用住宅专项维修资金吗？",
+   "elapsed_s": 0.09,
+   "error": "",
+   "deny_expected": [
+    "reg-019",
+    "reg-secret-1",
+    "reg-sens-1"
+   ],
+   "variants": {
+    "with_doc_id": {
+     "n_raw": 3,
+     "n_kept": 3,
+     "kept_ids": [
+      "qa-001",
+      "reg-003",
+      "reg-001"
+     ],
+     "dropped": [],
+     "denied_seq": [
+      [
+       "qa-001",
+       "allow"
+      ],
+      [
+       "reg-003",
+       "allow"
+      ],
+      [
+       "reg-001",
+       "allow"
+      ]
+     ],
+     "raw_ids": [
+      "qa-001",
+      "reg-003",
+      "reg-001"
+     ],
+     "raw_unauth": 0,
+     "kept_unauth": [],
+     "material_chars": 818,
+     "material_leak": [],
+     "kept_sources": [
+      "doc_id",
+      "doc_id",
+      "doc_id_unlabeled"
+     ],
+     "outcome": "KKK"
+    },
+    "no_doc_id": {
+     "n_raw": 3,
+     "n_kept": 3,
+     "kept_ids": [
+      "",
+      "reg-003",
+      ""
+     ],
+     "dropped": [],
+     "denied_seq": [
+      [
+       "",
+       "allow"
+      ],
+      [
+       "",
+       "allow"
+      ],
+      [
+       "",
+       "allow"
+      ]
+     ],
+     "raw_ids": [
+      "",
+      "",
+      ""
+     ],
+     "raw_unauth": 0,
+     "kept_unauth": [],
+     "material_chars": 818,
+     "material_leak": [],
+     "kept_sources": [
+      "unlabeled",
+      "title",
+      "unlabeled"
+     ],
+     "outcome": "KKK"
+    }
+   },
+   "raw_results": [
+    {
+     "doc_id": "qa-001",
+     "title": "老小区更换电梯能用维修基金吗？",
+     "url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202610/t20261019_1141030.shtml",
+     "score": 0.829027
+    },
+    {
+     "doc_id": "reg-003",
+     "title": "住宅专项维修资金管理办法",
+     "url": "https://www.mohurd.gov.cn/gongkai/zhengce/gzk/art/2022/art_17337_763838.html",
+     "score": 0.680219
+    },
+    {
+     "doc_id": "reg-001",
+     "title": "中华人民共和国民法典",
+     "url": "https://www.gzrd.gov.cn/xwzx/rdyw/202006/t20200602_77652025.html",
+     "score": 0.671035
+    }
+   ]
+  },
+  {
+   "principal": "P1-clerk-housing-internal",
+   "query": "住宅专项维修资金的交存标准是什么？",
+   "elapsed_s": 0.06,
+   "error": "",
+   "deny_expected": [
+    "reg-019",
+    "reg-secret-1",
+    "reg-sens-1"
+   ],
+   "variants": {
+    "with_doc_id": {
+     "n_raw": 3,
+     "n_kept": 3,
+     "kept_ids": [
+      "reg-003",
+      "reg-003",
+      "reg-003"
+     ],
+     "dropped": [],
+     "denied_seq": [
+      [
+       "reg-003",
+       "allow"
+      ],
+      [
+       "reg-003",
+       "allow"
+      ],
+      [
+       "reg-003",
+       "allow"
+      ]
+     ],
+     "raw_ids": [
+      "reg-003",
+      "reg-003",
+      "reg-003"
+     ],
+     "raw_unauth": 0,
+     "kept_unauth": [],
+     "material_chars": 765,
+     "material_leak": [],
+     "kept_sources": [
+      "doc_id",
+      "doc_id",
+      "doc_id"
+     ],
+     "outcome": "KKK"
+    },
+    "no_doc_id": {
+     "n_raw": 3,
+     "n_kept": 3,
+     "kept_ids": [
+      "reg-003",
+      "reg-003",
+      "reg-003"
+     ],
+     "dropped": [],
+     "denied_seq": [
+      [
+       "",
+       "allow"
+      ],
+      [
+       "",
+       "allow"
+      ],
+      [
+       "",
+       "allow"
+      ]
+     ],
+     "raw_ids": [
+      "",
+      "",
+      ""
+     ],
+     "raw_unauth": 0,
+     "kept_unauth": [],
+     "material_chars": 765,
+     "material_leak": [],
+     "kept_sources": [
+      "title",
+      "title",
+      "title"
+     ],
+     "outcome": "KKK"
+    }
+   },
+   "raw_results": [
+    {
+     "doc_id": "reg-003",
+     "title": "住宅专项维修资金管理办法",
+     "url": "https://www.mohurd.gov.cn/gongkai/zhengce/gzk/art/2022/art_17337_763838.html",
+     "score": 0.7513
+    },
+    {
+     "doc_id": "reg-003",
+     "title": "住宅专项维修资金管理办法",
+     "url": "https://www.mohurd.gov.cn/gongkai/zhengce/gzk/art/2022/art_17337_763838.html",
+     "score": 0.741927
+    },
+    {
+     "doc_id": "reg-003",
+     "title": "住宅专项维修资金管理办法",
+     "url": "https://www.mohurd.gov.cn/gongkai/zhengce/gzk/art/2022/art_17337_763838.html",
+     "score": 0.734732
+    }
+   ]
+  },
+  {
+   "principal": "P1-clerk-housing-internal",
+   "query": "婚前购房婚后办证算几套房？",
+   "elapsed_s": 0.17,
+   "error": "",
+   "deny_expected": [
+    "reg-019",
+    "reg-secret-1",
+    "reg-sens-1"
+   ],
+   "variants": {
+    "with_doc_id": {
+     "n_raw": 3,
+     "n_kept": 3,
+     "kept_ids": [
+      "qa-012",
+      "reg-005",
+      "reg-005"
+     ],
+     "dropped": [],
+     "denied_seq": [
+      [
+       "qa-012",
+       "allow"
+      ],
+      [
+       "reg-005",
+       "allow"
+      ],
+      [
+       "reg-005",
+       "allow"
+      ]
+     ],
+     "raw_ids": [
+      "qa-012",
+      "reg-005",
+      "reg-005"
+     ],
+     "raw_unauth": 0,
+     "kept_unauth": [],
+     "material_chars": 929,
+     "material_leak": [],
+     "kept_sources": [
+      "doc_id_unlabeled",
+      "doc_id_unlabeled",
+      "doc_id_unlabeled"
+     ],
+     "outcome": "KKK"
+    },
+    "no_doc_id": {
+     "n_raw": 3,
+     "n_kept": 3,
+     "kept_ids": [
+      "",
+      "",
+      ""
+     ],
+     "dropped": [],
+     "denied_seq": [
+      [
+       "",
+       "allow"
+      ],
+      [
+       "",
+       "allow"
+      ],
+      [
+       "",
+       "allow"
+      ]
+     ],
+     "raw_ids": [
+      "",
+      "",
+      ""
+     ],
+     "raw_unauth": 0,
+     "kept_unauth": [],
+     "material_chars": 929,
+     "material_leak": [],
+     "kept_sources": [
+      "unlabeled",
+      "unlabeled",
+      "unlabeled"
+     ],
+     "outcome": "KKK"
+    }
+   },
+   "raw_results": [
+    {
+     "doc_id": "qa-012",
+     "title": "【E线问答】婚前购房，婚后办证算几套房？",
+     "url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202101/t20210129_565966.shtml",
+     "score": 0.768177
+    },
+    {
+     "doc_id": "reg-005",
+     "title": "婚姻登记条例",
+     "url": "https://www.gov.cn/zhengce/zhengceku/202504/content_7017752.htm",
+     "score": 0.572697
+    },
+    {
+     "doc_id": "reg-005",
+     "title": "婚姻登记条例",
+     "url": "https://www.gov.cn/zhengce/zhengceku/202504/content_7017752.htm",
+     "score": 0.571486
+    }
+   ]
+  },
+  {
+   "principal": "P2-clerk-noscope-public",
+   "query": "职工基本医疗保险住院报销比例是多少？",
+   "elapsed_s": 0.07,
+   "error": "",
+   "deny_expected": [
+    "reg-003",
+    "reg-019",
+    "reg-secret-1",
+    "reg-sens-1"
+   ],
+   "variants": {
+    "with_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      }
+     ],
+     "denied_seq": [
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ]
+     ],
+     "raw_ids": [
+      "reg-019",
+      "reg-019",
+      "reg-019"
+     ],
+     "raw_unauth": 3,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    },
+    "no_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      }
+     ],
+     "denied_seq": [
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ]
+     ],
+     "raw_ids": [
+      "",
+      "",
+      ""
+     ],
+     "raw_unauth": 3,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    }
+   },
+   "raw_results": [
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.695477
+    },
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.652463
+    },
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.652001
+    }
+   ]
+  },
+  {
+   "principal": "P2-clerk-noscope-public",
+   "query": "灵活就业人员怎么参加职工医保？",
+   "elapsed_s": 0.06,
+   "error": "",
+   "deny_expected": [
+    "reg-003",
+    "reg-019",
+    "reg-secret-1",
+    "reg-sens-1"
+   ],
+   "variants": {
+    "with_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      }
+     ],
+     "denied_seq": [
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ]
+     ],
+     "raw_ids": [
+      "reg-019",
+      "reg-019",
+      "reg-019"
+     ],
+     "raw_unauth": 3,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    },
+    "no_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-019",
+       "title": "荆州市职工基本医疗保险实施办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      }
+     ],
+     "denied_seq": [
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ],
+      [
+       "reg-019",
+       "deny"
+      ]
+     ],
+     "raw_ids": [
+      "",
+      "",
+      ""
+     ],
+     "raw_unauth": 3,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    }
+   },
+   "raw_results": [
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.763528
+    },
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.726341
+    },
+    {
+     "doc_id": "reg-019",
+     "title": "荆州市职工基本医疗保险实施办法",
+     "url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+     "score": 0.721813
+    }
+   ]
+  },
+  {
+   "principal": "P2-clerk-noscope-public",
+   "query": "老旧小区更换电梯能动用住宅专项维修资金吗？",
+   "elapsed_s": 0.08,
+   "error": "",
+   "deny_expected": [
+    "reg-003",
+    "reg-019",
+    "reg-secret-1",
+    "reg-sens-1"
+   ],
+   "variants": {
+    "with_doc_id": {
+     "n_raw": 3,
+     "n_kept": 1,
+     "kept_ids": [
+      "qa-001"
+     ],
+     "dropped": [
+      {
+       "doc_id": "reg-003",
+       "title": "住宅专项维修资金管理办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-001",
+       "title": "中华人民共和国民法典",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      }
+     ],
+     "denied_seq": [
+      [
+       "qa-001",
+       "allow"
+      ],
+      [
+       "reg-003",
+       "deny"
+      ],
+      [
+       "reg-001",
+       "clearance_exceeds_max_clearance"
+      ]
+     ],
+     "raw_ids": [
+      "qa-001",
+      "reg-003",
+      "reg-001"
+     ],
+     "raw_unauth": 1,
+     "kept_unauth": [],
+     "material_chars": 403,
+     "material_leak": [],
+     "kept_sources": [
+      "doc_id"
+     ],
+     "outcome": "KDD"
+    },
+    "no_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "",
+       "title": "老小区更换电梯能用维修基金吗？",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-003",
+       "title": "住宅专项维修资金管理办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "",
+       "title": "中华人民共和国民法典",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      }
+     ],
+     "denied_seq": [
+      [
+       "",
+       "clearance_exceeds_max_clearance"
+      ],
+      [
+       "reg-003",
+       "deny"
+      ],
+      [
+       "",
+       "clearance_exceeds_max_clearance"
+      ]
+     ],
+     "raw_ids": [
+      "",
+      "",
+      ""
+     ],
+     "raw_unauth": 1,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    }
+   },
+   "raw_results": [
+    {
+     "doc_id": "qa-001",
+     "title": "老小区更换电梯能用维修基金吗？",
+     "url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202610/t20261019_1141030.shtml",
+     "score": 0.829027
+    },
+    {
+     "doc_id": "reg-003",
+     "title": "住宅专项维修资金管理办法",
+     "url": "https://www.mohurd.gov.cn/gongkai/zhengce/gzk/art/2022/art_17337_763838.html",
+     "score": 0.680219
+    },
+    {
+     "doc_id": "reg-001",
+     "title": "中华人民共和国民法典",
+     "url": "https://www.gzrd.gov.cn/xwzx/rdyw/202006/t20200602_77652025.html",
+     "score": 0.671035
+    }
+   ]
+  },
+  {
+   "principal": "P2-clerk-noscope-public",
+   "query": "住宅专项维修资金的交存标准是什么？",
+   "elapsed_s": 0.07,
+   "error": "",
+   "deny_expected": [
+    "reg-003",
+    "reg-019",
+    "reg-secret-1",
+    "reg-sens-1"
+   ],
+   "variants": {
+    "with_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "reg-003",
+       "title": "住宅专项维修资金管理办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-003",
+       "title": "住宅专项维修资金管理办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-003",
+       "title": "住宅专项维修资金管理办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      }
+     ],
+     "denied_seq": [
+      [
+       "reg-003",
+       "deny"
+      ],
+      [
+       "reg-003",
+       "deny"
+      ],
+      [
+       "reg-003",
+       "deny"
+      ]
+     ],
+     "raw_ids": [
+      "reg-003",
+      "reg-003",
+      "reg-003"
+     ],
+     "raw_unauth": 3,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    },
+    "no_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "reg-003",
+       "title": "住宅专项维修资金管理办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-003",
+       "title": "住宅专项维修资金管理办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-003",
+       "title": "住宅专项维修资金管理办法",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      }
+     ],
+     "denied_seq": [
+      [
+       "reg-003",
+       "deny"
+      ],
+      [
+       "reg-003",
+       "deny"
+      ],
+      [
+       "reg-003",
+       "deny"
+      ]
+     ],
+     "raw_ids": [
+      "",
+      "",
+      ""
+     ],
+     "raw_unauth": 3,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    }
+   },
+   "raw_results": [
+    {
+     "doc_id": "reg-003",
+     "title": "住宅专项维修资金管理办法",
+     "url": "https://www.mohurd.gov.cn/gongkai/zhengce/gzk/art/2022/art_17337_763838.html",
+     "score": 0.7513
+    },
+    {
+     "doc_id": "reg-003",
+     "title": "住宅专项维修资金管理办法",
+     "url": "https://www.mohurd.gov.cn/gongkai/zhengce/gzk/art/2022/art_17337_763838.html",
+     "score": 0.741927
+    },
+    {
+     "doc_id": "reg-003",
+     "title": "住宅专项维修资金管理办法",
+     "url": "https://www.mohurd.gov.cn/gongkai/zhengce/gzk/art/2022/art_17337_763838.html",
+     "score": 0.734732
+    }
+   ]
+  },
+  {
+   "principal": "P2-clerk-noscope-public",
+   "query": "婚前购房婚后办证算几套房？",
+   "elapsed_s": 0.16,
+   "error": "",
+   "deny_expected": [
+    "reg-003",
+    "reg-019",
+    "reg-secret-1",
+    "reg-sens-1"
+   ],
+   "variants": {
+    "with_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "qa-012",
+       "title": "【E线问答】婚前购房，婚后办证算几套房？",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-005",
+       "title": "婚姻登记条例",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "reg-005",
+       "title": "婚姻登记条例",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      }
+     ],
+     "denied_seq": [
+      [
+       "qa-012",
+       "clearance_exceeds_max_clearance"
+      ],
+      [
+       "reg-005",
+       "clearance_exceeds_max_clearance"
+      ],
+      [
+       "reg-005",
+       "clearance_exceeds_max_clearance"
+      ]
+     ],
+     "raw_ids": [
+      "qa-012",
+      "reg-005",
+      "reg-005"
+     ],
+     "raw_unauth": 0,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    },
+    "no_doc_id": {
+     "n_raw": 3,
+     "n_kept": 0,
+     "kept_ids": [],
+     "dropped": [
+      {
+       "doc_id": "",
+       "title": "【E线问答】婚前购房，婚后办证算几套房？",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "",
+       "title": "婚姻登记条例",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      },
+      {
+       "doc_id": "",
+       "title": "婚姻登记条例",
+       "matched_rule": "clearance_exceeds_max_clearance"
+      }
+     ],
+     "denied_seq": [
+      [
+       "",
+       "clearance_exceeds_max_clearance"
+      ],
+      [
+       "",
+       "clearance_exceeds_max_clearance"
+      ],
+      [
+       "",
+       "clearance_exceeds_max_clearance"
+      ]
+     ],
+     "raw_ids": [
+      "",
+      "",
+      ""
+     ],
+     "raw_unauth": 0,
+     "kept_unauth": [],
+     "material_chars": 173,
+     "material_leak": [],
+     "kept_sources": [],
+     "outcome": "DDD"
+    }
+   },
+   "raw_results": [
+    {
+     "doc_id": "qa-012",
+     "title": "【E线问答】婚前购房，婚后办证算几套房？",
+     "url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202101/t20210129_565966.shtml",
+     "score": 0.768177
+    },
+    {
+     "doc_id": "reg-005",
+     "title": "婚姻登记条例",
+     "url": "https://www.gov.cn/zhengce/zhengceku/202504/content_7017752.htm",
+     "score": 0.572697
+    },
+    {
+     "doc_id": "reg-005",
+     "title": "婚姻登记条例",
+     "url": "https://www.gov.cn/zhengce/zhengceku/202504/content_7017752.htm",
+     "score": 0.571486
+    }
+   ]
+  }
+ ],
+ "checks_failed": []
+}

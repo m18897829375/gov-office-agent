@@ -1,0 +1,76 @@
+--- a/harness-v1/scenarios/s2_handoff.py
++++ b/harness-v1/scenarios/s2_handoff.py
+@@ -178,15 +178,35 @@
+     return None, None
+ 
+ 
++_SHORT_ARTICLE = re.compile(r"^(?:按照|根据|依据)(第[一二三四五六七八九十0-9]+条)(?:规定)?[，,]")
++
+ def _source_actor_transfer(prefix, sentence, clause, grants, verified, elements):
+     """A stated actor/completion condition must describe this source assignment."""
+     actor = str(elements.get("main_recipient") or "")
+-    if not actor or prefix not in ("应", actor, actor + "负责"):
+-        return False
++    if not actor or prefix not in ("", "应", actor, actor + "负责"):
++        return False
++    lead = _NUMBER.sub("", sentence.partition(clause)[0].strip()).rstrip("，,")
++    for citation in elements.get("basis") or []:
++        for lead_in in ("按照", "根据", "依据"):
++            lead = lead.removeprefix(lead_in + citation + "规定，")
++    selected = None
++    short = _SHORT_ARTICLE.match(lead + "，")
++    if short:
++        named = [value for value in elements.get("basis") or [] if value.endswith("》"+short[1])]
++        if len(named) != 1:
++            return False
++        selected = named[0]
++        lead = (lead+"，")[short.end():].rstrip("，")
+     source_tasks = []
+     for grant in grants:
+         ref = verified[grant.doc]
+-        for source in _SPLIT.split(ref["text"]):
++        text = ref["text"]
++        if selected:
++            evidence = basis_evidence(selected, [ref])
++            if evidence["kind"] != "source_article":
++                continue
++            text = evidence["quote"]
++        for source in _SPLIT.split(text):
+             parts = [part.strip() for part in _CLAUSE.split(source)]
+             if grant.clause not in parts:
+                 continue
+@@ -196,13 +216,11 @@
+                     source_tasks.append(match[1])
+     if not source_tasks:
+         return False
+-    lead = _NUMBER.sub("", sentence.partition(clause)[0].strip()).rstrip("，,")
+-    for citation in elements.get("basis") or []:
+-        for lead_in in ("按照", "根据", "依据"):
+-            lead = lead.removeprefix(lead_in + citation + "规定，")
+     if not lead:
+         return True
+-    conditional = re.fullmatch(re.escape(actor) + r"完成([一-龥]{2,40})后", lead)
++    conditional = re.fullmatch(r"(?:请)?" + re.escape(actor) + r"(?:于)?完成([一-龥]{2,40})后", lead)
++    if not conditional and prefix in ("", actor):
++        conditional = re.fullmatch(r"([一-龥]{2,40})完成后", lead)
+     return bool(conditional and any(task.endswith(conditional[1]) for task in source_tasks))
+ 
+ 
+@@ -310,6 +328,11 @@
+                         reason = "交办主体与材料不一致"
+                     elif any(not any(rate in g.clause for g in recipients) for rate in _RATE.findall(sentence)):
+                         reason = "报送频率或范围缺少对应交办"
++                    elif ((_SHORT_ARTICLE.match(_NUMBER.sub("",sentence.strip()))
++                           or (clause[:match.start()].strip() == "" and re.search(r"(?:完成[一-龥]{2,40}|[一-龥]{2,40}完成)[前后][，,]$",sentence.partition(clause)[0].strip())))
++                          and not _source_actor_transfer(clause[:match.start()].strip(),sentence,clause,
++                                                         recipients,verified,elements)):
++                        reason = "简称条款或办理顺序缺少同一交办依据"
+                     elif (clause[:match.start()].strip() not in ("","并","请","须","应当","请"+str(elements.get("main_recipient") or ""))
+                           and not _source_actor_transfer(clause[:match.start()].strip(),sentence,clause,
+                                                          recipients,verified,elements)
+@@ -347,3 +370,5 @@
+     return issues
+ 
+ 
++
++

@@ -1,0 +1,61 @@
+{
+  "base": "http://127.0.0.1:18301",
+  "me": {
+    "clerk": {
+      "user_id": "clerk-01",
+      "tenant_id": "t1",
+      "roles": [
+        "clerk"
+      ],
+      "clearance": "public",
+      "key_id": "cler***",
+      "auth_method": "static"
+    }
+  },
+  "tasks": {
+    "S2-first-reject-me": {
+      "task_id": "task-0001",
+      "review_id": "review-0001",
+      "revision": 1,
+      "state": "pending_review"
+    },
+    "S2-revision-approve-me": {
+      "task_id": "task-0002",
+      "review_id": "review-0002",
+      "revision": 2,
+      "state": "pending_review"
+    },
+    "S1-approve-me": {
+      "task_id": "task-0003",
+      "review_id": "review-0003",
+      "revision": 1,
+      "state": "pending_review"
+    }
+  },
+  "queue_status": 200,
+  "queue_status_query": "pending_review",
+  "queue_count": 3,
+  "queue": [
+    {
+      "review_id": "review-0001",
+      "task_id": "task-0001",
+      "scenario": "S2",
+      "revision": 1,
+      "submitter_id": "clerk-01"
+    },
+    {
+      "review_id": "review-0002",
+      "task_id": "task-0002",
+      "scenario": "S2",
+      "revision": 2,
+      "submitter_id": "clerk-01"
+    },
+    {
+      "review_id": "review-0003",
+      "task_id": "task-0003",
+      "scenario": "S1",
+      "revision": 1,
+      "submitter_id": "clerk-01"
+    }
+  ]
+}

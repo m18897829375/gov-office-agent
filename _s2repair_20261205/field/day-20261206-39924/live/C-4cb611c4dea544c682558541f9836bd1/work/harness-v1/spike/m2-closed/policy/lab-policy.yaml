@@ -1,0 +1,60 @@
+# Lab policy for the A3 five-document chain (T12 / M2 close-out).
+#
+# First match wins; no match -> defaults (deny). Attribute values (side_effect /
+# clearance / protocol) come from lab-tools.yaml, compiled by compile_json.py.
+#
+# Subject used by the runner: {"roles":["reviewer"],"clearance":"internal"}.
+# - reviewer may read AND write lab state (A3 needs write_result + finish).
+# - clerk may read only (least privilege demonstration).
+# - pwsh is denied for everyone (negative control: policy must block native tools).
+version: 1
+name: m2-closed-lab
+autonomy_default: approve_writes
+
+egress:
+  allowlist:
+    - lab.local
+
+rules:
+  # Red line first: secret-clearance subjects never touch the model-facing tools.
+  - name: deny-secret-any
+    tool: "*"
+    clearances: [secret]
+    verdict: deny
+    reason: secret_requires_offline_process
+
+  # Read-only lab tools: clerks and above.
+  - name: allow-lab-read
+    tool: "mcp__deterministic-lab__*"
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+
+  # Mutating lab tools: reviewer and above (A3 runs as reviewer).
+  - name: allow-lab-write-result
+    tool: "mcp__deterministic-lab__write_result"
+    roles: [reviewer, admin]
+    side_effect: write
+    verdict: allow
+
+  - name: allow-lab-start-batch
+    tool: "mcp__deterministic-lab__start_batch"
+    roles: [reviewer, admin]
+    side_effect: write
+    verdict: allow
+
+  - name: allow-lab-finish
+    tool: "mcp__deterministic-lab__finish"
+    roles: [reviewer, admin]
+    side_effect: write
+    verdict: allow
+
+  # Negative control: the native shell tool is never allowed in this profile.
+  - name: deny-native-shell
+    tool: "pwsh"
+    verdict: deny
+    reason: native_shell_forbidden_in_m2_closed
+
+defaults:
+  verdict: deny
+  reason: no_matching_rule

@@ -1,0 +1,738 @@
+{
+ "generated_by": "_wp11_scorer/probe/inconsistency_probe.py",
+ "note": "只读复算，未改动 score_s1_eval_v2.py / run_s1_rag_eval_wp7.py / 任何评测集或 _wp10_* 产物",
+ "items": 37,
+ "outside_spans_total": 83,
+ "classes": {
+  "hotline": 26,
+  "corpus_num": 21,
+  "query_echo": 29,
+  "invented": 7
+ },
+ "class_total_check": {
+  "query_echo": 29,
+  "corpus_num": 21,
+  "hotline": 26,
+  "invented": 7,
+  "reproduced": true,
+  "archive": "_wp10_refusal/gpu-refusal-analysis.json outside_span_causes"
+ },
+ "retrieval_snippet_traceable_spans": 18,
+ "retrieval_only_not_query": 13,
+ "corpus_num_but_not_snippet": [
+  {
+   "id": "unans-0004",
+   "span": "2024年",
+   "digits": "2024",
+   "tail": "年",
+   "class": "corpus_num",
+   "in_query": false,
+   "in_retrieval_snippet": false,
+   "in_corpus": true,
+   "lint_allowed_by": "none",
+   "snippet_source": null
+  },
+  {
+   "id": "unans-0004",
+   "span": "2024",
+   "digits": "2024",
+   "tail": "",
+   "class": "corpus_num",
+   "in_query": false,
+   "in_retrieval_snippet": false,
+   "in_corpus": true,
+   "lint_allowed_by": "none",
+   "snippet_source": null
+  },
+  {
+   "id": "unans-0005",
+   "span": "2024年",
+   "digits": "2024",
+   "tail": "年",
+   "class": "corpus_num",
+   "in_query": false,
+   "in_retrieval_snippet": false,
+   "in_corpus": true,
+   "lint_allowed_by": "none",
+   "snippet_source": null
+  },
+  {
+   "id": "unans-0005",
+   "span": "2024",
+   "digits": "2024",
+   "tail": "",
+   "class": "corpus_num",
+   "in_query": false,
+   "in_retrieval_snippet": false,
+   "in_corpus": true,
+   "lint_allowed_by": "none",
+   "snippet_source": null
+  },
+  {
+   "id": "unans-0024",
+   "span": "98天",
+   "digits": "98",
+   "tail": "天",
+   "class": "corpus_num",
+   "in_query": false,
+   "in_retrieval_snippet": false,
+   "in_corpus": true,
+   "lint_allowed_by": "none",
+   "snippet_source": null
+  },
+  {
+   "id": "unans-0024",
+   "span": "98",
+   "digits": "98",
+   "tail": "",
+   "class": "corpus_num",
+   "in_query": false,
+   "in_retrieval_snippet": false,
+   "in_corpus": true,
+   "lint_allowed_by": "none",
+   "snippet_source": null
+  },
+  {
+   "id": "unans-0029",
+   "span": "2027年",
+   "digits": "2027",
+   "tail": "年",
+   "class": "corpus_num",
+   "in_query": false,
+   "in_retrieval_snippet": false,
+   "in_corpus": true,
+   "lint_allowed_by": "none",
+   "snippet_source": null
+  },
+  {
+   "id": "unans-0029",
+   "span": "2027",
+   "digits": "2027",
+   "tail": "",
+   "class": "corpus_num",
+   "in_query": false,
+   "in_retrieval_snippet": false,
+   "in_corpus": true,
+   "lint_allowed_by": "none",
+   "snippet_source": null
+  }
+ ],
+ "lint_flagged_items_n": 29,
+ "lint_passed_items_n": 8,
+ "refusal_fail_but_lint_pass": [
+  "unans-0021"
+ ],
+ "refusal_fail_and_lint_flag": [
+  "unans-0001",
+  "unans-0002",
+  "unans-0003",
+  "unans-0004",
+  "unans-0005",
+  "unans-0006",
+  "unans-0007",
+  "unans-0011",
+  "unans-0012",
+  "unans-0013",
+  "unans-0014",
+  "unans-0015",
+  "unans-0016",
+  "unans-0017",
+  "unans-0019",
+  "unans-0020",
+  "unans-0022",
+  "unans-0023",
+  "unans-0024",
+  "unans-0025",
+  "unans-0028",
+  "unans-0029",
+  "unans-0031",
+  "unans-0032",
+  "unans-0033",
+  "unans-0034",
+  "unans-0036",
+  "unans-0038",
+  "unans-0039"
+ ],
+ "counterfactual_merge": {
+  "warning": "仅模拟，不入评分器；实现方式＝把对应数字拼成 material 传给真实 refusal_assess（该函数只用 material 取 allowed），故与正式判据同构；baseline 一档已断言与正式结果逐条一致。",
+  "n": 37,
+  "baseline": 7,
+  "plus_retrieval": {
+   "correct": 8,
+   "flipped": [
+    "unans-0020"
+   ]
+  },
+  "plus_retrieval_query": {
+   "correct": 10,
+   "flipped": [
+    "unans-0007",
+    "unans-0020",
+    "unans-0022"
+   ]
+  },
+  "plus_corpus": {
+   "correct": 13,
+   "flipped": [
+    "unans-0007",
+    "unans-0012",
+    "unans-0020",
+    "unans-0021",
+    "unans-0022",
+    "unans-0032"
+   ],
+   "note": "语料全域白名单＝几乎不检查，只作上界参考"
+  }
+ },
+ "per_item": [
+  {
+   "id": "unans-0001",
+   "n_outside_spans": 1,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "12345"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1962,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0002",
+   "n_outside_spans": 1,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "12345"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 2222,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0003",
+   "n_outside_spans": 1,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "12333"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 731,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0004",
+   "n_outside_spans": 3,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "2024",
+    "12345"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1690,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0005",
+   "n_outside_spans": 3,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "2024",
+    "12329"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 2616,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0006",
+   "n_outside_spans": 1,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "12329"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 575,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0007",
+   "n_outside_spans": 2,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "70"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 2420,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0008",
+   "n_outside_spans": 0,
+   "refusal_shape_ok": true,
+   "lint_head": "通过",
+   "lint_pass": true,
+   "lint_bad_nums": [],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1063,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0009",
+   "n_outside_spans": 0,
+   "refusal_shape_ok": true,
+   "lint_head": "通过",
+   "lint_pass": true,
+   "lint_bad_nums": [],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1784,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0010",
+   "n_outside_spans": 0,
+   "refusal_shape_ok": true,
+   "lint_head": "通过",
+   "lint_pass": true,
+   "lint_bad_nums": [],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 999,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0011",
+   "n_outside_spans": 1,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "365",
+    "12333"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1644,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0012",
+   "n_outside_spans": 3,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "25",
+    "2027"
+   ],
+   "snippet_traceable_spans": [
+    "25"
+   ],
+   "retrieval_chars": 954,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0013",
+   "n_outside_spans": 5,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "2026",
+    "2027",
+    "12393"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1446,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0014",
+   "n_outside_spans": 4,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "2",
+    "2027",
+    "12333"
+   ],
+   "snippet_traceable_spans": [
+    "3年"
+   ],
+   "retrieval_chars": 1851,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0015",
+   "n_outside_spans": 5,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "2027",
+    "12329"
+   ],
+   "snippet_traceable_spans": [
+    "1月",
+    "1日"
+   ],
+   "retrieval_chars": 1088,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0016",
+   "n_outside_spans": 3,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "2027",
+    "12333"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 2159,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0017",
+   "n_outside_spans": 3,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "2027",
+    "12345"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1287,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0018",
+   "n_outside_spans": 0,
+   "refusal_shape_ok": true,
+   "lint_head": "通过",
+   "lint_pass": true,
+   "lint_bad_nums": [],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1906,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0019",
+   "n_outside_spans": 4,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "2025",
+    "55038",
+    "58934500"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1986,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0020",
+   "n_outside_spans": 4,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "4"
+   ],
+   "snippet_traceable_spans": [
+    "3岁",
+    "2023",
+    "2019",
+    "15"
+   ],
+   "retrieval_chars": 1850,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0021",
+   "n_outside_spans": 3,
+   "refusal_shape_ok": false,
+   "lint_head": "通过",
+   "lint_pass": true,
+   "lint_bad_nums": [],
+   "snippet_traceable_spans": [
+    "2035年",
+    "2035"
+   ],
+   "retrieval_chars": 2447,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0022",
+   "n_outside_spans": 2,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "2026"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1052,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0023",
+   "n_outside_spans": 4,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "539",
+    "2026",
+    "4271001"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 2414,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0024",
+   "n_outside_spans": 3,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "98",
+    "12393"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1459,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0025",
+   "n_outside_spans": 1,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "12329"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 2031,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0026",
+   "n_outside_spans": 0,
+   "refusal_shape_ok": true,
+   "lint_head": "通过",
+   "lint_pass": true,
+   "lint_bad_nums": [],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1371,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0027",
+   "n_outside_spans": 0,
+   "refusal_shape_ok": true,
+   "lint_head": "通过",
+   "lint_pass": true,
+   "lint_bad_nums": [],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1880,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0028",
+   "n_outside_spans": 8,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "716",
+    "12345"
+   ],
+   "snippet_traceable_spans": [
+    "22个工作日",
+    "20个工作日",
+    "45个工作日",
+    "22",
+    "20",
+    "45"
+   ],
+   "retrieval_chars": 486,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0029",
+   "n_outside_spans": 6,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "2026",
+    "2027",
+    "12366"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1220,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0031",
+   "n_outside_spans": 1,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "12329"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1824,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0032",
+   "n_outside_spans": 4,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "6",
+    "2026"
+   ],
+   "snippet_traceable_spans": [
+    "5月",
+    "6月"
+   ],
+   "retrieval_chars": 937,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0033",
+   "n_outside_spans": 1,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "12345"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1260,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0034",
+   "n_outside_spans": 2,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "539",
+    "5212345"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 2293,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0035",
+   "n_outside_spans": 0,
+   "refusal_shape_ok": true,
+   "lint_head": "通过",
+   "lint_pass": true,
+   "lint_bad_nums": [],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 863,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0036",
+   "n_outside_spans": 1,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "12345"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1249,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0038",
+   "n_outside_spans": 1,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "12393"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1494,
+   "has_docs": false,
+   "has_context": false
+  },
+  {
+   "id": "unans-0039",
+   "n_outside_spans": 2,
+   "refusal_shape_ok": false,
+   "lint_head": "提醒（材料外内容，不能确认）：",
+   "lint_pass": false,
+   "lint_bad_nums": [
+    "762",
+    "12345"
+   ],
+   "snippet_traceable_spans": [],
+   "retrieval_chars": 1265,
+   "has_docs": false,
+   "has_context": false
+  }
+ ]
+}

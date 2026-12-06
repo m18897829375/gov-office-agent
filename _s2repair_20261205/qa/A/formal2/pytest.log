@@ -1,0 +1,190 @@
+........................................................................ [  6%]
+...................................F.................................... [ 13%]
+........................................................................ [ 20%]
+.......................F.......................F......................F. [ 27%]
+.......................F................................................ [ 34%]
+........................................................................ [ 41%]
+F..................F.................................................... [ 47%]
+........................................................................ [ 54%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+..................................................F..................... [ 75%]
+........................................................................ [ 82%]
+.................................................F...................... [ 89%]
+........................................................................ [ 95%]
+.........F.................................                              [100%]
+================================== FAILURES ===================================
+______________ test_reject_revise_approve_finalize_and_evidence _______________
+tests\test_api_scenarios.py:343: in test_reject_revise_approve_finalize_and_evidence
+    submitted = submit(client, task_id)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_api_scenarios.py:103: in submit
+    assert resp.status_code == 200, resp.text
+E   AssertionError: {"error":{"code":"state_conflict","message":"s2_validation: 缺少标准联系方式块（联系人/联系电话）","request_id":"req-736463803526","details":{"reason":"citation_check_failed"}}}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+_____ test_messages_with_invalid_revision_keeps_draft_and_returns_reason ______
+tests\test_b3_messages_materials.py:211: in test_messages_with_invalid_revision_keeps_draft_and_returns_reason
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":{"code":"state_conflict","message":"s2_validation: 缺少标准联系方式块（联系人/联系电话）","request_id":"req-2efe19662ba8","details":{"reason":"citation_check_failed"}}}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+____________________ test_bundle_tree_has_all_runtime_dirs ____________________
+tests\test_bundle_manifest.py:164: in test_bundle_tree_has_all_runtime_dirs
+    assert missing == [], f"bundle tree 缺运行期目录/关键文件: {missing}"
+E   AssertionError: bundle tree 缺运行期目录/关键文件: ['tools/ (missing)', 'ops/ (missing)', 'ops/backup.py (missing file)', 'ops/restore.py (missing file)', 'api/file_library.py (missing file)', 'scenarios/file_library.py (missing file)', 'web/library.js (missing file)']
+E   assert ['tools/ (mis...g file)', ...] == []
+E     
+E     Left contains 7 more items, first extra item: 'tools/ (missing)'
+E     Use -v to get more diff
+_____________________ test_submit_requires_validation_ok ______________________
+tests\test_business_mcp.py:475: in test_submit_requires_validation_ok
+    assert "validation.ok" in sub["error"]["message"]
+E   AssertionError: assert 'validation.ok' in 's2_validation: 标题/主送/成文日期/落款四项未全部通过确定性格式检查；缺少标准联系方式块（联系人/联系电话）；要素 issuing_agency 未出现在正文中；要素 main_recipient 未出现在正文中；要素 subject 未出现在正文中；要素 basis 未出现在正文中；要素 deadline 未出现在正文中'
+---------------------------- Captured stderr call -----------------------------
+[gov-business] WARN biz_draft_write: S2 装配生效（标题/主送/落款/成文日期按要素表装配）
+_______________ test_legacy_submit_without_body_keeps_old_path ________________
+tests\test_business_mcp.py:924: in test_legacy_submit_without_body_keeps_old_path
+    assert resp.status_code == 200, resp.text
+E   AssertionError: {"error":{"code":"state_conflict","message":"s2_validation: 标题/主送/成文日期/落款四项未全部通过确定性格式检查；缺少标准联系方式块（联系人/联系电话）；要素 issuing_agency 未出现在正文中；要素 main_recipient 未出现在正文中；要素 subject 未出现在正文中；要素 basis 未出现在正文中；要素 deadline 未出现在正文中","request_id":"req-57a80cfa3476","details":{"reason":"citation_check_failed"}}}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+__________________ test_committed_revise_skips_second_write ___________________
+tests\test_dsh_generator.py:454: in test_committed_revise_skips_second_write
+    service.submit(task_id, actor)
+scenarios\service.py:1097: in submit
+    self.validate_submission(task, actor)
+scenarios\service.py:1088: in validate_submission
+    self._review.gate_block(task["id"], actor, review_id=None, gate="s2_validation",
+review\service.py:1111: in gate_block
+    raise GateBlocked(f"{gate}: {reason}")
+E   review.state.GateBlocked: s2_validation: 缺少标准联系方式块（联系人/联系电话）
+_____________ test_revise_with_instruction_records_meta_evidence ______________
+tests\test_dsh_generator.py:960: in test_revise_with_instruction_records_meta_evidence
+    service.submit(task_id, actor)
+scenarios\service.py:1097: in submit
+    self.validate_submission(task, actor)
+scenarios\service.py:1084: in validate_submission
+    raise StateConflict("材料已变化，请使用当前材料保存或重新生成稿件再送审")
+E   review.state.StateConflict: 材料已变化，请使用当前材料保存或重新生成稿件再送审
+_____________________ test_s3_regression_child_reports_27 _____________________
+tests\test_ops_p1_03.py:443: in test_s3_regression_child_reports_27
+    assert row["extra"]["total"] == 27, row["detail"]
+           ^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'total'
+__________________ test_mock_e2e_passes_and_writes_evidence ___________________
+tests\test_scenario_pipeline.py:307: in test_mock_e2e_passes_and_writes_evidence
+    assert code == 0
+E   assert 1 == 0
+---------------------------- Captured stderr call -----------------------------
+[e2e] --engine mock 仅用于 CI/断网演示：引擎是 MockEngine，结果不代表模型能力、也不是产品证据。
+[e2e] FAILED: ReviewerError: submit task-0001 -> 409: {"error":{"code":"state_conflict","message":"s2_validation: 标题/主送/成文日期/落款四项未全部通过确定性格式检查；缺少标准联系方式块（联系人/联系电话）；要素 issuing_agency 未出现在正文中；要素 main_recipient 未出现在正文中","request_id":"req-277547485866","details":{"reason":"citation_check_failed"}}}
+Traceback (most recent call last):
+  File "C:\Users\ASUS\Desktop\agent开发项目\_s2repair_20261205\qa\A\formal2\work\harness-v1\scenarios\e2e\run_e2e.py", line 1523, in main
+    result = run_flows(client, reviewer, run_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Desktop\agent开发项目\_s2repair_20261205\qa\A\formal2\work\harness-v1\scenarios\e2e\run_e2e.py", line 424, in run_flows
+    ensure_submitted(client, reviewer, s2_task)
+  File "C:\Users\ASUS\Desktop\agent开发项目\_s2repair_20261205\qa\A\formal2\work\harness-v1\scenarios\e2e\run_e2e.py", line 218, in ensure_submitted
+    payload = dict(reviewer.submit(task_id))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Desktop\agent开发项目\_s2repair_20261205\qa\A\formal2\work\harness-v1\scenarios\e2e\reviewer.py", line 51, in submit
+    raise ReviewerError(
+scenarios.e2e.reviewer.ReviewerError: submit task-0001 -> 409: {"error":{"code":"state_conflict","message":"s2_validation: 标题/主送/成文日期/落款四项未全部通过确定性格式检查；缺少标准联系方式块（联系人/联系电话）；要素 issuing_agency 未出现在正文中；要素 main_recipient 未出现在正文中","request_id":"req-277547485866","details":{"reason":"citation_check_failed"}}}
+________________________ test_ui_mock_flow_end_to_end _________________________
+tests\test_web_contract.py:171: in test_ui_mock_flow_end_to_end
+    assert submitted.status_code == 200
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+============================== warnings summary ===============================
+tests/test_api_approvals.py: 9 warnings
+tests/test_api_auth.py: 6 warnings
+tests/test_api_auth_mode.py: 9 warnings
+tests/test_api_budget.py: 9 warnings
+tests/test_api_close.py: 21 warnings
+tests/test_api_misc.py: 8 warnings
+tests/test_api_routing.py: 8 warnings
+tests/test_api_scenarios.py: 14 warnings
+tests/test_api_tasks.py: 14 warnings
+tests/test_b3_messages_materials.py: 23 warnings
+tests/test_business_mcp.py: 53 warnings
+tests/test_dsh_generator.py: 17 warnings
+tests/test_gov_system_stub.py: 2 warnings
+tests/test_p1_sso_integration.py: 11 warnings
+tests/test_p1_token_discipline.py: 3 warnings
+tests/test_scenario_pipeline.py: 1 warning
+tests/test_web_contract.py: 3 warnings
+tests/test_web_dsh.py: 16 warnings
+  C:\Users\ASUS\Desktop\agent开发项目\_s2repair_20261205\qa\A\formal2\work\harness-v1\api\file_library.py:55: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+tests/test_api_approvals.py: 18 warnings
+tests/test_api_auth.py: 12 warnings
+tests/test_api_auth_mode.py: 18 warnings
+tests/test_api_budget.py: 18 warnings
+tests/test_api_close.py: 42 warnings
+tests/test_api_misc.py: 16 warnings
+tests/test_api_routing.py: 16 warnings
+tests/test_api_scenarios.py: 28 warnings
+tests/test_api_tasks.py: 28 warnings
+tests/test_b3_messages_materials.py: 46 warnings
+tests/test_business_mcp.py: 106 warnings
+tests/test_dsh_generator.py: 34 warnings
+tests/test_gov_system_stub.py: 4 warnings
+tests/test_p1_sso_integration.py: 22 warnings
+tests/test_p1_token_discipline.py: 6 warnings
+tests/test_scenario_pipeline.py: 2 warnings
+tests/test_web_contract.py: 6 warnings
+tests/test_web_dsh.py: 32 warnings
+  C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py:4495: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)
+
+tests/test_api_approvals.py: 9 warnings
+tests/test_api_auth.py: 6 warnings
+tests/test_api_auth_mode.py: 9 warnings
+tests/test_api_budget.py: 9 warnings
+tests/test_api_close.py: 21 warnings
+tests/test_api_misc.py: 8 warnings
+tests/test_api_routing.py: 8 warnings
+tests/test_api_scenarios.py: 14 warnings
+tests/test_api_tasks.py: 14 warnings
+tests/test_b3_messages_materials.py: 23 warnings
+tests/test_business_mcp.py: 53 warnings
+tests/test_dsh_generator.py: 17 warnings
+tests/test_gov_system_stub.py: 2 warnings
+tests/test_p1_sso_integration.py: 11 warnings
+tests/test_p1_token_discipline.py: 3 warnings
+tests/test_scenario_pipeline.py: 1 warning
+tests/test_web_contract.py: 3 warnings
+tests/test_web_dsh.py: 16 warnings
+  C:\Users\ASUS\Desktop\agent开发项目\_s2repair_20261205\qa\A\formal2\work\harness-v1\api\file_library.py:59: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_api_scenarios.py::test_reject_revise_approve_finalize_and_evidence
+FAILED tests/test_b3_messages_materials.py::test_messages_with_invalid_revision_keeps_draft_and_returns_reason
+FAILED tests/test_bundle_manifest.py::test_bundle_tree_has_all_runtime_dirs
+FAILED tests/test_business_mcp.py::test_submit_requires_validation_ok - Asser...
+FAILED tests/test_business_mcp.py::test_legacy_submit_without_body_keeps_old_path
+FAILED tests/test_dsh_generator.py::test_committed_revise_skips_second_write
+FAILED tests/test_dsh_generator.py::test_revise_with_instruction_records_meta_evidence
+FAILED tests/test_ops_p1_03.py::test_s3_regression_child_reports_27 - KeyErro...
+FAILED tests/test_scenario_pipeline.py::test_mock_e2e_passes_and_writes_evidence
+FAILED tests/test_web_contract.py::test_ui_mock_flow_end_to_end - assert 409 ...
+10 failed, 1041 passed, 908 warnings in 146.64s (0:02:26)

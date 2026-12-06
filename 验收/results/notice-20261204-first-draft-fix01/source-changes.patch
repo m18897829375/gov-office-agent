@@ -1,0 +1,1103 @@
+--- a/harness-v1/scenarios/validators.py
++++ b/harness-v1/scenarios/validators.py
+@@ -569,22 +569,213 @@
+     return _date_digits(text)
+ 
+ 
++def _s2_deadline_use(text: str, match: re.Match, *, work_date: bool) -> bool:
++    before = text[max(0, match.start() - 14):match.start()]
++    after = text[match.end():match.end() + 14]
++    return bool(re.search(r"(?:截止(?:日期|时间)?|截至|最迟|限至)[至为到于：:\s]*$", before)
++                or re.match(r"\s*(?:之|以)?前", after)
++                or work_date and re.match(r"\s*(?:完成|报送|提交|更新|上报)", after))
++
++
+ def _unsupported_s2_deadlines(body: str, input_data: dict[str, Any]) -> list[str]:
+     elements = input_data.get("elements") or {}
+-    sources = [str(elements.get("deadline") or ""), *(elements.get("basis") or [])]
++    notice = input_data.get("doc_type") == "通知"
++    allowed = {_s2_date_key(m[0]) for m in _S2_DATE.finditer(str(elements.get("deadline") or ""))}
+     for ref in input_data.get("references") or []:
+-        sources.extend([str(ref.get("title") or ""), str(ref.get("text") or "")])
+-    allowed = {_s2_date_key(m[0]) for src in sources for m in _S2_DATE.finditer(src)}
++        material = ref.get("text") or ""
++        allowed.update(_s2_date_key(m[0]) for m in _S2_DATE.finditer(material)
++                       if not notice or _s2_deadline_use(material, m, work_date=True))
++        if not notice:
++            allowed.update(_s2_date_key(m[0]) for m in _S2_DATE.finditer(ref.get("title") or ""))
++    if not notice:
++        for item in elements.get("basis") or []:
++            allowed.update(_s2_date_key(m[0]) for m in _S2_DATE.finditer(item))
+     allowed.update(k[-5:] for k in tuple(allowed))
+     unsupported = []
+     for match in _S2_DATE.finditer(body):
+-        before, after = body[max(0, match.start()-8):match.start()], body[match.end():match.end()+5]
+-        if not (re.search(r"(?:截止(?:日期)?|截至|最迟|限至)[至为到：:\s]*$", before)
+-                or re.match(r"\s*(?:之|以)?前", after)):
++        if not _s2_deadline_use(body, match, work_date=notice):
+             continue
+         if _s2_date_key(match[0]) not in allowed and match[0] not in unsupported:
+             unsupported.append(match[0])
++    if notice:
++        duration = re.compile(r"[0-9一二三四五六七八九十两]+(?:个工作日|个自然日|天|日)(?:之|以)?内")
++        sources_text = "。".join([str(elements.get("deadline") or ""),
++                                 *(ref.get("text") or "" for ref in input_data.get("references") or [])])
++        allowed_durations = set(duration.findall(sources_text))
++        for token in duration.findall(body):
++            if token not in allowed_durations and token not in unsupported:
++                unsupported.append(token)
+     return unsupported
++
++
++_NOTICE_BASIS = re.compile(r"《([^《》\n]+)》(第[一二三四五六七八九十百千万零〇0-9]+条)?")
++_NOTICE_NEGATIVE = r"(?:无需|无须|不用|免予|不再|不得|不必|不需|不要求|不设|不作|不纳入|禁止|取消)(?:另行|另外|进行|开展|组织|任何|单独|重复|再|设置|年度|绩效|专项|集中)*"
++_NOTICE_DUTIES = {"报送": r"报送|上报|报交|报至|报县", "考核": r"考核|考评"}
++
++
++def _notice_basis(data: dict[str, Any]) -> list[tuple[str, str, bool]]:
++    """Only format a named source, with article labels verified in that same source."""
++    return [(value, *_notice_source(value, data.get("references") or []))
++            for value in dict.fromkeys((data.get("elements") or {}).get("basis") or [])]
++
++
++def _notice_source(value: str, refs: list[dict[str, Any]]) -> tuple[str, bool]:
++    value = value.strip()
++    match = _NOTICE_BASIS.fullmatch(value)
++    title, article = match.groups() if match else (value, "")
++    citation = f"《{title}》{article or ''}"
++    supported = False
++    for ref in refs:
++        ref_title = re.sub(r"[（(]节选[）)]$", "", ref["title"].strip())
++        material = ref["text"]
++        name = re.escape(f"《{title}》")
++        if re.search(rf"(?:不再依据|不得依据|不适用|废止)\s*{name}|{name}(?:已废止|已失效|不适用)", material):
++            return citation, False
++        if ref_title in (title, f"《{title}》"):
++            if not article or re.search(rf"(?:^|[。；\n]\s*){re.escape(article)}(?=[\s　：:、]|$)", material):
++                supported = True
++        elif re.search(rf"(?:根据|依据|按照|依照)\s*{re.escape(citation)}(?=[，、。；\s]|规定|要求)", material):
++            supported = True
++    return citation, supported
++
++
++def _notice_extra_citations(body: str, data: dict[str, Any]) -> list[str]:
++    unsupported = []
++    for lead in re.finditer(r"(?:根据|依据|按照|依照)\s*(《[^。；，,\n]{1,250})", body):
++        for match in _NOTICE_BASIS.finditer(lead[1]):
++            citation = match[0]
++            if not _notice_source(citation, data.get("references") or [])[1] and citation not in unsupported:
++                unsupported.append(citation)
++    return unsupported
++
++
++
++def _notice_cites(body: str, value: str, citation: str) -> bool:
++    if citation in body:
++        return True
++    # Unbracketed original names may already occur in prose.
++    return "《" not in value and value in re.sub(r"《[^》]*》", "", body)
++
++
++def _notice_body_parts(raw: str, recipient: str) -> tuple[str, str]:
++    """Preserve a supplied heading and salutation when adding a lead paragraph."""
++    lines = raw.splitlines(keepends=True)
++    for index, line in enumerate(lines[:8]):
++        if line.strip().rstrip("：:") == recipient and line.strip().endswith(("：", ":")):
++            return "".join(lines[:index + 1]).rstrip(), "".join(lines[index + 1:]).lstrip()
++    if raw.startswith("#") and lines:
++        return lines[0].rstrip(), "".join(lines[1:]).lstrip()
++    return "", raw
++
++
++def _notice_duty_issues(body: str, data: dict[str, Any]) -> list[dict[str, str]]:
++    # Check operational requirements, not every mention of an administrative term.
++    source = "。".join(ref["text"] for ref in data.get("references") or [])
++    source += "。" + str((data.get("elements") or {}).get("subject") or "")
++    clauses = re.split(r"[。；;，,\n]", source)
++    issues = []
++    for label, terms in _NOTICE_DUTIES.items():
++        # Scope negation up to the action, allowing an intervening recipient.
++        negated = re.compile(rf"{_NOTICE_NEGATIVE}(?:(?:向|给|由)[^。；，,]{{1,20}}?)?(?:{terms})")
++        requires = re.compile(rf"(?:请|应当|必须|务必|须(?!知)|应(?=将|于|在|按)|并将|要将|将|纳入|列入|开展|实施)"
++                              rf"[^。；;，,\n]{{0,65}}(?:{terms})|(?:{terms})(?:至|到|给)")
++        def affirmative(clause: str) -> bool:
++            return bool(requires.search(clause) and not negated.search(clause))
++
++        asks = any(affirmative(c) for c in re.split(r"[。；;，,\n]", body))
++        if not asks:
++            continue
++        if not any(affirmative(c) for c in clauses):
++            issues.append({"code": "other", "field": label, "message": f"正文新增{label}要求，任务材料未提供相应要求，请人工核对"})
++    return issues
++
++
++# Only an unmistakable personnel-training action is eligible for mechanical correction.
++# "培训材料/课程" can be an object of quite different work and is not such an action.
++_TRAIN = (r"(?:加强|组织|开展|安排|举办|实施|参加)(?:(?:对|面向|有关|相关|全体|一线|窗口|工作|业务|"
++          r"服务|人员|职工|员工|干部|职员|集中|专项|内部|岗前|岗位|技能|进行|开展|参加|的)){0,8}"
++          r"培训(?!材料|资料|手册|教材|记录|档案|课程|需求|计划|通知|系统|平台|项目)")
++_TRAIN_ACTION = re.compile(_TRAIN)
++_TRAIN_NEGATIVE = re.compile(r"(?:不(?:再|需|用|要求|安排|组织|开展|得|必)|无须|无需|禁止|免予)[^，。；\n]{0,18}培训")
++_TRAIN_PAST = re.compile(r"曾经?|已经?|此前|去年|往年")
++_TRAIN_SIMPLE = re.compile(rf"(?:并|同时)?(?:请|须|应当|务必)?{_TRAIN}(?:工作)?")
++_NOTICE_NUMBER = re.compile(r"^(\s*(?:[一二三四五六七八九十]+、|[0-9]+[.、])?\s*)")
++
++
++def _notice_training_evidence(data: dict[str, Any]) -> tuple[bool, bool, str]:
++    elements = data.get("elements") or {}
++    refs = data.get("references") or []
++    values = [str(elements.get("subject") or ""), *(ref["text"] for ref in refs)]
++    positive = negative = ambiguous = False
++    for value in values:
++        for sentence in re.split(r"[。；;\n]", value):
++            if not _TRAIN_ACTION.search(sentence) and not _TRAIN_NEGATIVE.search(sentence):
++                continue
++            if _TRAIN_ACTION.search(sentence) and re.search(r"如需|如有|如果|若|视情况|例如|示例|举例|一词|字样|仅供参考", sentence):
++                ambiguous = True
++                continue
++            for clause in re.split(r"[，,]", sentence):
++                if _TRAIN_NEGATIVE.search(clause):
++                    negative = True
++                elif (_TRAIN_ACTION.search(clause) and not _TRAIN_PAST.search(clause)
++                      and (_TRAIN_SIMPLE.fullmatch(clause.strip()) or re.search(r"请|须|务必|负责|应当|要求", clause))):
++                    positive = True
++
++    # Only a complete, bounded directive from a named, verified task source can
++    # replace a standalone action. Multiple different directives are ambiguous.
++    names = {citation for _, citation, supported in _notice_basis(data) if supported}
++    directives = []
++    for ref in refs:
++        title = re.sub(r"[（(]节选[）)]$", "", ref["title"].strip()).strip("《》")
++        if f"《{title}》" not in names:
++            continue
++        for match in re.finditer(r"(?:^|[，,。；;\n])\s*(请[^，,。；;：:\n]{2,160})(?=[。；;\n]|$)", ref["text"]):
++            phrase = match[1].strip()
++            if ("培训" not in phrase and not re.search(r"如需|如果|若|例如|举例", phrase)
++                    and re.search(r"更新|展示|张贴|核对|整理|登记|归档|办理|核验|发布|公示|核实", phrase)):
++                directives.append(phrase)
++    unique = list(dict.fromkeys(directives))
++    return positive and not negative and not ambiguous, ambiguous or positive and negative, unique[0] if len(unique) == 1 else ""
++
++
++def _notice_training(body: str, data: dict[str, Any], assemble: bool) -> tuple[str, list[str]]:
++    if not _TRAIN_ACTION.search(body):
++        return body, []
++    authorized, ambiguous, directive = _notice_training_evidence(data)
++    if authorized:
++        return body, []
++    issues = []
++
++    def correct(match: re.Match) -> str:
++        sentence = match[0]
++        if not _TRAIN_ACTION.search(sentence):
++            return sentence
++        prefix = _NOTICE_NUMBER.match(sentence)[0]
++        parts = re.split(r"([，,])", sentence[len(prefix):])
++        edits = []
++        for index in range(0, len(parts), 2):
++            clause = parts[index].strip()
++            if not _TRAIN_ACTION.search(clause) or _TRAIN_NEGATIVE.search(clause) or _TRAIN_PAST.search(clause):
++                continue
++            # Conditional, mixed, or conflicting wording requires a human decision.
++            if (not assemble or not directive or ambiguous or not _TRAIN_SIMPLE.fullmatch(clause)
++                    or re.search(r"如果|如需|若|除非|视情况|培训后|培训前", sentence)):
++                issues.append(clause)
++                continue
++            edits.append(index)
++        if not edits:
++            return sentence
++        remaining = [i for i in range(0, len(parts), 2) if i not in edits and parts[i].strip()]
++        if not remaining:
++            return prefix + directive
++        # If training was the sole predicate, retain the source directive instead
++        # of leaving a numbered fragment such as "请各窗口结合实际" by itself.
++        if not any(re.search(r"更新|展示|张贴|整理|核对|登记|归档|核实|办理|提供|确保|完成|落实|发布", parts[i]) for i in remaining):
++            issues.extend(parts[i].strip() for i in edits)
++            return sentence
++        return prefix + "".join((parts[i - 1] if n else "") + parts[i] for n, i in enumerate(remaining))
++
++    return re.sub(r"[^。；;\n]+", correct, body), list(dict.fromkeys(issues))
+ 
+ 
+ def validate_s2(
+@@ -610,8 +801,21 @@
+         else ""
+     )
+ 
+-    if assemble:
+-        parts = [title, "", f"{recipient}：", "", raw]
++    notice = doc_type == "通知"
++    bases = _notice_basis(input_data) if notice else []
++    heading, core = _notice_body_parts(raw, recipient) if notice else ("", raw)
++    missing_citations = [citation for value, citation, supported in bases
++                         if supported and not _notice_cites(core, value, citation)]
++    body_for_draft, training_issues = _notice_training(core, input_data, assemble) if notice else (core, [])
++    if heading.startswith("#") and not _title_like(heading.splitlines()[0].lstrip("# ").strip()):
++        missing_citations = []
++    if assemble and missing_citations:
++        body_for_draft = "根据" + "、".join(dict.fromkeys(missing_citations)) + "，现将有关事项通知如下。\n\n" + body_for_draft
++
++    if assemble and heading:
++        draft = heading + "\n\n" + body_for_draft if body_for_draft != core else raw
++    elif assemble:
++        parts = [title, "", f"{recipient}：", "", body_for_draft]
+         if contact_block:
+             parts += ["", contact_block]
+         parts += ["", agency, date_cn]
+@@ -626,6 +830,11 @@
+     table: list[dict[str, Any]] = []
+     for name in ("issuing_agency", "main_recipient", "subject", "basis", "deadline"):
+         value = elements.get(name)
++        if name == "basis" and notice:
++            for item, citation, supported in bases:
++                table.append({"name": name, "value": item,
++                              "in_text": supported and _notice_cites(body_for_draft, item, citation)})
++            continue
+         if isinstance(value, list):
+             value = "；".join(str(item) for item in value)
+         if value is None or str(value).strip() == "":
+@@ -640,7 +849,19 @@
+ 
+     missing = [row["name"] for row in table if row["name"] != "contact" and not row["in_text"]]
+     issues: list[dict[str, Any]] = []
+-    for deadline in _unsupported_s2_deadlines(raw, input_data):
++    if notice:
++        issues.extend(_notice_duty_issues(core, input_data))
++        for clause in training_issues:
++            issues.append({"code": "other", "field": "training",
++                           "message": f"请核实材料是否授权该培训交办：{clause[:180]}"})
++        for citation in _notice_extra_citations(core, input_data):
++            issues.append({"code": "citation_doc_unknown", "field": "basis",
++                           "message": f"正文引用 {citation[:200]} 作为依据，缺少相应材料或条款佐证"})
++        for item, _, supported in bases:
++            if not supported:
++                issues.append({"code": "citation_doc_unknown", "field": "basis",
++                               "message": f"要素依据 {item} 缺少同一参考材料的有效文件名或条款佐证，请核对"})
++    for deadline in _unsupported_s2_deadlines(core if notice else raw, input_data):
+         issues.append({"code": "other", "field": "deadline",
+                        "message": f"正文期限 {deadline} 在任务期限及参考材料中无据"})
+     if not structure["ok"]:
+--- a/harness-v1/scenarios/service.py
++++ b/harness-v1/scenarios/service.py
+@@ -16,6 +16,7 @@
+ import difflib
+ import inspect
+ import json
++from functools import wraps
+ import re
+ from collections.abc import Mapping
+ from pathlib import Path
+@@ -209,6 +210,17 @@
+     return parsed if isinstance(parsed, dict) else None
+ 
+ 
++def _serialize_notice_revision(commit):
++    @wraps(commit)
++    def ordered(self, task_id, **options):
++        task = self._review.get_task(task_id, options["actor"], include_content=False)
++        if task.get("scenario_key") == "S2" and (task.get("input") or {}).get("doc_type") == "通知":
++            with self._api.serialize_notice_revision():
++                return commit(self, task_id, **options)
++        return commit(self, task_id, **options)
++    return ordered
++
++
+ class ScenarioService:
+     def __init__(
+         self,
+@@ -371,6 +383,7 @@
+             "input": input_data,
+         }
+ 
++    @_serialize_notice_revision
+     def commit_draft(
+         self,
+         task_id: str,
+@@ -387,6 +400,7 @@
+         prompt_fingerprint: str | None = None,
+         model: str = "dsh",
+         via_gateway: bool = False,
++        initial_write_key: str | None = None,
+     ) -> dict[str, Any]:
+         """写一版 `draft.md` 并记 revision。
+ 
+@@ -405,6 +419,18 @@
+             if revision is not None
+             else int(view.get("current_revision") or 0) + 1
+         )
++        operation_id = None
++        if (via_gateway and source == "generated" and revision in (None, 1)
++                and view.get("scenario_key") == "S2" and (view.get("input") or {}).get("doc_type") == "通知"
++                and re.fullmatch(r"mcp-initial-[0-9a-f]{64}", initial_write_key or "")):
++            from gov_harness.models import content_digest
++
++            operation_id = content_digest({"key": initial_write_key, "actor": actor.user_id,
++                                           "content": content, "output": output or {}, "assemble": assemble})
++            head = view.get("head") or {}
++            if (view.get("current_revision") == 1 and head.get("source") == "generated"
++                    and head.get("request_id") == operation_id and view.get("state") in ("draft", "pending_review")):
++                rev_no = 1
+         if rev_no < 1:
+             raise ValueError("revision must be >= 1")
+         session_id = str(view.get("session_id") or f"sess-{task_id}")
+@@ -426,7 +452,18 @@
+             #   - 只读校验器不产 tool_calls/journal（E172），派生发生在写调用内部，
+             #     一次业务写仍然只有 1 行 tool_calls + 1 条轨迹。
+             # 调用方显式给了 output/validation 时不派生（D2 行为不变）。
+-            if output is None and validation is None:
++            if view.get("scenario_key") == "S2" and (view.get("input") or {}).get("doc_type") == "通知":
++                # Validate the exact bytes destined for the gateway using the stored task input.
++                from datetime import date
++                from scenarios.real_generator import to_chinese_date
++                from scenarios.validators import validate_s2
++
++                output = validate_s2(view["input"], content, assemble=bool(assemble),
++                                     date_cn=to_chinese_date(date.today()), model_raw=content,
++                                     request_id=f"derive-{task_id}-r{rev_no}")
++                content = output["draft_md"]
++                validation = output["validation"]
++            elif output is None and validation is None:
+                 derived = self._derive_scenario_output(
+                     view, content=content, assemble=bool(assemble), revision=rev_no
+                 )
+@@ -453,6 +490,7 @@
+                 self._rt,
+                 review=self._review,
+                 task_id=task_id,
++                request_id=operation_id,
+                 revision=rev_no,
+                 content=content,
+                 actor=actor,
+--- a/harness-v1/scenarios/business_tools.py
++++ b/harness-v1/scenarios/business_tools.py
+@@ -104,6 +104,7 @@
+     "additionalProperties": False,
+     "properties": {
+         "task_id": _TASK_ID,
++        "request_id": {"type": "string", "maxLength": 80},
+         "revision": _REVISION,
+         "content": {"type": "string", "minLength": 1, "maxLength": 200000},
+         "source": {"type": "string", "enum": list(REVISION_SOURCES)},
+@@ -350,7 +351,7 @@
+             validation=args.get("validation"),
+             artifact=receipt,
+             source=source,
+-            request_id=None,
++            request_id=args.get("request_id"),
+             prompt_version=args.get("prompt_version"),
+             prompt_fingerprint=args.get("prompt_fingerprint"),
+         )
+@@ -606,6 +607,7 @@
+     review: Any,
+     task_id: str,
+     revision: int,
++    request_id: str | None = None,
+     content: str,
+     actor: Subject,
+     source: str = "generated",
+@@ -632,6 +634,8 @@
+         "prompt_version": str(prompt_version or ""),
+         "prompt_fingerprint": str(prompt_fingerprint or ""),
+     }
++    if request_id:
++        payload["request_id"] = request_id
+     if isinstance(output, Mapping):
+         payload["output"] = dict(output)
+     if isinstance(validation, Mapping):
+--- a/harness-v1/api/scenarios.py
++++ b/harness-v1/api/scenarios.py
+@@ -807,6 +807,7 @@
+             source=body.source,
+             assemble=body.assemble,
+             output=body.output,
++            initial_write_key=request.headers.get("Idempotency-Key"),
+             via_gateway=True,
+         )
+ 
+--- a/harness-v1/api/store.py
++++ b/harness-v1/api/store.py
+@@ -15,6 +15,7 @@
+ from __future__ import annotations
+ 
+ import json
++from contextlib import contextmanager
+ import sqlite3
+ import time
+ from pathlib import Path
+@@ -108,6 +109,20 @@
+         return None
+ 
+     # -- 幂等 ---------------------------------------------------------
++    @contextmanager
++    def serialize_notice_revision(self):
++        """Reserve the API store while a notice revision is allocated and committed.
++
++        The artifact gateway and revision ledger have separate stores. Holding this
++        transaction orders concurrent writers across API processes without a new table.
++        """
++        conn = self._conn()
++        try:
++            conn.execute("BEGIN IMMEDIATE")
++            yield
++        finally:
++            conn.close()
++
+     def idempotency_get(self, scope: str, key: str) -> dict[str, Any] | None:
+         with self._conn() as conn:
+             row = conn.execute(
+--- a/harness-v1/mcp/business_server.py
++++ b/harness-v1/mcp/business_server.py
+@@ -55,6 +55,7 @@
+ import hashlib
+ import json
+ import os
++import re
+ import sys
+ import threading
+ import time
+@@ -446,7 +447,7 @@
+     ),
+     "s2": (
+         "S2：只写正文；标题、主送、落款、成文日期、联系方式块由装配器生成，"
+-        "正文里不得出现联系人/联系电话。"
++        "正文里不得出现联系人/联系电话。通知的依据逐项核对参考材料。材料缺项留待人工；工作日期、报送和考核只写本任务明示的要求。"
+     ),
+     "s3": (
+         "S3：决议逐条人工确认；责任人必须逐字来自参会名单；期限必须可解析成日期，"
+@@ -550,7 +551,13 @@
+     这里不再重复返回：`input`、`head.content`、`head.output` 三个重复项被去掉。
+     """
+     view = dict(payload)
+-    view.pop("input", None)
++    data = view.pop("input", None) or {}
++    if view.get("scenario_key") == "S2" and data.get("doc_type") == "通知":
++        # Return only literal citations from this task, alongside the ordinary read receipt.
++        url = re.compile(r"""https?://[^\s<>"'《》【】（）()，。；、！？]+""")
++        links = [match[0] for ref in data.get("references") or []
++                 for match in url.finditer(ref.get("text") or "")]
++        view["notice_reference_urls"] = list(dict.fromkeys(links))
+     head = view.get("head")
+     if isinstance(head, Mapping):
+         head = dict(head)
+@@ -672,30 +679,19 @@
+         from scenarios import validators
+         from scenarios.real_generator import to_chinese_date
+ 
++        if not isinstance(content, str):
++            return content, True
+         key = str(scenario_key or "").strip().upper()
+         view: dict[str, Any] = {}
+-        if key != "S2":
+-            if not task_id:
+-                return content, True
++        if task_id:
+             view = _task_view(task_id)
+             key = str(view.get("scenario_key") or "").strip().upper()
+         if key != "S2":
+             return content, True
+-        # 已是「文档形态」：markdown 标题开头（模型自己写了标题）→ 不再装配，
+-        # 避免二次标题；真正的正文形态是「一、…」这类无标题段落。
+-        if content.lstrip().startswith("#"):
+-            return content, True
+-        # 已是完整装配稿（标题/主送/成文日期/落款四要素齐全）→ 不再装配，避免重复标题
+-        try:
+-            if validators.format_structure(content)["ok"]:
++        data = view.get("input") if task_id else input_data
++        if isinstance(data, Mapping) and data.get("doc_type") != "通知":
++            if content.lstrip().startswith("#") or validators.format_structure(content)["ok"]:
+                 return content, True
+-        except Exception:  # noqa: BLE001 - 结构判定失败按"未装配"处理
+-            pass
+-        data = input_data if isinstance(input_data, Mapping) else None
+-        if data is None:
+-            if not view:
+-                view = _task_view(task_id)
+-            data = view.get("input")
+         if not isinstance(data, Mapping):
+             _warn(f"{tool}: S2 装配跳过（拿不到任务 input），保持原 content")
+             return content, True
+@@ -708,7 +704,7 @@
+             request_id=f"assemble-{task_id or 'open'}",
+         )
+         draft = str(result.get("draft_md") or "")
+-        if not draft.strip() or draft.strip() == content.strip():
++        if not draft.strip():
+             return content, True
+         _warn(f"{tool}: S2 装配生效（标题/主送/落款/成文日期按要素表装配）")
+         return draft, False
+@@ -910,11 +906,16 @@
+     link_key = f"{task_id}:{revision if revision not in (None, '') else 'next'}"
+     if time.monotonic() > deadline:
+         return _finish_failure(_error("timeout", "task timeout exceeded before draft"), link_key)
++    request_key = f"mcp-draft-{digest[:24]}"
++    session, call, join = _dsh_fields(_dsh)
++    if source == "generated" and join == "exact" and call == f"{task_id}:r1" and not opened:
++        operation = args_digest({"session": session, "call": call, "task": task_id})
++        request_key = "mcp-initial-" + operation.removeprefix("sha256:")
+     resp = request(
+         "POST",
+         f"/v1/scenarios/tasks/{quote(str(task_id), safe='')}/drafts",
+         json_body=body,
+-        idempotency_key=f"mcp-draft-{digest[:24]}",
++        idempotency_key=request_key,
+     )
+     http_status, request_id = resp["status"], resp["request_id"]
+     if resp["status"] != 200:
+--- a/harness-v1/web/app.js
++++ b/harness-v1/web/app.js
+@@ -91,6 +91,26 @@
+ 
+ /* ------------------------------------------------------------------ 首页 */
+ function val(id) { const node = document.getElementById(id); return node ? String(node.value || "").trim() : ""; }
++
++function appendReferenceRow(ref = {}) {
++  const list = $("#notice-references");
++  const number = list.children.length + 1;
++  if (number > 3) return;
++  const suffix = number === 1 ? "" : "_" + number;
++  const row = document.createElement("fieldset");
++  row.dataset.referenceRow = "";
++  row.innerHTML = `<legend>参考材料 ${number}</legend>
++    <div class="grid2">
++      <label class="field"><span>材料编号</span><input id="ref_doc_id${suffix}" data-field="doc_id" placeholder="ref-00${number}"></label>
++      <label class="field"><span>参考材料标题</span><input id="ref_title${suffix}" data-field="title"></label>
++    </div>
++    <label class="field"><span>参考材料正文</span><textarea id="ref_text${suffix}" data-field="text" style="min-height:70px"></textarea></label>`;
++  for (const field of ["doc_id", "title", "text"]) {
++    row.querySelector(`[data-field="${field}"]`).value = ref[field] || "";
++  }
++  list.appendChild(row);
++  $("#add-reference").disabled = number === 3;
++}
+ 
+ function renderForm(scenario) {
+   const host = $("#form-fields");
+@@ -110,9 +130,12 @@
+         <label class="field"><span>时限</span><input id="deadline" placeholder="2026年12月20日前"></label>
+         <label class="field"><span>联系人姓名</span><input id="contact_name" placeholder="王××"></label>
+         <label class="field"><span>联系电话</span><input id="contact_phone" placeholder="0871-12345678"></label>
+-        <label class="field"><span>参考材料标题（可空）</span><input id="ref_title" placeholder="《××县政府投资项目管理办法》（节选）"></label>
+       </div>
+-      <label class="field"><span>参考材料正文（可空）</span><textarea id="ref_text" style="min-height:70px" placeholder="第十二条 ……"></textarea></label>`;
++      <label class="field"><span>抄送机关（一行一项，可空）</span><textarea id="copy_to" rows="2"></textarea></label>
++      <div id="notice-references"></div>
++      <button type="button" id="add-reference">添加参考材料</button>`;
++    appendReferenceRow();
++    $("#add-reference").addEventListener("click", () => appendReferenceRow());
+   } else if (scenario === "S3") {
+     host.innerHTML = `
+       <div class="grid2">
+@@ -149,9 +172,10 @@
+       $("#deadline").value = el.deadline || "";
+       $("#contact_name").value = (el.contact || {}).name || "";
+       $("#contact_phone").value = (el.contact || {}).phone || "";
+-      const ref = (input.references || [])[0] || {};
+-      $("#ref_title").value = ref.title || "";
+-      $("#ref_text").value = ref.text || "";
++      $("#copy_to").value = (el.copy_to || []).join("\n");
++      $("#notice-references").replaceChildren();
++      const refs = input.references || [];
++      for (const ref of refs.length ? refs : [{}]) appendReferenceRow(ref);
+     } else if (scenario === "S3") {
+       $("#meeting_title").value = input.meeting_title || "";
+       $("#meeting_time").value = input.meeting_time || "";
+@@ -187,11 +211,23 @@
+     if (name && phone) elements.contact = { name, phone };
+     else if (name || phone) throw new Error("联系人姓名与电话必须同时填写");
+     const input = { doc_type: $("#doc_type").value, elements };
+-    const refTitle = val("ref_title");
+-    const refText = val("ref_text");
+-    if (refTitle && refText) {
+-      input.references = [{ doc_id: "ref-001", title: refTitle, text: refText }];
+-    }
++    const copyTo = val("copy_to").split(/\n+/).map((line) => line.trim()).filter(Boolean);
++    if (copyTo.length) elements.copy_to = copyTo;
++    const refs = [];
++    const seen = new Set();
++    for (const [index, row] of [...document.querySelectorAll("[data-reference-row]")].entries()) {
++      const field = (name) => row.querySelector(`[data-field="${name}"]`).value;
++      const id = field("doc_id").trim();
++      const title = field("title");
++      const text = field("text");
++      if (!id && !title.trim() && !text.trim()) continue;
++      if (!title.trim() || !text.trim()) throw new Error(`请补齐第${index + 1}篇参考材料的标题和正文`);
++      const doc_id = id || `ref-00${index + 1}`;
++      if (seen.has(doc_id)) throw new Error(`参考材料编号重复：${doc_id}`);
++      seen.add(doc_id);
++      refs.push({ doc_id, title, text });
++    }
++    if (refs.length) input.references = refs;
+     return input;
+   }
+   if (scenario === "S3") {
+--- a/harness-v1/plugins/gov-pre-execute/lib/index.js
++++ b/harness-v1/plugins/gov-pre-execute/lib/index.js
+@@ -301,6 +301,7 @@
+ 
+   const budget = new Map();
+   const blockedDrafts = new Map();
++  const noticeReferences = new Map();
+   /** session_id -> { denies, tripped, aborted } —— 拒绝风暴护栏状态。 */
+   const guard = new Map();
+ 
+@@ -445,6 +446,22 @@
+   // Read the tool's authoritative write receipt, after the gateway has committed.
+   // A successful dispatch may close the model turn while preserving its normal receipt.
+   ctx.on('tools/post-execute', (exec, result, next) => {
++    if (exec.name === 'mcp__business__biz_read_context' && exec.agent?.session?.id && exec.arguments?.task_id) {
++      const key = draftKey(exec);
++      noticeReferences.delete(key);
++      const part = result?.content?.find((item) => item.type === 'text');
++      if (!result?.isError && part?.text) {
++        let receipt;
++        try { receipt = JSON.parse(part.text); } catch { return next(); }
++        const task = receipt?.task;
++        if (receipt?.ok === true && receipt.tool === 'biz.read.context' && task?.id === exec.arguments.task_id
++            && task.scenario_key === 'S2' && Array.isArray(task.notice_reference_urls) && task.notice_reference_urls.length) {
++          if (noticeReferences.size >= 256) noticeReferences.delete(noticeReferences.keys().next().value);
++          noticeReferences.set(key, new Set(task.notice_reference_urls));
++        }
++      }
++      return next();
++    }
+     if (!draftTool(exec.name) || result?.isError) return next();
+     const text = result?.content?.find((part) => part.type === 'text')?.text;
+     let receipt;
+@@ -650,7 +667,20 @@
+     // 5.5) 出网声明强制（T36 / T-05 收口）：策略 verdict 之后、执行之前。
+     //      fail-closed：未声明 → EGRESS_UNDECLARED；none+出网信号 → EGRESS_ATTEMPT；
+     //      allowlist 越界 → EGRESS_NOT_ALLOWED。非字符串参数不参与判定（不误报）。
+-    const egress = egressCheck(policy, tool, args);
++    let networkArgs = args;
++    const declaration = policy.tools?.[tool];
++    if (draftTool(tool) && declaration?.protocol === 'builtin' && declaration.side_effect === 'write'
++        && declaration.network === 'none' && typeof args.content === 'string') {
++      const sourceUrls = noticeReferences.get(draftKey(exec));
++      if (sourceUrls) {
++        // Text goes to a fixed local artifact. Only ignore complete URL tokens read from
++        // the task material; dispatch, audit and approval still receive the original args.
++        const content = args.content.replace(/https?:\/\/[^\s<>"'《》【】（）()，。；、！？]+/gu,
++          (url) => sourceUrls.has(url) ? '材料网址' : url);
++        networkArgs = { ...args, content };
++      }
++    }
++    const egress = egressCheck(policy, tool, networkArgs);
+     if (!egress.ok) {
+       return denyResult(
+         base,
+--- a/harness-v1/plugins/gov-pre-execute/test/plugin.test.js
++++ b/harness-v1/plugins/gov-pre-execute/test/plugin.test.js
+@@ -23,14 +23,15 @@
+     GOV_MAX_TOOL_CALLS: '50',
+   }, envOverrides || {});
+   let handler = null;
+-  const ctx = { on: (name, fn) => { if (name === 'tools/pre-execute') handler = fn; } };
++  let postHandler = null;
++  const ctx = { on: (name, fn) => { if (name === 'tools/pre-execute') handler = fn; if (name === 'tools/post-execute') postHandler = fn; } };
+   apply(ctx);
+   assert.ok(handler, 'plugin must subscribe to tools/pre-execute');
+   const restore = () => { process.env = saved; };
+   const auditLines = () => (fs.existsSync(auditPath)
+     ? fs.readFileSync(auditPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+     : []);
+-  return { handler, restore, auditLines, auditPath };
++  return { handler, postHandler, restore, auditLines, auditPath };
+ }
+ 
+ const exec = (name, args, sessionId = 's1') => ({
+@@ -132,3 +133,31 @@
+     }
+   } finally { m.restore(); }
+ });
++
++test('notice citations are scoped to exact text, registered local writer and authenticated task read', () => {
++  const policy = fileURLToPath(new URL('../../../dsh/policy.dsh.rules.json', import.meta.url));
++  const m = mount({ GOV_POLICY_JSON: policy, GOV_MAX_DENIES: '0' });
++  const address = 'https://catalog.example.test/public';
++  const task = { id: 'task-1', scenario_key: 'S2', notice_reference_urls: [address] };
++  const receipt = { ok: true, tool: 'biz.read.context', task };
++  const readExec = exec('mcp__business__biz_read_context', { task_id: task.id });
++  const draft = { task_id: task.id, content: '详见材料（' + address + '）。' };
++  const write = (args, name = 'mcp__business__biz_draft_write', session = 's1') =>
++    m.handler(exec(name, args, session), () => 'NEXT');
++  const deliver = (call, data) => m.postHandler(call,
++    { content: [{ type: 'text', text: JSON.stringify(data) }] }, () => {});
++  try {
++    assert.equal(write(draft).info.code, 'EGRESS_ATTEMPT');
++    deliver(readExec, receipt);
++    assert.equal(write(draft), 'NEXT');
++    assert.equal(write(draft, 'mcp__business__biz_revision_revise'), 'NEXT');
++    assert.equal(draft.content, '详见材料（' + address + '）。');
++    for (const [args, name, session] of [
++      [{ ...draft, task_id: 'task-2' }], [draft, undefined, 'other-session'],
++      [{ ...draft, content: address + '/unlisted' }], [{ ...draft, output: { target: address } }],
++      [draft, 'mcp__business__biz_draft_submit'],
++    ]) assert.equal(write(args, name, session).info.code, 'EGRESS_ATTEMPT');
++    deliver(readExec, { ...receipt, task: { ...task, scenario_key: 'S3' } });
++    assert.equal(write(draft).info.code, 'EGRESS_ATTEMPT');
++  } finally { m.restore(); }
++});
+--- a/harness-v1/dsh/skills/s2-doc-draft/SKILL.md
++++ b/harness-v1/dsh/skills/s2-doc-draft/SKILL.md
+@@ -37,7 +37,7 @@
+ 
+ ## 三、正文怎么写
+ 
+-1. 结构：事由 → 事项（一、二、三 …）→ 要求（时限、报送方式等）。
++1. 结构：事由 → 事项（一、二、三 …）→ 要求。通知逐项核对要素表中的依据与参考材料；缺少佐证时将缺项交人工。只写材料明示的工作日期、期限、报送或考核要求；原文免报、免考核的事项保留原意。逐项保留谁在何时完成什么事项、面向什么对象；“分别”对应的主体和事项成对表达。要求完成的事项须写明完成，材料未布置的准备、培训等工作不自行增加。
+ 2. 文种收束：请示以"妥否，请批示。"收束；通知/报告按事务收束，不写请示语。
+ 3. 序号用"一、二、三、"，不用 markdown 列表符代替。
+ 4. 只写正文时（任务书说"只写正文"），**不要**输出标题、主送、落款、成文日期、联系方式。
+--- a/harness-v1/dsh/dsh-home/skills/s2-doc-draft/SKILL.md
++++ b/harness-v1/dsh/dsh-home/skills/s2-doc-draft/SKILL.md
+@@ -37,7 +37,7 @@
+ 
+ ## 三、正文怎么写
+ 
+-1. 结构：事由 → 事项（一、二、三 …）→ 要求（时限、报送方式等）。
++1. 结构：事由 → 事项（一、二、三 …）→ 要求。通知逐项核对要素表中的依据与参考材料；缺少佐证时将缺项交人工。只写材料明示的工作日期、期限、报送或考核要求；原文免报、免考核的事项保留原意。逐项保留谁在何时完成什么事项、面向什么对象；“分别”对应的主体和事项成对表达。要求完成的事项须写明完成，材料未布置的准备、培训等工作不自行增加。
+ 2. 文种收束：请示以"妥否，请批示。"收束；通知/报告按事务收束，不写请示语。
+ 3. 序号用"一、二、三、"，不用 markdown 列表符代替。
+ 4. 只写正文时（任务书说"只写正文"），**不要**输出标题、主送、落款、成文日期、联系方式。
+--- a/harness-v1/dsh/dsh-home/skills/.gov-sync.json
++++ b/harness-v1/dsh/dsh-home/skills/.gov-sync.json
+@@ -1,7 +1,7 @@
+ {
+   "files": {
+     "s1-policy-qa/SKILL.md": "2766ae2d7be7e7419a19b897b83c766374fd46afa2d2caa7c197e1c42d7cc670",
+-    "s2-doc-draft/SKILL.md": "9dede5b8961063de411fa041413138b4fd9d3693ad0d85550ec546981a24fcf9",
++    "s2-doc-draft/SKILL.md": "3fe56503686e300335d47f78f8e81d89fe098cfc975ca11be2d6f74cc0cb47cd",
+     "s3-minutes/SKILL.md": "7274e283cdeaadc9d42c1037df131bb489bb2ba7852409fec78c3af7ad734454"
+   },
+   "source": "dsh/skills"
+--- a/harness-v1/dsh/dsh-home/profiles/biz/node_modules/@gov/pre-execute/lib/index.js
++++ b/harness-v1/dsh/dsh-home/profiles/biz/node_modules/@gov/pre-execute/lib/index.js
+@@ -301,6 +301,7 @@
+ 
+   const budget = new Map();
+   const blockedDrafts = new Map();
++  const noticeReferences = new Map();
+   /** session_id -> { denies, tripped, aborted } —— 拒绝风暴护栏状态。 */
+   const guard = new Map();
+ 
+@@ -445,6 +446,22 @@
+   // Read the tool's authoritative write receipt, after the gateway has committed.
+   // A successful dispatch may close the model turn while preserving its normal receipt.
+   ctx.on('tools/post-execute', (exec, result, next) => {
++    if (exec.name === 'mcp__business__biz_read_context' && exec.agent?.session?.id && exec.arguments?.task_id) {
++      const key = draftKey(exec);
++      noticeReferences.delete(key);
++      const part = result?.content?.find((item) => item.type === 'text');
++      if (!result?.isError && part?.text) {
++        let receipt;
++        try { receipt = JSON.parse(part.text); } catch { return next(); }
++        const task = receipt?.task;
++        if (receipt?.ok === true && receipt.tool === 'biz.read.context' && task?.id === exec.arguments.task_id
++            && task.scenario_key === 'S2' && Array.isArray(task.notice_reference_urls) && task.notice_reference_urls.length) {
++          if (noticeReferences.size >= 256) noticeReferences.delete(noticeReferences.keys().next().value);
++          noticeReferences.set(key, new Set(task.notice_reference_urls));
++        }
++      }
++      return next();
++    }
+     if (!draftTool(exec.name) || result?.isError) return next();
+     const text = result?.content?.find((part) => part.type === 'text')?.text;
+     let receipt;
+@@ -650,7 +667,20 @@
+     // 5.5) 出网声明强制（T36 / T-05 收口）：策略 verdict 之后、执行之前。
+     //      fail-closed：未声明 → EGRESS_UNDECLARED；none+出网信号 → EGRESS_ATTEMPT；
+     //      allowlist 越界 → EGRESS_NOT_ALLOWED。非字符串参数不参与判定（不误报）。
+-    const egress = egressCheck(policy, tool, args);
++    let networkArgs = args;
++    const declaration = policy.tools?.[tool];
++    if (draftTool(tool) && declaration?.protocol === 'builtin' && declaration.side_effect === 'write'
++        && declaration.network === 'none' && typeof args.content === 'string') {
++      const sourceUrls = noticeReferences.get(draftKey(exec));
++      if (sourceUrls) {
++        // Text goes to a fixed local artifact. Only ignore complete URL tokens read from
++        // the task material; dispatch, audit and approval still receive the original args.
++        const content = args.content.replace(/https?:\/\/[^\s<>"'《》【】（）()，。；、！？]+/gu,
++          (url) => sourceUrls.has(url) ? '材料网址' : url);
++        networkArgs = { ...args, content };
++      }
++    }
++    const egress = egressCheck(policy, tool, networkArgs);
+     if (!egress.ok) {
+       return denyResult(
+         base,
+--- a/harness-v1/dsh/dsh-home/profiles/biz/node_modules/@gov/pre-execute/test/plugin.test.js
++++ b/harness-v1/dsh/dsh-home/profiles/biz/node_modules/@gov/pre-execute/test/plugin.test.js
+@@ -23,14 +23,15 @@
+     GOV_MAX_TOOL_CALLS: '50',
+   }, envOverrides || {});
+   let handler = null;
+-  const ctx = { on: (name, fn) => { if (name === 'tools/pre-execute') handler = fn; } };
++  let postHandler = null;
++  const ctx = { on: (name, fn) => { if (name === 'tools/pre-execute') handler = fn; if (name === 'tools/post-execute') postHandler = fn; } };
+   apply(ctx);
+   assert.ok(handler, 'plugin must subscribe to tools/pre-execute');
+   const restore = () => { process.env = saved; };
+   const auditLines = () => (fs.existsSync(auditPath)
+     ? fs.readFileSync(auditPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+     : []);
+-  return { handler, restore, auditLines, auditPath };
++  return { handler, postHandler, restore, auditLines, auditPath };
+ }
+ 
+ const exec = (name, args, sessionId = 's1') => ({
+@@ -132,3 +133,31 @@
+     }
+   } finally { m.restore(); }
+ });
++
++test('notice citations are scoped to exact text, registered local writer and authenticated task read', () => {
++  const policy = fileURLToPath(new URL('../../../dsh/policy.dsh.rules.json', import.meta.url));
++  const m = mount({ GOV_POLICY_JSON: policy, GOV_MAX_DENIES: '0' });
++  const address = 'https://catalog.example.test/public';
++  const task = { id: 'task-1', scenario_key: 'S2', notice_reference_urls: [address] };
++  const receipt = { ok: true, tool: 'biz.read.context', task };
++  const readExec = exec('mcp__business__biz_read_context', { task_id: task.id });
++  const draft = { task_id: task.id, content: '详见材料（' + address + '）。' };
++  const write = (args, name = 'mcp__business__biz_draft_write', session = 's1') =>
++    m.handler(exec(name, args, session), () => 'NEXT');
++  const deliver = (call, data) => m.postHandler(call,
++    { content: [{ type: 'text', text: JSON.stringify(data) }] }, () => {});
++  try {
++    assert.equal(write(draft).info.code, 'EGRESS_ATTEMPT');
++    deliver(readExec, receipt);
++    assert.equal(write(draft), 'NEXT');
++    assert.equal(write(draft, 'mcp__business__biz_revision_revise'), 'NEXT');
++    assert.equal(draft.content, '详见材料（' + address + '）。');
++    for (const [args, name, session] of [
++      [{ ...draft, task_id: 'task-2' }], [draft, undefined, 'other-session'],
++      [{ ...draft, content: address + '/unlisted' }], [{ ...draft, output: { target: address } }],
++      [draft, 'mcp__business__biz_draft_submit'],
++    ]) assert.equal(write(args, name, session).info.code, 'EGRESS_ATTEMPT');
++    deliver(readExec, { ...receipt, task: { ...task, scenario_key: 'S3' } });
++    assert.equal(write(draft).info.code, 'EGRESS_ATTEMPT');
++  } finally { m.restore(); }
++});
+--- a/harness-v1/tests/test_business_mcp.py
++++ b/harness-v1/tests/test_business_mcp.py
+@@ -1154,3 +1154,88 @@
+         f"/v1/scenarios/tasks/{plain_id}/revisions/1", headers=bearer("clerk-key")
+     ).json()["content"]
+     assert doc == body
++
++
++def test_notice_first_revision_uses_stored_materials_and_persists_the_validated_text(server, brt, bclient):
++    data = s2_input()
++    data["elements"]["basis"] = ["归档工作单", "《材料目录》第二条"]
++    data["references"] = [
++        {"doc_id": "work", "title": "归档工作单", "text": "不要求报送。"},
++        {"doc_id": "index", "title": "材料目录", "text": "第二条 整理归档。"},
++    ]
++    task_id = open_task(bclient, input_data=data, idem="first-notice-materials")
++    raw = "根据《材料目录》第二条，请于2026年12月20日前整理归档。"
++    result = server.biz_draft_write(
++        task_id=task_id, scenario="S2", input=s2_input(), content=raw, revision=1,
++        _dsh={"session_id": "test-notice", "call_id": "r1"},
++    )
++    assert result["ok"], result
++    revision = bclient.get(f"/v1/scenarios/tasks/{task_id}/revisions/1", headers=bearer("clerk-key")).json()
++    content = (brt.root / result["artifact"]["path"]).read_text(encoding="utf-8")
++    assert content == revision["content"] == revision["output"]["draft_md"]
++    assert content.count("《归档工作单》") == content.count("《材料目录》第二条") == 1
++    assert "投资项目管理办法" not in content
++    assert revision["validation"]["ok"]
++
++
++def test_initial_notice_retry_returns_existing_receipt_and_distinct_writes_remain_distinct(server, brt, bclient):
++    data = s2_input()
++    address = "https://archive.example.test/materials"
++    data["references"][0]["text"] += f"参阅地址（{address}）。"
++    task_id = open_task(bclient, input_data=data, idem="initial-retry")
++    ctx = server.biz_read_context(task_id=task_id)
++    assert ctx["task"]["notice_reference_urls"] == [address]
++    raw = valid_s2_body() + f"\n办事地址（{address}）。"
++    def write(session, content=raw, **kwargs):
++        return server.biz_draft_write(task_id=task_id, content=content, **kwargs,
++                                      _dsh={"session_id":session, "call_id":f"{task_id}:r1"})
++    # Observe every outbound MCP HTTP request. A separately installed socket guard
++    # proves that neither assembly nor the artifact adapter follows the citation.
++    import socket
++    from unittest.mock import patch
++    connect = socket.socket.connect
++    def local_connect(s, destination):
++        assert destination[0] in ("127.0.0.1", "::1"), destination
++        return connect(s, destination)
++    with patch.object(socket.socket, "connect", local_connect):
++        first = write("sess-initial")
++        again = write("sess-initial")
++        assert first["ok"] and again["ok"], (first, again)
++        assert first["revision"] == again["revision"] == 1
++        assert again["dedup_hit"] and first["artifact"] == again["artifact"]
++        assert address in (brt.root / first["artifact"]["path"]).read_text(encoding="utf8")
++        assert len(tool_call_rows(brt, task_id, "biz.draft.write")) == 1
++        assert write("another-session")["revision"] == 2
++        assert write("sess-initial", raw + "\n逐项核对。")["revision"] == 3
++        assert write("sess-initial", output={"different":"field"})["revision"] == 4
++
++
++def test_first_notice_pending_review_reuses_r1(server, bclient):
++    task_id = open_task(bclient, idem="r1-pending")
++    tag = {"session_id":"same-action", "call_id":f"{task_id}:r1"}
++    def write():
++        return server.biz_draft_write(task_id=task_id, content=valid_s2_body(), _dsh=tag)
++    assert write()["revision"] == 1
++    submitted = server.biz_draft_submit(task_id=task_id, _dsh=tag)
++    assert submitted["ok"], submitted
++    replay = write()
++    assert replay.get("dedup_hit") and replay.get("revision") == 1, replay
++    view = bclient.get(f"/v1/scenarios/tasks/{task_id}", headers=bearer("clerk-key")).json()
++    assert view["current_revision"] == 1 and view["pending_review"]["revision"] == 1
++
++
++def test_concurrent_same_notice_action_records_one_r1(server, brt, bclient):
++    from concurrent.futures import ThreadPoolExecutor
++    from threading import Barrier
++    task_id = open_task(bclient, idem="concurrent-r1")
++    barrier = Barrier(2)
++    tag = {"session_id": "one-concurrent-initial-action", "call_id": f"{task_id}:r1"}
++    def write():
++        barrier.wait(timeout=10)
++        return server.biz_draft_write(task_id=task_id, content=valid_s2_body(), _dsh=tag)
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        jobs = [pool.submit(write) for _ in range(2)]
++        answers = [job.result(timeout=20) for job in jobs]
++    assert all(a.get("ok") and a["revision"] == 1 for a in answers), answers
++    view = bclient.get(f"/v1/scenarios/tasks/{task_id}", headers=bearer("clerk-key")).json()
++    assert view["current_revision"] == 1 and len(view["revisions"]) == 1
+--- /dev/null
++++ b/harness-v1/tests/test_notice_first_draft.py
+@@ -0,0 +1,130 @@
++"""Notice basis and task-grounding regressions exercised at assembly and validation."""
++from scenarios.validators import validate_s2
++from scenarios.contracts import validate_output
++
++
++def notice():
++    return {
++        "doc_type": "通知",
++        "elements": {"issuing_agency": "测试县文化局", "main_recipient": "各服务站",
++                     "subject": "开展资料整理", "basis": ["资料清单", "《整理指南》第二条"],
++                     "contact": {"name": "联络岗", "phone": "1234"}},
++        "references": [{"doc_id": "a", "title": "资料清单", "text": "请整理现有资料。无需报送，不设考核。"},
++                       {"doc_id": "b", "title": "《整理指南》（节选）", "text": "第二条 对资料分类整理。"}],
++    }
++
++
++def validate(task, body, assemble=True):
++    result = validate_s2(task, body, assemble=assemble, date_cn="二〇二六年十二月四日",
++                         model_raw=body, request_id="regression")
++    validate_output("S2", result)
++    return result
++
++
++def test_multiple_notice_bases_checked_separately_and_reassembly_is_idempotent():
++    task = notice()
++    raw = "一、认真落实《整理指南》第二条。"
++    result = validate(task, raw)
++    draft = result["draft_md"]
++    assert result["validation"]["ok"] and draft.count("《资料清单》") == 1
++    assert draft.count("《整理指南》第二条") == 1 and result["model_raw"] == raw
++    assert validate(task, draft)["draft_md"] == draft
++    assert validate(task, draft, False)["validation"]["ok"]
++    assert all(row["in_text"] for row in result["elements_table"] if row["name"] == "basis")
++
++
++def test_unknown_document_conflict_and_article_from_different_reference_stay_in_draft():
++    task = notice()
++    task["references"][0]["text"] += "第三条 原分类口径。"
++    task["references"][1]["text"] += "《资料清单》已废止。"
++    task["elements"]["basis"] += ["《整理指南》第三条", "其他文件"]
++    result = validate(task, "请整理资料。")
++    assert not result["validation"]["ok"]
++    assert "资料清单" not in result["draft_md"]
++    assert "第三条" not in result["draft_md"] and "其他文件" not in result["draft_md"]
++    assert sum(i["code"] == "citation_doc_unknown" for i in result["validation"]["issues"]) == 3
++
++
++def test_notice_excludes_background_dates_and_negated_duties():
++    task = notice()
++    task["references"][0]["text"] += "材料发布日期为2026年10月12日。"
++    draft = "请于2026年10月12日前报送材料。请在三个工作日内完成筛选。请将结果纳入考核。"
++    result = validate(task, draft)
++    assert {i["field"] for i in result["validation"]["issues"]} == {"报送", "考核", "deadline"}
++    assert sum(i["field"] == "deadline" for i in result["validation"]["issues"]) == 2
++    assert validate(task, "无需报送，不设考核。")["validation"]["ok"]
++    task["references"][0]["text"] = "须于2026年10月12日前报送材料。请在三个工作日内完成筛选。请将结果纳入考核。"
++    assert validate(task, draft)["validation"]["ok"]
++
++
++def test_non_notice_never_inserts_notice_basis():
++    task = notice()
++    task["doc_type"] = "报告"
++    result = validate(task, "请核阅。")
++    assert "《资料清单》" not in result["draft_md"]
++
++def test_extra_operative_citation_requires_source_and_article():
++    task = notice()
++    for extra in ["根据《补充办法》", "依据《整理指南》第五条", "按照《资料清单》、《补充办法》"]:
++        result = validate(task, extra + "，请整理资料。")
++        assert any(i["code"] == "citation_doc_unknown" for i in result["validation"]["issues"])
++    assert validate(task, "可阅读《阅读手册》。")["validation"]["ok"]
++
++
++def test_duty_label_or_negation_with_recipient_cannot_support_assignment():
++    task = notice()
++    for material in ["情况报送制度介绍。", "无需另行向办公室报送。", "年度考核制度介绍。"]:
++        task["references"][0]["text"] = material
++        body = "请向办公室报送统计材料。" if "报送" in material else "请将办理结果纳入考核。"
++        assert not validate(task, body)["validation"]["ok"]
++    task["references"][0]["text"] = "请各服务站向办公室报送统计材料。"
++    assert validate(task, "请向办公室报送统计材料。")["validation"]["ok"]
++
++
++def training_task(source=""):
++    task = notice()
++    task["references"][0]["text"] = "根据《资料清单》要求，请于2026年12月8日前在服务站展示查询指引。" + source
++    return task
++
++
++def test_extra_training_clause_removed_without_removing_other_work():
++    task = training_task()
++    body = "三、请各服务站结合实际，加强工作人员培训，确保准确提供查询指引。"
++    result = validate(task, body)
++    assert result["validation"]["ok"]
++    assert "三、请各服务站结合实际，确保准确提供查询指引。" in result["draft_md"]
++    assert "培训" not in result["draft_md"] and result["model_raw"] == body
++    assert validate(task, result["draft_md"], False)["validation"]["ok"]
++
++
++def test_standalone_training_replaced_by_one_verbatim_source_action_only():
++    for evidence in ["无需组织工作人员培训。", "旧版培训材料已归档。", "去年已开展工作人员培训。"]:
++        task = training_task(evidence)
++        result = validate(task, "二、开展工作人员培训。")
++        assert "二、请于2026年12月8日前在服务站展示查询指引。" in result["draft_md"]
++        assert "培训" not in result["draft_md"] and result["validation"]["ok"]
++
++
++def test_explicit_training_is_preserved_and_descriptions_are_not_training_orders():
++    for body, source in [
++        ("二、加强工作人员培训。", "请各服务站加强工作人员培训。"),
++        ("请归档培训材料。", ""), ("无需组织工作人员培训。", ""), ("此前已开展业务培训。", ""),
++    ]:
++        result = validate(training_task(source), body)
++        assert body in result["draft_md"] and result["validation"]["ok"]
++
++
++def test_mixed_or_ambiguous_training_retains_original_and_blocks_review():
++    for source, body in [
++        ("", "二、请整理档案并组织工作人员培训。"),
++        ("", "如有需要，组织工作人员培训。"),
++        ("请组织工作人员培训。无需组织工作人员培训。", "请组织工作人员培训。"),
++        ("请核对现有资料。", "请开展培训。"),
++        ("如有需要，请组织工作人员培训。", "请组织工作人员培训。"),
++        ("表述示例：请开展培训。", "请开展培训。"),
++    ]:
++        result = validate(training_task(source), body)
++        assert body in result["draft_md"] and not result["validation"]["ok"]
++        assert any(i["field"]=="training" and "培训" in i["message"] for i in result["validation"]["issues"])
++    result = validate(training_task(), "请开展工作人员培训。", False)
++    assert result["draft_md"] == "请开展工作人员培训。" and not result["validation"]["ok"]

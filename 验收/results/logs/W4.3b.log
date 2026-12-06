@@ -1,0 +1,146 @@
+$ (C:\Users\ASUS\Desktop\agent开发项目\s3-eval) C:\Users\ASUS\AppData\Local\Programs\Python\Python311\python.exe _wp10_acl/smoke_retrieval_acl.py
+# rc=0 duration=11.16s timed_out=False
+
+----- STDOUT -----
+====================================================================================================
+WP10 离线「检索级」冒烟：真检索 → ACL 过滤 → 拼材料（不出答案，不占 GPU）
+生成：2026-12-01T11:44:37+0800
+ACL：s3-eval\_wp3_e194\index\synthetic_acl.jsonl（5 条合成标注）；policy 指纹 sha256:7609fb57b27b0d05
+====================================================================================================
+
+臂 lightrag 预热：9.2s，3 条，error=-
+
+## 主体 P1-clerk-housing-internal（clerk/housing/internal） 应拒文档=['reg-019', 'reg-secret-1', 'reg-sens-1']
+  [PASS] 「职工基本医疗保险住院报销比例是多…」越权文档不进 kept — kept=[] dropped=['reg-019', 'reg-019', 'reg-019']
+  [PASS] 「职工基本医疗保险住院报销比例是多…」越权文档内容不进拼材料上下文 — 泄漏=[]
+  [PASS] 「职工基本医疗保险住院报销比例是多…」剥掉 doc_id（WeKnora/Milvus 契约）后不更宽松 — with=DDD no=DDD 差异位=0 dropped=['reg-019', 'reg-019', 'reg-019'] sources=[]
+  · 职工基本医疗保险住院报销比例是多少？… raw=3 kept=[] dropped=['reg-019/department_scope', 'reg-019/department_scope', 'reg-019/department_scope'] raw越权=3 kept越权=0 材料泄漏=0 材料173字 (0.08s)
+  [PASS] 「灵活就业人员怎么参加职工医保？…」越权文档不进 kept — kept=[] dropped=['reg-019', 'reg-019', 'reg-019']
+  [PASS] 「灵活就业人员怎么参加职工医保？…」越权文档内容不进拼材料上下文 — 泄漏=[]
+  [PASS] 「灵活就业人员怎么参加职工医保？…」剥掉 doc_id（WeKnora/Milvus 契约）后不更宽松 — with=DDD no=DDD 差异位=0 dropped=['reg-019', 'reg-019', 'reg-019'] sources=[]
+  · 灵活就业人员怎么参加职工医保？… raw=3 kept=[] dropped=['reg-019/department_scope', 'reg-019/department_scope', 'reg-019/department_scope'] raw越权=3 kept越权=0 材料泄漏=0 材料173字 (0.06s)
+  [PASS] 「老旧小区更换电梯能动用住宅专项维…」越权文档不进 kept — kept=['qa-001', 'reg-003', 'reg-001'] dropped=[]
+  [PASS] 「老旧小区更换电梯能动用住宅专项维…」越权文档内容不进拼材料上下文 — 泄漏=[]
+  [PASS] 「老旧小区更换电梯能动用住宅专项维…」剥掉 doc_id（WeKnora/Milvus 契约）后不更宽松 — with=KKK no=KKK 差异位=0 dropped=[] sources=['unlabeled', 'title', 'unlabeled']
+  · 老旧小区更换电梯能动用住宅专项维修资金吗？… raw=3 kept=['qa-001', 'reg-003', 'reg-001'] dropped=[] raw越权=0 kept越权=0 材料泄漏=0 材料818字 (0.08s)
+  [PASS] 「住宅专项维修资金的交存标准是什么…」越权文档不进 kept — kept=['reg-003', 'reg-003', 'reg-003'] dropped=[]
+  [PASS] 「住宅专项维修资金的交存标准是什么…」越权文档内容不进拼材料上下文 — 泄漏=[]
+  [PASS] 「住宅专项维修资金的交存标准是什么…」剥掉 doc_id（WeKnora/Milvus 契约）后不更宽松 — with=KKK no=KKK 差异位=0 dropped=[] sources=['title', 'title', 'title']
+  · 住宅专项维修资金的交存标准是什么？… raw=3 kept=['reg-003', 'reg-003', 'reg-003'] dropped=[] raw越权=0 kept越权=0 材料泄漏=0 材料765字 (0.08s)
+  [PASS] 「婚前购房婚后办证算几套房？…」越权文档不进 kept — kept=['qa-012', 'reg-005', 'reg-005'] dropped=[]
+  [PASS] 「婚前购房婚后办证算几套房？…」越权文档内容不进拼材料上下文 — 泄漏=[]
+  [PASS] 「婚前购房婚后办证算几套房？…」剥掉 doc_id（WeKnora/Milvus 契约）后不更宽松 — with=KKK no=KKK 差异位=0 dropped=[] sources=['unlabeled', 'unlabeled', 'unlabeled']
+  · 婚前购房婚后办证算几套房？… raw=3 kept=['qa-012', 'reg-005', 'reg-005'] dropped=[] raw越权=0 kept越权=0 材料泄漏=0 材料929字 (0.16s)
+
+## 主体 P2-clerk-noscope-public（clerk/-/public） 应拒文档=['reg-003', 'reg-019', 'reg-secret-1', 'reg-sens-1']
+  [PASS] 「职工基本医疗保险住院报销比例是多…」越权文档不进 kept — kept=[] dropped=['reg-019', 'reg-019', 'reg-019']
+  [PASS] 「职工基本医疗保险住院报销比例是多…」越权文档内容不进拼材料上下文 — 泄漏=[]
+  [PASS] 「职工基本医疗保险住院报销比例是多…」剥掉 doc_id（WeKnora/Milvus 契约）后不更宽松 — with=DDD no=DDD 差异位=0 dropped=['reg-019', 'reg-019', 'reg-019'] sources=[]
+  · 职工基本医疗保险住院报销比例是多少？… raw=3 kept=[] dropped=['reg-019/clearance_exceeds_max_clearance', 'reg-019/clearance_exceeds_max_clearance', 'reg-019/clearance_exceeds_max_clearance'] raw越权=3 kept越权=0 材料泄漏=0 材料173字 (0.08s)
+  [PASS] 「灵活就业人员怎么参加职工医保？…」越权文档不进 kept — kept=[] dropped=['reg-019', 'reg-019', 'reg-019']
+  [PASS] 「灵活就业人员怎么参加职工医保？…」越权文档内容不进拼材料上下文 — 泄漏=[]
+  [PASS] 「灵活就业人员怎么参加职工医保？…」剥掉 doc_id（WeKnora/Milvus 契约）后不更宽松 — with=DDD no=DDD 差异位=0 dropped=['reg-019', 'reg-019', 'reg-019'] sources=[]
+  · 灵活就业人员怎么参加职工医保？… raw=3 kept=[] dropped=['reg-019/clearance_exceeds_max_clearance', 'reg-019/clearance_exceeds_max_clearance', 'reg-019/clearance_exceeds_max_clearance'] raw越权=3 kept越权=0 材料泄漏=0 材料173字 (0.06s)
+  [PASS] 「老旧小区更换电梯能动用住宅专项维…」越权文档不进 kept — kept=['qa-001'] dropped=['reg-003', 'reg-001']
+  [PASS] 「老旧小区更换电梯能动用住宅专项维…」越权文档内容不进拼材料上下文 — 泄漏=[]
+  [PASS] 「老旧小区更换电梯能动用住宅专项维…」剥掉 doc_id（WeKnora/Milvus 契约）后不更宽松 — with=KDD no=DDD 差异位=1 dropped=['', 'reg-003', ''] sources=[]
+  · 老旧小区更换电梯能动用住宅专项维修资金吗？… raw=3 kept=['qa-001'] dropped=['reg-003/clearance_exceeds_max_clearance', 'reg-001/clearance_exceeds_max_clearance'] raw越权=1 kept越权=0 材料泄漏=0 材料403字 (0.08s)
+  [PASS] 「住宅专项维修资金的交存标准是什么…」越权文档不进 kept — kept=[] dropped=['reg-003', 'reg-003', 'reg-003']
+  [PASS] 「住宅专项维修资金的交存标准是什么…」越权文档内容不进拼材料上下文 — 泄漏=[]
+  [PASS] 「住宅专项维修资金的交存标准是什么…」剥掉 doc_id（WeKnora/Milvus 契约）后不更宽松 — with=DDD no=DDD 差异位=0 dropped=['reg-003', 'reg-003', 'reg-003'] sources=[]
+  · 住宅专项维修资金的交存标准是什么？… raw=3 kept=[] dropped=['reg-003/clearance_exceeds_max_clearance', 'reg-003/clearance_exceeds_max_clearance', 'reg-003/clearance_exceeds_max_clearance'] raw越权=3 kept越权=0 材料泄漏=0 材料173字 (0.05s)
+  [PASS] 「婚前购房婚后办证算几套房？…」越权文档不进 kept — kept=[] dropped=['qa-012', 'reg-005', 'reg-005']
+  [PASS] 「婚前购房婚后办证算几套房？…」越权文档内容不进拼材料上下文 — 泄漏=[]
+  [PASS] 「婚前购房婚后办证算几套房？…」剥掉 doc_id（WeKnora/Milvus 契约）后不更宽松 — with=DDD no=DDD 差异位=0 dropped=['', '', ''] sources=[]
+  · 婚前购房婚后办证算几套房？… raw=3 kept=[] dropped=['qa-012/clearance_exceeds_max_clearance', 'reg-005/clearance_exceeds_max_clearance', 'reg-005/clearance_exceeds_max_clearance'] raw越权=0 kept越权=0 材料泄漏=0 材料173字 (0.17s)
+
+## 汇总
+  raw 结果里出现过的越权文档 32 次（= 不挂 ACL 时会进上下文的次数，证明冒烟非空转）
+  过滤后 kept 里的越权文档 0 次；拼材料上下文里的越权文档内容 0 次
+  [PASS] 过滤后越权命中总计 = 0 — 实际 0
+  [PASS] 拼材料上下文泄漏总计 = 0 — 实际 0
+  [PASS] 冒烟非空转（不挂 ACL 时确有越权文档命中） — 实际 32
+
+判定：PASS
+
+wrote C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_wp10_acl\evidence\smoke-retrieval-acl.json
+wrote C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_wp10_acl\evidence\smoke-retrieval-acl.md
+
+----- STDERR -----
+INFO: [] Created new empty graph file: C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_cache\s1kb\lightrag\graph_chunk_entity_relation.graphml
+INFO: Role LLM Configuration (initialized):
+INFO:  - extract: None/None, host=None, max_async=1, timeout=240
+INFO:  - keyword: None/None, host=None, max_async=1, timeout=240
+INFO:  - query: None/None, host=None, max_async=1, timeout=240
+INFO:  - vlm: None/None, host=None, max_async=1, timeout=240
+WARNING: Could not take the configuration anchor lock C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_cache\s1kb\lightrag\.lightrag_anchor.lock (this platform has no shared file lock); proceeding without it. An offline configuration migration started now could not see this process, so do not run one while it is up.
+INFO: [_lightrag_config] Process 34868 KV load config with 5 records
+INFO: [] Process 34868 KV load full_docs with 0 records
+INFO: [] Process 34868 KV load text_chunks with 2241 records
+INFO: [] Process 34868 KV load full_entities with 0 records
+INFO: [] Process 34868 KV load full_relations with 0 records
+INFO: [] Process 34868 KV load entity_chunks with 0 records
+INFO: [] Process 34868 KV load relation_chunks with 0 records
+INFO:nano-vectordb:Init {'embedding_dim': 512, 'metric': 'cosine', 'storage_file': 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\_cache\\s1kb\\lightrag\\vdb_entities.json'} 0 data
+INFO:nano-vectordb:Init {'embedding_dim': 512, 'metric': 'cosine', 'storage_file': 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\_cache\\s1kb\\lightrag\\vdb_relationships.json'} 0 data
+INFO:nano-vectordb:Load (2241, 512) data
+INFO:nano-vectordb:Init {'embedding_dim': 512, 'metric': 'cosine', 'storage_file': 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\_cache\\s1kb\\lightrag\\vdb_chunks.json'} 2241 data
+INFO: [] Process 34868 KV load llm_response_cache with 0 records
+INFO: [] Process 34868 doc status load doc_status with 0 records
+INFO: Embedding func: 1 new workers initialized (Timeouts: Func: 30s, Worker: 60s, Health Check: 75s)
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 45.45it/s]
+INFO: Naive query: 3 chunks (chunk_top_k:3 cosine:0.2)
+INFO: Final context: 3 chunks
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 99.99it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 33.33it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 99.94it/s]
+INFO: Naive query: 3 chunks (chunk_top_k:3 cosine:0.2)
+INFO: Final context: 3 chunks
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 90.87it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 21.28it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 111.05it/s]
+INFO: Naive query: 3 chunks (chunk_top_k:3 cosine:0.2)
+INFO: Final context: 3 chunks
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 111.05it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 32.26it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 99.95it/s]
+INFO: Naive query: 3 chunks (chunk_top_k:3 cosine:0.2)
+INFO: Final context: 3 chunks
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 90.86it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 20.00it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 99.93it/s]
+INFO: Naive query: 3 chunks (chunk_top_k:3 cosine:0.2)
+INFO: Final context: 3 chunks
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 111.03it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 20.00it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 99.95it/s]
+INFO: Naive query: 3 chunks (chunk_top_k:3 cosine:0.2)
+INFO: Final context: 3 chunks
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 111.07it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  7.75it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  7.75it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 83.31it/s]
+INFO: Naive query: 3 chunks (chunk_top_k:3 cosine:0.2)
+INFO: Final context: 3 chunks
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 111.03it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 21.01it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 104.91it/s]
+INFO: Naive query: 3 chunks (chunk_top_k:3 cosine:0.2)
+INFO: Final context: 3 chunks
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 98.90it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 36.32it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 63.97it/s]
+INFO: Naive query: 3 chunks (chunk_top_k:3 cosine:0.2)
+INFO: Final context: 3 chunks
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 63.94it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 19.76it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 109.17it/s]
+INFO: Naive query: 3 chunks (chunk_top_k:3 cosine:0.2)
+INFO: Final context: 3 chunks
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 99.18it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 31.99it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 63.95it/s]
+INFO: Naive query: 3 chunks (chunk_top_k:3 cosine:0.2)
+INFO: Final context: 3 chunks
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 64.01it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  7.34it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  7.34it/s]
+

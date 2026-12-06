@@ -1,0 +1,245 @@
+{
+  "mode": "offline",
+  "A1": {
+    "n": 20,
+    "same": 20,
+    "bad": [],
+    "pass": true,
+    "score_daiyue": {
+      "strict_all": {
+        "n": 20,
+        "pass": 13,
+        "fail": 7,
+        "pass_rate": 0.65
+      },
+      "strict_excl_degraded": {
+        "n": 16,
+        "pass": 13,
+        "fail": 3,
+        "pass_rate": 0.812
+      },
+      "loose_all": {
+        "n": 20,
+        "pass": 17,
+        "fail": 3,
+        "pass_rate": 0.85
+      },
+      "loose_excl_degraded": {
+        "n": 16,
+        "pass": 13,
+        "fail": 3,
+        "pass_rate": 0.812
+      }
+    },
+    "score_all": {
+      "strict_all": {
+        "n": 71,
+        "pass": 47,
+        "fail": 24,
+        "pass_rate": 0.662
+      },
+      "strict_excl_degraded": {
+        "n": 50,
+        "pass": 47,
+        "fail": 3,
+        "pass_rate": 0.94
+      },
+      "loose_all": {
+        "n": 71,
+        "pass": 68,
+        "fail": 3,
+        "pass_rate": 0.958
+      },
+      "loose_excl_degraded": {
+        "n": 50,
+        "pass": 47,
+        "fail": 3,
+        "pass_rate": 0.94
+      }
+    }
+  },
+  "A2": {
+    "n": 51,
+    "hit": 51,
+    "miss": [],
+    "decl_items": [],
+    "decl_total": 0,
+    "pass": true
+  },
+  "A3": {
+    "mechanism_ok": true,
+    "checks": [
+      {
+        "check": "带值 确定体=(300, 640) 与设计 §4.4 (300, 640) 一致",
+        "ok": true
+      },
+      {
+        "check": "带值 叙事体=(300, 700) 与设计 §4.4 (300, 700) 一致",
+        "ok": true
+      },
+      {
+        "check": "带值 解读体=(130, 400) 与设计 §4.4 (130, 400) 一致",
+        "ok": true
+      },
+      {
+        "check": "带值 议程体=(120, 210) 与设计 §4.4 (120, 210) 一致",
+        "ok": true
+      },
+      {
+        "check": "带值 领学体=(250, 700) 与设计 §4.4 (250, 700) 一致",
+        "ok": true
+      },
+      {
+        "check": "金标实测带 确定体=(192, 636) 与 profile band_gold (192, 636) 一致",
+        "ok": true
+      },
+      {
+        "check": "金标实测带 领学体=(247, 708) 与 profile band_gold (247, 708) 一致",
+        "ok": true
+      },
+      {
+        "check": "金标实测带 叙事体=(181, 1177) 与 profile band_gold (181, 1177) 一致",
+        "ok": true
+      },
+      {
+        "check": "金标实测带 解读体=(131, 401) 与 profile band_gold (131, 401) 一致",
+        "ok": true
+      },
+      {
+        "check": "金标实测带 议程体=(120, 203) 与 profile band_gold (120, 203) 一致",
+        "ok": true
+      },
+      {
+        "check": "prompt 注入 确定体 带 300–640 字 + 体例名",
+        "ok": true
+      },
+      {
+        "check": "prompt 注入 领学体 带 250–700 字 + 体例名",
+        "ok": true
+      },
+      {
+        "check": "prompt 注入 叙事体 带 300–700 字 + 体例名",
+        "ok": true
+      },
+      {
+        "check": "prompt 注入 解读体 带 130–400 字 + 体例名",
+        "ok": true
+      },
+      {
+        "check": "prompt 注入 议程体 带 120–210 字 + 体例名",
+        "ok": true
+      },
+      {
+        "check": "lint 按体例判长（议程体报过长 / 确定体不报）: 议程=True 确定=False",
+        "ok": true
+      },
+      {
+        "check": "lint 文案带体例名（议程体）: True",
+        "ok": true
+      }
+    ],
+    "in_band_gold_band": {
+      "确定体": {
+        "n": 20,
+        "in": 19,
+        "rate": 0.95,
+        "ids_out": [
+          "s3-real-0020"
+        ]
+      },
+      "领学体": {
+        "n": 0,
+        "in": 0,
+        "rate": null,
+        "ids_out": []
+      },
+      "叙事体": {
+        "n": 32,
+        "in": 31,
+        "rate": 0.9688,
+        "ids_out": [
+          "s3-dc-0032"
+        ]
+      },
+      "解读体": {
+        "n": 15,
+        "in": 11,
+        "rate": 0.7333,
+        "ids_out": [
+          "s3-lx-0005",
+          "s3-lx-0006",
+          "s3-lx-0008",
+          "s3-lx-0010"
+        ]
+      },
+      "议程体": {
+        "n": 4,
+        "in": 0,
+        "rate": 0.0,
+        "ids_out": [
+          "s3-cp-0001",
+          "s3-cp-0002",
+          "s3-cp-0003",
+          "s3-cp-0004"
+        ]
+      }
+    },
+    "in_band_prompt_band": {
+      "确定体": {
+        "n": 20,
+        "in": 16,
+        "rate": 0.8,
+        "ids_out": [
+          "s3-real-0003",
+          "s3-real-0005",
+          "s3-real-0017",
+          "s3-real-0020"
+        ]
+      },
+      "领学体": {
+        "n": 0,
+        "in": 0,
+        "rate": null,
+        "ids_out": []
+      },
+      "叙事体": {
+        "n": 32,
+        "in": 25,
+        "rate": 0.7812,
+        "ids_out": [
+          "s3-dc-0001",
+          "s3-dc-0007",
+          "s3-dc-0016",
+          "s3-dc-0024",
+          "s3-dc-0025",
+          "s3-dc-0029",
+          "s3-dc-0032"
+        ]
+      },
+      "解读体": {
+        "n": 15,
+        "in": 11,
+        "rate": 0.7333,
+        "ids_out": [
+          "s3-lx-0005",
+          "s3-lx-0006",
+          "s3-lx-0008",
+          "s3-lx-0010"
+        ]
+      },
+      "议程体": {
+        "n": 4,
+        "in": 0,
+        "rate": 0.0,
+        "ids_out": [
+          "s3-cp-0001",
+          "s3-cp-0002",
+          "s3-cp-0003",
+          "s3-cp-0004"
+        ]
+      }
+    }
+  },
+  "style_probe_check_ok": true,
+  "protected_ok": true
+}

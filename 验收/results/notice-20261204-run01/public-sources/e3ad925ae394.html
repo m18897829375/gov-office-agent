@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html >
+<head lang="en">
+    <meta charset="UTF-8">
+    <title></title>
+
+    
+    <meta http-equiv="content-type" content="text/html;charset=utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">-->
+    <!--<link rel="shortcut icon" th:href="@{/assets/img/favicon.ico}">-->
+    <link rel="stylesheet" type="text/css" href="/assets/plugins/bootstrap-3.3.0/css/bootstrap-66ee0c7b32f27066392d3ebf8acdd110.css"/>
+    <link type="text/css" rel="stylesheet" href="/assets/plugins/layui/css/layui-fb62c6b664690a3eb39c9d7ef19fed9a.css" />
+    <link type="text/css" rel="stylesheet"  href="/assets/css/base-04e93a0d55e93ced9e1c10ac2cbd140a.css"/>
+    <link type="text/css" rel="stylesheet"  href="/assets/css/common-04aad7e949853f1de02ea7fa44e8976f.css"/>
+    <link type="text/css" rel="stylesheet"  href="/assets/font/iconfont-9134ab80ddbb957958fc5429de55634d.css"/>
+    <link type="text/css" rel="stylesheet" href="/assets/plugins/layer-v2.4/skin/layer-2393c3e70ffd9b43cce642fe94436dde.css"/>
+    <script type="text/javascript">
+        if (window.parent && window.parent.getJyptData) {
+            window.parent.postMessage({ type: "message", data: window.location.href }, "*")
+        }
+    </script>
+
+    <link type="text/css" rel="stylesheet" href="/assets/css/cert-c108fa04d24814c1c71da5c4d19d246f.css"/>
+    <link type="text/css" rel="stylesheet" href="/assets/css/tables-95f5189bfa84c69754ad51738bd68d17.css"/>
+    <link type="text/css" rel="stylesheet" href="/assets/plugins/select2/css/select2.min-1fdffdb633e5ac47e9203b620df1270f.css" />
+    <link type="text/css" rel="stylesheet" href="/assets/css/medical_info-c4e47dcefbe82436a9817a7aad8ea779.css" />
+    <link type="text/css" rel="stylesheet" href="/assets/css/bszn-d18a7b787aeb5e0d9cbe0bb2c8e89cfb.css" />
+
+</head>
+<body>
+<!-- 顶部 -->
+<div>
+
+    <!--头部导航及搜索-->
+    <div class="header-box img-topBg" id="div_header1">
+        <div class="layout block-layout">
+            <!--<span style="color: #0B346B;font-size: 16px;position: absolute;left: 350px;top: 32px;font-weight: bold;">（试运行）</span>-->
+            <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/index_new/logo-lg.png" alt="" class="logo-lg">
+            <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/index_new/logoImg02_try.png" alt="" class="view-logo">
+            <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/index_new/mswb02x2.png" alt="" class="view-mswb">
+
+            <div class="nav nav-view">
+                <a href="javascript:void(0)" onclick="aria.start()">网站无障碍</a>
+                <a href="/portal/lawguide">通知公告</a>
+
+                <!--省级地址-->
+                <div class="selectBlock">
+                    <span class="selectVal" onselectstart="return false">
+                        <img alt="" style="width: 20px;position: relative;top:-1px" src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/index_new/icon-adrr.png" >
+<!--                        <span id="cityName" class="prName">北京</span>-->
+                        <span id="cityName" class="prName"></span>
+                        <i class="icon iconfont icon-down-trangle"></i>
+                    </span>
+                    <div class="selectList">
+                        <ul class="listA-all">
+                            <li>
+                                <span>A-G</span>
+                                <a city="110001" data-proid="110000" href="javascript:void(0)">北京</a>
+                                <a city="340001" data-proid="340000" href="javascript:void(0)">安徽</a>
+                                <a city="500001" data-proid="500000" href="javascript:void(0)">重庆</a>
+                                <a city="350001" data-proid="350000" href="javascript:void(0)">福建</a>
+                                <a city="449900" data-proid="440000" href="javascript:void(0)">广东</a>
+                                <a city="620001" data-proid="620000" href="javascript:void(0)">甘肃</a>
+                                <a city="450001" data-proid="450000" href="javascript:void(0)">广西</a>
+                                <a city="529900" data-proid="520000" href="javascript:void(0)">贵州</a>
+                            </li>
+                            <li>
+                                <span>H-J</span>
+                                <a city="139900" data-proid="130000" href="javascript:void(0)">河北</a>
+                                <a city="419900" data-proid="410000" href="javascript:void(0)">河南</a>
+                                <a city="469900" data-proid="460000" href="javascript:void(0)">海南</a>
+                                <a city="429900" data-proid="420000" href="javascript:void(0)">湖北</a>
+                                <a city="439900" data-proid="430000" href="javascript:void(0)">湖南</a>
+                                <a city="220001" data-proid="220000" href="javascript:void(0)">吉林</a>
+                                <a city="320001" data-proid="320000" href="javascript:void(0)">江苏</a>
+                                <a city="369900" data-proid="360000" href="javascript:void(0)">江西</a>
+                                <a city="230001" data-proid="230000" href="javascript:void(0)">黑龙江</a>
+                            </li>
+                            <li>
+                                <span>L-S</span>
+                                <a city="210001" data-proid="210000" href="javascript:void(0)">辽宁</a>
+                                <a city="639900" data-proid="630000" href="javascript:void(0)">青海</a>
+                                <a city="310001" data-proid="310000" href="javascript:void(0)">上海</a>
+                                <a city="519900" data-proid="510000" href="javascript:void(0)">四川</a>
+                                <a city="370001" data-proid="370000" href="javascript:void(0)">山东</a>
+                                <a city="140001" data-proid="140000" href="javascript:void(0)">山西</a>
+                                <a city="619900" data-proid="610000" href="javascript:void(0)">陕西</a>
+                                <a city="649900" data-proid="640000" href="javascript:void(0)">宁夏</a>
+                                <a city="159900" data-proid="150000" href="javascript:void(0)">内蒙古</a>
+                            </li>
+                            <li>
+                                <span>T-Z</span>
+                                <a city="120001" data-proid="120000" href="javascript:void(0)">天津</a>
+                                <a city="539900" data-proid="530000" href="javascript:void(0)">云南</a>
+                                <a city="339900" data-proid="330000" href="javascript:void(0)">浙江</a>
+                                <a city="540100" data-proid="540000" href="javascript:void(0)">西藏</a>
+                                <a city="659900" data-proid="650000" href="javascript:void(0)">新疆</a>
+                                <a city="660001" data-proid="660000" href="javascript:void(0)">新疆生产建设兵团</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <!--用户中心-->
+                <div class="loginsuccess loginUser" id="grzx" style="display: none">
+                    <span id="realnameSpan">
+                        <i class="icon iconfont icon-down-trangle"></i>
+                    </span>
+                    <ul class="nav-child">
+                        <li><a id="navUserCenter" href="/usercenter/index.html" target="_blank">认证中心</a></li>
+                        <li class="navPersonUser">
+                            <a href="/person/userCore?liid=wdxxli">我的消息</a>
+                            <i class="origin"  id="wdWdxxI" style="display: none"></i>
+                        </li >
+                        <!--<li><a th:href="@{/person/userCore(liid=wdyyli)}">我的预约</a></li>-->
+                        <!--<li><a th:href="@{/person/userCore(liid=wdsbli)}">我的申报</a></li>-->
+                        <li class="navPersonUser"><a href="/person/userCore?liid=wdscli">我的收藏</a></li>
+                        <li class="navPersonUser"><a href="/person/userCore?liid=myItem">我的办件</a></li>
+
+                        <!--<li><a th:href="@{/person/userCore(liid=wdzlli)}">我的资料</a></li>-->
+                    </ul>
+                </div>
+                <!--登录-->
+<!--                <a th:href="@{${loginurl}+'?service='+${serviceurl}}" class="loginfail  no-border" style="display: none">-->
+<!--                    <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/index_new/icon-user.png" alt="" style="width: 20px;position: relative;top:-1px">-->
+<!--                    登录-->
+<!--                </a>-->
+
+                <div id="login_button" style="font-size: 16px;width: 70px;display: inline-block;position: relative;" class="loginfail">
+                    <a href="/cas/login?service=https://www.12333.gov.cn/shiro-cas" style="color: #213366">
+                        <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/index_new/icon-user.png" alt="" style="width: 20px;position: relative;top:-1px">
+                        登录
+                    </a>
+                    <div id="login_arrow"></div>
+                    <div id="login_box" style="display: none">
+                        <div class="usercenter1" style="">
+                            <a href="/cas/login?service=https://www.12333.gov.cn/shiro-cas" class="usercenter" >
+                                <span class="usercenterspan" >个人登录</span>
+                            </a>
+                        </div>
+                        <div class="usercenter1">
+                            <a href="https://www.12333.gov.cn/cas/unitLogin?service=https://www.12333.gov.cn/shiro-cas" class="usercenter" >
+                                <span class="usercenterspan" style="border-bottom: none;">单位登录</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <!--退出-->
+                <a href="javascript:;" onclick="logout()" class="loginsuccess" id="logout" style="display: none">退出</a>
+            </div>
+        </div>
+        <!-- 头部背景 -->
+        <!--<div id="slideBox" class="slideBox hide">-->
+            <!--&lt;!&ndash;<img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/index_new/head-bd.png" alt="">&ndash;&gt;-->
+        <!--</div>-->
+        <!--<div id="slideBox" class="bannner-view hide">-->
+            <!--<img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/index_new/head-bg02.png" alt="">-->
+        <!--</div>-->
+    </div>
+    <!-- 导航
+    <div class="nav-box">
+        <div class="nav layout">
+            <a th:href="@{/portal/index}" class="on" class="nav-box-menu" id="index_menu">首 页</a>
+            <a th:href="@{/portal/service_catalog}" class="nav-box-menu" id="service_catalog_menu">服务事项</a>
+            <a th:href="@{/portal/service_province}" class="nav-box-menu" id="service_province_menu">各省服务</a>
+            <a th:href="@{/portal/lawguide}" class="nav-box-menu" id="lawguide_menu">政务中心</a>
+        </div>
+    </div>
+    -->
+    <!-- 导航2 -->
+    <!--<div class="nav-box">-->
+        <!--<div id="mune-nav" class="menu-nav layout">-->
+            <!--<ul class="cf">-->
+                <!--<li><a th:href="@{/portal/index}"  class="noon nav-box-menu" id="index_menu">首 页</a></li>-->
+                <!--<li><a th:href="@{/portal/service_catalog}" class="noon nav-box-menu" id="service_catalog_menu">在线服务</a></li>-->
+                <!--<li><a th:href="@{/portal/service_province}" class="noon nav-box-menu" id="service_province_menu">各地旗舰店</a></li>-->
+                <!--<li><a th:href="@{/portal/lawguide}" class="noon nav-box-menu" id="lawguide_menu">通知公告</a></li>-->
+            <!--</ul>-->
+        <!--</div>-->
+    <!--</div>-->
+    <!-- 导航2 -->
+    <div class="wrap-nav" id="div_header2" >
+        <div class="layout" style="width: 100%; max-width: 1920px">
+            <ul class="block-nav cf" style="display: flex">
+                <li class="index_menu" style="flex: 1"><a href="/portal/index" >首 页</a></li>
+                <li id="personService" class="service_catalog_menu common_menu" style="flex: 1"><a href="/portal/service_catalog"  >个人服务</a></li>
+                <li id="unitService" class="service_catalog_menu2 common_menu" style="flex: 1"><a href="/portal/service_catalog_unit"  >用人单位服务</a></li>
+                <li id="workplatService" class="service_catalog_menu2 common_menu" style="flex: 1" ><a href="/job?channel=12333">全国就业公共服务</a></li>
+                <li class="service_guide_menu" style="flex: 1"><a href="/portal/service_guide">办事指南</a></li>
+                <li class="service_province_menu flagship_menu" style="flex: 1"><a href="/portal/service_province" >地方服务窗口</a></li>
+                <!--<li class="service_map_menu" style="flex: 1"><a id="serviceMapUrl" th:href="@{'/portal/service_map?areaId='}">人社服务电子地图</a></li>-->
+<!--                <li class="lawguide_menu" style="flex: 1"><a th:href="@{/portal/lawguide}" >通知公告</a></li>-->
+<!--                <li class="arrondi_menu"><a th:href="@{/portal/arrondi}" >疫情防控</a></li>-->
+            </ul>
+        </div>
+    </div>
+    <script type="text/javascript" src="/assets/js/jquery.min-690709308ee0e3688e26036f74c5b924.js"></script>
+    <!--    <script type="text/javascript" th:src="@{/assets/js/jquery-migrate-1.4.1.min.js}"></script>-->
+    <script type="text/javascript" src="/assets/js/jquery.cookie-a79ce0f6eed17894a3d9b854fe700461.js"></script>
+    <script>
+        document.onkeydown = function(e) {
+            if(e.keyCode == 123) {
+                return false;
+            }
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {
+                return false;
+            }
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) {
+                return false;
+            }
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {
+                return false;
+            }
+            if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {
+                return false;
+            }
+        }
+    </script>
+    <script>
+        $(function(){
+            console.log("header-kk2")
+            toggleDisplay_header();
+        });
+        function toggleDisplay_header() {
+            var div_header1 = document.getElementById("div_header1");
+            var div_header2 = document.getElementById("div_header2");
+            // console.log("workPlatFlag2", workPlatFlag)
+            // if(workPlatFlag === "1"){
+            //     div_header1.style.display = "none";
+            //     div_header2.style.display = "none";
+            //     window.parent.postMessage({ type: 'hide', data: '1' }, '*')
+            // }
+            if(window.parent&&window.parent.getJyptData){
+                div_header1.style.display = "none";
+                div_header2.style.display = "none";
+                window.parent.postMessage({ type: 'hide', data: '1' }, '*')
+            }
+        }
+        function getWorkPlatUrl() {
+            $.ajax({
+                type: "post",
+                url: portalurl + "/getWorkPlatUrl",
+                data: {},
+                dataType: "json",
+                async: false,
+                success: function(res){
+                    if(res.code=="00"){
+                        if(res.data?.needAuth){
+                            facerecognitionurl = res.data.commonUrl
+                            openDialog()
+                        }else {
+                            window.open(res.data.commonUrl, '_blank');
+                        }
+                    }
+                }
+            });
+        }
+        function openDialog() {
+            var index = layer.confirm('使用服务需要完成实人认证，请您完成实人认证后继续操作', {
+                btn: ['去认证','再看看'], //按钮
+                shade: false, //不显示遮罩
+                icon: 2,
+                title: "温馨提示",
+                offset: ['40%','30%'],
+                trigger: 'click'
+            }, function(){
+                window.open(facerecognitionurl,"_self");
+            }, function(){
+                //关闭提示框
+                layer.close(index);
+            });
+        }
+
+    </script>
+
+    <script>
+        var workPlatFlag = null;
+        var facerecognitionurl = "";
+    </script>
+</div>
+
+<!-- 主体 -->
+<div class="content-box layout">
+    <div class="breadcrumb-box layout">
+        <ol class="breadcrumb">
+            <li><a href="/portal/service_catalog">在线服务</a></li>
+            <li class="active">办事指南</li>
+        </ol>
+    </div>
+
+    <div style="padding:0 20px;">
+        <p class="mian-head-view">
+            <span>办事指南</span>
+        </p>
+    </div>
+
+    <div class="right-container">
+        <!--引入开始-->
+        <div class="parts bs_inputInfor">
+            <!--统筹区开通信息查询-->
+            <div class="titlename">办事指南</div>
+            <div class="pdiv">
+                <p style="text-align:justify">
+                    全国人社政务服务平台和国家社会保险公共服务平台目前已开通城镇企业职工养老保险关系跨省转移接续业务网上申请服务。参保人员跨省流动就业的，在新就业地参保缴费后，可按照以下流程申请转移本人城镇企业职工养老保险关系。
+                </p>
+                <p style="text-align:justify">
+                    具体流程：参保人通过全国人社政务服务平台、国家社会保险公共服务平台或掌上12333移动应用，选择“社保转移申请转入地开通地区查询”服务，查看拟转入地是否已开通网上申请服务。已经开通服务的地区，参保人选择“社保转移申请”服务，经实人认证成功后，填写转移申请相关信息，并提交申请。转入地经办机构负责受理申请，进行后台审核。经核查符合转入条件的，开启后续转移流程。
+                </p>
+                <p style="text-align:justify">
+                    申请人可以登录国家平台、下载“掌上12333”APP或通过电子社保卡渠道（所有已开通电子社保卡的APP、小程序、公众号），查询网上申请审核结果信息，以及查询后续转移进度。
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 尾部 -->
+<div>
+    <!-- 尾部 -->
+    <div class="footer flex" id="div_footer1">
+        <div class="cf">
+            <script id="_jiucuo_" sitecode='bm15000001' src="/assets/js/portal/index/jiucuo-8e5d7d2794265acbecb368f561927b40.js" ></script>
+            <a href="http://bszs.conac.cn/sitename?method=show&id=084568BAE37A4C49E053012819AC066A" target="_blank">
+                <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/foot-logo.png" alt="" style="margin: -14px -20px 0 0;position: relative;z-index: 10;top: 30px;left: -10px;">
+            </a>
+            <div class="text-block">
+                <p>
+                    <a href="/portal/introduce">关于本网</a>
+                    <a href="/portal/affirmation" class="colBor">网站声明</a>
+                    <!--<a th:href="@{/portal/correction}" class="colBor">网站纠错</a>-->
+                    <!--<a th:href="@{/portal/report}"  class="colBor">网站报表</a>-->
+                    <a href="https://downloads.12333.gov.cn/rsbggfwwt/pdf/rszwfwpt.pdf"  class="colBor" target="_blank">网站报表</a>
+<!--                    <a th:href="@{/pdf/2020AnnualEeport.pdf}" download="" class="colBor">网站报表</a>-->
+                </p>
+                <p>主办单位：中华人民共和国人力资源和社会保障部</p>
+                <p><span ><a target="_blank" href="https://beian.miit.gov.cn">京ICP备09079694号-17</a></span>  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/index_new/logo.png"  alt="">
+                    <span>
+                    <a target="_blank" href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11040102700083" style="padding:0">京公网安备 11040102700083号</a>
+                    </span>
+                </p>
+                <p>网站标识码bm15000001</p>
+                <!--<div style="width:300px;margin:0 auto; padding:20px 0;">-->
+                <!--<a target="_blank" href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11040102700083" style="display:inline-block;text-decoration:none;height:20px;line-height:20px;"><img src="" style="float:left;"/><p style="float:left;height:20px;line-height:20px;margin: 0px 0px 0px 5px; color:#939393;">京公网安备 11040102700083号</p></a>-->
+                <!--</div>-->
+            </div>
+            <!--<img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/zfwz.png" alt="">-->
+        </div>
+    </div>
+    <!-- 有浮动缩小 -->
+    <div class="bottom-fixed-sm tran" id="div_footer2">
+    <div class="block">
+        <div class="block-item phone">
+            <div class="show-img">
+                <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/APP.png" alt="">
+                欢迎下载掌上12333
+            </div>
+        </div>
+        <div class="block-item wx">
+            <div class="show-img">
+                <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/wx_ewm.jpg" alt="">
+                欢迎关注12333公众号
+            </div>
+        </div>
+        <!--<div class="block-item ax">-->
+        <!--</div>-->
+        <a class="block-item ax" href="http://www.mohrss.gov.cn/SYrlzyhshbzb/zhuanti/jinbaogongcheng/jbgcdianhuazixunfuwu/" target="_blank" title="电话咨询">
+            <!--<i class="link download-img"></i>-->
+            <!--<p  class="text">12333</p>-->
+        </a>
+        <!--<div class="block-item jy">-->
+        <!--</div>-->
+        <a  class="block-item jy" href="https://login.gjzwfw.gov.cn/tacs-uc/login/index?backUrl=http://www.gjzwfw.gov.cn/fwmh/tytj/front/showBJTJView.do" target="_blank" title="投诉建议">
+            <!--<i class="tsjb download-img"></i>-->
+            <!--<p  class="text">投诉建议</p>-->
+        </a>
+        <div class="block-item xcx">
+            <div class="show-img" style="width: 260px;left:-280px">
+                <div style="display: inline-block;width: 120px;vertical-align: top;padding: 8px 0;">
+                    <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/zfbxcx.jpg" alt="" style="width: 113px;">
+                    <p style="font-size: 12px;padding:5px 0;line-height: 1.25">用支付宝扫一扫
+                        <br />进入小程序</p >
+                </div>
+                <div style="display: inline-block;width: 120px;vertical-align: top;padding: 8px 0;">
+                    <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/wxxcx.jpg" alt="">
+                    <p style="font-size: 12px;padding:5px 0;line-height: 1.25">用微信扫一扫
+                        <br />进入小程序</p >
+                </div>
+            </div>
+        </div>
+
+        <a  class="block-item kf" href="https://wpa1.qq.com/uuJEIhEN?_type=wpa&qidian=true" target="_blank" title="智能客服">
+        </a>
+
+        <div class="block-item last">
+        </div>
+    </div>
+    <!-- <a href="javascript:;" class="tool-left" id="fixedBtnSm"></a> -->
+</div>
+    <!-- 右浮动 -->
+    <div class="bottom-fixed tran" id="div_footer3">
+        <div class="cover-bg"></div>
+        <div class="fix-list">
+            <div class="code-show">
+                <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/APP.png" />
+                <p title="欢迎下载掌上12333APP">欢迎下载掌上12333APP</p>
+            </div>
+            <i class="phone download-img"></i>
+            <p class="text">APP下载</p>
+        </div>
+        <div class="fix-list border-top-0">
+            <div class="code-show">
+                <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/wx_ewm.jpg" />
+                <p title="欢迎关注微信公众号">欢迎关注微信公众号</p>
+            </div>
+            <i class="compute download-img"></i>
+            <p class="text">微信公众号</p>
+        </div>
+        <div class="fix-list" >
+            <a href="http://www.mohrss.gov.cn/SYrlzyhshbzb/zhuanti/jinbaogongcheng/jbgcdianhuazixunfuwu/" target="_blank" title="电话咨询">
+                <i class="link download-img"></i>
+                <p  class="text" >12333</p>
+            </a>
+        </div>
+        <div class="fix-list">
+            <a href="https://login.gjzwfw.gov.cn/tacs-uc/login/index?backUrl=http://www.gjzwfw.gov.cn/fwmh/tytj/front/showBJTJView.do" target="_blank" title="投诉建议">
+                <i class="tsjb download-img"></i>
+                <p  class="text">投诉建议</p>
+            </a>
+        </div>
+        <div class="fix-list nobg">
+            <div class="code-show" style="width: 300px;left:-310px;">
+                <div style="display: inline-block;width: 120px;vertical-align: top;padding: 14px;">
+                    <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/zfbxcx.jpg" style="width: 94px;"/>
+                    <p style="font-size: 10px;">用支付宝扫一扫
+                        <br/>进入小程序</p >
+
+                </div>
+                <div style="display: inline-block;width: 120px;vertical-align: top;padding: 12px;">
+                    <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/wxxcx.jpg" />
+                    <p style="font-size: 10px;">用微信扫一扫
+                        <br/>进入小程序</p >
+                </div>
+            </div>
+
+            <i class="xcx download-img"></i>
+            <p class="text">小程序</p >
+        </div>
+
+        <div class="fix-list">
+            <a href="https://wpa1.qq.com/uuJEIhEN?_type=wpa&qidian=true" target="_blank" title="智能客服">
+                <i class="znkf download-img"></i>
+                <p  class="text">智能客服</p>
+            </a>
+        </div>
+
+        <div class="fix-zk" style="display: none;">
+            <img src="https://downloads.12333.gov.cn/rsbggfwwt/assets/img/zk_icon.png" />
+        </div>
+        <div class="fix-list-down border-top-0">
+            <a class="link-top" href="#" title=""></a>
+            <i class="down download-img"></i>
+        </div>
+    </div>
+    <!--<div style="width:300px;margin:0 auto; padding:20px 0;">-->
+        <!--<a target="_blank" href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11040102700083" style="display:inline-block;text-decoration:none;height:20px;line-height:20px;"><img src="" style="float:left;"/><p style="float:left;height:20px;line-height:20px;margin: 0px 0px 0px 5px; color:#939393;">京公网安备 11040102700083号</p></a>-->
+    <!--</div>-->
+    <input type="hidden" id="city-id">
+    <input type="hidden" id="province-id">
+    <input type="hidden" id="city-name">
+
+    <script type="text/javascript" src="/assets/js/grayscale-4f759799d29c9cb5d6468d378de114cf.js"></script>
+
+    <script type="text/javascript" src="/assets/js/jquery-3.6.0.min-3d8f8296bdf32cf2f24a2ec8fd74af75.js"></script>
+    <!--    <script type="text/javascript" th:src="@{/assets/js/jquery-migrate-1.4.1.min.js}"></script>-->
+    <script type="text/javascript" src="/assets/js/jquery.cookie-a79ce0f6eed17894a3d9b854fe700461.js"></script>
+    <script type="text/javascript" src="/assets/plugins/bootstrap-3.3.0/js/bootstrap.min-6a08a110509efe4a9b380f5a4f034915.js"></script>
+    <script type="text/javascript" src="/assets/plugins/SuperSlide2.1/js/SuperSlide.2.1.1-cd674d9e02f20426d9acf1d11c85539b.js"></script>
+    <script type="text/javascript" src="/assets/js/common-d7dd10410bf54f4e0043a2cc55e9e651.js"></script>
+    <script type="text/javascript" src="/assets/js/mysyscodes-a00bb44ed179074c49bc73d958d96c17.js"></script>
+    <script type="text/javascript" src="/assets/js/codeUtil-0863324f227bc798bd9f78406b801297.js"></script>
+    <script type="text/javascript" src="/assets/plugins/layer-v2.4/layer-a1f2307bc799b1b76c577cd37a944b21.js"></script>
+    <script type="text/javascript" src="/assets/js/util-0f173d80597f5374d86c1770b8c441ad.js"></script>
+    <script type="text/javascript" src="/assets/js/jquery.placeholder-1be6351ce8bde804e9c36ddabf8ff7d7.js"></script>
+    <script type="text/javascript" src="/assets/js/dropDown-4681ddea05071a35e56fa61666cbef39.js"></script>
+    <script src="/person/auth"></script>
+
+    <script type="text/javascript" src="/assets/js/turing.min-4dc6d45ddaa2fe6639a770d7bfdb15c7.js"></script>
+    <script>
+        $(function(){
+            window.turing = window['turing'];
+            window.turing.init({
+                server_url: 'https://www.12333.gov.cn/turing/1.gif', // 数据上报地址
+                is_track_single_page: true,// 开启Web⻚⾯浏览全埋点
+                heatmap: {
+                clickmap:'default'
+                },
+                heatmap: { //是否开启点击图，default 表⽰开启，⾃动采集 $WebClick 事件，'not_collect' 表⽰关闭，默认不采集。
+                    clickmap:'default',
+                }
+            })
+            window.turing.quick('autoTrack');
+            window.turing.registerAppKey('8116154ca12d4415bccbab90c577b074'); // app_key只接受字符串类型（应⽤
+        })
+
+    </script>
+
+    <script>
+        //百度埋点统计
+        var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "https://hm.baidu.com/hm.js?5f103fa49de5a218ff39c98dc98112e2";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+    <!--<script>
+        var load = layer.load();
+        setTimeout(function () {
+            layer.close(load);
+        },1000);
+    </script>-->
+    <script>
+        $(function(){
+            // grayscale(document.body);
+            // function isIE() {
+            //     if (!!window.ActiveXObject || "ActiveXObject" in window) {
+            //         return true;
+            //     } else {
+            //         return false;
+            //     }
+            // }
+            // if (isIE()) {
+            //     grayscale($(".wrap-nav"));
+            //     grayscale($(".warp-banner"));
+            //     grayscale($(".view-logo"));
+            //     grayscale($(".view-mswb"));
+            //     grayscale($(".nav-view"));
+            //     grayscale($(".content-box"));
+            //     grayscale($(".footer"));
+            //     grayscale($(".go-live"));
+            //     grayscale($(".bottom-fixed-sm"));
+            // }
+            $(window).resize(function(){
+                getHeight();
+            });
+            toggleDisplay_footer();
+            // $(".fix-zk").on("click",function(){
+            //     $(this).hide();
+            //     $(".fix-list").show();
+            //     $(".fix-list-down").show();
+            //     window.localStorage.fixStatus = 'hide';
+            // });
+            //
+            // var fixStatus = window.localStorage.fixStatus;
+            // if (fixStatus=='show'){
+            //     $(".fix-list-down").hide();
+            //     $(".fix-list").hide();
+            //     $(".fix-zk").show();
+            // } else if (fixStatus=='hide') {
+            //     $(".fix-zk").hide();
+            //     $(".fix-list").show();
+            //     $(".fix-list-down").show();
+            // }
+        });
+        function getHeight() {
+            var height=$(window).height();
+            if(height>680){
+                $(".footer").addClass("flex");
+            }else{
+                $(".footer").removeClass("flex");
+            }
+        }
+
+        function toggleDisplay_footer() {
+            var div1 = document.getElementById("div_footer1");
+            var div2 = document.getElementById("div_footer2");
+            var div3 = document.getElementById("div_footer3");
+            var attachs = document.getElementsByClassName('attach');
+            // console.log("workPlatFlag", workPlatFlag)
+            // if(workPlatFlag === "1"){
+            //     div1.style.display = "none";
+            //     div2.style.display = "none";
+            //     div3.style.display = "none";
+            // }
+            if(window.parent&&window.parent.getJyptData){
+                div1.style.display = "none";
+                div2.style.display = "none";
+                div3.style.display = "none";
+                for (var i = 0; i < attachs.length; i++) {
+                    attachs[i].style.display = 'none';
+                }
+            }
+        }
+
+        $(".bottom-fixed-sm .last").on("click", function () {
+            $(".bottom-fixed-sm").addClass("tran");
+            $(".bottom-fixed").addClass("tran");
+        });
+        $(".fix-list-down").on("click", function () {
+            $(".bottom-fixed-sm").removeClass("tran");
+            $(".bottom-fixed").removeClass("tran");
+        });
+
+    </script>
+    <script>
+        var workPlatFlag = null;
+        var portalurl = "\/portal";
+        var personurl = "\/person";
+        var loginurl = "\/cas\/login";
+        var loginauthurl = "\/person\/auth";
+        var logoutauthurl = "\/person\/logout";
+        var  logouturl = "\/cas\/logout";
+        var imgurl = "\/assets\/img";
+        var fileurl = null;
+        var qx = null;
+        var rurl = null;
+        var provinceId = null;
+        var facerecognitionurl = null;
+    </script>
+    <script>
+        var flagship_code = null;
+    function login(){
+		//1.设置当前url到cookie
+		// $.cookie("redirectUrl", window.location.href, {path:"/rsbggfwwt",HttpOnly:true});
+        $.ajax({
+            type: "post",
+            url: portalurl + "/setRedirectUrl",
+            data: {"redirectUrl":window.location.href},
+            dataType: "json",
+            async: false,
+            success: function(res){
+                if(res.code=="00"){
+                    //2.跳转重定向页，由从定向页来跳转登录页
+                    window.location.href = loginauthurl;
+                }
+            }
+        });
+	}
+
+    // function logout(){
+    //     $.post(personurl+"/logout",null,function (res) {
+    //         window.location.href = logouturl;
+    //     });
+    //
+    // }
+
+
+    function initWdWdxx(){
+        $.post(personurl+"/isExistWdwdxx",null,function(res){
+            if (res.code == '00') {
+                var count = res.data.count;
+                if (count > 0) {
+                    $("#wdWdxxI").show();
+                }else {
+                    $("#wdWdxxI").hide();
+                }
+            }
+        });
+    }
+
+    //加载我的姓名
+    function initWdXm(realname){
+        var realnameSpanHtml = '&nbsp;'+
+            realname +
+            '<i class="icon iconfont icon-down-trangle"></i>';
+        $("#realnameSpan").html(realnameSpanHtml);
+
+    }
+
+    //加载页面后，菜单class添加 on
+    function initMenuOn(){
+        //如果最后一位是/  则删除
+        var url1 = window.location.href;
+        if (url1.substr(url1.length-1,url1.length)=="/"){
+            url1=url1.substr(0,url1.length-1);
+        }
+        var url2 = url1.split("portal");
+        if (url2.length==2){
+            var url = url2[url2.length - 1].split("/");
+            var urlstrs = url[1];
+            var menu = urlstrs.split(".")[0].split("?")[0];
+
+            if ('rsbggfwwt' == menu) {
+                $(".index_menu").addClass("on");
+            }else if('ah' == menu||'common' == menu||'dzsbk' == menu||'hainan' == menu||'hn' == menu||'hunan' == menu||'jl' == menu||'js' == menu||'jx' == menu||
+                'ln' == menu||'nx' == menu||'qh' == menu||'sb' == menu||'sc' == menu||'sh' == menu||'sxb' == menu||'sx' == menu||'xj' == menu||'zj' == menu
+                ||'cert' == menu||'yn' == menu||'gz' == menu||'hb' == menu||'hlj' == menu||'sbzy'==menu){
+                $(".service_catalog_menu").addClass("on");
+            }else {
+                $("." + menu + "_menu").addClass("on");
+            }
+        } else {
+            var url3 = url1.split("person");
+
+            if (url3.length==2){
+                var url = url3[url3.length - 1].split("/");
+                var urlstrs = url[1];
+                var menu = urlstrs.split(".")[0].split("?")[0];
+
+                if ('rsbggfwwt' == menu) {
+                    $(".index_menu").addClass("on");
+                }else if('ah' == menu||'common' == menu||'dzsbk' == menu||'hainan' == menu||'hn' == menu||'hunan' == menu||'jl' == menu||'js' == menu||'jx' == menu||
+                    'ln' == menu||'nx' == menu||'qh' == menu||'sb' == menu||'sc' == menu||'sh' == menu||'sxb' == menu||'sx' == menu||'xj' == menu||'zj' == menu
+                    ||'cert' == menu||'yn' == menu||'gz' == menu||'hb' == menu||'hlj' == menu||'sbzy'==menu){
+                    $(".service_catalog_menu").addClass("on");
+                }else {
+                    $("." + menu + "_menu").addClass("on");
+                }
+            }else if (!(url3.length>=2)){
+                $(".index_menu").addClass("on");
+            }
+        }
+        // $(".nav-box-menu").removeClass("on");
+        // $(".nav-box-menu").addClass("noon");
+        // $("#" + menu + "_menu").addClass("on");
+        // $("#" + menu + "_menu").removeClass("noon");
+        // if ('rsbggfwwt' == menu) {
+        //     $("#index_menu").addClass("on");
+        //     $("#index_menu").removeClass("noon");
+        // }
+        //菜单事件
+        // $(".menu-nav li a").wrapInner( '<span class="out"></span>' );
+        // $(".menu-nav li a").each(function() {
+        //     $( '<span class="over">' +  $(this).text() + '</span>' ).appendTo( this );
+        // });
+        //
+        // $(".menu-nav li a.noon").hover(function() {
+        //     $(".out", this).stop().animate({'top':  '56px'},  300); // move down - hide
+        //     $(".over",  this).stop().animate({'top':  '0px'},   300); // move down - show
+        //
+        // }, function() {
+        //     $(".out", this).stop().animate({'top':  '0px'},   300); // move up - show
+        //     $(".over",  this).stop().animate({'top':  '-56px'}, 300); // move up - hide
+        // });
+    }
+
+
+    $(function () {
+        $('input, textarea').placeholder({customClass:'my-placeholder'});
+
+        initMenuOn();
+        var auth2 =sessionStorage.getItem("auth2")|| ""
+        if(auth2){
+            showAuth(auth2)
+        }
+
+        $.ajax({
+            url:portalurl+"/auth2",
+            type: 'POST',
+            data: {},
+            async : false,
+            success: function (result) {
+                if (result.code == "00") {
+                    //导航名字填充
+                    initWdXm(result.data.realname);
+                    //加载我的未读信息提示
+                    initWdWdxx();
+                    if (typeof result.data.isRealName != "undefined" && !result.data.isRealName){
+                        //首次实人需要同步用户信息
+                        layer.open({
+                            content: '未能获取到您的实名信息,请刷新后重试'
+                            ,btn: ['刷新']
+                            ,yes: function(index, layero){
+                                window.location.reload();
+                            }
+                        });
+                        // return false;
+                    }
+                    // $("#logout").attr("href",logouturl+'?service='+logoutauthurl+'?url='+portalurl+'/index');
+                    $("#logout").attr("href",personurl+"/logout");
+                    $(".loginsuccess").show();
+                    $(".loginfail").hide();
+                    sessionStorage.setItem("auth2", result.data.accountType)
+                    showAuth(result.data.accountType)
+                    // if (result.data.accountType ==="UNIT"){
+                    //     $("#navUserCenter").attr("href",$("#navUserCenter").attr("href").replace('/usercenter/index.html', '/usercenter/unit/index.html'));
+                    //     // $(".navPersonUser").remove();
+                    //     $(".sxlx").removeAttr('href');
+                    //     $(".sxlx").removeClass("sxlx");
+                    //     window.sessionStorage.removeItem("sxlx");
+                    //     $(".search-block").addClass("hidden");
+                    //     var hrefList =  $("#banner_list").find("a")
+                    //     for (var i = 0;i<hrefList.length;i++){
+                    //         // hrefList[i].removeClass("sxlx");
+                    //         if (hrefList[i].href.indexOf("portal/service_catalog") != -1 ) {
+                    //             hrefList[i].removeAttribute('href');
+                    //         }
+                    //         // if (sxlx in hrefList[i]){
+                    //         //
+                    //         // }
+                    //     }
+                    //     $("#personService").addClass("hidden");
+                    //     $("#unitService").removeClass("hidden");
+                    // }else{
+                    //     $("#unitService").addClass("hidden");
+                    //     $("#personService").removeClass("hidden");
+                    // }
+                    //
+                    // if(isEmptyStr($.cookie('card-city-id'))){ // 登录的情况下,如果本地cookie没有,则取请求服务器获取发卡地区
+                    //     // TODO 发卡地区获取,成功存下正确id,失败存false
+                    // }
+                }else {
+                    $("#login").attr("href", "javascript:login();");
+                    $(".loginfail").show();
+
+                    $("#unitService").removeClass("hidden");
+                    $("#personService").removeClass("hidden");
+                }
+            }
+        });
+
+        //服务事项权限不足
+        if (!isEmptyStr(qx)){
+            if (qx==="1"){
+                layer.alert("服务地址不正确",{icon: 2, title:'提示信息'});
+            }else if (qx==="2"){
+                //layer.alert("请先去用户认证中心进行认证，才可使用！",{icon: 2, title:'提示信息',offset:['40%','30%'],time:3000});
+                //window.location.href = facerecognitionurl;
+                //layer.alert("请先去用户认证中心进行认证，才可使用！",{icon: 2, title:'提示信息',offset:['40%','30%'],time:3000});
+                /*var index = layer.confirm('使用服务需要完成实名认证，请您完成实名认证后继续操作', {
+                    btn: ['再看看','去认证'], //按钮
+                    shade: false, //不显示遮罩
+                    icon: 2,
+                    title: "温馨提示",
+                    offset: ['40%','30%'],
+                    trigger: 'click'
+                }, function(){
+                    //关闭提示框
+                    layer.close(index);
+                }, function(){
+                    //关闭提示框
+                    window.open("http://test.12333.gov.cn/usercenter/faceRecognition.shtml");
+                });*/
+                facerecognition();
+            }else if (qx==="3"){
+                layer.alert("登录超时！",{icon: 2, title:'提示信息'});
+            }else if (qx==="4"){
+                layer.alert("服务已经停用！",{icon: 2, title:'提示信息'});
+            }else if (qx==="5"){
+                layer.alert("该服务正在升级更新，敬请期待！",{icon: 2, title:'提示信息'});
+            }
+        }
+
+        function facerecognition(){
+            var index = layer.confirm('使用服务需要完成实人认证，请您完成实人认证后继续操作', {
+                btn: ['去认证','再看看'], //按钮
+                shade: false, //不显示遮罩
+                icon: 2,
+                title: "温馨提示",
+                offset: ['40%','30%'],
+                trigger: 'click'
+            }, function(){
+                window.open("https://www.12333.gov.cn/usercenter/faceRecognition.shtml?service="+rurl,"_self");
+            }, function(){
+                //关闭提示框
+                layer.close(index);
+            });
+        }
+        //初始化地区
+        initArea();
+
+        isInit();
+
+        provinceId = $("#province-id").val();
+        if (provinceId && $("#serviceMapUrl").attr('href')){
+            $("#serviceMapUrl").attr('href', $("#serviceMapUrl").attr('href').replace('areaId=', 'areaId='+provinceId));
+        }
+    });
+        //根据用户权限，展示服务
+        function showAuth(auth) {
+            if (auth ==="UNIT"){
+                $("#navUserCenter").attr("href",$("#navUserCenter").attr("href").replace('/usercenter/index.html', '/usercenter/unit/index.html'));
+                // $(".navPersonUser").remove();
+                $(".sxlx").removeAttr('href');
+                $(".sxlx").removeClass("sxlx");
+                window.sessionStorage.removeItem("sxlx");
+                $(".search-block").addClass("hidden");
+                var hrefList =  $("#banner_list").find("a")
+                for (var i = 0;i<hrefList.length;i++){
+                    // hrefList[i].removeClass("sxlx");
+                    if (hrefList[i].href.indexOf("portal/service_catalog") != -1 ) {
+                        hrefList[i].removeAttribute('href');
+                    }
+                    // if (sxlx in hrefList[i]){
+                    //
+                    // }
+                }
+                $("#personService").addClass("hidden");
+                $("#unitService").removeClass("hidden");
+            }else{
+                $("#unitService").addClass("hidden");
+                $("#personService").removeClass("hidden");
+            }
+        }
+
+    function initArea(){
+
+        if(isEmptyStr(window.localStorage.rsbggfwwt_ip_city_id)){
+            var ipArea = getIpArea();
+            if (ipArea.name){
+                layer.confirm("检测到您所在省份为："+ipArea.name+"，是否正确？",{btn:['确认','重新选择']},function (index) {
+                    if(!isEmptyStr(ipArea.id)){
+                        window.localStorage.rsbggfwwt_ip_city_id = ipArea.id;
+                        window.localStorage.rsbggfwwt_ip_province_id = ipArea.id;
+                        window.localStorage.rsbggfwwt_ip_city_name = ipArea.name;
+                        // $.cookie('ip-city-id', ipArea.id, {expires: 14, path: '/rsbggfwwt',httpOnly:true});
+                        // $.cookie('ip-province-id', ipArea.id, {expires: 14, path: '/rsbggfwwt',httpOnly:true});
+                        // $.cookie('ip-city-name', ipArea.name, {expires: 14, path: '/rsbggfwwt',httpOnly:true});
+                        if (ipArea.id.length==6&&ipArea.id.substr(2,6)=="0000"){
+                            $("#city-id").val(ipArea.id.substr(0,2)+"0001");
+                        }else{
+                            $("#city-id").val(ipArea.id);
+
+                        }
+                        $("#province-id").val(ipArea.id);
+                        $("#city-name").val(ipArea.name);
+                        // 初始化地区名称,与编码值
+                        $("#cityName").text($('#city-name').val());
+                    }else {
+                        window.localStorage.rsbggfwwt_ip_city_id = 'false';
+                        // $.cookie('ip-city-id', 'false', {expires: 14, path: '/rsbggfwwt',httpOnly:true});// 解析失败的时候
+                    }
+                    layer.close(index);
+                },function () {
+                    layer.msg('请在右上角选择地区，默认北京！', {time: 3000, icon:6});
+                    window.localStorage.rsbggfwwt_ip_city_id = 'false';
+                    // $.cookie('ip-city-id', 'false', {expires: 14, path: '/rsbggfwwt',httpOnly:true});// 用户重新选择时；取消ip定位
+                })
+
+            }else {
+                window.localStorage.rsbggfwwt_ip_city_id = 'false';
+                // $.cookie('ip-city-id', 'false', {expires: 14, path: '/rsbggfwwt',httpOnly:true});// 解析失败的时候
+            }
+        }
+
+        if(!isEmptyStr(window.localStorage.rsbggfwwt_city_id)){ // 如果cookie里有city-id,则取用户选择的地区
+            $("#city-id").val(window.localStorage.rsbggfwwt_city_id);
+            $("#province-id").val(window.localStorage.rsbggfwwt_province_id);
+            $("#city-name").val(window.localStorage.rsbggfwwt_city_name);
+        }else if(!isEmptyStr(window.localStorage.rsbggfwwt_card_city_id) && 'false' != window.localStorage.rsbggfwwt_card_city_id){ // 如果cookie里有card-city-id,则取用户发卡地区
+            $("#city-id").val(window.localStorage.rsbggfwwt_card_city_id);
+            $("#province-id").val(window.localStorage.rsbggfwwt_card_province_id);
+            $("#city-name").val(window.localStorage.rsbggfwwt_card_city_name);
+        }else if(!isEmptyStr(window.localStorage.rsbggfwwt_ip_city_id) && 'false' != window.localStorage.rsbggfwwt_ip_city_id){ // 如果cookie有ip对应的地区,则取ip对应的地区
+            $("#city-id").val(window.localStorage.rsbggfwwt_ip_city_id);
+            $("#province-id").val(window.localStorage.rsbggfwwt_ip_province_id);
+            $("#city-name").val(window.localStorage.rsbggfwwt_ip_city_name);
+        }else { //如果上述三者都没有,设置为北京
+            $("#city-id").val('110001');
+            $("#province-id").val('110000');
+            $("#city-name").val('北京');
+        }
+        // 初始化地区名称,与编码值
+        $("#cityName").text($('#city-name').val());
+    }
+        // 省份点击事件
+        $(".selectList").on("click","li a", function () {
+            var flag = $("#tzFlag").val();
+
+            var proId = $(this).attr("data-proId");
+            window.localStorage.rsbggfwwt_province_id = proId;
+            // $.cookie('province-id', proId, {expires: 14, path: '/rsbggfwwt'});
+
+            var textCity = $(this).text();
+            // alert("你选择的是:" + textCity);
+            // $(".dropdown-menu").hide();
+            $("#cityName").text(textCity);
+            $("#city-id").val($(this).attr("city"));
+            // 把city编码存到cookie
+            window.localStorage.rsbggfwwt_city_id = $("#city-id").val();
+            window.localStorage.rsbggfwwt_city_name = textCity;
+            // $.cookie('city-id', $("#city-id").val(), {expires: 14, path: '/rsbggfwwt'});
+            // $.cookie('city-name', textCity, {expires: 14, path: '/rsbggfwwt'});
+
+            if (flagship_code) {//如果有值，说明在旗舰店的子页面 或者在 旗舰店页面
+                if (flagship_code == 'flagship') {
+                    //跳转到省的默认页面
+                    window.location = '/portal/flagship/flagship?areaId='+proId;
+                }else if (flagship_code == 'flagshipDefalut') {
+                    //跳转到省的自己的旗舰店页面
+                    window.location = '/portal/flagship/flagship?areaId='+proId;
+                }else {
+                    // 刷新页面
+                    window.location = '/portal/service_catalog';
+                }
+            } switch(flag) {
+                case "false":
+                    window.location.reload(true);
+                    break;
+                case "serviceMap":
+                    window.location = '/portal/service_map?areaId=' + proId;
+                    break;
+                default:
+                    // 刷新页面
+                    window.location = '/portal/service_catalog';
+            }
+
+            // $(this).parents(".list-cell-province").hide();
+            // var proId = $(this).attr("data-proId");
+            // var proText = $(this).text();
+            // replaceCityCell(proId,proText);
+            // $(".city-cell").show();
+            // $.cookie('province-id', proId, {expires: 14, path: '/rsbggfwwt'});
+        });
+
+        // 替换city-cellDIV的内容
+        function replaceCityCell(proId, proText) {
+
+            // alert("替换div");
+            // 省份编码存到隐藏域,并更新cookie
+            $("#province-id").val(proId);
+            window.localStorage.rsbggfwwt_province_id = proId;
+            // $.cookie('province-id', proId, {expires: 14, path: '/rsbggfwwt'});
+
+            $.post(portalurl + "/area/getAreaByParentId", {
+                "parentId": proId,
+                "proText": proText
+            }, function (res) {
+                var list = res.data;
+                var size = list.length;
+                var htmlContent =
+                    "<span id=\"provinceName\" data-proId=\"" + proId + "\">" + proText + "</span>" +
+                    "<a href=\"javascript:void(0)\" style=\"color:#6083c3\" id=\"qh-province\">[ 切换到省级 ]</a>" +
+                    "<ul class=\"list-cell-city\" id=\"city-value\">" +
+                    "<li>";
+                var dqhtml="";
+                for (var i = 0; i < size; i++) {
+                    dqhtml += "<a href=\"javascript:void(0)\" data-cityId=\"" + list[i].id + "\">" + list[i].name + "</a>";
+                }
+                htmlContent = htmlContent + dqhtml + "</li>" + "</ul>";
+                // 替换city-cell为所选省份的城市
+                $(".city-cell").empty();
+                $(".city-cell").append(htmlContent);
+
+                // 市级点击事件
+                $(".list-cell-city li a").on("click", function () {
+                    var textCity = $(this).text();
+                    // alert("你选择的是:" + textCity);
+                    $(".dropdown-menu").hide();
+                    $("#cityName").text(textCity);
+                    $("#city-id").val($(this).attr("data-cityId"));
+                    // 把city编码存到cookie
+                    window.localStorage.rsbggfwwt_city_id = $("#city-id").val();
+                    window.localStorage.rsbggfwwt_city_name = textCity;
+                    // $.cookie('city-id', $("#city-id").val(), {expires: 14, path: '/rsbggfwwt'});
+                    // $.cookie('city-name', textCity, {expires: 14, path: '/rsbggfwwt'});
+                    // 刷新页面
+                    window.location.reload(true);
+                });
+                $("#qh-province").on("click", function () {
+                    $(".province-cell").show();
+                    $(this).parent().hide()
+                })
+            });
+        }
+
+        function getIpArea() {
+            var area = {};
+            $.ajaxSettings.async = false;
+            $.post(portalurl + "/area/getIpArea", {}, function (res) {
+                if (res.code == '00' && res.data.area != undefined && res.data.area != null) {
+                    area.id = res.data.area.id;
+                    area.name = res.data.area.name;
+                    area.parentid = res.data.area.parentid;
+                }
+            });
+            $.ajaxSettings.async = true;
+            return area;
+        }
+
+        function isInit() {
+            if(typeof init === "function") { //是函数    其中 init 为函数名称
+                init();//页面数据根据地区初始化
+            }
+        }
+
+    </script>
+    <script defer async type="text/javascript" src="//gov.govwza.cn/dist/aria.js?appid=2e596090ddb4a995577ad79cbb424d0e" charset="utf-8"></script>
+
+</div>
+<script type="text/javascript" src="/assets/plugins/select2/js/select2.full-1062a22c3551ea14cd03b615e1dee3ef.js"></script>
+
+<script>
+    var data = null;
+    var moduleField = null;
+    var inputParameter = null;
+</script>
+<script src="/assets/plugins/jquery-bootpag/jquery.bootpag.min-30fa6c0f1c25396a0316276eacddf77e.js"></script>
+<script src="/assets/js/bootstrap-paginator-dc7e40cd88c2974b2e2ec87aa9f77ae9.js"></script>
+<script type="text/javascript" src="/assets/js/portal/catalog/sc-ffd29156e588de858de2110b117b463b.js"></script>
+<script type="text/javascript" src="/assets/plugins/SuperSlide2.1/js/SuperSlide.2.1.1-cd674d9e02f20426d9acf1d11c85539b.js"></script>
+<script type="text/javascript" src="/assets/js/util/purify-edaec811c53695a49ce2b9460a4018ee.js"></script>
+<script type="text/javascript" src="/assets/js/portal/catalog/commonQuery/commonXXX-765b01c675d669b2f6a84b036b8af946.js"></script>
+<script type="text/javascript" src="/assets/js/portal/catalog/commonQuery/moduleField-981c67c42a42389b222dffc2f8b9fd45.js"></script>
+<script>
+    $(function () {
+        $("#formInput").css("padding","0px 0px");
+        initData("content",data,moduleField,inputParameter);
+    })
+</script>
+</body>
+</html>

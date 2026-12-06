@@ -1,0 +1,1047 @@
+"""场景闭环编排（C3）：API 的领域后端。
+
+职责：
+- 创建场景任务：生成（`ScenarioGenerator`）→ 建 runtime task/api meta → 建 review task →
+  经网关写 `draft.md` → 记 revision → 可选提交；
+- 修订/回退/定稿：状态由 `review/` 持久化；产物仍经网关写；
+- S1 批准门禁：批准前检查当前 revision 的 `output.citation_check.ok`；
+- 列表/详情/revision/diff/队列/审计/事件源/meta/samples 的组装。
+
+C3 注入 `FixtureGenerator`（契约/UI 演示）；C5 注入 `RealGenerator`（真引擎 + eval-v1），
+本文件的状态机/网关/审计路径不变。
+"""
+
+from __future__ import annotations
+
+import difflib
+import json
+import re
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from gov_harness.models import Autonomy, TaskStatus
+from review import (
+    REASON_CODES,
+    REVIEW_POLICY_VERSION,
+    ReviewService,
+    ReviewState,
+    allowed_actions,
+)
+from scenarios import business_tools
+from scenarios.artifacts import write_artifact
+from scenarios.contracts import validate_input
+from scenarios.generator import (
+    PROMPT_VERSIONS,
+    SCENARIO_EVAL_NAMES,
+    SCENARIO_KEYS,
+    SCENARIO_NAMES,
+    GenerationError,
+    GenerationResult,
+    ScenarioGenerator,
+    default_title,
+    normalize_scenario,
+)
+
+DEFAULT_BUDGET: dict[str, Any] = {
+    "max_tokens": 20000,
+    "max_cost": 0.5,
+    "max_steps": 30,
+}
+
+
+def _extract_json_object(text: str) -> dict[str, Any] | None:
+    """从正文里取一个 JSON 对象（容忍 ```json 围栏与前后说明文字）。"""
+    raw = str(text or "").strip()
+    if not raw:
+        return None
+    fenced = re.search(r"```(?:json)?\s*\n(.*?)```", raw, re.S)
+    if fenced:
+        raw = fenced.group(1).strip()
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        match = re.search(r"\{.*\}", raw, re.S)
+        if not match:
+            return None
+        try:
+            parsed = json.loads(match.group(0))
+        except json.JSONDecodeError:
+            return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+class ScenarioService:
+    def __init__(
+        self,
+        *,
+        rt: Any,
+        api_store: Any,
+        review: ReviewService,
+        generator: ScenarioGenerator,
+        sla_hours: float = 24.0,
+        dsh_evidence_root: str | Path | None = None,
+    ) -> None:
+        self._rt = rt
+        self._api = api_store
+        self._review = review
+        self._generator = generator
+        self._sla = float(sla_hours)
+        # WP13-B1：DSH 会话证据根目录（`<root>/dsh/*/meta.json`）。
+        # `None` = 不做会话绑定（老调用方/纯夹具测试零影响）。
+        self._dsh_root = (
+            Path(dsh_evidence_root) if dsh_evidence_root is not None else None
+        )
+        # 注册写工具（若已注册且指纹一致则复用）
+        from scenarios.artifacts import register
+
+        register(rt)
+        # D2：业务写工具（biz.draft.write / biz.draft.submit / biz.revision.revise）
+        business_tools.register(rt, review=self._review, api_store=self._api)
+
+    @property
+    def generator(self) -> ScenarioGenerator:
+        return self._generator
+
+    @property
+    def review(self) -> ReviewService:
+        return self._review
+
+    def close(self) -> None:
+        self._review.close()
+
+    # ------------------------------------------------------------------
+    # 创建 / 修订 / 回退 / 定稿
+    # ------------------------------------------------------------------
+    def create(
+        self,
+        *,
+        scenario_key: str,
+        input_data: dict[str, Any],
+        actor: Any,
+        title: str | None = None,
+        submit: bool = False,
+        assemble: bool = True,
+        sla_hours: float | None = None,
+    ) -> dict[str, Any]:
+        key = normalize_scenario(scenario_key)
+        if not isinstance(input_data, dict):
+            raise ValueError("input must be a JSON object")
+        validate_input(key, input_data)
+        gen = self._generator.generate(
+            scenario_key=key,
+            input_data=input_data,
+            stage="initial",
+            assemble=bool(assemble),
+        )
+        # D3：生成器**已经**在别处（DSH 会话里的业务写工具）落了稿 → 只回读组装，
+        # 不再建任务/二次落稿。旧路径（committed=False）逐字段不变。
+        if getattr(gen, "committed", False):
+            return self._committed_payload(gen, actor)
+        opened = self.open_task(
+            scenario_key=key,
+            input_data=input_data,
+            actor=actor,
+            title=title,
+            sla_hours=sla_hours,
+            prompt_version=gen.prompt_version,
+            prompt_fingerprint=gen.prompt_fingerprint,
+            served_by=gen.model,
+        )
+        task_id = opened["task_id"]
+        revision = self.commit_draft(
+            task_id,
+            revision=1,
+            content=gen.content,
+            actor=actor,
+            output=gen.output,
+            validation=gen.validation,
+            source="generated",
+            request_id=gen.request_id,
+            prompt_version=gen.prompt_version,
+            prompt_fingerprint=gen.prompt_fingerprint,
+            model=gen.model,
+        )
+        artifact = revision["artifact"]
+        review_id: str | None = None
+        if submit:
+            submitted = self._review.submit(task_id, actor)
+            pending = submitted.get("pending_review") or {}
+            review_id = pending.get("id")
+        view = self._review.get_task(task_id, actor)
+        return self._payload(view, revision, artifact, review_id, gen, idempotent=False)
+
+    def open_task(
+        self,
+        *,
+        scenario_key: str,
+        input_data: dict[str, Any],
+        actor: Any,
+        title: str | None = None,
+        sla_hours: float | None = None,
+        prompt_version: str = "",
+        prompt_fingerprint: str = "",
+        served_by: str = "dsh",
+    ) -> dict[str, Any]:
+        """只建任务、不生成不落稿（D2：`POST /v1/scenarios/tasks/open` 的领域动作）。
+
+        等价于 C3 `create()` 的前半段：契约校验 → 分配 task_id → 建控制面任务与 api
+        元数据 → 建 review 任务。`served_by` 由调用方给（生成器模型名；MCP 起草默认
+        `dsh`），不在这里猜。
+        """
+        key = normalize_scenario(scenario_key)
+        if not isinstance(input_data, dict):
+            raise ValueError("input must be a JSON object")
+        validate_input(key, input_data)
+        task_id = self._rt.ids.new("task")
+        session_id = f"sess-{task_id}"
+        trace_id = f"tr-{task_id}"
+        self._rt.store.create_task(task_id, actor.tenant_id, actor.user_id)
+        self._api.task_meta_put(
+            task_id,
+            scenario=SCENARIO_EVAL_NAMES[key],
+            autonomy=Autonomy.AUTONOMOUS_WITH_AUDIT.value,
+            budget=dict(DEFAULT_BUDGET),
+            session_id=session_id,
+            trace_id=trace_id,
+            clearance=actor.clearance.value,
+            served_by=served_by,
+            models_config=None,
+        )
+        self._review.create_task(
+            task_id=task_id,
+            scenario_key=key,
+            scenario=SCENARIO_EVAL_NAMES[key],
+            title=title or default_title(key, input_data),
+            input_data=input_data,
+            actor=actor,
+            trace_id=trace_id,
+            session_id=session_id,
+            sla_hours=sla_hours,
+            prompt_version=prompt_version,
+            prompt_fingerprint=prompt_fingerprint,
+            policy_fingerprint=self._rt.policy.fingerprint,
+        )
+        return {
+            "task_id": task_id,
+            "trace_id": trace_id,
+            "session_id": session_id,
+            "state": ReviewState.DRAFT.value,
+            "scenario": SCENARIO_EVAL_NAMES[key],
+            "scenario_key": key,
+            "scenario_name": SCENARIO_NAMES[key],
+            "input": input_data,
+        }
+
+    def commit_draft(
+        self,
+        task_id: str,
+        *,
+        revision: int | None,
+        content: str,
+        actor: Any,
+        output: Any = None,
+        validation: Any = None,
+        assemble: bool = True,
+        source: str = "generated",
+        request_id: str | None = None,
+        prompt_version: str | None = None,
+        prompt_fingerprint: str | None = None,
+        model: str = "dsh",
+        via_gateway: bool = False,
+    ) -> dict[str, Any]:
+        """写一版 `draft.md` 并记 revision。
+
+        - `via_gateway=False`（默认）：走既有 `scenario.write_artifact` + `review.add_revision`
+          —— `create()` 用的就是这条路径，逐字段与 C3 等价（D2 不做行为漂移）；
+        - `via_gateway=True`：走 D2 的业务写工具 `biz.draft.write` / `biz.revision.revise`
+          （`POST /v1/scenarios/tasks/{task_id}/drafts`），一次业务写 = 1 行 tool_calls +
+          1 条 tool_call 轨迹 + journal begin/commit；
+        - `revision=None` 表示当前 head + 1。
+        """
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("content must be a non-empty string")
+        view = self._review.get_task(task_id, actor, include_content=False)
+        rev_no = (
+            int(revision)
+            if revision is not None
+            else int(view.get("current_revision") or 0) + 1
+        )
+        if rev_no < 1:
+            raise ValueError("revision must be >= 1")
+        session_id = str(view.get("session_id") or f"sess-{task_id}")
+        trace_id = str(view.get("trace_id") or f"tr-{task_id}")
+        if via_gateway:
+            # D3：MCP 写工具现在同时承载 `content`（markdown 正文）与 `output`
+            # （结构化事实，WP8/e199 补齐）。DSH 路径的历史形态是只传 content、
+            # 由这里用确定性校验**派生** output/validation：
+            #   - S1 的批准门禁读 `output.citation_check`，没有它任何 S1 都无法批准；
+            #   - 只读校验器不产 tool_calls/journal（E172），派生发生在写调用内部，
+            #     一次业务写仍然只有 1 行 tool_calls + 1 条轨迹。
+            # 调用方显式给了 output/validation 时不派生（D2 行为不变）。
+            if output is None and validation is None:
+                derived = self._derive_scenario_output(
+                    view, content=content, assemble=bool(assemble), revision=rev_no
+                )
+                if derived is not None:
+                    output, validation = derived
+            # WP8（e199）：显式 `output`（模型给的结构化事实，如 S1 citations / S3
+            # decisions）且没有 `validation` 时，用同一套确定性校验器**校验 output**
+            # 派生 output/validation；不伪造、不放松：校验不过就照旧落 None，由 review
+            # 门禁显式拒绝。优先级：
+            #   1) 显式 validation —— 永不覆盖；
+            #   2) 显式 output → validate_s1/validate_s3（真实结构化事实）；
+            #   3) 都没有 → 按 content 派生（旧 D3 行为，不变）。
+            if validation is None and isinstance(output, Mapping):
+                derived = self._derive_scenario_output(
+                    view,
+                    content=content,
+                    assemble=bool(assemble),
+                    revision=rev_no,
+                    structured=output,
+                )
+                if derived is not None:
+                    output, validation = derived
+            return business_tools.write_draft(
+                self._rt,
+                review=self._review,
+                task_id=task_id,
+                revision=rev_no,
+                content=content,
+                actor=actor,
+                source=source,
+                output=output,
+                validation=validation,
+                assemble=bool(assemble),
+                prompt_version=prompt_version,
+                prompt_fingerprint=prompt_fingerprint,
+                model=model,
+                session_id=session_id,
+                trace_id=trace_id,
+            )
+        artifact = self._write(
+            task_id,
+            revision=rev_no,
+            artifact="draft.md",
+            content=content,
+            actor=actor,
+            session_id=session_id,
+            trace_id=trace_id,
+            model_id=model,
+            prompt_fingerprint=str(prompt_fingerprint or ""),
+        )
+        recorded = self._review.add_revision(
+            task_id,
+            content=content,
+            actor=actor,
+            output=output,
+            validation=validation,
+            artifact=artifact,
+            source=source,
+            request_id=request_id,
+            prompt_version=prompt_version,
+            prompt_fingerprint=prompt_fingerprint,
+        )
+        return {
+            **recorded,
+            "task_id": task_id,
+            "artifact": artifact,
+            "content": content,
+            "assemble": bool(assemble),
+            "revision": int(recorded.get("revision") or rev_no),
+        }
+
+    def revise(
+        self,
+        task_id: str,
+        actor: Any,
+        *,
+        mode: str = "regenerate",
+        content: str | None = None,
+        instruction: str | None = None,
+        assemble: bool = True,
+    ) -> dict[str, Any]:
+        current = self._review.get_task(task_id, actor, include_content=True)
+        self._review.assert_can_revise(task_id, actor)
+        head = current.get("head") or {}
+        head_rev = int(head.get("revision") or 0)
+        scenario_key = str(current["scenario_key"])
+        if mode == "manual":
+            if scenario_key != "S2":
+                raise ValueError("manual revise is only supported for S2")
+            if not isinstance(content, str) or not content.strip():
+                raise ValueError("manual revise requires non-empty content")
+            new_content = content
+            output = {"draft_md": new_content, "manual": True}
+            validation = {"ok": True, "issues": []}
+            gen = GenerationResult(
+                content=new_content,
+                output=output,
+                validation=validation,
+                request_id=f"manual-{task_id}-{head_rev + 1}",
+                prompt_version=str(current.get("prompt_version") or ""),
+                prompt_fingerprint=str(current.get("prompt_fingerprint") or ""),
+                model="human",
+                mock=False,
+            )
+            source = "manual"
+        elif mode == "regenerate":
+            feedback = self._feedback(current)
+            if instruction:
+                feedback = (feedback + f"\n补充要求：{instruction}").strip()
+            gen = self._generator.generate(
+                scenario_key=scenario_key,
+                input_data=current.get("input") or {},
+                stage="revise",
+                assemble=bool(assemble),
+                feedback=feedback or None,
+                previous={
+                    # D3：DSH 生成器需要 task_id 才能调 `biz_revision_revise`；
+                    # 旧生成器只读 content/output/validation，多这一个键零影响。
+                    "task_id": task_id,
+                    "content": head.get("content"),
+                    "output": head.get("output"),
+                    "validation": head.get("validation"),
+                },
+            )
+            source = "revised"
+            # D3：修订已经由生成器（DSH 会话里的 `biz.revision.revise`）落库 → 只回读。
+            if getattr(gen, "committed", False):
+                return self._committed_payload(gen, actor)
+        else:
+            raise ValueError("mode must be 'regenerate' or 'manual'")
+
+        rev_no = head_rev + 1
+        artifact = self._write(
+            task_id,
+            revision=rev_no,
+            artifact="draft.md",
+            content=gen.content,
+            actor=actor,
+            session_id=str(current.get("session_id") or f"sess-{task_id}"),
+            trace_id=str(current.get("trace_id") or f"tr-{task_id}"),
+            model_id=gen.model,
+            prompt_fingerprint=gen.prompt_fingerprint,
+        )
+        revision = self._review.add_revision(
+            task_id,
+            content=gen.content,
+            actor=actor,
+            output=gen.output,
+            validation=gen.validation,
+            artifact=artifact,
+            source=source,
+            parent_revision=head_rev if head_rev > 0 else None,
+            request_id=gen.request_id,
+            prompt_version=gen.prompt_version,
+            prompt_fingerprint=gen.prompt_fingerprint,
+        )
+        return {
+            "task_id": task_id,
+            "state": revision["state"],
+            "revision": revision["revision"],
+            "parent_revision": revision["parent_revision"],
+            "source": source,
+            "content": gen.content,
+            "output": gen.output,
+            "validation": gen.validation,
+            "artifact": artifact,
+            "model": gen.model,
+            "mock": gen.mock,
+            # WP13-B1：修订轮同样带会话绑定（非 DSH 路径退回业务占位会话号）
+            **self._session_fields(current, gen),
+        }
+
+    def restore(
+        self, task_id: str, target_revision: int, actor: Any
+    ) -> dict[str, Any]:
+        current = self._review.assert_can_restore(task_id, int(target_revision), actor)
+        target = current["target"]
+        head_rev = int(current["current_revision"])
+        rev_no = head_rev + 1
+        view = self._review.get_task(task_id, actor, include_content=False)
+        artifact = self._write(
+            task_id,
+            revision=rev_no,
+            artifact="draft.md",
+            content=str(target["content"]),
+            actor=actor,
+            session_id=str(view.get("session_id") or f"sess-{task_id}"),
+            trace_id=str(view.get("trace_id") or f"tr-{task_id}"),
+            model_id="human",
+            prompt_fingerprint=str(view.get("prompt_fingerprint") or ""),
+        )
+        revision = self._review.add_revision(
+            task_id,
+            content=str(target["content"]),
+            actor=actor,
+            output=target.get("output"),
+            validation=target.get("validation"),
+            artifact=artifact,
+            source="restored",
+            parent_revision=int(target["revision"]),
+            restored_from=head_rev,
+            prompt_version=str(view.get("prompt_version") or ""),
+            prompt_fingerprint=str(view.get("prompt_fingerprint") or ""),
+        )
+        return {
+            "task_id": task_id,
+            "state": revision["state"],
+            "revision": revision["revision"],
+            "parent_revision": revision["parent_revision"],
+            "restored_from": revision["restored_from"],
+            "source": "restored",
+            "content": target["content"],
+            "output": target.get("output"),
+            "validation": target.get("validation"),
+            "artifact": artifact,
+        }
+
+    def finalize(self, task_id: str, actor: Any) -> dict[str, Any]:
+        view = self._review.get_task(task_id, actor, include_content=True)
+        if view["state"] == ReviewState.FINAL.value:
+            result = self._review.finalize(task_id, actor)
+            self._rt.store.set_task_status(task_id, TaskStatus.COMPLETED)
+            return {
+                "task_id": task_id,
+                "state": "final",
+                "final_revision": result.get("final_revision"),
+                "final_artifact": result.get("final_artifact"),
+                "idempotent_replay": True,
+            }
+        if view["state"] != ReviewState.APPROVED.value:
+            # 让 review 域抛 IllegalTransition 并落审计（不先写 final 产物）
+            self._review.finalize(task_id, actor)
+        head = view.get("head") or {}
+        revision = int(head.get("revision") or 0)
+        if revision < 1:
+            raise ValueError("cannot finalize a task without a revision")
+        artifact = self._write(
+            task_id,
+            revision=revision,
+            artifact="final.md",
+            content=str(head.get("content") or ""),
+            actor=actor,
+            session_id=str(view.get("session_id") or f"sess-{task_id}"),
+            trace_id=str(view.get("trace_id") or f"tr-{task_id}"),
+            model_id="human",
+            prompt_fingerprint=str(view.get("prompt_fingerprint") or ""),
+        )
+        result = self._review.finalize(task_id, actor, final_artifact=artifact)
+        self._rt.store.set_task_status(task_id, TaskStatus.COMPLETED)
+        return {
+            "task_id": task_id,
+            "state": "final",
+            "final_revision": result.get("final_revision"),
+            "final_artifact": result.get("final_artifact") or artifact,
+            "idempotent_replay": False,
+        }
+
+    # ------------------------------------------------------------------
+    # 审批（含 S1 引用门禁）
+    # ------------------------------------------------------------------
+    def decide(
+        self,
+        review_id: str,
+        actor: Any,
+        *,
+        decision: str,
+        reason_code: str | None = None,
+        reason_text: str | None = None,
+    ) -> dict[str, Any]:
+        review_row, task = self._review.review_task(review_id, actor)
+        # 角色/自审先于场景门禁：非审核角色、或提交人自审，直接交给 review 域报 403。
+        if not (actor.roles & {"reviewer", "admin"}):
+            return self._review.decide(
+                review_id,
+                actor,
+                decision=decision,
+                reason_code=reason_code,
+                reason_text=reason_text,
+            )
+        if review_row.get("submitter_id") == actor.user_id:
+            return self._review.decide(
+                review_id,
+                actor,
+                decision=decision,
+                reason_code=reason_code,
+                reason_text=reason_text,
+            )
+        if task["scenario_key"] == "S1" and str(decision or "").strip().lower() == "approve":
+            head = task.get("head") or {}
+            output = head.get("output") or {}
+            check = output.get("citation_check") or {}
+            if check.get("ok") is not True:
+                self._review.gate_block(
+                    task["id"],
+                    actor,
+                    review_id=review_id,
+                    gate="citation_check",
+                    reason="unverified_citations",
+                    details={"citation_check": check},
+                )
+        return self._review.decide(
+            review_id,
+            actor,
+            decision=decision,
+            reason_code=reason_code,
+            reason_text=reason_text,
+        )
+
+    # ------------------------------------------------------------------
+    # 查询
+    # ------------------------------------------------------------------
+    def get_task(self, task_id: str, actor: Any) -> dict[str, Any]:
+        view = self._review.get_task(task_id, actor, include_content=True)
+        return self._enrich(view)
+
+    def get_revision(self, task_id: str, revision: int, actor: Any) -> dict[str, Any]:
+        return self._review.get_revision(task_id, int(revision), actor)
+
+    def list_tasks(
+        self,
+        actor: Any,
+        *,
+        state: str | None = None,
+        scenario_key: str | None = None,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        result = self._review.list_tasks(
+            actor,
+            state=state,
+            scenario_key=normalize_scenario(scenario_key) if scenario_key else None,
+            limit=limit,
+            offset=offset,
+        )
+        for item in result["items"]:
+            item["scenario_name"] = SCENARIO_NAMES.get(item["scenario_key"], item["scenario"])
+        return result
+
+    def list_queue(
+        self,
+        actor: Any,
+        *,
+        status: str = "pending",
+        scenario_key: str | None = None,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        result = self._review.list_queue(
+            actor,
+            status=status,
+            scenario_key=normalize_scenario(scenario_key) if scenario_key else None,
+            limit=limit,
+            offset=offset,
+        )
+        for item in result["items"]:
+            item["scenario_name"] = SCENARIO_NAMES.get(item["scenario_key"], item["scenario"])
+        return result
+
+    def diff(
+        self,
+        task_id: str,
+        actor: Any,
+        *,
+        from_revision: int | None = None,
+        to_revision: int | None = None,
+    ) -> dict[str, Any]:
+        view = self._review.get_task(task_id, actor, include_content=False)
+        head = int(view["current_revision"])
+        to_rev = int(to_revision) if to_revision is not None else head
+        if to_rev < 1:
+            raise ValueError("to_revision must be >= 1")
+        from_rev = (
+            int(from_revision)
+            if from_revision is not None
+            else max(1, to_rev - 1)
+        )
+        if from_rev < 1:
+            raise ValueError("from_revision must be >= 1")
+        left = self._review.get_revision(task_id, from_rev, actor)
+        right = self._review.get_revision(task_id, to_rev, actor)
+        unified = "".join(
+            difflib.unified_diff(
+                str(left["content"]).splitlines(keepends=True),
+                str(right["content"]).splitlines(keepends=True),
+                fromfile=f"r{from_rev}",
+                tofile=f"r{to_rev}",
+                n=3,
+            )
+        )
+        added = sum(
+            1
+            for line in unified.splitlines()
+            if line.startswith("+") and not line.startswith("+++")
+        )
+        removed = sum(
+            1
+            for line in unified.splitlines()
+            if line.startswith("-") and not line.startswith("---")
+        )
+        return {
+            "from": from_rev,
+            "to": to_rev,
+            "from_digest": left["content_digest"],
+            "to_digest": right["content_digest"],
+            "unified": unified,
+            "stats": {"added": added, "removed": removed},
+        }
+
+    def submit(self, task_id: str, actor: Any) -> dict[str, Any]:
+        view = self._review.submit(task_id, actor)
+        pending = view.get("pending_review") or {}
+        return {
+            "task_id": task_id,
+            "state": view["state"],
+            "review_id": pending.get("id"),
+            "due_at": view.get("due_at"),
+            "pending_review": pending,
+        }
+
+    def submit_via_gateway(self, task_id: str, actor: Any) -> dict[str, Any]:
+        """经网关提交审批（D2）：`biz.draft.submit` 落 1 行 tool_calls + journal。
+
+        与 `submit()` 同一返回形状（多带 `dedup_hit` 等凭证字段），状态机行为一致。
+        """
+        view = self._review.get_task(task_id, actor, include_content=False)
+        result = business_tools.submit_draft(
+            self._rt,
+            review=self._review,
+            task_id=task_id,
+            revision=int(view.get("current_revision") or 0),
+            actor=actor,
+            session_id=str(view.get("session_id") or ""),
+            trace_id=str(view.get("trace_id") or ""),
+        )
+        detail = self._review.get_task(task_id, actor)
+        pending = detail.get("pending_review") or {}
+        return {
+            "task_id": task_id,
+            "state": detail["state"],
+            "review_id": pending.get("id"),
+            "due_at": detail.get("due_at"),
+            "pending_review": pending,
+            "dedup_hit": bool(result.get("dedup_hit")),
+            "idempotency_key": result.get("idempotency_key"),
+            "tool": result.get("tool"),
+            "tool_call_id": result.get("tool_call_id"),
+        }
+
+    def audit(
+        self, task_id: str | None, actor: Any
+    ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        if task_id:
+            self._review.get_task(task_id, actor, include_content=False)
+        elif not (actor.roles & {"reviewer", "admin"}):
+            from review import ReviewForbidden
+
+            raise ReviewForbidden("audit export for all tasks requires reviewer/admin")
+        ok, broken = self._review.verify_audit()
+        return self._review.audit_events(task_id), {
+            "chain_ok": ok,
+            "first_broken_seq": broken,
+        }
+
+    def event_sources(
+        self, task_id: str, actor: Any
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        self._review.get_task(task_id, actor, include_content=False)
+        return (
+            self._review.audit_events(task_id),
+            self._rt.audit.query(task_id=task_id),
+        )
+
+    def meta(self, principal: Any) -> dict[str, Any]:
+        return {
+            "scenarios": [
+                {
+                    "key": key,
+                    "name": SCENARIO_NAMES[key],
+                    "scenario": SCENARIO_EVAL_NAMES[key],
+                    "contract": f"contracts/{key}.schema.json",
+                    "prompt_version": PROMPT_VERSIONS[key],
+                }
+                for key in SCENARIO_KEYS
+            ],
+            "states": [state.value for state in ReviewState],
+            "transitions": [
+                {
+                    "state": state.value,
+                    "actions": [a.value for a in allowed_actions(state)],
+                }
+                for state in ReviewState
+            ],
+            "reason_codes": list(REASON_CODES),
+            "roles": {"drafter": "clerk", "reviewer": "reviewer", "admin": "admin"},
+            "sla_hours": self._sla,
+            "engine": self._generator.describe(),
+            "policy_fingerprint": self._rt.policy.fingerprint,
+            "review_policy_version": REVIEW_POLICY_VERSION,
+            "me": principal.to_dict()
+            if hasattr(principal, "to_dict")
+            else dict(principal or {}),
+        }
+
+    def samples(self, scenario_key: str) -> dict[str, Any]:
+        return self._generator.samples(normalize_scenario(scenario_key))
+
+    # ------------------------------------------------------------------
+    # 内部
+    # ------------------------------------------------------------------
+    def _write(
+        self,
+        task_id: str,
+        *,
+        revision: int,
+        artifact: str,
+        content: str,
+        actor: Any,
+        session_id: str,
+        trace_id: str,
+        model_id: str,
+        prompt_fingerprint: str,
+    ) -> dict[str, Any]:
+        return write_artifact(
+            self._rt,
+            task_id=task_id,
+            revision=int(revision),
+            artifact=artifact,
+            content=content,
+            actor=actor,
+            session_id=session_id,
+            trace_id=trace_id,
+            model_id=model_id,
+            prompt_fingerprint=prompt_fingerprint,
+        )
+
+    @staticmethod
+    def _feedback(view: dict[str, Any]) -> str:
+        for row in reversed(view.get("reviews") or []):
+            if row.get("action") == "reject":
+                code = str(row.get("reason_code") or "").strip()
+                text = str(row.get("reason_text") or "").strip()
+                return f"审核意见（{code}）：{text}".strip()
+        return ""
+
+    # -- D3：committed 生成器的回读组装 / 网关写的 output 派生 --------------
+    def _committed_payload(
+        self, gen: GenerationResult, actor: Any
+    ) -> dict[str, Any]:
+        """`committed=True` 的生成结果 → 与旧 `_payload` 同形的响应（不再落稿）。
+
+        `idempotent=False`（这是一次新的生成，不是幂等重放）。`review_id` 取会话内
+        已提交的待审单（DSH 契约里模型会自己 submit）；没提交则为 None。
+        """
+        task_id = str(getattr(gen, "task_id", "") or "").strip()
+        if not task_id:
+            raise GenerationError(
+                "generator reported committed=True without task_id"
+            )
+        view = self._review.get_task(task_id, actor)
+        revision_no = int(view.get("current_revision") or 0)
+        if revision_no < 1:
+            raise GenerationError(f"committed task {task_id} has no revision")
+        revision = self._review.get_revision(task_id, revision_no, actor)
+        pending = view.get("pending_review") or {}
+        artifact = {
+            "path": revision.get("artifact_path"),
+            "sha256": revision.get("artifact_digest"),
+        }
+        return self._payload(
+            view,
+            {
+                "revision": int(revision["revision"]),
+                "parent_revision": revision.get("parent_revision"),
+            },
+            artifact,
+            pending.get("id") if isinstance(pending, dict) else None,
+            gen,
+            idempotent=False,
+        )
+
+    def _derive_scenario_output(
+        self,
+        view: dict[str, Any],
+        *,
+        content: str,
+        assemble: bool,
+        revision: int,
+        structured: Any = None,
+    ) -> tuple[dict[str, Any], dict[str, Any]] | None:
+        """按场景用 `scenarios.validators` 派生 `(output, validation)`。
+
+        **只在网关写没有显式 output/validation 时调用**（DSH 路径）；解析不出结构化
+        输出（S1/S3 的 content 不是 JSON）就返回 None，让写照旧成功但无 output ——
+        由 review 门禁显式拒绝，绝不伪造 `citation_check`。
+
+        `structured`（WP8/e199）：模型显式传入的 `output`（结构化事实）。给了就校验它，
+        不再从 content 抠 JSON —— content 是 markdown 正文，本来就抠不出来。
+        """
+        from scenarios import validators
+
+        key = str(view.get("scenario_key") or "")
+        input_data = view.get("input") or {}
+        task_id = str(view.get("id") or "")
+        request_id = f"derive-{task_id}-r{int(revision)}"
+        try:
+            if key == "S2":
+                from datetime import date
+
+                from scenarios.real_generator import to_chinese_date
+
+                output = validators.validate_s2(
+                    input_data,
+                    content,
+                    assemble=bool(assemble),
+                    date_cn=to_chinese_date(date.today()),
+                    model_raw=content,
+                    request_id=request_id,
+                )
+            elif key in ("S1", "S3"):
+                parsed = structured if isinstance(structured, Mapping) else _extract_json_object(content)
+                if parsed is None:
+                    return None
+                validator = validators.validate_s1 if key == "S1" else validators.validate_s3
+                output = validator(
+                    input_data, parsed, model_raw=content, request_id=request_id
+                )
+            else:
+                return None
+        except Exception:  # noqa: BLE001 - 派生失败不得让业务写失败（fail-soft）
+            return None
+        validation = output.get("validation")
+        return output, validation if isinstance(validation, dict) else {"ok": False, "issues": []}
+
+    def _enrich(self, view: dict[str, Any]) -> dict[str, Any]:
+        meta = self._api.task_meta_get(view["id"]) or {}
+        control = self._rt.store.get_task(view["id"]) or {}
+        sessions = self._session_evidence(view["id"])
+        latest = sessions[0] if sessions else None
+        view["control"] = {
+            "status": control.get("status"),
+            "served_by": meta.get("served_by"),
+            "scenario": meta.get("scenario"),
+        }
+        view["scenario_name"] = SCENARIO_NAMES.get(
+            view["scenario_key"], view["scenario"]
+        )
+        # WP13-B1：任务 ↔ DSH 会话绑定（只读证据，不参与状态机）。
+        # `session_id` / `trace_id` 是业务侧既有字段（占位会话号 `sess-…`），
+        # 这里**不改写**它们，另给 `dsh_session_id` 等 DSH 专属字段。
+        view["sessions"] = sessions
+        view["session_count"] = len(sessions)
+        view["dsh_session_id"] = latest.get("session_id") if latest else None
+        view["session_stage"] = latest.get("stage") if latest else None
+        view["session_profile"] = latest.get("profile") if latest else None
+        view["generation_status"] = self._generation_status(sessions)
+        view["generator"] = self._generator.describe()
+        return view
+
+    # -- WP13-B1：DSH 会话证据（只读扫描，按 task id 过滤） --------------
+    def _session_evidence(self, task_id: str) -> list[dict[str, Any]]:
+        """该任务的 DSH 会话证据（最新在前）；没有证据根目录 → `[]`。"""
+        if self._dsh_root is None:
+            return []
+        # 延迟导入：`api.scenarios` 在模块末尾 import 本文件，顶层互相 import 会成环。
+        from api.scenarios import scan_dsh_sessions
+
+        return scan_dsh_sessions(self._dsh_root, task_id=str(task_id))
+
+    @staticmethod
+    def _generation_status(sessions: list[dict[str, Any]]) -> str:
+        """最近一次生成的证据状态：`committed`（成功）/ `failed`（失败可见）/ `unknown`。"""
+        if not sessions:
+            return "unknown"
+        from api.scenarios import session_ok
+
+        return "committed" if session_ok(sessions[0]) else "failed"
+
+    def task_sessions(self, task_id: str, actor: Any) -> dict[str, Any]:
+        """`GET /v1/scenarios/tasks/{task_id}/sessions` 的领域动作（只读）。
+
+        先过一遍既有可见性校验（不可见 → `ReviewNotFound` → 404），再按 task id
+        过滤只读扫描结果；无会话返回空列表（**不 500、不伪造**）。
+        """
+        view = self._review.get_task(task_id, actor, include_content=False)
+        sessions = self._session_evidence(view["id"])
+        latest = sessions[0] if sessions else None
+        return {
+            "task_id": view["id"],
+            "scenario_key": view["scenario_key"],
+            "state": view["state"],
+            "trace_id": view.get("trace_id"),
+            "session": (
+                {
+                    "session_id": latest.get("session_id"),
+                    "stage": latest.get("stage"),
+                    "profile": latest.get("profile"),
+                    "elapsed_s": latest.get("elapsed_s"),
+                    "tool_calls": latest.get("tool_calls"),
+                    "events": latest.get("events"),
+                    "started_at": latest.get("started_at"),
+                }
+                if latest
+                else None
+            ),
+            "generation_status": self._generation_status(sessions),
+            "items": sessions,
+            "total": len(sessions),
+        }
+
+    def _session_fields(
+        self, view: dict[str, Any], gen: GenerationResult
+    ) -> dict[str, Any]:
+        """生成结果 → 会话绑定字段（POST create/revise 响应用）。
+
+        `session_id`：DSH 路径给**真实 DSH 会话号**（产物可回溯到会话）；
+        夹具/直连没有 DSH 会话，退回业务侧占位会话号（`sess-<task>`），
+        同时 `dsh_session_id=None`，不冒充。`generation_status` 同理。
+        """
+        dsh_session_id = str(getattr(gen, "session_id", "") or "")
+        committed = bool(getattr(gen, "committed", False))
+        return {
+            "session_id": dsh_session_id or str(view.get("session_id") or ""),
+            "dsh_session_id": dsh_session_id or None,
+            "session_stage": str(getattr(gen, "session_stage", "") or "") or None,
+            "session_profile": str(getattr(gen, "session_profile", "") or "") or None,
+            "trace_id": str(view.get("trace_id") or f"tr-{view.get('id')}"),
+            "generation_status": "committed" if committed else "generated",
+        }
+
+    def _payload(
+        self,
+        view: dict[str, Any],
+        revision: dict[str, Any],
+        artifact: dict[str, Any],
+        review_id: str | None,
+        gen: GenerationResult,
+        *,
+        idempotent: bool,
+    ) -> dict[str, Any]:
+        return {
+            "task_id": view["id"],
+            "scenario": view["scenario"],
+            "scenario_key": view["scenario_key"],
+            "scenario_name": view.get("scenario_name", view["scenario"]),
+            "title": view["title"],
+            "state": view["state"],
+            "revision": revision["revision"],
+            "parent_revision": revision.get("parent_revision"),
+            "content": gen.content,
+            "output": gen.output,
+            "validation": gen.validation,
+            "artifact": artifact,
+            "review_id": review_id,
+            "model": gen.model,
+            "engine": gen.model,
+            "mock": gen.mock,
+            "prompt_version": gen.prompt_version,
+            "prompt_fingerprint": gen.prompt_fingerprint,
+            "idempotent_replay": idempotent,
+            # WP13-B1：任务 ↔ DSH 会话绑定（纯新增字段）
+            **self._session_fields(view, gen),
+        }
+
+
+__all__ = ["DEFAULT_BUDGET", "ScenarioService"]

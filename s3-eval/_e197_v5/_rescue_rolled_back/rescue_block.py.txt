@@ -1,0 +1,127 @@
+# ---------------------------------------------------------------- 工具调用救援（可审计）
+# 只读工具白名单：只有这些工具允许「截断 JSON 救援」。写工具（submit_minutes / check_draft
+# 等会改变流状态或落盘的）一律不救援——宁可让模型重试，也不替它补内容。
+READONLY_TOOL_PREFIXES = ("read_", "list_", "get_")
+READONLY_TOOLS_EXACT = {"task_status"}
+
+
+def is_readonly_tool(name: str) -> bool:
+    n = (name or "").strip()
+    return n in READONLY_TOOLS_EXACT or n.startswith(READONLY_TOOL_PREFIXES)
+
+
+def _json_scan_state(blob: str) -> tuple:
+    """扫描 JSON 文本，返回 (in_string, escape, stack, truncated_at)。
+
+    stack 记录未闭合的 '{' / '['；truncated_at 是扫描结束位置（即截断点）。
+    只用于判断「是否属截断」与生成补全后缀，不解析语义。
+    """
+    in_str = False
+    esc = False
+    stack = []
+    for i, ch in enumerate(blob):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in "{[":
+            stack.append(ch)
+        elif ch in "}]":
+            if stack:
+                stack.pop()
+    return in_str, esc, stack, len(blob)
+
+
+def _repair_truncated_json(blob: str):
+    """把**截断**的 JSON 补成可解析对象。返回 (obj|None, info)。
+
+    规则（rule=truncated_json_close）：按扫描状态补 `"` 与 `]}`/`}` 闭合；
+    若补全后仍不可解析则放弃（返回 None），绝不猜内容。
+    """
+    in_str, esc, stack, at = _json_scan_state(blob)
+    suffix = ""
+    if in_str:
+        suffix += "\\" if esc else ""
+        suffix += '"'
+    for ch in reversed(stack):
+        suffix += "}" if ch == "{" else "]"
+    cand = blob + suffix
+    try:
+        obj = json.loads(cand)
+    except json.JSONDecodeError:
+        return None, {"rule": "truncated_json_close", "truncated_at": at,
+                      "repaired": False, "suffix": suffix}
+    return obj, {"rule": "truncated_json_close", "truncated_at": at,
+                 "repaired": True, "suffix": suffix}
+
+
+def recover_tool_call(text: str):
+    """从纯文本里恢复被误渲染的 tool_call。
+
+    三条路径（返回 None 表示不救援，交给上层「无效输出，重试」）：
+      1) 完整 `<tool_call>{...}</tool_call>` 或带 name/arguments 的裸 JSON；
+      2) 缺闭合标签但 JSON 完整（沿用 v4 的 name/arguments 正则）；
+      3) **截断 JSON 救援**：仅对只读工具启用（`read_*` / `list_*` / `get_*` / `task_status`），
+         补 `"`+`]}`/`}` 闭合后解析；写工具（submit_minutes / check_draft 等）一律返回 None。
+    返回 dict 额外带 `_rescue`（规则名/截断位置/补全后缀），供 runner 写进 trajectory 与 meta。
+    """
+    if not text:
+        return None
+    m = re.search(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", text, re.S)
+    blob = m.group(1) if m else None
+    if blob is not None:
+        try:
+            obj = json.loads(blob)
+        except json.JSONDecodeError:
+            obj = None
+        if isinstance(obj, dict) and "name" in obj:
+            args = obj.get("arguments") or obj.get("args") or {}
+            if isinstance(args, str):
+                try:
+                    args = json.loads(args)
+                except json.JSONDecodeError:
+                    args = {}
+            return {"name": obj["name"], "args": args}
+        # 完整标签但 JSON 坏了：走截断救援（只读工具才允许）
+        obj, info = _repair_truncated_json(blob)
+        name = (obj or {}).get("name") if isinstance(obj, dict) else None
+        if not name:
+            mname = re.search(r'"name"\s*:\s*"([A-Za-z_][\w-]*)"', blob)
+            name = mname.group(1) if mname else None
+        if obj is not None and isinstance(obj, dict) and name and is_readonly_tool(name):
+            args = obj.get("arguments") or obj.get("args") or {}
+            return {"name": name, "args": args if isinstance(args, dict) else {},
+                    "_rescue": info}
+        return None
+
+    m2 = re.search(r'\{\s*"name"\s*:\s*"(\w+)"\s*,\s*"arguments"\s*:\s*(\{.*\})\s*\}',
+                   text, re.S)
+    if m2:
+        try:
+            return {"name": m2.group(1), "args": json.loads(m2.group(2))}
+        except json.JSONDecodeError:
+            pass
+
+    # 缺闭合标签/整体截断：先找工具名，只读工具才救援
+    name_m = re.search(r'"name"\s*:\s*"([A-Za-z_][\w-]*)"', text)
+    name = name_m.group(1) if name_m else None
+    if not name or not is_readonly_tool(name):
+        return None
+    start = text.find("{")
+    if start < 0:
+        return None
+    obj, info = _repair_truncated_json(text[start:])
+    if obj is None or not isinstance(obj, dict):
+        return None
+    info["tool_name_from_text"] = name
+    args = obj.get("arguments") or obj.get("args") or {}
+    return {"name": obj.get("name") or name,
+            "args": args if isinstance(args, dict) else {}, "_rescue": info}
+
+

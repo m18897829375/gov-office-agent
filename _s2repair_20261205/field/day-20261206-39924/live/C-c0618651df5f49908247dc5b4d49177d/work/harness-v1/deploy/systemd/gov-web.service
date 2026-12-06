@@ -1,0 +1,55 @@
+[Unit]
+Description=Gov Agent Harness Web UI (C4) — DSH product path
+Documentation=file:/opt/gov/app/harness-v1/deploy/README.md
+After=network-online.target
+Wants=network-online.target
+# 依赖外部模型引擎（6017 的 OpenAI 兼容端点）与 DSH 本体；两者都不由本单元管理。
+# 6017 未就绪时 web_server 会**拒绝启动**（不假装模型在线），先起引擎再起本单元。
+
+[Service]
+Type=simple
+User=gov
+Group=gov
+WorkingDirectory=/opt/gov/app/harness-v1
+EnvironmentFile=/etc/gov/gov.env
+Environment=PYTHONUNBUFFERED=1
+
+# ---- 业务侧只用 GOV_DSH_*（裸 DSH_HOME / DSH_PROFILE 是宿主运行时自己的变量）----
+Environment=GOV_DSH_REPO=/opt/gov/app/harness-v1
+Environment=GOV_DSH_HOME=/opt/gov/app/harness-v1/dsh/dsh-home
+Environment=GOV_DSH_PYTHON=/opt/gov/venv/bin/python
+# 会话 JSONL 写到状态目录（app 目录在 ProtectSystem=strict 下只读）
+Environment=GOV_DSH_SESSION_ROOT=/var/lib/gov/dsh-sessions
+# profile 名：**不是** GOV_DSH_PROFILE（那个变量是供应链闸门的 patch 文件路径）
+Environment=GOV_DSH_PROFILE_NAME=biz
+# DSH 本体的 exe / cli.js：换安装位置时在 /etc/gov/gov.env 里设 GOV_DSH_EXE / GOV_DSH_CLI
+# （离线 payload 见 deploy/dsh-runtime/README.md）。
+
+# 运行证据与页面数据统一落状态目录
+Environment=GOV_SCENARIO_RUN_ROOT=/var/lib/gov/web-v1
+
+# 状态目录下的两个子目录必须先存在（DSH 会话根不会自己建父目录；web run root 同理）
+ExecStartPre=/bin/mkdir -p /var/lib/gov/dsh-sessions /var/lib/gov/web-v1
+
+ExecStart=/opt/gov/venv/bin/python /opt/gov/app/harness-v1/scripts/web_server.py --host 127.0.0.1 --port 3082 --engine dsh --dsh-home /opt/gov/app/harness-v1/dsh/dsh-home --dsh-profile biz
+Restart=on-failure
+RestartSec=3
+
+# 最小权限：禁提权、只读系统、私有 tmp、只在白名单目录可写
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# dsh-home 里的 storages/ 由 DSH 自己写（profile 只读；sessions 走 /var/lib/gov）
+ReadWritePaths=/var/lib/gov /var/log/gov /opt/gov/app/harness-v1/dsh/dsh-home
+
+# 注意：本单元**不管理** Pacer 与 vLLM；它们属于运行时/调度线，另行部署。
+# 注意：本单元跑的是产品路径（--engine dsh）；不要改成 fixture/real。
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,30 @@
+..F..................F...............F....                               [100%]
+================================== FAILURES ===================================
+__________________ test_committed_revise_skips_second_write ___________________
+tests\test_dsh_generator.py:454: in test_committed_revise_skips_second_write
+    service.submit(task_id, actor)
+scenarios\service.py:1135: in submit
+    self.validate_submission(task, actor)
+scenarios\service.py:1126: in validate_submission
+    self._review.gate_block(task["id"], actor, review_id=None, gate="s2_validation",
+review\service.py:1114: in gate_block
+    raise GateBlocked(f"{gate}: {reason}")
+E   review.state.GateBlocked: s2_validation: 缺少标准联系方式块（联系人/联系电话）
+_____________ test_revise_with_instruction_records_meta_evidence ______________
+tests\test_dsh_generator.py:960: in test_revise_with_instruction_records_meta_evidence
+    service.submit(task_id, actor)
+scenarios\service.py:1135: in submit
+    self.validate_submission(task, actor)
+scenarios\service.py:1122: in validate_submission
+    raise StateConflict("材料已变化，请使用当前材料保存或重新生成稿件再送审")
+E   review.state.StateConflict: 材料已变化，请使用当前材料保存或重新生成稿件再送审
+________________________ test_ui_mock_flow_end_to_end _________________________
+tests\test_web_contract.py:171: in test_ui_mock_flow_end_to_end
+    assert submitted.status_code == 200
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+=========================== short test summary info ===========================
+FAILED tests/test_dsh_generator.py::test_committed_revise_skips_second_write
+FAILED tests/test_dsh_generator.py::test_revise_with_instruction_records_meta_evidence
+FAILED tests/test_web_contract.py::test_ui_mock_flow_end_to_end - assert 409 ...
+3 failed, 39 passed, 80 warnings in 11.75s

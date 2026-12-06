@@ -1,0 +1,22 @@
+# P1-02 OIDC 离线证据（mock IdP，令牌已脱敏）
+
+- issuer: http://127.0.0.1:54853
+- gateway: `{'models_status': 200, 'x_auth_mode': 'oidc', 'usage_status': 200, 'usage_tenant': 't1', 'tool_call_status': 200, 'tool_call_ok': True}`
+- claims: `{'user_id': 'oa-1001', 'tenant_id': 't1', 'roles': ['clerk'], 'clearance': 'public', 'dept': '办公室', 'auth_method': 'oidc', 'key_id': 'kid:mock-kid-1', 'expires_at': 1796052533.0}`
+
+## 角色工具面（试点策略）
+- clerk: `{'lab.export_report': 'deny:validate:clearance', 'lab.read_doc': 'allow:allow-read-doc', 'lab.search_docs': 'deny:validate:clearance', 'lab.write_record': 'deny:validate:clearance'}`
+- reviewer: `{'lab.export_report': 'deny:validate:clearance', 'lab.read_doc': 'allow:allow-read-doc', 'lab.search_docs': 'allow:allow-search-docs', 'lab.write_record': 'require_approval:approve-write-record'}`
+- admin: `{'lab.export_report': 'require_approval:approve-export-report', 'lab.read_doc': 'allow:allow-read-doc', 'lab.search_docs': 'allow:allow-search-docs', 'lab.write_record': 'require_approval:approve-write-record'}`
+
+## 越权拒绝
+- HTTP 403
+- audit: `{'kind': 'decision.made', 'tenant_id': 't1', 'args_digest': 'sha256:81fd90455088e61f7f67d114b3089f15d94a836eb64f3e61fd3965eb49a29c43', 'expected_args_digest': 'sha256:81fd90455088e61f7f67d114b3089f15d94a836eb64f3e61fd3965eb49a29c43', 'policy_fingerprint': 'sha256:afe537b119175f5fdc97f4414aed411a8c80016bbad53dce369f421e91c20e7d', 'expected_policy_fingerprint': 'sha256:afe537b119175f5fdc97f4414aed411a8c80016bbad53dce369f421e91c20e7d', 'matched_rule': 'deny-secret-any', 'subject': {'clearance': 'secret', 'roles': ['reviewer'], 'tenant_id': 't1', 'user_id': 'oa-2002'}, 'chain_ok': True}`
+
+## 跨租户
+- `{'own_task_status': 200, 'cross_task_status': 404, 'cross_task_code': 'not_found', 'cross_usage_status': 403, 'cross_usage_code': 'policy_denied', 't2_own_usage_status': 200, 't2_own_usage_tenant': 't2'}`
+
+## token 纪律
+- leaks: []
+
+完整 JSON：`_wp11_sso\evidence\oidc-offline-login.json`

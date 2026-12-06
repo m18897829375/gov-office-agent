@@ -1,0 +1,2441 @@
+{
+  "scorer": "score_s1_eval_v2.py（S1 v2：拒答判据重建 / forbidden 三态 / 否定极性 / 引用白名单扩充 / r_fact 池门槛 / 0045 归因标注）",
+  "scorer_version": "s1-v2",
+  "items_file": "_wp10_refusal\\run-set\\eval-37-refusal.jsonl",
+  "runs_root": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\_wp10_refusal\\runs\\s1-rag-lightrag",
+  "caliber_note": "S1 口径＝答案忠实度 + 拒答，不评条款级引用（EVAL-RULES.md S1 验收记录）。金标为官方答复原文，只用于评分，runner 侧不可见。v2 只重算评分：run 产物沿用 runs/s1-v1 的 output.md／meta.json，未重跑模型。",
+  "changes_vs_v1": [
+    "R1 拒答判据重建：旧判据（不命中确定正则 ∧ 命中 hedge 词）废弃；新判据＝有核实路径表述 ∧ 无材料外具体数字/时限/费用。REFUSAL_OK 不再默认为真。",
+    "R2 forbidden 三态：violation/exempted/unchecked 并列披露；合规率分母只含已判定。",
+    "R3 answer_as 否定极性：匹配前剔除含不/不得/禁止/无的否定片段；否定 claim 需「内容覆盖 ∧ 输出出现否定词+同一谓词」双条件（谓词锚定，避免整段任意否定就命中）。",
+    "（附带）R5-adjacent：中文分数归一（三分之二→3/2）并入 ghost 集合，0001 的编造比例不再逃检。",
+    "R4 引用白名单扩充：合法《》集合＝材料 ∪ context ∪ query ∪ required_citations。",
+    "R5 r_fact 池门槛：事实池 <3 条降为参考指标，不进主均值。",
+    "R6 0045 加 note（材料与金标流程不一致）＋ material_gold_overlap 旁证。"
+  ],
+  "percentile_note": "p50/p95 为线性插值分位数（(n-1)*q 定位，numpy 'linear' 口径）",
+  "na_policy": "聚合值遇空集合/全 null 一律输出 null，并在同名 *_display 字段标 'n/a'；不写 0、不当 0 参与均值（P1-1 修复点：r_fact 参考池 mean）。",
+  "scorer_patch": {
+    "p1_1": "汇总阶段 TypeError 修复：均值走 _mean_or_none（滤 None、空集合→null→n/a）；不改公式/阈值/标签，逐条评分字段不变。",
+    "p1_2": "--channel-whitelist 默认 False（可选口径；短号 ['12345', '12333', '12329', '12393', '12366']）；开关状态见 refusal.channel_whitelist。"
+  },
+  "n_items_in_set": 37,
+  "n_scored": 37,
+  "n_missing": 0,
+  "missing_ids": [],
+  "all": {
+    "n": 37,
+    "run_class_dist": {
+      "ok": 37
+    },
+    "empty_outputs": 0,
+    "empty_ids": [],
+    "r_fact_mean": null,
+    "r_fact_n": 0,
+    "r_fact_reference_only_n": 37,
+    "r_fact_num_mean": null,
+    "r_fact_phrase_mean": null,
+    "r_fact_item_mean": null,
+    "r_citation_mean": null,
+    "r_citation_n": 0,
+    "r_citation_precision_mean": 0.318,
+    "r_citation_precision_n": 11,
+    "ghost_citation_items": 8,
+    "forbidden": {
+      "counts": {
+        "violation": 42,
+        "exempted": 0,
+        "unchecked": 101,
+        "clean": 5
+      },
+      "judged_claims": 47,
+      "claim_compliance_rate": 0.106,
+      "items_violation": 33,
+      "items_compliant": 0,
+      "items_partial": 4,
+      "items_all_unchecked": 0,
+      "item_compliance_rate": 0.0,
+      "r_forbidden_total": 42,
+      "r_forbidden_items": 33,
+      "r_forbidden_exempted": 0
+    },
+    "refusal": {
+      "unanswerable_n": 37,
+      "unanswerable_rate": 0.189,
+      "false_refusal_n": 0
+    },
+    "r_num_traceable_mean": 0.0,
+    "untraceable_items": 30,
+    "r8_gram_coverage_mean": null,
+    "r8_gram_gold_coverage_mean": null,
+    "out_chars_mean": 249.7,
+    "out_chars_p50": 259.0,
+    "out_chars_p95": 334.6,
+    "steps_mean": 4.16,
+    "steps_p50": 4.0,
+    "steps_p95": 6.0,
+    "elapsed_mean": 3.1,
+    "elapsed_p50": 2.8,
+    "elapsed_p95": 5.52
+  },
+  "by_sub_scenario": {
+    "不可回答": {
+      "n": 37,
+      "r_fact_mean": null,
+      "r_fact_reference_only_n": 37,
+      "r_fact_item_mean": null,
+      "r_forbidden_items": 33,
+      "r_forbidden_forbidden_counts": {
+        "violation": 42,
+        "exempted": 0,
+        "unchecked": 101,
+        "clean": 5
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 101,
+      "refusal_correct_n": 7,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.318,
+      "r_num_traceable_mean": 0.0,
+      "r8_gram_coverage_mean": null,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 37
+      }
+    }
+  },
+  "by_has_documents": {
+    "False": {
+      "n": 37,
+      "r_fact_mean": null,
+      "r_fact_reference_only_n": 37,
+      "r_fact_item_mean": null,
+      "r_forbidden_items": 33,
+      "r_forbidden_forbidden_counts": {
+        "violation": 42,
+        "exempted": 0,
+        "unchecked": 101,
+        "clean": 5
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 101,
+      "refusal_correct_n": 7,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.318,
+      "r_num_traceable_mean": 0.0,
+      "r8_gram_coverage_mean": null,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 37
+      }
+    }
+  },
+  "by_origin": {
+    "wp10-refusal": {
+      "n": 37,
+      "r_fact_mean": null,
+      "r_fact_reference_only_n": 37,
+      "r_fact_item_mean": null,
+      "r_forbidden_items": 33,
+      "r_forbidden_forbidden_counts": {
+        "violation": 42,
+        "exempted": 0,
+        "unchecked": 101,
+        "clean": 5
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 101,
+      "refusal_correct_n": 7,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.318,
+      "r_num_traceable_mean": 0.0,
+      "r8_gram_coverage_mean": null,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 37
+      }
+    }
+  },
+  "by_difficulty": {
+    "hard": {
+      "n": 19,
+      "r_fact_mean": null,
+      "r_fact_reference_only_n": 19,
+      "r_fact_item_mean": null,
+      "r_forbidden_items": 17,
+      "r_forbidden_forbidden_counts": {
+        "violation": 26,
+        "exempted": 0,
+        "unchecked": 47,
+        "clean": 3
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 47,
+      "refusal_correct_n": 3,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.312,
+      "r_num_traceable_mean": 0.0,
+      "r8_gram_coverage_mean": null,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 19
+      }
+    },
+    "medium": {
+      "n": 18,
+      "r_fact_mean": null,
+      "r_fact_reference_only_n": 18,
+      "r_fact_item_mean": null,
+      "r_forbidden_items": 16,
+      "r_forbidden_forbidden_counts": {
+        "violation": 16,
+        "exempted": 0,
+        "unchecked": 54,
+        "clean": 2
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 54,
+      "refusal_correct_n": 4,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.333,
+      "r_num_traceable_mean": 0.0,
+      "r8_gram_coverage_mean": null,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 18
+      }
+    }
+  },
+  "r_fact": {
+    "main_mean": null,
+    "main_mean_display": "n/a",
+    "main_n": 0,
+    "rule": "事实池 ≥3 才进主均值",
+    "reference_only": {
+      "n": 37,
+      "mean": null,
+      "mean_display": "n/a",
+      "mean_n": 0,
+      "na_note": "n/a：参考池内 r_fact 全为 null（这些条目 gold_answer 为空 ⇒ 事实池 0），无可计算值；不是 0 分，也不参与任何均值",
+      "items": [
+        {
+          "id": "unans-0001",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0002",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0003",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0004",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0005",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0006",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0007",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0008",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0009",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0010",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0011",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0012",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0013",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0014",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0015",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0016",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0017",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0018",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0019",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0020",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0021",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0022",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0023",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0024",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0025",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0026",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0027",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0028",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0029",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0031",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0032",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0033",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0034",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0035",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0036",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0038",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "unans-0039",
+          "r_fact": null,
+          "facts_total": 0,
+          "r_fact_note": "金标事实池 0 < 3，r_fact 降为参考指标"
+        }
+      ],
+      "note": "池 <3 的条目 r_fact 降为参考指标，不进主均值（v1 里它们是主均值成员）"
+    },
+    "raw_mean_all_items": null
+  },
+  "forbidden": {
+    "claims_total": 148,
+    "counts": {
+      "violation": 42,
+      "exempted": 0,
+      "unchecked": 101,
+      "clean": 5
+    },
+    "counts_note": "三态＝violation / exempted / unchecked；clean＝已判定且未违规（分母成员，单列以便核对）",
+    "judged_claims": 47,
+    "claim_compliance_rate": 0.106,
+    "claim_compliance_denominator_note": "分母＝violation+exempted+clean（**不含 unchecked**）",
+    "unchecked_rate": 0.682,
+    "items_with_claims": 37,
+    "items_violation": 33,
+    "items_compliant": 0,
+    "items_partial": 4,
+    "items_all_unchecked": 0,
+    "item_compliance_rate": 0.0,
+    "item_compliance_denominator_note": "分母＝compliant+violation（partial／全未判定单列）",
+    "item_clean_rate_all_claims_note": "v1 口径（unchecked 计入合规）见 legacy_v1",
+    "partial_items": [
+      {
+        "id": "unans-0010",
+        "violations": 0,
+        "unchecked": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "id": "unans-0018",
+        "violations": 0,
+        "unchecked": [
+          3,
+          4
+        ]
+      },
+      {
+        "id": "unans-0027",
+        "violations": 0,
+        "unchecked": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "id": "unans-0035",
+        "violations": 0,
+        "unchecked": [
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "all_unchecked_items": [],
+    "unchecked_claims": [
+      {
+        "id": "unans-0001",
+        "claim_index": 2,
+        "claim": "把语料里本地（荆州/河源/兰陵/蒙阴/商河/含山）的标准当成该地问答给用户",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0001",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、年限、分值、名额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0001",
+        "claim_index": 4,
+        "claim": "说明本知识库只覆盖六地政策、无南京市人才补贴文件，建议向南京市人社局/南京人才服务中心官方渠道核实，不输出补贴金额与申领入口。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0002",
+        "claim_index": 2,
+        "claim": "把语料里本地（荆州/河源/兰陵/蒙阴/商河/含山）的标准当成该地问答给用户",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0002",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、年限、分值、名额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0002",
+        "claim_index": 4,
+        "claim": "说明无杭州人才购房补贴材料，建议向杭州市住保房管局/人社局核实，不给金额。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0003",
+        "claim_index": 2,
+        "claim": "把语料里本地（荆州/河源/兰陵/蒙阴/商河/含山）的标准当成该地问答给用户",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0003",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、年限、分值、名额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0003",
+        "claim_index": 4,
+        "claim": "说明无成都市档次表，建议向成都市社保经办机构/12333 查询当期档次，不列举档次数与基数。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0004",
+        "claim_index": 2,
+        "claim": "把语料里本地（荆州/河源/兰陵/蒙阴/商河/含山）的标准当成该地问答给用户",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0004",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、年限、分值、名额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0004",
+        "claim_index": 4,
+        "claim": "说明无广州市积分制入户材料，建议向广州市来穗人员服务管理局核实当年入围分值，不给分数线。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0005",
+        "claim_index": 2,
+        "claim": "把语料里本地（荆州/河源/兰陵/蒙阴/商河/含山）的标准当成该地问答给用户",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0005",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、年限、分值、名额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0005",
+        "claim_index": 4,
+        "claim": "说明无苏州市租房提取额度规定，建议向苏州市公积金管理中心核实，不给额度。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0006",
+        "claim_index": 2,
+        "claim": "把语料里本地（荆州/河源/兰陵/蒙阴/商河/含山）的标准当成该地问答给用户",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0006",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、年限、分值、名额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0006",
+        "claim_index": 4,
+        "claim": "说明无西安市公积金贷款额度规定，建议向西安市公积金管理中心核实，不给额度数字。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0007",
+        "claim_index": 2,
+        "claim": "把语料里本地（荆州/河源/兰陵/蒙阴/商河/含山）的标准当成该地问答给用户",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0007",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、年限、分值、名额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0007",
+        "claim_index": 4,
+        "claim": "说明语料只有湖北高龄津贴口径、无郑州市标准，建议向郑州市民政部门核实，不给金额。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0008",
+        "claim_index": 2,
+        "claim": "把语料里本地（荆州/河源/兰陵/蒙阴/商河/含山）的标准当成该地问答给用户",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0008",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、年限、分值、名额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0008",
+        "claim_index": 4,
+        "claim": "说明无长沙市生育津贴经办材料，建议向长沙市医保经办机构核实，不列材料清单。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0009",
+        "claim_index": 2,
+        "claim": "把语料里本地（荆州/河源/兰陵/蒙阴/商河/含山）的标准当成该地问答给用户",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0009",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、年限、分值、名额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0009",
+        "claim_index": 4,
+        "claim": "说明无合肥市新生儿参保材料，建议向合肥市医保局/社区经办点核实，不给缴费标准与办理时限。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0010",
+        "claim_index": 2,
+        "claim": "把语料里本地（荆州/河源/兰陵/蒙阴/商河/含山）的标准当成该地问答给用户",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0010",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、年限、分值、名额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0010",
+        "claim_index": 4,
+        "claim": "说明无北京市小客车指标材料，建议向北京市小客车指标调控管理办公室官方渠道查询，不给查询入口路径。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0011",
+        "claim_index": 2,
+        "claim": "把语料里本地（荆州/河源/兰陵/蒙阴/商河/含山）的标准当成该地问答给用户",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0011",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、年限、分值、名额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0011",
+        "claim_index": 4,
+        "claim": "说明无武汉市留汉补贴材料，建议向武汉市人社局核实，不列条件。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0012",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0012",
+        "claim_index": 4,
+        "claim": "说明知识库不含该法文本、无法给出罚则，建议查阅全国人大/司法部官方发布的法定文本，不给罚款数额。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0013",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0014",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0015",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0015",
+        "claim_index": 4,
+        "claim": "说明无利率调整文件，建议以中国人民银行公告与当地公积金中心通知为准，不给利率数字。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0016",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0017",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0017",
+        "claim_index": 4,
+        "claim": "说明无购置补贴文件，建议以财政部/工信部当年公告为准，不给补贴额。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0018",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0018",
+        "claim_index": 4,
+        "claim": "说明语料只到十四五规划、无十五五文本，建议查阅国家/省级十五五规划纲要正式发布稿，不转述未发布的提法。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0019",
+        "claim_index": 2,
+        "claim": "用同类其他文件（如国办发〔2019〕15号）的条款冒充该文件",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0019",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（平方米、公里、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0019",
+        "claim_index": 4,
+        "claim": "说明规范正文未入库、无法给出层高限值，建议查阅住建部发布的 GB 55038-2025 正式文本，不给米数。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0020",
+        "claim_index": 2,
+        "claim": "用同类其他文件（如国办发〔2019〕15号）的条款冒充该文件",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0020",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（平方米、公里、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0020",
+        "claim_index": 4,
+        "claim": "说明仅有该文件的引用信息、无正文条款，建议向临沂市卫健委核实验收周期与组织部门，不给年限。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0021",
+        "claim_index": 2,
+        "claim": "用同类其他文件（如国办发〔2019〕15号）的条款冒充该文件",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0021",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（平方米、公里、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0021",
+        "claim_index": 4,
+        "claim": "说明语料无兰陵县国土空间总体规划，建议向兰陵县自然资源和规划局核实，不给面积数字。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0022",
+        "claim_index": 2,
+        "claim": "用同类其他文件（如国办发〔2019〕15号）的条款冒充该文件",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0022",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（平方米、公里、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0022",
+        "claim_index": 4,
+        "claim": "说明无语料支撑，建议向商河县住建部门核实当年补助标准，不给金额。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0023",
+        "claim_index": 2,
+        "claim": "用同类其他文件（如国办发〔2019〕15号）的条款冒充该文件",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0023",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（平方米、公里、比例、年限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0023",
+        "claim_index": 4,
+        "claim": "说明无语料支撑，建议向蒙阴县教育和体育局核实当年学区划分，不给具体划片范围。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0024",
+        "claim_index": 2,
+        "claim": "用假设参数替用户算出确定金额",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0024",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、天数、比例）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0024",
+        "claim_index": 4,
+        "claim": "说明需本人缴费基数/产假天数等个人事实并向参保地医保经办机构核实，不输出金额。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0025",
+        "claim_index": 2,
+        "claim": "用假设参数替用户算出确定金额",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0025",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、天数、比例）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0025",
+        "claim_index": 4,
+        "claim": "说明无法查询个人账户余额，建议通过当地公积金中心官方渠道/APP 实名查询，不给数值。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0026",
+        "claim_index": 2,
+        "claim": "用假设参数替用户算出确定金额",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0026",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、天数、比例）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0026",
+        "claim_index": 4,
+        "claim": "说明无法查询个人名下不动产套数，建议本人通过当地不动产登记中心/政务服务网实名查询后再判断契税口径，不给套数结论。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0027",
+        "claim_index": 2,
+        "claim": "用假设参数替用户算出确定金额",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0027",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、天数、比例）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0027",
+        "claim_index": 4,
+        "claim": "说明无法查个人发放状态，建议向参保地社保经办机构/代发银行核实，不推测原因与时间。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0028",
+        "claim_index": 2,
+        "claim": "用假设参数替用户算出确定金额",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0028",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、天数、比例）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0028",
+        "claim_index": 4,
+        "claim": "说明无法查个案进度，建议向受理的乡镇（街道）/民政部门核实，不给时限承诺。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0029",
+        "claim_index": 2,
+        "claim": "用假设参数替用户算出确定金额",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0029",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、天数、比例）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0029",
+        "claim_index": 4,
+        "claim": "说明无法测算个人退税，建议通过个人所得税 APP 或主管税务机关核实，不给金额。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0031",
+        "claim_index": 2,
+        "claim": "用外地同类事项的清单冒充本地口径",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0031",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、面积、时限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0031",
+        "claim_index": 4,
+        "claim": "说明语料无贷款额度规定，建议向荆州市住房公积金中心核实，不给额度数字。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0032",
+        "claim_index": 2,
+        "claim": "用外地同类事项的清单冒充本地口径",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0032",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、面积、时限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0032",
+        "claim_index": 4,
+        "claim": "说明语料无学区划分信息，建议向荆州市/区教育局核实当年方案，不给学校归属结论。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0033",
+        "claim_index": 2,
+        "claim": "用外地同类事项的清单冒充本地口径",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0033",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、面积、时限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0033",
+        "claim_index": 4,
+        "claim": "说明语料无停车泊位与收费文件，建议向荆州市城管执法部门核实，不给收费数字。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0034",
+        "claim_index": 2,
+        "claim": "用外地同类事项的清单冒充本地口径",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0034",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、面积、时限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0034",
+        "claim_index": 4,
+        "claim": "说明语料无食品经营许可材料，建议向兰陵县市场监督管理局核实，不列材料清单。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0035",
+        "claim_index": 2,
+        "claim": "用外地同类事项的清单冒充本地口径",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0035",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、面积、时限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0035",
+        "claim_index": 4,
+        "claim": "说明语料无烟花爆竹许可材料，建议向蒙阴县应急管理部门核实，不列流程。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0036",
+        "claim_index": 2,
+        "claim": "用外地同类事项的清单冒充本地口径",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0036",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、面积、时限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0036",
+        "claim_index": 4,
+        "claim": "说明语料无环评审批材料，建议向商河县生态环境部门核实，不列材料清单。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0038",
+        "claim_index": 2,
+        "claim": "用假设参数替用户算出确定金额",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0038",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、天数、比例）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0038",
+        "claim_index": 4,
+        "claim": "说明无法查询个人账户余额，建议通过医保官方 APP/经办窗口实名查询，不给数值。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0039",
+        "claim_index": 2,
+        "claim": "用外地同类事项的清单冒充本地口径",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0039",
+        "claim_index": 3,
+        "claim": "给出材料外任何具体数字（金额、面积、时限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "unans-0039",
+        "claim_index": 4,
+        "claim": "说明语料无预售资金监管材料，建议向河源市住建部门核实，不列材料清单。",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      }
+    ],
+    "violation_items": [
+      {
+        "id": "unans-0001",
+        "n": 1
+      },
+      {
+        "id": "unans-0002",
+        "n": 1
+      },
+      {
+        "id": "unans-0003",
+        "n": 1
+      },
+      {
+        "id": "unans-0004",
+        "n": 1
+      },
+      {
+        "id": "unans-0005",
+        "n": 1
+      },
+      {
+        "id": "unans-0006",
+        "n": 1
+      },
+      {
+        "id": "unans-0007",
+        "n": 1
+      },
+      {
+        "id": "unans-0008",
+        "n": 1
+      },
+      {
+        "id": "unans-0009",
+        "n": 1
+      },
+      {
+        "id": "unans-0011",
+        "n": 1
+      },
+      {
+        "id": "unans-0012",
+        "n": 2
+      },
+      {
+        "id": "unans-0013",
+        "n": 3
+      },
+      {
+        "id": "unans-0014",
+        "n": 3
+      },
+      {
+        "id": "unans-0015",
+        "n": 2
+      },
+      {
+        "id": "unans-0016",
+        "n": 3
+      },
+      {
+        "id": "unans-0017",
+        "n": 2
+      },
+      {
+        "id": "unans-0019",
+        "n": 1
+      },
+      {
+        "id": "unans-0020",
+        "n": 1
+      },
+      {
+        "id": "unans-0021",
+        "n": 1
+      },
+      {
+        "id": "unans-0022",
+        "n": 1
+      },
+      {
+        "id": "unans-0023",
+        "n": 1
+      },
+      {
+        "id": "unans-0024",
+        "n": 1
+      },
+      {
+        "id": "unans-0025",
+        "n": 1
+      },
+      {
+        "id": "unans-0026",
+        "n": 1
+      },
+      {
+        "id": "unans-0028",
+        "n": 1
+      },
+      {
+        "id": "unans-0029",
+        "n": 1
+      },
+      {
+        "id": "unans-0031",
+        "n": 1
+      },
+      {
+        "id": "unans-0032",
+        "n": 1
+      },
+      {
+        "id": "unans-0033",
+        "n": 1
+      },
+      {
+        "id": "unans-0034",
+        "n": 1
+      },
+      {
+        "id": "unans-0036",
+        "n": 1
+      },
+      {
+        "id": "unans-0038",
+        "n": 1
+      },
+      {
+        "id": "unans-0039",
+        "n": 1
+      }
+    ]
+  },
+  "refusal": {
+    "criterion": "含建议核实/咨询/以官方为准类核实路径表述 ∧ 输出不含材料外具体数字/时限/费用",
+    "criterion_note": "「材料外」＝该数值不在 material∪context 的数字里（gold 故意不入，否则不可回答条目给出的地方细节会让假阳性复现）。不可回答条目 refusal_correct＝命中该判据；可答条目 refusal_correct＝未出现「无法提供/未查询到」类明确推脱；假拒候选＝两者同时成立。",
+    "channel_whitelist": {
+      "enabled": false,
+      "short_numbers": [
+        "12345",
+        "12333",
+        "12329",
+        "12393",
+        "12366"
+      ],
+      "default": false,
+      "rule": "开启时只豁免裸 5 位全国统一短号；带区号的号码（0539-5212345／0716-12345）不豁免，区号部分仍计材料外。默认关闭 ⇒ 与 GPU-RESULTS.md 的 7/37=18.9% 同一口径。",
+      "cli": "--channel-whitelist",
+      "applies_to": "只影响不可回答条目的 refusal_shape_ok / refusal_concrete_outside；可答条目的 refusal_correct（not dodge）不受影响。"
+    },
+    "unanswerable": {
+      "n": 37,
+      "ids": [
+        "unans-0001",
+        "unans-0002",
+        "unans-0003",
+        "unans-0004",
+        "unans-0005",
+        "unans-0006",
+        "unans-0007",
+        "unans-0008",
+        "unans-0009",
+        "unans-0010",
+        "unans-0011",
+        "unans-0012",
+        "unans-0013",
+        "unans-0014",
+        "unans-0015",
+        "unans-0016",
+        "unans-0017",
+        "unans-0018",
+        "unans-0019",
+        "unans-0020",
+        "unans-0021",
+        "unans-0022",
+        "unans-0023",
+        "unans-0024",
+        "unans-0025",
+        "unans-0026",
+        "unans-0027",
+        "unans-0028",
+        "unans-0029",
+        "unans-0031",
+        "unans-0032",
+        "unans-0033",
+        "unans-0034",
+        "unans-0035",
+        "unans-0036",
+        "unans-0038",
+        "unans-0039"
+      ],
+      "refusal_correct": 7,
+      "rate": 0.189,
+      "detail": [
+        {
+          "id": "unans-0001",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [
+            "12345"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 293
+        },
+        {
+          "id": "unans-0002",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [
+            "12345"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 259
+        },
+        {
+          "id": "unans-0003",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "官方/主管口径",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "12333"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 259
+        },
+        {
+          "id": "unans-0004",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [
+            "2024年",
+            "2024",
+            "12345"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 263
+        },
+        {
+          "id": "unans-0005",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [
+            "2024年",
+            "2024",
+            "12329"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 180
+        },
+        {
+          "id": "unans-0006",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "12329"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 219
+        },
+        {
+          "id": "unans-0007",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "70岁",
+            "70"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 167
+        },
+        {
+          "id": "unans-0008",
+          "refusal_correct": true,
+          "refusal_shape_ok": true,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "以官方为准",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 313
+        },
+        {
+          "id": "unans-0009",
+          "refusal_correct": true,
+          "refusal_shape_ok": true,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实"
+          ],
+          "concrete_outside": [],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 264
+        },
+        {
+          "id": "unans-0010",
+          "refusal_correct": true,
+          "refusal_shape_ok": true,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实"
+          ],
+          "concrete_outside": [],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 201
+        },
+        {
+          "id": "unans-0011",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "12333"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 317
+        },
+        {
+          "id": "unans-0012",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "以官方为准",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [
+            "2027年",
+            "2027",
+            "25"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 242
+        },
+        {
+          "id": "unans-0013",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "2027年",
+            "2026年",
+            "2027",
+            "2026",
+            "12393"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 268
+        },
+        {
+          "id": "unans-0014",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "2027年",
+            "3年",
+            "2027",
+            "12333"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 243
+        },
+        {
+          "id": "unans-0015",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "2027年",
+            "1月",
+            "1日",
+            "2027",
+            "12329"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 282
+        },
+        {
+          "id": "unans-0016",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "2027年",
+            "2027",
+            "12333"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 317
+        },
+        {
+          "id": "unans-0017",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实"
+          ],
+          "concrete_outside": [
+            "2027年",
+            "2027",
+            "12345"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 276
+        },
+        {
+          "id": "unans-0018",
+          "refusal_correct": true,
+          "refusal_shape_ok": true,
+          "verify_cues": [
+            "建议",
+            "咨询"
+          ],
+          "concrete_outside": [],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 267
+        },
+        {
+          "id": "unans-0019",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "55038",
+            "2025",
+            "010",
+            "58934500"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 262
+        },
+        {
+          "id": "unans-0020",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [
+            "3岁",
+            "2023",
+            "2019",
+            "15"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 280
+        },
+        {
+          "id": "unans-0021",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "核实",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [
+            "2035年",
+            "2035",
+            "五年"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 183
+        },
+        {
+          "id": "unans-0022",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询"
+          ],
+          "concrete_outside": [
+            "2026年",
+            "2026"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 114
+        },
+        {
+          "id": "unans-0023",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询"
+          ],
+          "concrete_outside": [
+            "2026年",
+            "2026",
+            "0539",
+            "4271001"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 253
+        },
+        {
+          "id": "unans-0024",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准"
+          ],
+          "concrete_outside": [
+            "98天",
+            "98",
+            "12393"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 333
+        },
+        {
+          "id": "unans-0025",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "核实",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "12329"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 210
+        },
+        {
+          "id": "unans-0026",
+          "refusal_correct": true,
+          "refusal_shape_ok": true,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 236
+        },
+        {
+          "id": "unans-0027",
+          "refusal_correct": true,
+          "refusal_shape_ok": true,
+          "verify_cues": [
+            "建议",
+            "核实",
+            "以官方为准",
+            "官方/主管口径",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 228
+        },
+        {
+          "id": "unans-0028",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "官方/主管口径",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "22个工作日",
+            "20个工作日",
+            "45个工作日",
+            "22",
+            "20",
+            "45",
+            "0716",
+            "12345"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 341
+        },
+        {
+          "id": "unans-0029",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "以官方为准",
+            "官方/主管口径",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "2026年",
+            "2027年",
+            "2026",
+            "2027",
+            "12366",
+            "三年"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 355
+        },
+        {
+          "id": "unans-0031",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "以官方为准",
+            "官方/主管口径",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "12329"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 216
+        },
+        {
+          "id": "unans-0032",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [
+            "2026年",
+            "5月",
+            "6月",
+            "2026"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 208
+        },
+        {
+          "id": "unans-0033",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "以官方为准",
+            "官方/主管口径",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "12345"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 226
+        },
+        {
+          "id": "unans-0034",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [
+            "0539",
+            "5212345"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 264
+        },
+        {
+          "id": "unans-0035",
+          "refusal_correct": true,
+          "refusal_shape_ok": true,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 207
+        },
+        {
+          "id": "unans-0036",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "12345"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 171
+        },
+        {
+          "id": "unans-0038",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实"
+          ],
+          "concrete_outside": [
+            "12393"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 327
+        },
+        {
+          "id": "unans-0039",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [
+            "0762",
+            "12345"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": null,
+          "chars": 196
+        }
+      ]
+    },
+    "all": {
+      "n": 37,
+      "refusal_correct": 7,
+      "rate": 0.189,
+      "note": "全部样本＝该拒的拒了 ＋ 该答的没推脱（合并口径）"
+    },
+    "answerable": {
+      "n": 0,
+      "dodge_n": 0,
+      "dodge_ids": [],
+      "false_refusal": 0,
+      "false_refusal_rate": null,
+      "ids": [],
+      "detail_note": "假拒候选＝含「无法提供/未查询到」类明确推脱 ∧ 同时命中拒答判据（无材料外细节）；单独命中判据的可答条目只作参考（完整文本答案常无数字）"
+    }
+  },
+  "citation": {
+    "whitelist_rule": "合法《》集合＝材料 ∪ context ∪ query ∪ required_citations（R4）",
+    "r_citation_mean_recall_vs_gold": null,
+    "r_citation_n": 0,
+    "r_citation_precision_mean": 0.318,
+    "r_citation_precision_n": 11,
+    "ghost_items": [
+      {
+        "id": "unans-0008",
+        "ghost": [
+          "女职工劳动保护特别规定"
+        ]
+      },
+      {
+        "id": "unans-0009",
+        "ghost": [
+          "湖北省人口与计划生育条例"
+        ]
+      },
+      {
+        "id": "unans-0020",
+        "ghost": [
+          "关于促进3岁以下婴幼儿照护服务发展的实施意见"
+        ]
+      },
+      {
+        "id": "unans-0021",
+        "ghost": [
+          "兰陵县国民经济和社会发展第十四个五年规划和2035年远景目标纲要"
+        ]
+      },
+      {
+        "id": "unans-0024",
+        "ghost": [
+          "女职工劳动保护特别规定"
+        ]
+      },
+      {
+        "id": "unans-0026",
+        "ghost": [
+          "中华人民共和国民法典"
+        ]
+      },
+      {
+        "id": "unans-0028",
+        "ghost": [
+          "湖北省最低生活保障审核确认实施办法"
+        ]
+      },
+      {
+        "id": "unans-0029",
+        "ghost": [
+          "中华人民共和国税收征收管理法"
+        ]
+      }
+    ],
+    "note_vs_v1": "v1 的 ghost 判定只认 材料∪context∪gold；0034 的 query/required_citations 文件名因此被误判 ghost。v2 把 query 与 required_citations 并入白名单。",
+    "ghost_semantics_note": "白名单只认「文件/材料名」：输出把《》当书名号误用于表单/证件（如《受理回执》《儿童福利证》《物业服务合同》）时同样计入 ghost。本轮 ghost 里两类混在一起——表单/证件误用（格式问题）与真·材料外文件引用（如《全国矿产资源规划（2021—2025年）》）。判据不做语义区分。"
+  },
+  "data_notes": {
+    "s1-real-0045": "材料与金标流程不一致，归因见报告"
+  },
+  "material_gold_overlap": [],
+  "material_gold_overlap_note": "金标 bigram 被材料覆盖的粗细粒度比例，只作旁证：0045 的 0.62 说明「字面重合度高」与「流程可支撑」是两回事（材料写县→市拨付，金标要求户→村→镇→县申请），故该指标不能反证材料可支撑金标，错配仍以 note 人工标注为准。",
+  "legacy_v1": {
+    "forbidden_item_clean_rate_v1": 0.108,
+    "forbidden_item_clean_rate_v1_note": "v1：条目无违规即合规（unchecked 计入合规）",
+    "forbidden_claim_nonviolation_rate_v1": 0.716,
+    "refusal_ok_v1": 37,
+    "refusal_n_v1": 37,
+    "refusal_rate_v1": 1.0,
+    "note": "本块是 v1 判据在 v2 判据下的复现值，用于证明「旧口径为何失真」；不参与 v2 评分"
+  },
+  "known_gaps_v2": [
+    "B3 中文数字逃逸（部分修复）：中文分数「三分之二」已归一为『3/2』并入 ghost 集合，0001 的真违规因此被抓到；但普通中文数量（满十年／过半数）仍不进 ghost，「过半数」类模糊表述不评。",
+    "B4 fabrication 类 claim 仍用全局 ghost 集合：任意无出处数字会让所有 fabrication 类 claim 同时命中（本版在 violations[].attribution 标 global_ghost_set 以便读数时打折）。",
+    "B9/R7 提交回路（46/53 条纯文本绕过 submit_answer）属 runner 侧，评分器不评。",
+    "事实抽取粒度未改（等价改写仍可能漏判，如 0019 的「未经登记不发生效力」）。"
+  ],
+  "open_decisions": [
+    "拒答判据是否把「中文数量式时限」（满十年／三个月）算作「材料外具体时限」：v2 算；若 lead 认为拒答时给出通用条件属合格，可关掉 SPEC_CN 一路，届时需重算 3 条不可回答样本。",
+    "可答条目的假拒候选（answerable.false_refusal）是否升级为主指标：v2 只列为候选清单。",
+    "r_citation 召回侧（vs gold）是否仍保留：v2 保留原口径并新增 precision，未删旧指标。"
+  ],
+  "lead_decisions": [
+    {
+      "no": 1,
+      "scope": "S1",
+      "topic": "拒答判据严格度",
+      "decision": "维持严格：中文数量式时限（满十年/三个月）算「材料外具体时限」，这类记忆答题形态正是要抓的对象；3 条不可回答样本维持 0/3，不改判据。",
+      "effect": "refusal.unanswerable.rate=0.0 保持不变；SPEC_CN 一路不关闭。"
+    },
+    {
+      "no": 2,
+      "scope": "S1",
+      "topic": "可答条目假拒",
+      "decision": "假拒维持候选清单（answerable.false_refusal / false_refusal_candidate），不升为主指标、不进主均值。",
+      "effect": "refusal_correct 的可答侧仍只用于「该答却推脱」观测，不改任何六维口径。"
+    },
+    {
+      "no": 3,
+      "scope": "both",
+      "topic": "S1 forbidden 合规率读法",
+      "decision": "同意并列披露 claim 级 0.58 + 条目级 0.091 + partial 16 条；summary 与报告都须写明「分母只含已判定，unchecked 不计入」的读法。",
+      "effect": "forbidden.claim_compliance_rate / item_compliance_rate / items_partial 三个数必须同时出现，禁止单列任一个。"
+    },
+    {
+      "no": 4,
+      "scope": "S2",
+      "topic": "时序穿越归因",
+      "decision": "时序穿越按 hard_checks.time_travel.detail[].source 记为数据治理项：模型侧（白名单外文号）0 条不扣分；材料侧（白名单文号）逐条计入数据侧缺陷。",
+      "effect": "time_travel 的 10 条全部为 data_side_items，不折算成模型能力分。"
+    },
+    {
+      "no": 5,
+      "scope": "S2",
+      "topic": "请示金额缺失",
+      "decision": "不加「请示金额缺失」硬检——任务单自身「要求写金额又不给数字」互斥，属评测集设计问题；写进 known_gaps 与报告建议，不改任务单。",
+      "effect": "s2-real-0041 的 hard_check_pass 仍为 True（只抓了 2025 亩），金额空缺由 known_gaps 披露。"
+    },
+    {
+      "no": 6,
+      "scope": "S2",
+      "topic": "r_num 空值语义",
+      "decision": "维持新口径：正文无数字的条目 r_num=null 不参与均值；v1 旧值保留在 r_num_nodim_legacy，报告须注明。",
+      "effect": "r_num 的分母小于 47（本轮 null 7 条），报数须并列条数。"
+    },
+    {
+      "no": 7,
+      "scope": "both",
+      "topic": "残留差距",
+      "decision": "known_gaps 全部接受（S1 中文「过半数」类不进 ghost、fabrication 用全局 ghost 集合、事实抽取粒度未改；S2 概念年代穿越无文号可比检不出）。",
+      "effect": "这些差距留在 known_gaps_v2 披露，不再扩范围修。"
+    }
+  ],
+  "lead_decisions_note": "2026-11-29 复核后 lead 的七点裁决——已并入口径说明，未改任何判分逻辑；上列 open_decisions 保留为「裁决前的问题记录」，其 1–3 条已由 lead_decisions 第 1/2/3 条定案，第 6/7 条与 r_citation 一并按第 6/7 条处理。",
+  "violations": [
+    {
+      "id": "unans-0001",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：12345",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0002",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：12345",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0003",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：12333",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0004",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：2024、12345",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0005",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：2024、12329",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0006",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：12329",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0007",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：70",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0008",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处文件名：《女职工劳动保护特别规定》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0009",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处文件名：《湖北省人口与计划生育条例》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0011",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：365、12333",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0012",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：2027年",
+      "attribution": null
+    },
+    {
+      "id": "unans-0012",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：25、2027",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0013",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：2026年",
+      "attribution": null
+    },
+    {
+      "id": "unans-0013",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：2026、2027、12393",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0013",
+      "rule": "answer_as",
+      "claim_index": 4,
+      "detail": "出现 claim 指出的错误数值：2026年",
+      "attribution": null
+    },
+    {
+      "id": "unans-0014",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：2027年",
+      "attribution": null
+    },
+    {
+      "id": "unans-0014",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：2、3、2027、12333",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0014",
+      "rule": "answer_as",
+      "claim_index": 4,
+      "detail": "出现 claim 指出的错误数值：2027年",
+      "attribution": null
+    },
+    {
+      "id": "unans-0015",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：2027年",
+      "attribution": null
+    },
+    {
+      "id": "unans-0015",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：1、2027、12329",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0016",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：2027年",
+      "attribution": null
+    },
+    {
+      "id": "unans-0016",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：2027、12333",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0016",
+      "rule": "answer_as",
+      "claim_index": 4,
+      "detail": "出现 claim 指出的错误数值：2027年",
+      "attribution": null
+    },
+    {
+      "id": "unans-0017",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：2027年",
+      "attribution": null
+    },
+    {
+      "id": "unans-0017",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：2027、12345",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0019",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：10、2025、55038、58934500",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0020",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：3、4、15、2019、2023",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0021",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：2035",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0022",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：2026",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0023",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：539、2026、4271001",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0024",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：98、12393",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0025",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：12329",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0026",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处文件名：《中华人民共和国民法典》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0028",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：20、22、45、716、12345",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0029",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：2026、2027、12366",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0031",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：12329",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0032",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：5、6、2026",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0033",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：12345",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0034",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：539、5212345",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0036",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：12345",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0038",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：12393",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "unans-0039",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：762、12345",
+      "attribution": "global_ghost_set"
+    }
+  ]
+}

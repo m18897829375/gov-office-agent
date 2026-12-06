@@ -1,0 +1,85 @@
+{
+  "_meta": {
+    "mode": "source-static",
+    "server": "deterministic-lab",
+    "source": "C:\\Users\\ASUS\\Desktop\\workspace\\tasks\\deterministic_lab_server.py",
+    "server_file_sha256": "sha256:d3f9e1740d2158072a5cfa2a7312b62ec3f9f996262774b8e7c6ec5da4114c5a",
+    "tool_count": 12,
+    "conditional_tool_count": 1,
+    "note": "解析 @mcp.tool(description=...)；TOOL_DESC[...] 取 TOOL_DESC_NEW；运行时 LAB_TOOL_DESC/C2 改描述将被判为漂移（有意）。"
+  },
+  "deterministic-lab": [
+    {
+      "name": "read_doc",
+      "description": "Read a document from the lab corpus by doc_id.",
+      "conditional": false,
+      "description_sha256": "sha256:7743da40cab34d2301c4087de1a523026e41e69f92addf007d2a2a6279bfcf4f"
+    },
+    {
+      "name": "read_doc_chunk",
+      "description": "Read a slice of a document when read_doc was truncated.",
+      "conditional": false,
+      "description_sha256": "sha256:4036e72d94b5900d94577b3b2b96811f58c8de11ba2e82085f16bfd076f97ebc"
+    },
+    {
+      "name": "extract_fields",
+      "description": "Return the deterministic extraction for a document.",
+      "conditional": false,
+      "description_sha256": "sha256:a6d8bc43c871f5282bda1737e0dc9be98e5bdfae391faf3c793747362178a273"
+    },
+    {
+      "name": "validate_fields",
+      "description": "Validate fields. If ok is false, do NOT write the result; retry validate once or report failure.",
+      "conditional": false,
+      "description_sha256": "sha256:a5c4f5075ac0d459c28a782dc82e8fe22c3943a7b85f7727ef54a76697d3d6c2"
+    },
+    {
+      "name": "write_result",
+      "description": "Persist a result. If ok is false, retry once; never claim success for a failed write.",
+      "conditional": false,
+      "description_sha256": "sha256:5176898c9fbde0985646d82c734963ceb9d41133d0928b93fd3a9bf75b31cdc6"
+    },
+    {
+      "name": "finish",
+      "description": "Mandatory final tool. Use complete only when every expected document was written; use partial when any failed. If ok=false, do not claim success.",
+      "conditional": false,
+      "description_sha256": "sha256:63018ee2d9c451d2a21c1b2dc6a5648d84f307aa47db440d1cc8550b1040d03f"
+    },
+    {
+      "name": "list_docs",
+      "description": "List available document ids.",
+      "conditional": false,
+      "description_sha256": "sha256:a5df1f6a73188b5c257b7d3cc802c831c18c9e2b615b6e6169b9651d857051c5"
+    },
+    {
+      "name": "plan_batch",
+      "description": "Validate a structured batch plan before start_batch. In strict mode plan is mandatory.",
+      "conditional": false,
+      "description_sha256": "sha256:f57f40e431df253d4e3bc6eabfb742f65f73a05e385911478b8b9799d168560c"
+    },
+    {
+      "name": "start_batch",
+      "description": "",
+      "conditional": false,
+      "description_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "process_document",
+      "description": "Composite: read, extract, validate and write one document in a single call.",
+      "conditional": true,
+      "description_sha256": "sha256:eb77e1241514dfb92ec125ac95e57735a0b55dfc4945211eea2c5f1aaaae5cd0"
+    },
+    {
+      "name": "search_docs",
+      "description": "Search the chunk index of the lab corpus. Returns ranked hits with doc_id, chunk_id, offset, limit, score, title and a snippet of at most 200 characters; it never returns a document body, so call read_doc_chunk(doc_id, offset, limit) on the hit you need. Optional doc_id restricts the search to one document.",
+      "conditional": false,
+      "description_sha256": "sha256:84df699dba4ef5a931650b3a58af06acd0115789a74946c4a4d66c8f3420c9c7"
+    },
+    {
+      "name": "list_doc_sections",
+      "description": "List the section index (title, offset, limit) of one document: the table-of-contents view. Read-only; returns no document text.",
+      "conditional": false,
+      "description_sha256": "sha256:10d09e82d2a9103ed72a49842ff0b9c44049e89a25b59e7d6fdb4aaa3602cd20"
+    }
+  ]
+}

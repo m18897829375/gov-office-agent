@@ -1,0 +1,577 @@
+{
+  "assertions": [
+    {
+      "detail": {
+        "finals": {
+          "S1": {
+            "approve_revisions": [
+              1
+            ],
+            "final_revision": 1,
+            "state": "final"
+          },
+          "S2": {
+            "approve_revisions": [
+              2
+            ],
+            "final_revision": 2,
+            "state": "final"
+          },
+          "S2-restore": {
+            "approve_revisions": [
+              3
+            ],
+            "final_revision": 3,
+            "state": "final"
+          },
+          "S3": {
+            "approve_revisions": [
+              1
+            ],
+            "final_revision": 1,
+            "state": "final"
+          }
+        },
+        "rejected": {
+          "final_revision": null,
+          "state": "rejected",
+          "validation": {
+            "issues": [
+              {
+                "code": "format_invalid",
+                "field": "format",
+                "message": "标题/主送/成文日期/落款四项未全部通过确定性格式检查"
+              },
+              {
+                "code": "missing_contact_block",
+                "field": "contact",
+                "message": "缺少标准联系方式块（联系人/联系电话）"
+              },
+              {
+                "code": "missing_element",
+                "field": "issuing_agency",
+                "message": "要素 issuing_agency 未出现在正文中"
+              },
+              {
+                "code": "missing_element",
+                "field": "main_recipient",
+                "message": "要素 main_recipient 未出现在正文中"
+              }
+            ],
+            "ok": false
+          }
+        }
+      },
+      "id": 1,
+      "name": "final_only_after_approved",
+      "ok": true
+    },
+    {
+      "detail": {
+        "decided_tasks": [
+          "task-0001",
+          "task-0002",
+          "task-0003",
+          "task-0004"
+        ],
+        "review_decide_trajectory": 5,
+        "review_decided": 5,
+        "trajectory_tasks": [
+          "task-0001",
+          "task-0002",
+          "task-0003",
+          "task-0004"
+        ]
+      },
+      "id": 2,
+      "name": "review_decision_audited_and_trajectory",
+      "ok": true
+    },
+    {
+      "detail": {
+        "audit_events": 1,
+        "revision": {
+          "artifact_digest": "sha256:9b948ae963dc06aa4e033c7abab884adfdfe959f4261601caf56d00578899f4a",
+          "artifact_path": "artifacts/task-0004/r0003/draft.md",
+          "content_digest": "sha256:9b948ae963dc06aa4e033c7abab884adfdfe959f4261601caf56d00578899f4a",
+          "created_at": "2026-11-27T09:00:00",
+          "created_by": "clerk-01",
+          "parent_revision": 1,
+          "request_id": null,
+          "restored_from": 2,
+          "revision": 3,
+          "source": "restored",
+          "validation": {
+            "issues": [],
+            "ok": true
+          }
+        }
+      },
+      "id": 3,
+      "name": "restore_parent_and_audit",
+      "ok": true
+    },
+    {
+      "detail": {
+        "S1": {
+          "tool_calls": 2,
+          "trajectory_tool_call": 2
+        },
+        "S2": {
+          "tool_calls": 3,
+          "trajectory_tool_call": 3
+        },
+        "S2-restore": {
+          "tool_calls": 4,
+          "trajectory_tool_call": 4
+        },
+        "S3": {
+          "tool_calls": 2,
+          "trajectory_tool_call": 2
+        },
+        "caliber": "E193：在原有「1 行 tool_calls = 1 条 kind=tool_call 轨迹」之外，追加 S1/S3 产物正文人类可读检查（首行 `# ` 标题、不含 `{\"`）。",
+        "human_readable": {
+          "S1": {
+            "contains_json_fragment": false,
+            "first_line": "# 政策法规问答",
+            "is_markdown_heading": true,
+            "ok": true
+          },
+          "S3": {
+            "contains_json_fragment": false,
+            "first_line": "# ××县2026年重点项目推进工作会议",
+            "is_markdown_heading": true,
+            "ok": true
+          }
+        },
+        "human_readable_ok": true
+      },
+      "id": 4,
+      "name": "one_write_one_tool_call_one_trajectory",
+      "ok": true
+    },
+    {
+      "detail": {
+        "citation_check": {
+          "ok": true,
+          "per_citation": [
+            {
+              "article": "第八条",
+              "article_found": true,
+              "doc_id": "doc-pq-001",
+              "quote_found": true
+            },
+            {
+              "article": "第八条",
+              "article_found": true,
+              "doc_id": "doc-pq-001",
+              "quote_found": true
+            }
+          ]
+        },
+        "citations": 2,
+        "recalculated": {
+          "ok": true,
+          "per_citation": [
+            {
+              "article": "第八条",
+              "article_found": true,
+              "doc_id": "doc-pq-001",
+              "quote_found": true
+            },
+            {
+              "article": "第八条",
+              "article_found": true,
+              "doc_id": "doc-pq-001",
+              "quote_found": true
+            }
+          ]
+        }
+      },
+      "id": 5,
+      "name": "s1_citations_verbatim",
+      "ok": true
+    }
+  ],
+  "boundary": {
+    "compliance-v1": {
+      "digest": "sha256:9f57e8e3be9bf4b2cbf5d587a8f66f29301a14697842b5e640cc9f897faa9005",
+      "files": 138,
+      "path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\compliance-v1"
+    },
+    "controlplane": {
+      "digest": "sha256:dfe9901beab140b90d94da094e8a8da49b9c653ec56a6e9a5c3266fb6b207235",
+      "files": 7,
+      "path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\controlplane"
+    },
+    "entry": {
+      "digest": "sha256:fbb588089ee196b3b3a0ea8a572386dd305342fe8df3266aa45a8d8e585cda30",
+      "files": 29,
+      "path": "C:\\Users\\ASUS\\Desktop\\workspace\\entry"
+    },
+    "eval-v1": {
+      "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": 0,
+      "path": "C:\\Users\\ASUS\\Desktop\\workspace\\eval-v1"
+    },
+    "pacer": {
+      "digest": "sha256:85c77a5200fba658f66140dd64a8f28d3cf9bce2b5bae9065348bbb8b438d08c",
+      "files": 37,
+      "path": "C:\\Users\\ASUS\\Desktop\\workspace\\pacer"
+    },
+    "policy": {
+      "digest": "sha256:f76229563e3bb96831d34d74491337015459d65667888fb7c122446712eb8952",
+      "files": 6,
+      "path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\policy"
+    },
+    "src": {
+      "digest": "sha256:b0972850284cc15ce7c8d62e18096ddea615066368d86a56ce48a2c44dcb57fa",
+      "files": 14,
+      "path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\src"
+    },
+    "tasks": {
+      "digest": "sha256:accc31916f08e2eb7bd2b30b9801ff8e34c11ec7742cff41054b7d08bbfaeb87",
+      "files": 133,
+      "path": "C:\\Users\\ASUS\\Desktop\\workspace\\tasks"
+    }
+  },
+  "counts": {
+    "audit": 43,
+    "events": 47,
+    "final_files": 4,
+    "reviews": 5,
+    "tasks": 4,
+    "trajectory": 32
+  },
+  "created_at": "2026-12-01T11:44:29.611686+08:00",
+  "duration_s": 2.16,
+  "engine": "mock",
+  "engine_describe": {
+    "kind": "engine",
+    "mock": true,
+    "model": "mock",
+    "note": "MockEngine：只用于 C5 mock e2e/无引擎环境；不代表模型能力。"
+  },
+  "engine_requested": "mock",
+  "files": {
+    "audit.ndjson": {
+      "sha256": "sha256:a9ebe61f4dc1fa0642f293368ef8221cb277c76c9a59fc8f884cfeeed0f522b5",
+      "size": 26335
+    },
+    "events.ndjson": {
+      "sha256": "sha256:f41e6c5019d8ed8730f91a8d4723f97adc98f5dbcbcb8c8216d61762ac30f298",
+      "size": 28470
+    },
+    "final\\S1-task-0003-final.md": {
+      "sha256": "sha256:5c30d3ecbf11479f69dfc5ace461752e1374f44feff23d6608baebacdc2997b7",
+      "size": 693
+    },
+    "final\\S2-restore-task-0004-final.md": {
+      "sha256": "sha256:9b948ae963dc06aa4e033c7abab884adfdfe959f4261601caf56d00578899f4a",
+      "size": 655
+    },
+    "final\\S2-task-0001-final.md": {
+      "sha256": "sha256:9b948ae963dc06aa4e033c7abab884adfdfe959f4261601caf56d00578899f4a",
+      "size": 655
+    },
+    "final\\S3-task-0002-final.md": {
+      "sha256": "sha256:67d876299228df80ac244b7a0330409701a1810803b624485afd6cd16e7e6bb2",
+      "size": 617
+    },
+    "http.ndjson": {
+      "sha256": "sha256:b003a4e27cb12b7138968f12b39ac2d6c28fd4a07e6d8c74fd30d8a512f7b0d1",
+      "size": 11437
+    },
+    "requests.jsonl": {
+      "sha256": "sha256:286125afefdf84f7a59c98d32eaa9184c3fa996b2282843b430b50af11d73798",
+      "size": 16904
+    },
+    "trajectory.ndjson": {
+      "sha256": "sha256:699e964e2e7bea1756a7ad0ada4bf640f4ea1f7229fdc1792b09e5fd1a7f52ba",
+      "size": 26404
+    }
+  },
+  "mock": true,
+  "model": "mock",
+  "policy_fingerprint": "sha256:f087f231112370f69a965c4ac24aff09f032e49952bfbab6ba954ffabac25a39",
+  "prompt_versions": {
+    "S1": "S1-policy-qa.v0",
+    "S2": "S2-doc-draft.body.v0",
+    "S3": "S3-minutes.v0"
+  },
+  "rejected": {
+    "S2": {
+      "final_revision": null,
+      "state": "rejected",
+      "validation": {
+        "issues": [
+          {
+            "code": "format_invalid",
+            "field": "format",
+            "message": "标题/主送/成文日期/落款四项未全部通过确定性格式检查"
+          },
+          {
+            "code": "missing_contact_block",
+            "field": "contact",
+            "message": "缺少标准联系方式块（联系人/联系电话）"
+          },
+          {
+            "code": "missing_element",
+            "field": "issuing_agency",
+            "message": "要素 issuing_agency 未出现在正文中"
+          },
+          {
+            "code": "missing_element",
+            "field": "main_recipient",
+            "message": "要素 main_recipient 未出现在正文中"
+          }
+        ],
+        "ok": false
+      }
+    }
+  },
+  "requests": 5,
+  "result": "pass",
+  "review_chain_ok": true,
+  "review_policy_version": "review-policy/v1",
+  "run_id": "verify",
+  "s1_attempts": 1,
+  "tasks": {
+    "S1": {
+      "citation_check": {
+        "ok": true,
+        "per_citation": [
+          {
+            "article": "第八条",
+            "article_found": true,
+            "doc_id": "doc-pq-001",
+            "quote_found": true
+          },
+          {
+            "article": "第八条",
+            "article_found": true,
+            "doc_id": "doc-pq-001",
+            "quote_found": true
+          }
+        ]
+      },
+      "consistency": null,
+      "current_revision": 1,
+      "final_artifact": {
+        "path": "artifacts/task-0003/r0001/final.md",
+        "sha256": "sha256:5c30d3ecbf11479f69dfc5ace461752e1374f44feff23d6608baebacdc2997b7"
+      },
+      "final_revision": 1,
+      "format_check": null,
+      "restored_from": null,
+      "reviews": [
+        {
+          "action": "approve",
+          "decided_at": "2026-11-27T09:00:00",
+          "id": "review-0004",
+          "reason_code": null,
+          "reviewer_id": "reviewer-01",
+          "revision": 1
+        }
+      ],
+      "revisions": [
+        {
+          "content_digest": "sha256:5c30d3ecbf11479f69dfc5ace461752e1374f44feff23d6608baebacdc2997b7",
+          "parent_revision": null,
+          "restored_from": null,
+          "revision": 1,
+          "source": "generated"
+        }
+      ],
+      "scenario": "S1",
+      "scenario_name": "政策法规问答",
+      "state": "final",
+      "task_id": "task-0003",
+      "validation": {
+        "issues": [],
+        "ok": true
+      }
+    },
+    "S2": {
+      "citation_check": null,
+      "consistency": null,
+      "current_revision": 2,
+      "final_artifact": {
+        "path": "artifacts/task-0001/r0002/final.md",
+        "sha256": "sha256:9b948ae963dc06aa4e033c7abab884adfdfe959f4261601caf56d00578899f4a"
+      },
+      "final_revision": 2,
+      "format_check": {
+        "detail": {
+          "date": true,
+          "receiver": true,
+          "sign": true,
+          "title": true
+        },
+        "model_ok": false,
+        "ok": true,
+        "repairs": [
+          "title",
+          "main_recipient",
+          "contact",
+          "sign",
+          "date"
+        ]
+      },
+      "restored_from": null,
+      "reviews": [
+        {
+          "action": "reject",
+          "decided_at": "2026-11-27T09:00:00",
+          "id": "review-0001",
+          "reason_code": "要素缺失",
+          "reviewer_id": "reviewer-01",
+          "revision": 1
+        },
+        {
+          "action": "approve",
+          "decided_at": "2026-11-27T09:00:00",
+          "id": "review-0002",
+          "reason_code": null,
+          "reviewer_id": "reviewer-01",
+          "revision": 2
+        }
+      ],
+      "revisions": [
+        {
+          "content_digest": "sha256:d78771a3d57bc7267a2ae03a78d5cce2c611337500a94f0e0cfb866aee395926",
+          "parent_revision": null,
+          "restored_from": null,
+          "revision": 1,
+          "source": "generated"
+        },
+        {
+          "content_digest": "sha256:9b948ae963dc06aa4e033c7abab884adfdfe959f4261601caf56d00578899f4a",
+          "parent_revision": 1,
+          "restored_from": null,
+          "revision": 2,
+          "source": "revised"
+        }
+      ],
+      "scenario": "S2",
+      "scenario_name": "公文初稿",
+      "state": "final",
+      "task_id": "task-0001",
+      "validation": {
+        "issues": [],
+        "ok": true
+      }
+    },
+    "S2-restore": {
+      "citation_check": null,
+      "consistency": null,
+      "current_revision": 3,
+      "final_artifact": {
+        "path": "artifacts/task-0004/r0003/final.md",
+        "sha256": "sha256:9b948ae963dc06aa4e033c7abab884adfdfe959f4261601caf56d00578899f4a"
+      },
+      "final_revision": 3,
+      "format_check": {
+        "detail": {
+          "date": true,
+          "receiver": true,
+          "sign": true,
+          "title": true
+        },
+        "model_ok": false,
+        "ok": true,
+        "repairs": [
+          "title",
+          "main_recipient",
+          "contact",
+          "sign",
+          "date"
+        ]
+      },
+      "restored_from": 2,
+      "reviews": [
+        {
+          "action": "approve",
+          "decided_at": "2026-11-27T09:00:00",
+          "id": "review-0005",
+          "reason_code": null,
+          "reviewer_id": "reviewer-01",
+          "revision": 3
+        }
+      ],
+      "revisions": [
+        {
+          "content_digest": "sha256:9b948ae963dc06aa4e033c7abab884adfdfe959f4261601caf56d00578899f4a",
+          "parent_revision": null,
+          "restored_from": null,
+          "revision": 1,
+          "source": "generated"
+        },
+        {
+          "content_digest": "sha256:84fbe7c570a6d7db8a3513a688f7f6c9bf49b0ac838bd57917393429543539c9",
+          "parent_revision": 1,
+          "restored_from": null,
+          "revision": 2,
+          "source": "manual"
+        },
+        {
+          "content_digest": "sha256:9b948ae963dc06aa4e033c7abab884adfdfe959f4261601caf56d00578899f4a",
+          "parent_revision": 1,
+          "restored_from": 2,
+          "revision": 3,
+          "source": "restored"
+        }
+      ],
+      "scenario": "S2",
+      "scenario_name": "公文初稿",
+      "state": "final",
+      "task_id": "task-0004",
+      "validation": {
+        "issues": [],
+        "ok": true
+      }
+    },
+    "S3": {
+      "citation_check": null,
+      "consistency": {
+        "ok": true,
+        "violations": []
+      },
+      "current_revision": 1,
+      "final_artifact": {
+        "path": "artifacts/task-0002/r0001/final.md",
+        "sha256": "sha256:67d876299228df80ac244b7a0330409701a1810803b624485afd6cd16e7e6bb2"
+      },
+      "final_revision": 1,
+      "format_check": null,
+      "restored_from": null,
+      "reviews": [
+        {
+          "action": "approve",
+          "decided_at": "2026-11-27T09:00:00",
+          "id": "review-0003",
+          "reason_code": null,
+          "reviewer_id": "reviewer-01",
+          "revision": 1
+        }
+      ],
+      "revisions": [
+        {
+          "content_digest": "sha256:67d876299228df80ac244b7a0330409701a1810803b624485afd6cd16e7e6bb2",
+          "parent_revision": null,
+          "restored_from": null,
+          "revision": 1,
+          "source": "generated"
+        }
+      ],
+      "scenario": "S3",
+      "scenario_name": "会议纪要",
+      "state": "final",
+      "task_id": "task-0002",
+      "validation": {
+        "issues": [],
+        "ok": true
+      }
+    }
+  }
+}

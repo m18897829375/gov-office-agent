@@ -1,0 +1,55 @@
+{
+  "self_approval": [
+    403,
+    {
+      "error": {
+        "code": "policy_denied",
+        "message": "reviewer/admin role required, got roles=['clerk']",
+        "request_id": "req-9f63950ce0f1",
+        "details": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ],
+  "before_approval_finalize": [
+    409,
+    {
+      "error": {
+        "code": "state_conflict",
+        "message": "illegal transition: state=pending_review action=finalize; allowed=approve, reject, timeout",
+        "request_id": "req-370624f38c0d"
+      }
+    }
+  ],
+  "human_approval": [
+    200,
+    {
+      "review_id": "review-0001",
+      "task_id": "task-0007",
+      "decision": "approve",
+      "state": "approved",
+      "revision": 2,
+      "final_revision": null,
+      "idempotent_replay": false
+    }
+  ],
+  "after_approval_finalize": [
+    200,
+    {
+      "task_id": "task-0007",
+      "state": "final",
+      "final_revision": 2,
+      "final_artifact": {
+        "revision": 2,
+        "source": "finalized",
+        "path": "artifacts/task-0007/r0002/final.md",
+        "sha256": "sha256:ac830e30b227ea9e264828033e99c300106d933f8c71ef1785d12328e2b76636",
+        "dsh_session_id": null,
+        "origin_dsh_session_id": "session-9b1a0c56-f1c0-4260-a0fa-edf7803a6935",
+        "origin_revision": 2
+      },
+      "idempotent_replay": false
+    }
+  ]
+}

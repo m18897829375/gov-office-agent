@@ -1,0 +1,69 @@
+--- candidate2/harness-v1/scenarios/s2_handoff.py
++++ candidate3/harness-v1/scenarios/s2_handoff.py
+@@ -23,6 +23,11 @@
+ _SUMMARY = re.compile(rf"(?P<item>{_ITEM})由(?P<role>[一-龥]{{2,16}}岗)(?:统一|负责)?汇总")
+ _NUMBER = re.compile(r"^(?:[一二三四五六七八九十]+、|第[一二三四五六七八九十0-9]+条\s*)")
+ _EXTRA_DUTY = re.compile(r"(?:指定|安排|明确)专人|(?:负责人|主管|领导)签字|(?:发现|遇到|遇有)问题.{0,18}(?:反馈|登记|记录|纠正)")
++_COORDINATE = re.compile(r"(?:统筹协调|牵头协调|负责协调|统筹负责|牵头负责|负责统筹|协调推进)")
++_OPTIONAL_REPORT = re.compile(
++    rf"(?:本事项|本次|此次|本项工作)?(?:无需|无须|不需|不要求|不必)"
++    rf"(?P<rate>{_CADENCE})(?P<action>报送|上报|提交)(?P<object>[一-龥]{{2,20}})"
++)
+ 
+ 
+ @dataclass(frozen=True)
+@@ -36,6 +41,31 @@
+ def _operative(ref):
+     return [c.strip() for s in _SPLIT.split(ref["text"]) if not _CONTEXT.search(s)
+             for c in _CLAUSE.split(s) if c.strip()]
++
++
++def _supported_waiver(clause, sentence, documents):
++    """A paraphrased recurring exemption retains the cadence, verb and object."""
++    operative = [c for ref in documents for c in _operative(ref)]
++    request = _OPTIONAL_REPORT.fullmatch(clause)
++    if not request:
++        return clause in operative
++    preceding = _NUMBER.sub("",sentence.partition(clause)[0].strip()).rstrip("，,")
++    if preceding and not (re.fullmatch(r"(?:本次|此次|本事项)[一-龥]{0,12}不设考核",preceding)
++                          and any("不设考核" == c for c in operative)):
++        return False
++    terms = "".join(request.groups())
++    if any(terms in c and not _NEGATIVE.search(c) for c in operative):
++        return False
++    # A waiver qualified by another clause (e.g. “仅限夜班，无需…”) is
++    # not an unconditional waiver of this task. Use the leading statement.
++    for ref in documents:
++        for statement in _SPLIT.split(ref["text"]):
++            if _CONTEXT.search(statement) or re.search(r"仅限|除非|但|例外|前提",statement):
++                continue
++            source = _OPTIONAL_REPORT.fullmatch(_CLAUSE.split(statement)[0].strip())
++            if source and source.groups() == request.groups():
++                return True
++    return False
+ 
+ 
+ def _role_alias(short, full, ref, elements, all_refs):
+@@ -158,11 +188,11 @@
+             clause = _NUMBER.sub("",raw.strip())
+             match = _TRANSFER.search(clause)
+             if (timely_transfer and clause and (_NEGATIVE.search(clause) or _CONTEXT.search(clause))
+-                    and not any(clause == c for ref in verified.values() for c in _operative(ref))):
++                    and not _supported_waiver(clause,sentence,verified.values())):
+                 issues.append({"field":"assignment","code":"other","message":"后续条件或豁免请对照原交办核实："+clause[:120]})
+             if (_NEGATIVE.search(clause) and (_REPORT.search(clause) or "免报" in clause)
+                     and not _CONTEXT.search(clause)
+-                    and not any(clause == c for ref in verified.values() for c in _operative(ref))):
++                    and not _supported_waiver(clause,sentence,verified.values())):
+                 issues.append({"field":"报送","code":"other","message":"免报表述请对照原交办核实："+clause[:120]})
+             if not _NEGATIVE.search(clause) and not _CONTEXT.search(clause):
+                 if match:
+@@ -216,6 +246,8 @@
+                         issues.append({"field":"assignment","code":"other","message":"后续动作或频率缺少对应交办："+clause[:120]})
+                 if _EXTRA_DUTY.search(clause) and clause not in source_clauses:
+                     issues.append({"field":"assignment","code":"other","message":"附加人员、签字或问题处置要求请对照交办核实："+clause[:120]})
++                if _COORDINATE.search(clause) and clause not in source_clauses:
++                    issues.append({"field":"assignment","code":"other","message":"统筹或协调职责请对照材料核实："+clause[:120]})
+                 summary = _SUMMARY.search(clause)
+                 if summary and not any(_SUMMARY.search(c) and _SUMMARY.search(c).groups()==summary.groups()
+                                        for c in source_clauses):

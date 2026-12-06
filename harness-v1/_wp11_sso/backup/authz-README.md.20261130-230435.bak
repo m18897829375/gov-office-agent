@@ -1,0 +1,108 @@
+# authz —— 身份适配层（T34）
+
+> 目标：把身份从"环境变量里塞一个 subject"变成**可插拔的 凭据 → Principal → Subject**。
+> 本层只做**认证**（你是谁）与**主体规范化**；授权（能做什么）仍由 `policy/` 的 PDP 与 API 端点角色检查负责。
+
+---
+
+## 1. 数据结构
+
+`PrincipalClaims`（`authz/identity.py`）：
+
+| 字段 | 说明 |
+|---|---|
+| `user_id` | 来自 claim `sub` 或 `user_id`，非空 |
+| `tenant_id` | 来自 `tenant_id` 或 `tenant`；**HMAC 模式必须显式给出**，静态 key 模式缺省为 `default`（兼容 M6） |
+| `roles` | 非空字符串列表（内部去重为 `frozenset`） |
+| `clearance` | `public / internal / sensitive / secret`（大小写不敏感，非法值拒绝） |
+| `dept` | 可选部门 |
+| `auth_method` | `static / hmac / dev`，会回显在响应头 `X-Auth-Mode` |
+| `key_id` | 静态 key 的前 4 位掩码；HMAC 为 `None` |
+| `expires_at` | 令牌 `exp`（秒）；静态 key 为 `None` |
+
+`PrincipalClaims → gov_harness.models.Subject` 由 `api/auth.subject_from_mapping` 统一收口，
+**任何缺字段/非法值都抛 `AuthzError("unauthenticated")`，不静默补默认值**。
+
+---
+
+## 2. Provider
+
+| 模式（`GOV_AUTH_MODE`） | 实现 | 状态 | 用途 |
+|---|---|---|---|
+| `static`（默认） | `StaticKeyProvider` | ✅ | 本地试点：`GOV_API_KEYS`（JSON: key → claim） |
+| `hmac` | `HMACTokenProvider` | ✅ | 内网签发 HS256 令牌（标准库实现，无 PyJWT） |
+| `oidc` | `OIDCProvider` | ❌ **占位** | 启动期直接 `NotImplementedError`，不假装支持 |
+
+### HMAC（HS256）令牌
+
+三段式 `header.payload.signature`，与 JWT 兼容：
+
+```json
+{"alg":"HS256","typ":"JWT"}
+{"sub":"u-1","tenant_id":"t1","roles":["clerk"],"clearance":"internal","iss":"gov-identity","aud":"gov-api","exp":1800000600}
+```
+
+校验顺序：**结构 → `alg` 必须精确等于 `HS256`（`none` 一律拒绝）→ 签名（`hmac.compare_digest`）
+→ `exp` / `nbf`（含 `leeway_s`）→ `iss` / `aud` → claim 映射**。
+
+配置（env）：
+
+| 变量 | 必填 | 说明 |
+|---|---|---|
+| `GOV_AUTH_MODE` | 否 | `static`（默认）/ `hmac` / `oidc` |
+| `GOV_AUTH_HMAC_SECRET` | hmac 必填 | 共享密钥；**不得落盘、不得进日志** |
+| `GOV_AUTH_ISS` / `GOV_AUTH_AUD` | 建议 | 配置后严格比对；不配置则跳过该项校验 |
+
+本地签发（测试/开发工具，**生产由身份系统签发**）：`authz.identity.issue_hs256(claims, secret, ttl_s=...)`。
+
+### 为什么 OIDC 不实现
+
+RS256/JWKS 需要非对称验签与 JWKS 缓存/轮换，标准库做不到；引入 `cryptography` 会增加离线包依赖。
+两条落地路径（二选一，**均未在本版实现**）：
+
+1. **网关前置**：内网 API 网关（如 APISIX/Kong）做 OIDC 校验，向后端注入可信头（`X-Auth-User/Tenant/Roles`），
+   本层再加一个 `TrustedHeaderProvider`（当前**未实现**，属下一步）；
+2. **身份代理**：Keycloak 只做 `token endpoint`，由代理把 Token 换成本层的 HS256 短令牌。
+
+---
+
+## 3. 与 Keycloak 的关系（T1 的 E=Keycloak + OPA）
+
+- **T1 的判定不变**：生产建议 Keycloak 做身份源、OPA 做策略；本层是**两者之间的适配缝**；
+- Keycloak 是 JVM 服务，离线内网部署代价高（另需 DB），因此本版**不把它拉进运行时**；
+- 一旦内网确认要接，按上面两条路径之一补 Provider，`api/app.py` 只换 `auth_mode`，不改端点。
+
+---
+
+## 4. 密钥管理
+
+| 方式 | 适用 | 备注 |
+|---|---|---|
+| 环境变量（`GOV_AUTH_HMAC_SECRET`） | 试点/容器 | 由部署系统注入（systemd `EnvironmentFile`、K8s Secret） |
+| 文件（`0600`，`deploy/gov.env`） | 单机内网 | 本层不读文件，由 `EnvironmentFile` 注入 |
+| 密钥管理服务 | 规模化 | 需在部署侧实现，本层只消费注入后的 env |
+
+- **不打印凭据**：本层与 `api/auth.py` 均不写日志；`key_id` 只保留前 4 位；
+- 轮换：`GOV_AUTH_HMAC_SECRET` 变更后旧令牌立即失效（无 kid/多密钥支持，属已知限制）。
+
+---
+
+## 5. 已知限制（诚实清单）
+
+1. **只实现 HS256**：不支持 RS256/ES256/JWKS、不支持 `kid` 多密钥轮换；
+2. **无吊销/黑名单**：只能靠短 `exp`；
+3. **无 `nbf` 时钟偏移**以外的宽容；`leeway_s` 需显式配置；
+4. **`dept` 只透传**，未参与授权（角色/密级才参与）；
+5. **dev 旁路**（`GOV_API_DEV_SUBJECT=1`）仅供开发：它绕过一切凭据校验，**生产必须关闭**（`deploy/gov.env.example` 默认注释）。
+
+---
+
+## 6. 测试
+
+```bash
+python -m pytest harness-v1/tests/test_authz_identity.py -q   # 单测：签名/时间/iss/aud/claim/工厂
+python -m pytest harness-v1/tests/test_api_auth_mode.py -q    # API 集成：401/200/dev/启动期失败
+```
+
+覆盖：合法令牌、篡改 payload、篡改签名、过期、`nbf` 未到、错 `iss`、错 `aud`、缺 `exp`、
+`alg=none`、错密钥、缺 tenant、非法 clearance、空 roles、静态 key 正常/未知 key、工厂与 OIDC 占位。

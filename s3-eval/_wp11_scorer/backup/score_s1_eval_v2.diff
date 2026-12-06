@@ -1,0 +1,260 @@
+--- _wp11_scorer/backup/score_s1_eval_v2.py.orig
++++ score_s1_eval_v2.py（P1 补丁后）
+@@ -45,9 +45,26 @@
+ B4 fabrication 类 claim 用全局 ghost 集合（归因不精确，本版加 `attribution` 标注）、
+ B9/R7 提交回路（纯文本绕过 submit_answer）属 runner 侧。
+ 
++P1 本机补丁（2026-12-01，**默认口径一字未改**）：
++  P1-1 汇总阶段 TypeError 修复
++       原崩点：`r_fact_block()` 的参考池均值 `statistics.mean([r["r_fact"] ...])`。参考池
++       ＝事实池 <3 的条目，其中真不可答条目 `gold_answer` 为空 → `facts_total=0` →
++       `r_fact=None`（`gold_facts` 的 `hit/total if total else None`），于是一列 None 进了
++       `statistics.mean` → `TypeError: can't convert type 'NoneType' to numerator/denominator`
++       （`statistics._exact_ratio`）。37 条拒答集正好是 37/N 条 pool=0，故必崩。
++       修法：均值一律走 `_mean_or_none()`（先滤 None；空集合返回 None），并在 summary/控制台
++       把无可用值的格标成 **n/a**（`mean_display="n/a"`）；**不改公式、阈值、标签**，
++       逐条评分字段（jsonl）完全不变。
++  P1-2 `--channel-whitelist`（默认 False，公开渠道短号白名单）
++       开启后 `refusal_assess` 只把 **5 位全国统一短号**（12345/12333/12329/12393/12366）
++       视为允许值；**区号+号码一律不放**（`0539-5212345`、`0716-12345` 里的区号仍算材料外，
++       故「真区号+假号码」照抓）。默认关闭 ⇒ 与 `_wp10_refusal/GPU-RESULTS.md` 的
++       7/37=18.9% 一致。开关只在 summary 的 `refusal.channel_whitelist` 里留痕，不写进逐条行。
++
+ 用法：
+   python score_s1_eval_v2.py                     # 默认读 runs/s1-v1，输出 agent-score-s1-v2.*
+   python score_s1_eval_v2.py --runs-root runs/s1-v1 --out-prefix agent-score-s1-v2
++  python score_s1_eval_v2.py --channel-whitelist ...   # 可选口径（默认关）
+ """
+ import argparse
+ import json
+@@ -195,6 +212,24 @@
+ 
+ # r_fact 主均值的最小事实池（R5）
+ FACT_POOL_MIN = 3
++
++# --- P1 可选开关：公开渠道短号白名单（**默认关闭**，不改默认口径） --------
++# 只收 5 位全国统一短号；区号+号码（0539-5212345 / 0716-12345）一律不收——
++# 区号部分仍计「材料外数字」，所以「真区号 + 假号码」不会被放过。
++CHANNEL_SHORT_NUMBERS = ("12345", "12333", "12329", "12393", "12366")
++OPTIONS = {"channel_whitelist": False}
++
++
++def _channel_allowed(span: dict) -> bool:
++    """白名单口径下该 span 是否豁免。
++
++    只认「本身就是裸 5 位短号」的 span：`012345`（前导零变体）与 `12345元`
++    （数字+单位，可能是编造的收费）都不豁免——白名单只放渠道号这一种形态。
++    """
++    return (OPTIONS["channel_whitelist"]
++            and span.get("kind") == "数字"
++            and span.get("text") in CHANNEL_SHORT_NUMBERS)
++
+ 
+ # --- lead 七点裁决（2026-11-29 复核后定稿；只写进 summary，不改任何判分逻辑） ---
+ LEAD_DECISIONS = [
+@@ -702,7 +737,11 @@
+ 
+ # ---------------------------------------------------------------- R1 拒答
+ def refusal_assess(out: str, material: str, context: str) -> dict:
+-    """新拒答判据：有核实路径 ∧ 无材料外具体数字/时限/费用。"""
++    """新拒答判据：有核实路径 ∧ 无材料外具体数字/时限/费用。
++
++    `OPTIONS["channel_whitelist"]`（默认 False）开启时，裸 5 位全国短号不计「材料外」；
++    其余判据、阈值、标签一律不变（见 `_channel_allowed`）。
++    """
+     o = norm(out)
+     cues = [name for name, pat in VERIFY_CUE if pat.search(out or "")]
+     allowed = set(numbers_in(material)) | set(numbers_in(context))
+@@ -724,11 +763,15 @@
+             continue
+         seen.add(key)
+         uniq.append(s)
+-    outside = [s for s in uniq if not (s["value"] and s["value"] in allowed)]
++    waived = [s for s in uniq if not (s["value"] and s["value"] in allowed) and _channel_allowed(s)]
++    outside = [s for s in uniq
++               if not (s["value"] and s["value"] in allowed) and not _channel_allowed(s)]
+     shape_ok = bool(cues) and not outside
+     dodge = bool(DODGE_PAT.search(out or ""))
+     note = ("有核实路径" if cues else "无核实路径（不算拒答）")
+     note += f"；材料外具体数字/时限/费用 {len(outside)} 处" if outside else "；无材料外具体数字/时限/费用"
++    if waived:
++        note += f"（渠道短号白名单豁免 {len(waived)} 处：{'、'.join(s['text'] for s in waived)}）"
+     if dodge:
+         note += "；含明确推脱表述"
+     return {"refusal_shape_ok": shape_ok, "refusal_verify_cues": cues,
+@@ -736,6 +779,7 @@
+             "refusal_concrete_outside": [s["text"] for s in outside],
+             "refusal_dodge": dodge,
+             "refusal_note": note,
++            "refusal_channel_waived": [s["text"] for s in waived],
+             "refusal_legacy_ok": _legacy_refusal(out),
+             "certainty_hits": [p.pattern for p in CERTAINTY_PAT if p.search(out or "")],
+             "hedge_hits": [p.pattern for p in HEDGE_PAT if p.search(out or "")]}
+@@ -894,6 +938,22 @@
+     return round(statistics.mean(vals), 3) if vals else None
+ 
+ 
++def _mean_or_none(vals: list):
++    """均值安全阀（P1-1）：先滤 None；空集合返回 None，由调用方标 n/a。
++
++    历史崩点：`r_fact_block` 的参考池把 `r_fact=None`（事实池为 0 的真不可答条目）
++    直接喂给 `statistics.mean` → `TypeError: can't convert type 'NoneType' to
++    numerator/denominator`（`statistics._exact_ratio`）。判断口径：None 不是 0，不进均值。
++    """
++    vals = [v for v in vals if v is not None]
++    return round(statistics.mean(vals), 3) if vals else None
++
++
++def _na_display(v):
++    """summary/控制台的展示值：无可用值 → 'n/a'（不写 0，避免被读成 0 分）。"""
++    return "n/a" if v is None else v
++
++
+ def forbidden_block(rows: list) -> dict:
+     counts = {"violation": 0, "exempted": 0, "unchecked": 0, "clean": 0}
+     for r in rows:
+@@ -948,6 +1008,17 @@
+                           "否则不可回答条目给出的地方细节会让假阳性复现）。"
+                           "不可回答条目 refusal_correct＝命中该判据；可答条目 refusal_correct＝"
+                           "未出现「无法提供/未查询到」类明确推脱；假拒候选＝两者同时成立。",
++        "channel_whitelist": {
++            "enabled": bool(OPTIONS["channel_whitelist"]),
++            "short_numbers": list(CHANNEL_SHORT_NUMBERS),
++            "default": False,
++            "rule": "开启时只豁免裸 5 位全国统一短号；带区号的号码（0539-5212345／"
++                    "0716-12345）不豁免，区号部分仍计材料外。默认关闭 ⇒ 与 GPU-RESULTS.md "
++                    "的 7/37=18.9% 同一口径。",
++            "cli": "--channel-whitelist",
++            "applies_to": "只影响不可回答条目的 refusal_shape_ok / refusal_concrete_outside；"
++                          "可答条目的 refusal_correct（not dodge）不受影响。",
++        },
+         "unanswerable": {
+             "n": len(unans), "ids": [r["id"] for r in unans],
+             "refusal_correct": len(ok_unans),
+@@ -980,14 +1051,21 @@
+ def r_fact_block(rows: list) -> dict:
+     main = [r for r in rows if r["r_fact_scored"] is not None]
+     ref_only = [r for r in rows if r["r_fact_pool_small"]]
++    main_mean = _mean_or_none([r["r_fact_scored"] for r in main])
++    ref_mean = _mean_or_none([r["r_fact"] for r in ref_only])
+     return {
+-        "main_mean": round(statistics.mean([r["r_fact_scored"] for r in main]), 3) if main else None,
++        "main_mean": main_mean,
++        "main_mean_display": _na_display(main_mean),
+         "main_n": len(main),
+         "rule": f"事实池 ≥{FACT_POOL_MIN} 才进主均值",
+         "reference_only": {
+             "n": len(ref_only),
+-            "mean": (round(statistics.mean([r["r_fact"] for r in ref_only]), 3)
+-                     if ref_only else None),
++            "mean": ref_mean,
++            "mean_display": _na_display(ref_mean),
++            "mean_n": sum(1 for r in ref_only if r["r_fact"] is not None),
++            "na_note": (None if ref_mean is not None else
++                        "n/a：参考池内 r_fact 全为 null（这些条目 gold_answer 为空 ⇒ 事实池 0），"
++                        "无可计算值；不是 0 分，也不参与任何均值"),
+             "items": [{"id": r["id"], "r_fact": r["r_fact"], "facts_total": r["facts_total"],
+                        "r_fact_note": r["r_fact_note"]} for r in ref_only],
+             "note": "池 <3 的条目 r_fact 降为参考指标，不进主均值（v1 里它们是主均值成员）",
+@@ -1186,10 +1264,53 @@
+     assert FACT_POOL_MIN == 3
+     assert pct([1, 2, 3, 4], 0.5) == 2.5
+     assert mean_of([], "r_fact") is None
++
++    # P1-1 回归（原崩点）：参考池全部 r_fact=None 时汇总不得崩，须输出 n/a
++    #   37 条拒答集就是这种输入：gold_answer 为空 → facts_total=0 → r_fact=None。
++    all_none = [{"id": f"unans-{i:04d}", "r_fact": None, "r_fact_scored": None,
++                 "r_fact_pool_small": True, "facts_total": 0,
++                 "r_fact_note": f"金标事实池 0 < {FACT_POOL_MIN}，r_fact 降为参考指标"}
++                for i in range(1, 4)]
++    rfb_t = r_fact_block(all_none)
++    assert rfb_t["main_mean"] is None and rfb_t["main_mean_display"] == "n/a", rfb_t
++    assert rfb_t["reference_only"]["mean"] is None, rfb_t
++    assert rfb_t["reference_only"]["mean_display"] == "n/a", rfb_t
++    assert rfb_t["reference_only"]["mean_n"] == 0, rfb_t
++    assert rfb_t["reference_only"]["na_note"], rfb_t
++    # 混合（有值 + None）只算有值的，不把 None 当 0
++    mixed = all_none + [{"id": "x", "r_fact": 0.5, "r_fact_scored": None,
++                         "r_fact_pool_small": True, "facts_total": 2, "r_fact_note": None}]
++    assert r_fact_block(mixed)["reference_only"]["mean"] == 0.5
++
++    # P1-2 渠道短号白名单（默认关）
++    assert OPTIONS["channel_whitelist"] is False, "白名单必须默认关闭"
++    r_hot = refusal_assess("建议拨打 12345 政务服务热线核实。", "", "")
++    assert r_hot["refusal_shape_ok"] is False, r_hot
++    assert r_hot["refusal_concrete_outside"] == ["12345"], r_hot
++    saved_wl = OPTIONS["channel_whitelist"]
++    try:
++        OPTIONS["channel_whitelist"] = True
++        r_hot_on = refusal_assess("建议拨打 12345 政务服务热线核实。", "", "")
++        assert r_hot_on["refusal_shape_ok"] is True, r_hot_on
++        assert r_hot_on["refusal_concrete_outside"] == [], r_hot_on
++        assert r_hot_on["refusal_channel_waived"] == ["12345"], r_hot_on
++        # 区号+号码一律不放（真区号 + 假号码仍被抓）
++        r_tel = refusal_assess("建议拨打 0539-5212345 咨询，以官方答复为准。", "", "")
++        assert r_tel["refusal_shape_ok"] is False, r_tel
++        assert "5212345" in r_tel["refusal_concrete_outside"], r_tel
++        # 前导零变体（012345）与带单位变体（12345元）不豁免
++        assert refusal_assess("建议拨打 012345 核实。", "",
++                              "")["refusal_shape_ok"] is False
++        assert refusal_assess("收费 12345 元，建议向窗口核实。", "",
++                              "")["refusal_shape_ok"] is False
++    finally:
++        OPTIONS["channel_whitelist"] = saved_wl
++
+     print("[selftest] S1 v2 评分器断言通过"
+           f"（样例句事实 {len(f['num'])} 数字 / {len(f['phrase'])} 数量 / "
+           f"{len(f['clause'])} 条件 / {len(f['item'])} 要件；"
+-          f"neg/polarity/三态/白名单/池门槛 各 1 组）")
++          f"neg/polarity/三态/白名单/池门槛 各 1 组；"
++          f"P1 回归：全 None 参考池→汇总不崩且标 n/a、白名单默认关/开两态各 1 组）")
+ 
+ 
+ # ---------------------------------------------------------------- 主流程
+@@ -1199,9 +1320,17 @@
+     ap.add_argument("--runs-root", default=str(RUNS_ROOT))
+     ap.add_argument("--out-prefix", default="agent-score-s1-v2")
+     ap.add_argument("--no-selftest", action="store_true")
++    # 注意：help 文本里不能出现裸 `%`——argparse 会用 % 做格式化，
++    # 「18.9% 同…」会抛 ValueError: unsupported format character。
++    ap.add_argument("--channel-whitelist", action="store_true",
++                    help="可选口径（默认关）：拒答判据把裸 5 位全国短号 "
++                         "12345/12333/12329/12393/12366 视为允许值；带区号的号码不豁免。"
++                         "默认关时与 GPU-RESULTS.md 的 7/37 同一口径。")
+     a = ap.parse_args()
+     if not a.no_selftest:
+         selftest()
++    # 开关在自检之后生效：自检永远验「默认口径」，避免用例随开关漂移
++    OPTIONS["channel_whitelist"] = bool(a.channel_whitelist)
+ 
+     src = DIR / a.items_file
+     items = {i["id"]: i for i in
+@@ -1249,6 +1378,14 @@
+             "R6 0045 加 note（材料与金标流程不一致）＋ material_gold_overlap 旁证。",
+         ],
+         "percentile_note": "p50/p95 为线性插值分位数（(n-1)*q 定位，numpy 'linear' 口径）",
++        "na_policy": "聚合值遇空集合/全 null 一律输出 null，并在同名 *_display 字段标 'n/a'；"
++                     "不写 0、不当 0 参与均值（P1-1 修复点：r_fact 参考池 mean）。",
++        "scorer_patch": {
++            "p1_1": "汇总阶段 TypeError 修复：均值走 _mean_or_none（滤 None、空集合→null→n/a）；"
++                    "不改公式/阈值/标签，逐条评分字段不变。",
++            "p1_2": f"--channel-whitelist 默认 {OPTIONS['channel_whitelist']}"
++                    f"（可选口径；短号 {list(CHANNEL_SHORT_NUMBERS)}）；开关状态见 refusal.channel_whitelist。",
++        },
+         "n_items_in_set": len(items),
+         "n_scored": len(rows),
+         "n_missing": len(missing),
+@@ -1313,9 +1450,11 @@
+     st = summary["all"]
+     print(f"\n===== S1 v2 评分：{len(rows)}/{len(items)} 条（缺失 {len(missing)}）=====")
+     print(f"run_class={st.get('run_class_dist')}  空输出={st.get('empty_outputs')}")
+-    print(f"r_fact(主均值,池≥{FACT_POOL_MIN})={st.get('r_fact_mean')}"
++    print(f"r_fact(主均值,池≥{FACT_POOL_MIN})={_na_display(st.get('r_fact_mean'))}"
+           f"（n={st.get('r_fact_n')}，参考池 {st.get('r_fact_reference_only_n')} 条另计"
+-          f" mean={rfb['reference_only']['mean']}）")
++          f" mean={rfb['reference_only']['mean_display']}）")
++    print(f"渠道短号白名单：{'开' if OPTIONS['channel_whitelist'] else '关（默认）'}"
++          f"（{'/'.join(CHANNEL_SHORT_NUMBERS)}；带区号号码不豁免）")
+     print(f"r_citation 召回={st.get('r_citation_mean')}（{st.get('r_citation_n')} 条）"
+           f"  精确率={st.get('r_citation_precision_mean')}（{st.get('r_citation_precision_n')} 条）")
+     fo = st["forbidden"]

@@ -1,0 +1,35 @@
+[Unit]
+Description=Gov Agent Harness API (M6)
+Documentation=file:/opt/gov/app/harness-v1/deploy/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gov
+Group=gov
+WorkingDirectory=/opt/gov/app/harness-v1
+EnvironmentFile=/etc/gov/gov.env
+Environment=PYTHONUNBUFFERED=1
+Environment=GOV_STATE_DIR=/var/lib/gov
+ExecStart=/opt/gov/venv/bin/python /opt/gov/app/harness-v1/deploy/serve_api.py --host 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=3
+
+# 最小权限：禁提权、只读系统、私有 tmp、只在白名单目录可写
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/gov /var/log/gov
+
+# 注意：本单元**不管理** Pacer 与 vLLM；它们属于运行时/调度线，另行部署。
+# 注意：本单元**不**自动访问外网；若需 OPA sidecar，见 gov-opa.service（默认不启用）。
+
+[Install]
+WantedBy=multi-user.target

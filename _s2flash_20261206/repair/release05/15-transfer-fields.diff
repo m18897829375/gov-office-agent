@@ -1,0 +1,234 @@
+--- a/harness-v1/scenarios/s2_handoff.py
++++ b/harness-v1/scenarios/s2_handoff.py
+@@ -10,6 +10,52 @@
+ _CLAUSE = re.compile(r"[，,]")
+ _ITEM = r"[一-龥]{0,16}?(?:结果|清单|记录|报表|报告|材料)"
+ _TRANSFER = re.compile(rf"将(?P<item>{_ITEM})(?:及时)?(?:移交(?:给|至)?|交(?:给|至)?|报送(?:至|给|到)|上报(?:至|给)|提交(?:至|给))(?P<role>[一-龥]{{2,20}})$")
++# Parse the draft's bare recipient as a candidate only. It becomes evidence
++# only when it matches an independently extracted source role below.
++_BARE_TRANSFER = re.compile(rf"将(?P<item>{_ITEM})(?:及时)?报送(?P<role>[一-龥]{{2,20}})$")
++# The broad forms detect (but never authorize) a compound or unfamiliar
++# item/recipient. Both fields still have to resolve to the same source grant.
++_POST_TRANSFER = re.compile(r"将(?P<item>[^，,。；;\n]+?)(?:及时)?"
++                            r"(?:移交(?:给|至)?|交(?:给|至)?|报送(?:至|给|到)?)(?P<role>[^，,。；;\n]+)$")
++_PRE_TRANSFER = re.compile(r"(?:向|给)(?P<role>[一-龥]{1,40}?)(?:报送|移交|提交)(?P<item>[^，,。；;\n]+)$")
++
++def _draft_transfer(clause):
++    return (_TRANSFER.search(clause) or _BARE_TRANSFER.search(clause)
++            or _PRE_TRANSFER.search(clause) or _POST_TRANSFER.search(clause))
++
++
++_DATE_LIMIT = r"[0-9]{4}年[0-9]{1,2}月[0-9]{1,2}日(?:前|之前)"
++_CITATION_LEAD = re.compile(r"^(?:根据|依据|按照)(?P<cite>《[^《》]+》第[一二三四五六七八九十0-9]+条)(?:规定)?"
++                            r"(?P<record>(?:和|及|与)(?:本次|本事项)(?:办理)?记录(?:载明|记载)的办理期限)?(?:[，,]|$)")
++_DEADLINE_FIELD = re.compile(rf"^(?:本次)?办理期限(?:为|[：:])(?P<date>{_DATE_LIMIT})$")
++
++
++def _record_deadline(deadline, refs, elements):
++    """Require a current record field, including an unambiguous value across records."""
++    if not deadline or deadline != elements.get("deadline"):
++        return False
++    values = set()
++    for ref in refs:
++        if ref["title"] in ("本次办理记录", "本事项办理记录"):
++            text = ref["text"]
++            if re.search(r"(?:事项|事项名称)[：:]", text) and not re.search(
++                    r"(?:事项|事项名称)[：:]\s*"+re.escape(str(elements.get("subject") or ""))+r"(?=[。；;\n]|$)",text):
++                continue
++        else:
++            mark = _RECORD_HEADER.search(ref["text"])
++            if not mark:
++                continue
++            text = ref["text"][mark.end():]
++        text = re.split(r"(?:^|[。；;\n])\s*(?:第[一二三四五六七八九十0-9]+条|其他事项|另项办理记录)",text)[0]
++        if _RECORD_CAVEAT.search(text) or re.search(r"历史|已撤销|已作废|已失效|仅供参考",text):
++            continue
++        for field in _SPLIT.split(text):
++            match = _DEADLINE_FIELD.fullmatch(field.strip())
++            if match:
++                values.add(match["date"])
++    return values == {deadline}
++
++
+ _REPORT = re.compile(r"报送|上报|报交|报至|报县")
+ _FOLLOWUP = re.compile(r"(?:另|再|并|同时)?(?:抄送|转报|转送|转交|分送|送交)")
+ _NEGATIVE = re.compile(r"无需|无须|免予|免报|不得|不必|禁止|不要求|不用|不需|不再")
+@@ -180,16 +226,31 @@
+ 
+ _SHORT_ARTICLE = re.compile(r"^(?:按照|根据|依据)(第[一二三四五六七八九十0-9]+条)(?:规定)?[，,]")
+ 
+-def _source_actor_transfer(prefix, sentence, clause, grants, verified, elements):
++def _source_actor_transfer(prefix, sentence, clause, grants, verified, elements, refs):
+     """A stated actor/completion condition must describe this source assignment."""
+     actor = str(elements.get("main_recipient") or "")
+-    if not actor or prefix not in ("", "应", actor, actor + "负责"):
++    if not actor:
++        return False
++    qualifiers = re.fullmatch(r"(?:请)?(?P<actor>" + re.escape(actor) + r")?(?:负责|应当|应|须)?"
++                              rf"(?:(?:于|在)(?P<deadline>{_DATE_LIMIT})"
++                              r"|(?:在|于)?完成(?P<task>[一-龥]{2,40})后)?", prefix)
++    if not qualifiers:
++        return False
++    date = qualifiers["deadline"]
++    if date and date != elements.get("deadline"):
+         return False
+     lead = _NUMBER.sub("", sentence.partition(clause)[0].strip()).rstrip("，,")
+-    for citation in elements.get("basis") or []:
+-        for lead_in in ("按照", "根据", "依据"):
+-            lead = lead.removeprefix(lead_in + citation + "规定，")
+     selected = None
++    citation = _CITATION_LEAD.match(lead)
++    record_source = False
++    if citation:
++        selected = citation["cite"]
++        if selected not in (elements.get("basis") or []):
++            return False
++        record_source = bool(citation["record"])
++        lead = lead[citation.end():]
++    if (record_source or (date and not selected)) and not _record_deadline(date or elements.get("deadline"), refs, elements):
++        return False
+     short = _SHORT_ARTICLE.match(lead + "，")
+     if short:
+         named = [value for value in elements.get("basis") or [] if value.endswith("》"+short[1])]
+@@ -206,22 +267,41 @@
+             if evidence["kind"] != "source_article":
+                 continue
+             text = evidence["quote"]
++            if date and not record_source and _RECORD_CAVEAT.search(text):
++                continue
+         for source in _SPLIT.split(text):
+             parts = [part.strip() for part in _CLAUSE.split(source)]
+             if grant.clause not in parts:
+                 continue
+             for part in parts[:parts.index(grant.clause)]:
+-                match = re.search(re.escape(actor) + r"负责完成([一-龥]{2,40})$", part)
++                match = re.search(re.escape(actor) + rf"(?:(?:于|在)(?P<date>{_DATE_LIMIT}))?负责完成(?P<task>[一-龥]{{2,40}})$", part)
+                 if match:
+-                    source_tasks.append(match[1])
+-    if not source_tasks:
++                    if selected and date and not record_source:
++                        due = re.search(r"(?:于|在)("+_DATE_LIMIT+r")将",grant.clause)
++                        explicit = [m["date"] for field in parts if (m := _DEADLINE_FIELD.fullmatch(field))]
++                        declared = {v for v in (match["date"], due[1] if due else None, *explicit) if v}
++                        if declared != {date}:
++                            continue
++                    source_tasks.append(match["task"])
++    if not source_tasks or (qualifiers["task"] and not any(task.endswith(qualifiers["task"]) for task in source_tasks)):
+         return False
+     if not lead:
+         return True
+-    conditional = re.fullmatch(r"(?:请)?" + re.escape(actor) + r"(?:于)?完成([一-龥]{2,40})后", lead)
+-    if not conditional and prefix in ("", actor):
++    conditional = re.fullmatch(r"(?:(?:请)?" + re.escape(actor) + r")?(?:于)?完成([一-龥]{2,40})后", lead)
++    if not conditional:
+         conditional = re.fullmatch(r"([一-龥]{2,40})完成后", lead)
+     return bool(conditional and any(task.endswith(conditional[1]) for task in source_tasks))
++
++
++_EXPLICIT_QUOTE = re.compile(r"(?P<cite>《[^《》\n]+》第[一二三四五六七八九十0-9]+条)“(?P<quote>[^“”\n]+)”(?=的规定|规定)")
++def _quoted_source(match, refs):
++    # Only a verbatim passage from the named article is a quotation. Validate
++    # the rest of the sentence normally, including every additional instruction.
++    for ref in refs:
++        evidence = basis_evidence(match["cite"], [ref])
++        if evidence["kind"] == "source_article" and match["quote"] in evidence["quote"]:
++            return match["cite"]
++    return match[0]
+ 
+ 
+ def handoff_issues(body, data):
+@@ -230,6 +310,7 @@
+             and not re.search(r"不作为本事项依据|仅供登记体例", r["text"])]
+     verified = {r["doc_id"]:r for r in refs if any(
+         basis_evidence(value,[r])["status"] == "verified" for value in elements.get("basis") or [])}
++    body = _EXPLICIT_QUOTE.sub(lambda match: _quoted_source(match, verified.values()), body)
+     grants = []
+     exclusions = []
+     source_clauses = []
+@@ -269,7 +350,7 @@
+                 continue
+             item, role = next(iter(in_doc))
+         scoped_exclusions.append((item,role,rates))
+-    if not grants and not any(_TRANSFER.search(c) and not _NEGATIVE.search(c)
++    if not grants and not any(_draft_transfer(c) and not _NEGATIVE.search(c)
+                               for s in _SPLIT.split(body) for c in _CLAUSE.split(s)):
+         for sentence in _SPLIT.split(body):
+             if _record_waiver(sentence, refs, verified, elements) is False:
+@@ -280,13 +361,28 @@
+     authorized = set()
+     for sentence in _SPLIT.split(body):
+         # A numbered, standalone nominal heading carries no instruction by itself.
+-        if _NUMBER.match(sentence.strip()) and _NOUN_HEADING.fullmatch(_NUMBER.sub("",sentence.strip())):
++        if _NUMBER.match(sentence.strip()) and (
++                _NOUN_HEADING.fullmatch(_NUMBER.sub("",sentence.strip())) or
++                (_NUMBER.sub("",sentence.strip()) == "结果报送" and any(g.item.endswith("结果") for g in grants))):
+             continue
+         record_waiver = _record_waiver(sentence, refs, verified, elements)
+         timely_transfer = False
++        extended_transfer = False
++        seen_transfer = False
+         for raw in _CLAUSE.split(sentence):
+             clause = _NUMBER.sub("",raw.strip())
+             match = _TRANSFER.search(clause)
++            extended = not match
++            if extended:
++                match = _draft_transfer(clause)
++            if seen_transfer and not match:
++                completion = re.fullmatch(r"(?:最迟)?(?:须|应)?(?:在|于)("+_DATE_LIMIT+r")(?:办结|完成)",clause)
++                field = _DEADLINE_FIELD.fullmatch(clause)
++                stated = field["date"] if field else (completion[1] if completion else None)
++                if stated:
++                    if not _record_deadline(stated, refs, elements):
++                        issues.append({"field":"报送","code":"other","message":"交件后的办理期限缺少对应材料："+clause[:120]})
++                    continue
+             if (timely_transfer and clause and (_NEGATIVE.search(clause) or _CONTEXT.search(clause))
+                     and not _supported_waiver(clause,sentence,verified.values())):
+                 issues.append({"field":"assignment","code":"other","message":"后续条件或豁免请对照原交办核实："+clause[:120]})
+@@ -331,11 +427,11 @@
+                     elif ((_SHORT_ARTICLE.match(_NUMBER.sub("",sentence.strip()))
+                            or (clause[:match.start()].strip() == "" and re.search(r"(?:完成[一-龥]{2,40}|[一-龥]{2,40}完成)[前后][，,]$",sentence.partition(clause)[0].strip())))
+                           and not _source_actor_transfer(clause[:match.start()].strip(),sentence,clause,
+-                                                         recipients,verified,elements)):
++                                                         recipients,verified,elements,refs)):
+                         reason = "简称条款或办理顺序缺少同一交办依据"
+                     elif (clause[:match.start()].strip() not in ("","并","请","须","应当","请"+str(elements.get("main_recipient") or ""))
+                           and not _source_actor_transfer(clause[:match.start()].strip(),sentence,clause,
+-                                                         recipients,verified,elements)
++                                                         recipients,verified,elements,refs)
+                           and not any(clause == _NUMBER.sub("",g.clause) for g in recipients)):
+                         reason = "附加交办条件请人工核对"
+                     if reason:
+@@ -343,8 +439,18 @@
+                     else:
+                         authorized.update((g.item,g.role) for g in recipients)
+                         timely_transfer |= "及时" in match[0]
++                        extended_transfer |= extended
++                        seen_transfer = True
+                 elif (_REPORT.search(clause) or _FOLLOWUP.search(clause)) and not any(clause==_NUMBER.sub("",c) for c in source_clauses):
+                     restatement = re.fullmatch(r"(?:并)?按时完成报送(?:任务|工作)?",clause)
++                    if not restatement:
++                        actor = str(elements.get("main_recipient") or "")
++                        date = elements.get("deadline")
++                        lead = sentence.partition(clause)[0].strip().rstrip("，,")
++                        reference = re.fullmatch(r"(?:本次|本事项)(?:办理)?记录(?:载明|记载)办理期限为("+_DATE_LIMIT+r")",lead)
++                        restatement = (actor and date and reference and reference[1] == date
++                                       and re.fullmatch(re.escape(actor)+r"(?:应当|应|须)?于该期限前完成报送",clause)
++                                       and _record_deadline(date, refs, elements))
+                     if not (restatement and elements.get("deadline") and len(authorized)==1
+                             and not _RATE.search(sentence)
+                             and all(actor == elements.get("main_recipient") for actor in _ACTOR.findall(sentence))):
+@@ -354,7 +460,7 @@
+                     # In a timely-transfer sentence, accept only a supported action
+                     # or a narrow assurance which adds no recipient, item or cadence.
+                     assurance = re.fullmatch(r"确保(?:信息闭环|(?:信息|记录|数据)(?:真实|准确|完整))",clause)
+-                    if _CONTINUATION.search(clause) or _RATE.search(clause) or (timely_transfer and not assurance):
++                    if _CONTINUATION.search(clause) or _RATE.search(clause) or ((timely_transfer or extended_transfer) and not assurance):
+                         issues.append({"field":"assignment","code":"other","message":"后续动作或频率缺少对应交办："+clause[:120]})
+                 if _EXTRA_DUTY.search(clause) and clause not in source_clauses:
+                     issues.append({"field":"assignment","code":"other","message":"附加人员、签字或问题处置要求请对照交办核实："+clause[:120]})
+@@ -372,3 +478,5 @@
+ 
+ 
+ 
++
++

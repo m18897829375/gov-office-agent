@@ -1,0 +1,37 @@
+# T8 远端真实 OPA 一致性回归（原始输出）
+
+- 日期：2026-11-23（CST）
+- 远端：`root@connect.westd.seetacloud.com:31621`（`autodl-container-d56wh1f4uf-a6fd3de3`，x86_64，96 核）
+- 工作目录：`/root/autodl-tmp/harness-e-authz/harness-v1/`
+- OPA 二进制：`bin/opa_linux_amd64_static`，`sha256 35e3b352e715e80624ead6c89930d8585f6f7d94cdc409eb2a9fe36620dcccba`，`Version: 1.22.4`
+- Python：`../.venv/bin/python`（3.12.3，PyYAML 6.0.3）
+- 传输校验：`harness-v1/policy/opa.rego` 远端 sha256 `cf4b0313…f59f464` 与本机一致；`compile_rego.py --check` 远端通过
+
+## 运行记录（逐字）
+
+```
+--- engine waiting before (6017) ---
+vllm:num_requests_running{engine="0",model_name="moe-a3b"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="moe-a3b"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="moe-a3b",reason="capacity"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="moe-a3b",reason="deferred"} 0.0
+--- start opa ---
+opa_pid=114919
+healthy=1
+--- parity ---
+[parity] 80/80 agree  builtin=sha256:9867df59fddd… opa=sha256:cf4b031369ff…
+parity_rc=0
+--- direct OPA sanity (one require_approval case) ---
+{"result":{"reason":"rule:approve-write-record","required_role":"reviewer","rule":"approve-write-record","verdict":"require_approval"}}
+--- stop opa ---
+RESIDUAL_OPA=no
+```
+
+## 结论
+
+- 80 条用例（`experiments/e-authz/cases.json`）**verdict + matched_rule 全部一致，0 mismatch**；
+- 直接打 OPA 的 `require_approval` 样本返回 `rule=approve-write-record`、`required_role=reviewer`、`reason=rule:approve-write-record`，与内置引擎同构；
+- OPA 进程已停止，无残留；
+- 跑前跑后引擎 `num_requests_waiting = 0`、`num_requests_running = 0`（未占用 6017 推理服务）。
+
+结果 JSON：`experiments/e-authz/parity/parity.json`（`total=80, agree=80, mismatches=[]`）。

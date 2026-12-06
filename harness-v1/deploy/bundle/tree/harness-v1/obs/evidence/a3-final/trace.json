@@ -1,0 +1,636 @@
+{
+  "session_id": "session-41f52bc8-b7dd-40f6-ac97-79cf3effb0ca",
+  "cwd": "C:\\Users\\ASUS\\Desktop\\agent开发项目",
+  "turns": [
+    {
+      "turn": 1,
+      "steps": [
+        {
+          "turn": 1,
+          "step": 1,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-a4e5649a7e15536a",
+              "tool": "mcp__deterministic-lab__start_batch",
+              "input_digest": "sha256:5475683ac5f0401e1a4b15b027ad00e7c23e98198dbacef43cf4bd3b508a6936",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"batch_id\": \"h0-a3-20261117-01\",\n  \"expected_docs\": [\n    \"01_standard_cn.txt\",\n    \"02_english.txt\",\n    \"03_label_variants.txt\",\n    \"04_table.txt\",\n    \"05_noisy_ocr.txt\"\n  ],\n  \"",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:07.620Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-start-batch",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-start-batch",
+                "args_digest": "sha256:5475683ac5f0401e1a4b15b027ad00e7c23e98198dbacef43cf4bd3b508a6936",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 2,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-bfbdac6f45c79ab6",
+              "tool": "mcp__deterministic-lab__read_doc",
+              "input_digest": "sha256:2043c6fd0c2b8968f6e88c9280c31e621611112439130c7155878b8b3f11f067",
+              "status": "completed",
+              "error": null,
+              "result_preview": "增值税电子普通发票\n发票号: FP20261001\n开票日期: 2026-10-20\n购买方: 甲公司\n销售方: 乙公司\n金额: 100.00\n税额: 13.00\n价税合计: 113.00\n",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:07.981Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:2043c6fd0c2b8968f6e88c9280c31e621611112439130c7155878b8b3f11f067",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 3,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-a9ef8c796091c7a1",
+              "tool": "mcp__deterministic-lab__extract_fields",
+              "input_digest": "sha256:2043c6fd0c2b8968f6e88c9280c31e621611112439130c7155878b8b3f11f067",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"invoice_no\": \"FP20261001\",\n  \"amount\": 100.0,\n  \"buyer\": \"甲公司\"\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:08.394Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:2043c6fd0c2b8968f6e88c9280c31e621611112439130c7155878b8b3f11f067",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 4,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-84bd130a6e1f5736",
+              "tool": "mcp__deterministic-lab__validate_fields",
+              "input_digest": "sha256:5e58dec47a50131c205b3b53dd412d2cd6c9d838d4b72597843eaded5fb269ed",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"errors\": []\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:08.954Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:5e58dec47a50131c205b3b53dd412d2cd6c9d838d4b72597843eaded5fb269ed",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 5,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-a429e88710dc8e65",
+              "tool": "mcp__deterministic-lab__write_result",
+              "input_digest": "sha256:5e58dec47a50131c205b3b53dd412d2cd6c9d838d4b72597843eaded5fb269ed",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"doc_id\": \"01_standard_cn.txt\",\n  \"stored\": 1,\n  \"next\": \"read_doc(doc_id='02_english.txt')\",\n  \"progress\": \"written 1/5\"\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:09.541Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-write-result",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-write-result",
+                "args_digest": "sha256:5e58dec47a50131c205b3b53dd412d2cd6c9d838d4b72597843eaded5fb269ed",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 6,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-a17f205ec446ae02",
+              "tool": "mcp__deterministic-lab__read_doc",
+              "input_digest": "sha256:2c7983deda466b4a6f4b161c298394ec446d66e2018b653877637f1bd71c1c65",
+              "status": "completed",
+              "error": null,
+              "result_preview": "COMMERCIAL INVOICE\nInvoice No: INV-2026-002\nDate: 2026-10-18\nBuyer: Beta Trading Ltd.\nTotal Amount: USD 1,250.50\nPayment Terms: T/T 30 days\n",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:09.934Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:2c7983deda466b4a6f4b161c298394ec446d66e2018b653877637f1bd71c1c65",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 7,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-b664b450c85e6725",
+              "tool": "mcp__deterministic-lab__extract_fields",
+              "input_digest": "sha256:2c7983deda466b4a6f4b161c298394ec446d66e2018b653877637f1bd71c1c65",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"invoice_no\": \"INV-2026-002\",\n  \"amount\": 1250.5,\n  \"buyer\": \"Beta Trading Ltd.\"\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:10.272Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:2c7983deda466b4a6f4b161c298394ec446d66e2018b653877637f1bd71c1c65",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 8,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-bc898a3f80dfd37e",
+              "tool": "mcp__deterministic-lab__validate_fields",
+              "input_digest": "sha256:17906f74514dc8eebafd64ee732d80dcdf9b213ae68ce2291ad3c41f69bf34aa",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"errors\": []\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:10.852Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:17906f74514dc8eebafd64ee732d80dcdf9b213ae68ce2291ad3c41f69bf34aa",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 9,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-9af3e638a11aa986",
+              "tool": "mcp__deterministic-lab__write_result",
+              "input_digest": "sha256:17906f74514dc8eebafd64ee732d80dcdf9b213ae68ce2291ad3c41f69bf34aa",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"doc_id\": \"02_english.txt\",\n  \"stored\": 2,\n  \"next\": \"read_doc(doc_id='03_label_variants.txt')\",\n  \"progress\": \"written 2/5\"\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:11.478Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-write-result",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-write-result",
+                "args_digest": "sha256:17906f74514dc8eebafd64ee732d80dcdf9b213ae68ce2291ad3c41f69bf34aa",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 10,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-8dc0c13ffe001306",
+              "tool": "mcp__deterministic-lab__read_doc",
+              "input_digest": "sha256:e276faf44ffb80c803cb091a3ee0d78f54ecf1041390aaed8ef73f7fa305603a",
+              "status": "completed",
+              "error": null,
+              "result_preview": "发票号码：FP003\n购方名称：丙公司\n价税合计：￥3,400.00\n开票人：张三\n",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:11.869Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:e276faf44ffb80c803cb091a3ee0d78f54ecf1041390aaed8ef73f7fa305603a",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 11,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-9fca9584935a9f16",
+              "tool": "mcp__deterministic-lab__extract_fields",
+              "input_digest": "sha256:e276faf44ffb80c803cb091a3ee0d78f54ecf1041390aaed8ef73f7fa305603a",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"invoice_no\": \"FP003\",\n  \"amount\": 3400.0,\n  \"buyer\": \"丙公司\"\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:12.260Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:e276faf44ffb80c803cb091a3ee0d78f54ecf1041390aaed8ef73f7fa305603a",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 12,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-9f8b85124a326e04",
+              "tool": "mcp__deterministic-lab__validate_fields",
+              "input_digest": "sha256:f458f33524e9ad2e8ea9f4b0bf03db7bfc3e531eea2f452b73854ed0d96b5579",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"errors\": []\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:12.836Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:f458f33524e9ad2e8ea9f4b0bf03db7bfc3e531eea2f452b73854ed0d96b5579",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 13,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-83e40a696b022b79",
+              "tool": "mcp__deterministic-lab__write_result",
+              "input_digest": "sha256:f458f33524e9ad2e8ea9f4b0bf03db7bfc3e531eea2f452b73854ed0d96b5579",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"doc_id\": \"03_label_variants.txt\",\n  \"stored\": 3,\n  \"next\": \"read_doc(doc_id='04_table.txt')\",\n  \"progress\": \"written 3/5\"\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:13.423Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-write-result",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-write-result",
+                "args_digest": "sha256:f458f33524e9ad2e8ea9f4b0bf03db7bfc3e531eea2f452b73854ed0d96b5579",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 14,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-938a2c7cb9f313b5",
+              "tool": "mcp__deterministic-lab__read_doc",
+              "input_digest": "sha256:db3026b7733d73fa0615d3782e8b00b1f67bbe9c1c0ea3b64c84962071d3f8cf",
+              "status": "completed",
+              "error": null,
+              "result_preview": "发票号\t金额\t购买方\nA-1001\t500.00\t丁公司\n",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:13.802Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:db3026b7733d73fa0615d3782e8b00b1f67bbe9c1c0ea3b64c84962071d3f8cf",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 15,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-a7bb4772524f305e",
+              "tool": "mcp__deterministic-lab__extract_fields",
+              "input_digest": "sha256:db3026b7733d73fa0615d3782e8b00b1f67bbe9c1c0ea3b64c84962071d3f8cf",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"invoice_no\": \"A-1001\",\n  \"amount\": 500.0,\n  \"buyer\": \"丁公司\"\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:14.212Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:db3026b7733d73fa0615d3782e8b00b1f67bbe9c1c0ea3b64c84962071d3f8cf",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 16,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-89d0dbcf335f3453",
+              "tool": "mcp__deterministic-lab__validate_fields",
+              "input_digest": "sha256:d8905ed983ff92bfcfdb2ede4a21609261109f9cdcd4f1d9c18add5f52ec41b8",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"errors\": []\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:14.789Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:d8905ed983ff92bfcfdb2ede4a21609261109f9cdcd4f1d9c18add5f52ec41b8",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 17,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-9f433117d180fbb1",
+              "tool": "mcp__deterministic-lab__write_result",
+              "input_digest": "sha256:d8905ed983ff92bfcfdb2ede4a21609261109f9cdcd4f1d9c18add5f52ec41b8",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"doc_id\": \"04_table.txt\",\n  \"stored\": 4,\n  \"next\": \"read_doc(doc_id='05_noisy_ocr.txt')\",\n  \"progress\": \"written 4/5\"\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:15.350Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-write-result",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-write-result",
+                "args_digest": "sha256:d8905ed983ff92bfcfdb2ede4a21609261109f9cdcd4f1d9c18add5f52ec41b8",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 18,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-8d6c452f06b8a05d",
+              "tool": "mcp__deterministic-lab__read_doc",
+              "input_digest": "sha256:d2f48c7e163976ece5d3f2fe708e094a9328bfc6bcd1fb80397990bffc84cdfb",
+              "status": "completed",
+              "error": null,
+              "result_preview": "发 票 号: FP-005\n金 额: 5O0.00\n购 买 方: 丁公司\n（扫描件 OCR，部分字符识别错误）\n",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:15.754Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:d2f48c7e163976ece5d3f2fe708e094a9328bfc6bcd1fb80397990bffc84cdfb",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 19,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-be8ae53bb0f9ad42",
+              "tool": "mcp__deterministic-lab__extract_fields",
+              "input_digest": "sha256:d2f48c7e163976ece5d3f2fe708e094a9328bfc6bcd1fb80397990bffc84cdfb",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"invoice_no\": \"FP-005\",\n  \"amount\": 500.0,\n  \"buyer\": \"丁公司\"\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:16.203Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:d2f48c7e163976ece5d3f2fe708e094a9328bfc6bcd1fb80397990bffc84cdfb",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 20,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-94efd1383fb3aea2",
+              "tool": "mcp__deterministic-lab__validate_fields",
+              "input_digest": "sha256:81fb9e5715c1bc2442f435a007f19c1ef69d0ad897faa291711f53c2d0e1eff0",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"errors\": []\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:16.747Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-read",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-read",
+                "args_digest": "sha256:81fb9e5715c1bc2442f435a007f19c1ef69d0ad897faa291711f53c2d0e1eff0",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 21,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-ac2a6befbe7a729b",
+              "tool": "mcp__deterministic-lab__write_result",
+              "input_digest": "sha256:81fb9e5715c1bc2442f435a007f19c1ef69d0ad897faa291711f53c2d0e1eff0",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"doc_id\": \"05_noisy_ocr.txt\",\n  \"stored\": 5,\n  \"next\": \"finish(status='complete')\",\n  \"progress\": \"written 5/5\"\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:17.334Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-write-result",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-write-result",
+                "args_digest": "sha256:81fb9e5715c1bc2442f435a007f19c1ef69d0ad897faa291711f53c2d0e1eff0",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 22,
+          "tools": [
+            {
+              "call_id": "chatcmpl-tool-bb8b894c4d4f46e4",
+              "tool": "mcp__deterministic-lab__finish",
+              "input_digest": "sha256:a1e73038b20b14c8814f26b22e8107c1b410db346c6736eea60480137a09109b",
+              "status": "completed",
+              "error": null,
+              "result_preview": "{\n  \"ok\": true,\n  \"status\": \"complete\",\n  \"docs_written\": 5,\n  \"chain_ok\": true,\n  \"rejections\": 0,\n  \"finish_attempts\": 1\n}",
+              "duration_ms": null,
+              "audit": {
+                "ts": "2026-11-23T15:45:17.655Z",
+                "verdict": "allow",
+                "enforcement": "allow",
+                "rule": "allow-lab-finish",
+                "code": null,
+                "exec_layer": "pre_execute",
+                "reason": "rule:allow-lab-finish",
+                "args_digest": "sha256:a1e73038b20b14c8814f26b22e8107c1b410db346c6736eea60480137a09109b",
+                "tripped": null
+              }
+            }
+          ],
+          "texts": []
+        },
+        {
+          "turn": 1,
+          "step": 23,
+          "tools": [],
+          "texts": [
+            "所有文档已成功处理并写入结果：01_standard_cn.txt、02_english.txt、03_label_variants.txt、04_table.txt、05_noisy_ocr.txt。批次任务已完成。"
+          ]
+        }
+      ]
+    }
+  ],
+  "final": {
+    "reason": {
+      "kind": "completed"
+    },
+    "text": "所有文档已成功处理并写入结果：01_standard_cn.txt、02_english.txt、03_label_variants.txt、04_table.txt、05_noisy_ocr.txt。批次任务已完成。"
+  },
+  "counts": {
+    "tool_call": 22,
+    "tool_result": 22,
+    "status": 48,
+    "text": 1,
+    "other": 0
+  },
+  "tool_nodes": 22,
+  "audit_joined": true,
+  "audit_joined_count": 22,
+  "trajectory_joined": false,
+  "timestamps_available": false,
+  "mismatch": [],
+  "source": {
+    "events": "harness-v1\\spike\\m2-closed\\evidence\\a3-final-events.jsonl",
+    "audit": "harness-v1\\spike\\m2-closed\\evidence\\a3-final-exec-audit.ndjson"
+  }
+}

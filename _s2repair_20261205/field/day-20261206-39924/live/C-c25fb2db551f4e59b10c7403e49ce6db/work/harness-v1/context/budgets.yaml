@@ -1,0 +1,54 @@
+# 场景上下文预算（M5-a）
+#
+# 来源与口径：
+# - 65536 是模型窗口（04 / 0.1 配置），以下是**单次请求的可用上下文预算**，不是窗口本身；
+# - policy_qa 12000 / doc_draft 13000 / minutes 13500 取自 04/计划里给出的场景预算；
+# - proofread 8000 / extraction 6000 为**暂定值**，需用真实会话的 P_peak 校准
+#   （calibrated: false）。
+#
+# trim_order：超预算时的裁剪顺序，依据 02 §C「检索→历史→工具结果」；
+# system 永不被裁剪。
+
+version: 1
+calibrated: false
+default:
+  total: 12000
+  soft_ratio: 0.7
+  hard_ratio: 0.9
+  trim_order: [retrieval, history, memory, tools]
+
+scenarios:
+  policy_qa:
+    total: 12000
+    per_section:
+      system: 3000
+      tools: 1500
+      memory: 1000
+      retrieval: 5000
+      history: 6000
+  doc_draft:
+    total: 13000
+    per_section:
+      system: 3000
+      tools: 1500
+      retrieval: 5000
+      history: 6500
+  minutes:
+    total: 13500
+    per_section:
+      system: 3000
+      tools: 1500
+      retrieval: 3000
+      history: 8000
+  proofread:
+    total: 8000
+    per_section:
+      system: 2500
+      tools: 1000
+      history: 5000
+  extraction:
+    total: 6000
+    per_section:
+      system: 2000
+      tools: 1000
+      history: 3500

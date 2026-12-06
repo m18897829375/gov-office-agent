@@ -1,0 +1,74 @@
+# 场景策略（C3）：基础 5 条规则与 policy/policy.yaml 逐字段镜像 + 1 条场景写工具规则。
+# 刻意不修改冻结的 policy/policy.yaml（指纹不变）；场景运行时用本文件装配。
+# drift 由 C5 的测试守住：前 5 条必须与 policy/policy.yaml 一致。
+version: 1
+name: gov-scenarios-v0
+autonomy_default: approve_writes
+
+egress:
+  allowlist:
+    - lab.local
+
+rules:
+  # 显式红线放最前：secret 级一律人工，不得被后面的 allow 规则覆盖
+  - name: deny-secret-any
+    tool: "*"
+    clearances: [secret]
+    verdict: deny
+    reason: secret_requires_offline_process
+
+  - name: allow-read-doc
+    tool: "lab.read_doc"
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+
+  - name: allow-search-docs
+    tool: "lab.search_docs"
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+
+  - name: approve-write-record
+    tool: "lab.write_record"
+    roles: [reviewer, admin]
+    side_effect: write
+    verdict: require_approval
+    required_role: reviewer
+
+  - name: approve-export-report
+    tool: "lab.export_report"
+    roles: [admin]
+    side_effect: external
+    verdict: require_approval
+    required_role: admin
+
+  # 场景产物写：起草人/审核人/管理员都可写自己的任务；幂等 + 读回 verify 由网关保证。
+  - name: allow-scenario-artifact-write
+    tool: "scenario.write_artifact"
+    roles: [clerk, reviewer, admin]
+    side_effect: write
+    verdict: allow
+
+  # --- D2 业务 MCP 面（过网关的 3 个写工具；只读工具不过网关，故不在此声明）---
+  - name: allow-biz-draft-write
+    tool: "biz.draft.write"
+    roles: [clerk, reviewer, admin]
+    side_effect: write
+    verdict: allow
+
+  - name: allow-biz-draft-submit
+    tool: "biz.draft.submit"
+    roles: [clerk, reviewer, admin]
+    side_effect: write
+    verdict: allow
+
+  - name: allow-biz-revision-revise
+    tool: "biz.revision.revise"
+    roles: [clerk, reviewer, admin]
+    side_effect: write
+    verdict: allow
+
+defaults:
+  verdict: deny
+  reason: no_matching_rule

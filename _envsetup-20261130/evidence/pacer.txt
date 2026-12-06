@@ -1,0 +1,15 @@
+# Pacer 6020 verification - WP0 2026-11-30 (19130 instance)
+# cmd: powershell -NoProfile -ExecutionPolicy Bypass -File start_pacer.ps1
+# launcher wrapper pid=39332 -> python -m pacer pid written to .pacer.pid
+
+pacer_pid=39332 port=6020
+healthz_200=True after_s=2.1
+/readyz -> 200 {"ok":true,"uptime_s":1.2,"in_flight":0,"queue_depth":0,"oldest_wait_seconds":0.0,"release_rate_per_min":0,"effective_max_in_flight":16,"cold_mode":false,"drain_hold":false,"engine_waiting":0.0}
+/queue/status -> 200 {"uptime_s":1.2,"in_flight":0,"max_in_flight":16,"effective_max_in_flight":16,"cold_mode":false,"eta_model":"hot","prefix_hit_rate":0.0}
+/v1/models -> 200 moe-a3b (root /root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ, max_model_len 65536)
+
+config (E126 production shape): PACER_MAX_IN_FLIGHT=16 PACER_PACE_MS=100 PACER_AGING_SECONDS=60
+  PACER_KV_HIGH=0.80 PACER_KV_LOW=0.70 PACER_MAX_QUEUE_WAIT_SECONDS=300
+  PACER_FORWARD_STALL_SECONDS=5 PACER_LENGTH_ROUTING=true PACER_ENGINE_BASE=http://127.0.0.1:6017
+
+VERDICT: PASS - /readyz 200, effective_max_in_flight=16, cold_mode=false, upstream /v1/models 200

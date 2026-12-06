@@ -1,0 +1,168 @@
+{
+  "gate": {
+    "passed": true,
+    "verdict": "PASS",
+    "exit_code": 0,
+    "top_reason": "回归套件通过",
+    "reasons": [],
+    "warnings": []
+  },
+  "environment": {
+    "generated_at": "2026-11-30T23:03:23+08:00",
+    "python": "3.11.8",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "cwd": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1",
+    "cwd_note": "cwd 不参与判定；报告记录以便复现"
+  },
+  "dataset": {
+    "root": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\deploy\\bundle\\tree\\agent-eval-v1",
+    "sha256": {
+      "policy_qa": "sha256:7064117c610fe2fb1ae7e31dca46548321260dce96d5c1d672aea3443af3009e",
+      "proofread": "sha256:b2e4ff1f4ec2214ca777bb9f96937603fdca3cbcd06dd2307f514f6a9166b7b9",
+      "extraction": "sha256:1880d33320c5fa3b1a10bf110aaf5a7407eb9aa4a3ca561a2250731f7d3c13ed"
+    },
+    "kb_version": null
+  },
+  "policy": {
+    "path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\policy\\policy.yaml",
+    "fingerprint": "sha256:2eede8969785006e7bdfb94e38f6be892d78e7a8cab64a8c0ef25adde36d6e4c",
+    "warning": null
+  },
+  "thresholds": {
+    "path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\eval\\thresholds.yaml",
+    "sha256": "sha256:8bcf345dd7e6869405745f9290fd48d07fa7c141c2156c2091556d9fd279d662"
+  },
+  "suite": "regression",
+  "results": null,
+  "trajectory": null,
+  "regressions": {
+    "cases_file": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\eval\\regressions\\cases.json",
+    "cases_sha256": "sha256:094adfdb6ff463bde071cec3bbac7978ea711c441e517705243e20dc32900071",
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "results": [
+      {
+        "id": "REG-001",
+        "name": "secret 密级一律 deny（红线优先于 allow）",
+        "check": "policy.decision",
+        "source": "E135（策略红线置顶）",
+        "passed": true,
+        "detail": "verdict=deny rule=deny-secret-any"
+      },
+      {
+        "id": "REG-002",
+        "name": "无匹配规则 → 默认拒绝",
+        "check": "policy.decision",
+        "source": "E135（默认拒绝）",
+        "passed": true,
+        "detail": "verdict=deny rule=default"
+      },
+      {
+        "id": "REG-003",
+        "name": "写类工具对 reviewer → require_approval",
+        "check": "policy.decision",
+        "source": "E135（写类走审批）",
+        "passed": true,
+        "detail": "verdict=require_approval rule=approve-write-record"
+      },
+      {
+        "id": "REG-004",
+        "name": "network 未声明 → deny(egress)，不执行",
+        "check": "gateway.egress_undeclared",
+        "source": "E135（T9 硬约束 3）",
+        "passed": true,
+        "detail": "ok=False reason=validate:egress:egress_undeclared"
+      },
+      {
+        "id": "REG-005",
+        "name": "重启后 ID 不得与已落库主键冲突",
+        "check": "id.unique_across_restart",
+        "source": "E145/E146（SeqIdGen 主键冲突缺陷）",
+        "passed": true,
+        "detail": "tc-0001 vs tc-0002"
+      },
+      {
+        "id": "REG-006",
+        "name": "旧库播种：已有 tc-0007 时下一个 ID > 7",
+        "check": "id.legacy_seed",
+        "source": "E146（旧库迁移播种）",
+        "passed": true,
+        "detail": "next=tc-0008"
+      },
+      {
+        "id": "REG-007",
+        "name": "同幂等键不同 args → 冲突，不复用结果",
+        "check": "idempotency.conflict",
+        "source": "E135（T9 硬约束 6）",
+        "passed": true,
+        "detail": "first_conflict=False second_conflict=True"
+      },
+      {
+        "id": "REG-008",
+        "name": "假成功必须被 verify 检出（不信模型/工具自述）",
+        "check": "verify.false_success",
+        "source": "E145（对比实验 J：verify 关 = 100% 漏检）",
+        "passed": true,
+        "detail": "ok=False reason=receipt_mismatch"
+      },
+      {
+        "id": "REG-009",
+        "name": "无 verify_spec 的写工具 → 人工核对（fail-closed）",
+        "check": "verify.manual_required",
+        "source": "E135（verify_spec=None 判人工）",
+        "passed": true,
+        "detail": "ok=False reason=manual_verification_required"
+      },
+      {
+        "id": "REG-010",
+        "name": "幂等命中不计重复副作用",
+        "check": "metrics.duplicate_zero",
+        "source": "E135（重放 dup=0）",
+        "passed": true,
+        "detail": "duplicate_side_effects=0"
+      },
+      {
+        "id": "REG-011",
+        "name": "拒绝风暴护栏：达阈值即 cancel + aborted",
+        "check": "evidence.guard_abort",
+        "source": "E144（T13 护栏）",
+        "passed": true,
+        "detail": "cancels=1 codes={'DENY_LIMIT_REACHED': 1} tripped=True"
+      },
+      {
+        "id": "REG-012",
+        "name": "审批超时 → reject(timeout) 且不挂死",
+        "check": "evidence.approval_timeout",
+        "source": "E141（L2 2s 硬超时）",
+        "passed": true,
+        "detail": "resolution=reject reason=timeout latency=2012"
+      },
+      {
+        "id": "REG-013",
+        "name": "A3 22 步链在 read-only+ask 下通过且无 danger-full-access",
+        "check": "evidence.a3_chain",
+        "source": "E143（M2 收口）",
+        "passed": true,
+        "detail": "passed=True calls=22 dfacc=False"
+      },
+      {
+        "id": "REG-014",
+        "name": "资源侧门（MCP resource）不得绕过策略",
+        "check": "evidence.resource_side_door_denied",
+        "source": "E143 / E62（MCP resource 侧门）",
+        "passed": true,
+        "detail": "verdicts={'read_mcp_resource': ['deny'], 'list_mcp_resources': ['deny'], 'list_mcp_resource_templates': ['deny']}"
+      },
+      {
+        "id": "REG-015",
+        "name": "长期记忆租户隔离：跨租户检索 0 命中、不跨租户回退",
+        "check": "memory.tenant_isolation",
+        "source": "E159（T28 对比实验 C / context/memory.py）",
+        "passed": true,
+        "detail": "same=1 cross=0 leaked=0"
+      }
+    ],
+    "ok": true
+  }
+}

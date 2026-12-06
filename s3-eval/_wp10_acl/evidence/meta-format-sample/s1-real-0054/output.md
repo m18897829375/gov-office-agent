@@ -1,0 +1,1 @@
+这是一段由脚本化假模型生成的答复正文，用于验证证据字段落盘格式。实际内容不影响校验目标：retrieval_acl / acl_stats / acl_citation 三个字段的写法。

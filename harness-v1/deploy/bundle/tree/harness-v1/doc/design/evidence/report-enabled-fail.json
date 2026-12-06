@@ -1,0 +1,69 @@
+{
+  "allowlist": "C:/Users/ASUS/Desktop/agent开发项目/harness-v1/supply/allowlist.yaml",
+  "checks": {
+    "audit_path": false,
+    "defer_approval": false,
+    "deny_limits": false,
+    "mcp_allowlisted": true,
+    "policy_same_file": false
+  },
+  "env_file": null,
+  "gates": {
+    "audit_correlation": {
+      "ok": false,
+      "reasons": [
+        "gating config missing"
+      ]
+    },
+    "finish_orchestrator_only": {
+      "ok": false,
+      "reasons": [
+        "gating config missing"
+      ]
+    },
+    "root_scope_budget": {
+      "ok": false,
+      "reasons": [
+        "gating config missing"
+      ]
+    },
+    "unified_policy": {
+      "ok": false,
+      "reasons": [
+        "gating config missing"
+      ]
+    }
+  },
+  "gating": null,
+  "mcp_servers": [
+    "deterministic-lab"
+  ],
+  "multi_agent": {
+    "enabled": true,
+    "enabled_ids": [
+      "subagent"
+    ],
+    "explicitly_disabled": [
+      "agent-team"
+    ],
+    "unverified": [
+      "ptc-runtime",
+      "subagent-fork-in-process",
+      "subagent-spawn-in-process",
+      "tool-agent-team",
+      "tool-subagent",
+      "tool-subagent-control",
+      "tool-subagent-fork",
+      "tool-workflow",
+      "workflow-ptc"
+    ]
+  },
+  "ok": false,
+  "profile": "C:/Users/ASUS/AppData/Local/Temp/gating-drill/profile-enabled.yml",
+  "violations": [
+    {
+      "code": "GATING_REQUIRED",
+      "detail": "multi-agent rows are enabled but no gating config was provided (expected doc/design/gating.yaml with four attested gates)"
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+--- D-entry/harness-v1/mcp/business_server.py
++++ D-debug/harness-v1/mcp/business_server.py
+@@ -277,7 +277,13 @@
+         revision = int(scope["revision"])
+         error = None
+         body = dict(json_body or {})
+-        if path.endswith("/drafts"):
++        if scope["stage"] == "initial" and path.endswith("/drafts"):
++            if path != task_path + "/drafts" or body.get("source") not in ("generated", "revised"):
++                error = "初稿会话只能写入当前任务的生成稿"
++            else:
++                json_body = {**body, "expected_input_digest": scope["input_digest"]}
++                idempotency_key = "mcp-s2-series-" + args_digest(scope).removeprefix("sha256:")
++        elif path.endswith("/drafts"):
+             expected_source = "generated" if scope["stage"] == "initial" else "revised"
+             if (path != task_path + "/drafts" or body.get("source") != expected_source
+                     or body.get("revision") not in (None, "next", revision)):
+@@ -288,7 +294,11 @@
+                 json_body = body
+                 idempotency_key = "mcp-s2-" + args_digest({"scope":scope, "body":body})
+         elif path.endswith("/submit"):
+-            if path != task_path + "/submit" or body.get("expected_revision") not in (None, revision):
++            if path != task_path + "/submit":
++                error = "本会话只能提交当前任务"
++            elif scope["stage"] == "initial":
++                pass  # The initial session may have written multiple distinct revisions.
++            elif body.get("expected_revision") not in (None, revision):
+                 error = "本会话只能提交所写版本"
+             else:
+                 json_body = {**body, "expected_revision":revision}
+--- D-entry/harness-v1/scenarios/dsh_generator.py
++++ D-debug/harness-v1/scenarios/dsh_generator.py
+@@ -761,10 +761,11 @@
+         if doc_ids:
+             meta_extra["material_doc_ids"] = doc_ids
+         child_env = self._env()
+-        if scenario_key == "S2" and stage == "revise":
+-            child_env["DSH_S2_WRITE_SCOPE"] = json.dumps({
+-                "task": task_id, "stage": stage, "revision": revision, "input_digest": input_digest,
+-            })
++        if scenario_key == "S2" and (stage == "revise" or operation_id):
++            scope = {"task": task_id, "stage": stage, "revision": revision, "input_digest": input_digest}
++            if stage == "initial":
++                scope["session_token"] = token
++            child_env["DSH_S2_WRITE_SCOPE"] = json.dumps(scope)
+         result = self._runner(
+             prompt,
+             run_dir=self.run_dir,
+--- D-entry/harness-v1/scenarios/service.py
++++ D-debug/harness-v1/scenarios/service.py
+@@ -527,6 +527,21 @@
+         if not isinstance(content, str) or not content.strip():
+             raise ValueError("content must be a non-empty string")
+         view = self._review.get_task(task_id, actor, include_content=False)
++        initial_series = bool(
++            via_gateway and source in ("generated", "revised") and view["scenario_key"] == "S2"
++            and re.fullmatch(r"mcp-s2-series-[0-9a-f]{64}", initial_write_key or "")
++        )
++        if initial_series:
++            from gov_harness.models import content_digest
++            if view["created_by"] != actor.user_id:
++                raise ReviewForbidden("仅任务创建者可写初稿")
++            if expected_input_digest != content_digest(view["input"]):
++                raise StateConflict("会话启动后材料已变化，请核对当前稿")
++            if not view["head"] and source != "generated":
++                raise StateConflict("请先写入初稿，再申请新版本")
++            if view["head"] and (view["head"]["request_id"] != initial_write_key
++                                 or view["head"]["source"] not in ("generated", "revised")):
++                raise StateConflict("当前稿已由其他会话或人员写入，请核对版本")
+         if expected_parent is not None:
+             from gov_harness.models import content_digest
+             if expected_input_digest != content_digest(view["input"]):
+@@ -588,6 +603,16 @@
+                                      date_cn=to_chinese_date(date.today()), model_raw=content,
+                                      request_id=f"derive-{task_id}-r{rev_no}")
+                 content = output["draft_md"]
++                if initial_series:
++                    operation_id = initial_write_key
++                    digest = text_digest(content)
++                    for existing in view["revisions"]:
++                        if existing["request_id"] == operation_id and existing["content_digest"] == digest:
++                            raise StateConflict(
++                                f"本会话已保存相同正文 r{existing['revision']}。请查看该版校验结果；如无实质修改，保留草稿并结束，不要重试写入"
++                            )
++                    if rev_no != int(view["current_revision"] or 0) + 1:
++                        raise StateConflict("新正文只能追加到当前版本之后")
+                 validation = output["validation"]
+             elif output is None and validation is None:
+                 derived = self._derive_scenario_output(
+--- D-entry/harness-v1/scenarios/validators.py
++++ D-debug/harness-v1/scenarios/validators.py
+@@ -654,13 +654,90 @@
+     return "", raw
+ 
+ 
++_HANDOFF_SOURCE = re.compile(r"(?:并)?将(?P<item>[一-龥]{2,12}?(?:结果|清单|记录))"
++                             r"(?:移交|交给|交至|交|报送至)(?P<role>[一-龥]{2,12}岗)$")
++_HANDOFF_REQUEST = re.compile(r"(?:并)?将(?P<item>[一-龥]{0,12}?(?:结果|清单|记录))"
++                              r"(?:报送至|报送给|报送到|交给|交至|移交|交)(?P<role>[一-龥]{2,12}岗)$")
++_HANDOFF_FREQUENCY = re.compile(r"每天|每日|每周|每月|定期|按[日周月季年]|逐[日周月]|分批|分次|每次|分别|另行|额外|全县|所有|全体")
++
++
++def _handoff_issues(body, data):
++    """Check an explicit handoff to a named post, including its direct recipient and object."""
++    from scenarios.s2_grounding import basis_evidence, style_only
++    refs = [r for r in data.get("references") or [] if not style_only(r)
++            and not re.search(r"不作为本事项依据|仅供登记体例", r["text"])]
++    contact = ((data.get("elements") or {}).get("contact") or {}).get("name", "")
++    cited = (data.get("elements") or {}).get("basis") or []
++    verified = {r["doc_id"] for r in refs for value in cited
++                if basis_evidence(value,[r])["status"] == "verified"}
++    pairs = set()
++    main_recipient = str((data.get("elements") or {}).get("main_recipient") or "")
++    actor_pattern = re.compile(r"(?:请|由|要求|责成)([一-龥]{1,18}?(?:办公室|部门|业务组|工作组|学校|单位|乡镇|社区|组|岗|科|局))"
++                               r"(?=负责|于|在|办理|完成|开展|将|均|应|须|确保|登记)")
++    context = re.compile(r"曾经|此前|去年|往年|例如|如果|如需|假设")
++    negative = False
++    source_clauses = []
++    for ref in refs:
++        operative = "。".join(sentence for sentence in re.split(r"[。；;\n]", ref["text"])
++                            if not context.search(sentence))
++        for clause in re.split(r"[，,。]", operative):
++            clause = clause.strip()
++            source_clauses.append(clause)
++            if re.search(r"(?:无需|免予|免报|不得|不必|禁止|不要求|不用|无须).{0,20}(?:交|报)|免报", clause):
++                negative = True
++                continue
++            match = _HANDOFF_SOURCE.fullmatch(clause)
++            if match and ref["doc_id"] in verified:
++                item, role = match.groups()
++                pairs.add((item, role))
++                if (contact == "演练" + role
++                        and re.search(r"联系人[：:]\s*"+re.escape(contact)+r"(?=[，,。；;\s]|$)", ref["text"])):
++                    pairs.add((item, contact))
++    if not pairs:
++        return None
++    issues = []
++    objects = "|".join(re.escape(item) for item, _ in sorted(pairs))
++    duty = re.compile(_NOTICE_DUTIES["报送"] + rf"|将(?:{objects}|结果)(?:移交|交)")
++    negative_action = re.compile(_NOTICE_NEGATIVE + r".{0,15}(?:报送|上报|交)|免报")
++    for sentence in re.split(r"[。；;\n]", body):
++        clauses = re.split(r"[，,]", sentence)
++        for clause in clauses:
++            if not duty.search(clause) or negative_action.search(clause) or context.search(clause):
++                continue
++            normalized = re.sub(r"^(?:[一二三四五六七八九十]+、|请|须|应当)\s*", "", clause.strip())
++            match = _HANDOFF_REQUEST.fullmatch(normalized)
++            allowed = False
++            if match:
++                item, role = match.groups()
++                allowed = (item, role) in pairs
++                if item == "结果" and not allowed:
++                    # An anaphor needs the actual deliverable stated in this draft.
++                    candidates = {obj for obj, target in pairs if target == role and obj.endswith("结果")}
++                    allowed = len(candidates) == 1 and next(iter(candidates)) in body[:body.find(clause)]
++            extra_actor = any(actor != main_recipient for actor in actor_pattern.findall(sentence))
++            if not allowed or negative or extra_actor or _HANDOFF_FREQUENCY.search(sentence):
++                issues.append({"field":"报送","code":"other","message":"报送对象、内容、频率或范围缺少一致的交办依据，请核对："+clause.strip()[:100]})
++        for match in re.finditer(r"([一-龥]{2,12}(?:结果|清单|记录))由([一-龥]{2,12}岗)(?:统一|负责)?汇总", sentence):
++            item, role = match.groups()
++            assigned = re.compile(re.escape(item) + r"由" + re.escape(role) + r"(?:统一|负责)?汇总")
++            if not any(assigned.search(c) and not negative_action.search(c)
++                       and not re.search(_NOTICE_NEGATIVE, c) and not context.search(c) for c in source_clauses):
++                issues.append({"field":"assignment","code":"other","message":"接收方的汇总责任缺少材料依据，请核对："+match[0]})
++    return issues
++
++
+ def _notice_duty_issues(body: str, data: dict[str, Any]) -> list[dict[str, str]]:
+     # Check operational requirements, not every mention of an administrative term.
+     source = "。".join(ref["text"] for ref in data.get("references") or [])
+     source += "。" + str((data.get("elements") or {}).get("subject") or "")
+     clauses = re.split(r"[。；;，,\n]", source)
+     issues = []
++    handoff = _handoff_issues(body, data)
++    if handoff is not None:
++        issues.extend(handoff)
+     for label, terms in _NOTICE_DUTIES.items():
++        if label == "报送" and handoff is not None:
++            continue
+         # Scope negation up to the action, allowing an intervening recipient.
+         negated = re.compile(rf"{_NOTICE_NEGATIVE}(?:(?:向|给|由)[^。；，,]{{1,20}}?)?(?:{terms})")
+         requires = re.compile(rf"(?:请|应当|必须|务必|须(?!知)|应(?=将|于|在|按)|并将|要将|将|纳入|列入|开展|实施)"

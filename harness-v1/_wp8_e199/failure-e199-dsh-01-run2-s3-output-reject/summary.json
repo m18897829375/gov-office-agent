@@ -1,0 +1,71 @@
+{
+  "created_at": "2026-11-30T19:57:27.655819+08:00",
+  "dsh": {
+    "events_total": 72,
+    "sessions": [
+      {
+        "elapsed_s": 16.718,
+        "event_lines": 27,
+        "events": 27,
+        "events_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-initial-01\\events.jsonl",
+        "exit_code": 0,
+        "meta_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-initial-01\\meta.json",
+        "prompt_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-initial-01\\prompt.txt",
+        "run_label": "S2-initial-01",
+        "scenario": "S2",
+        "session_id": "session-296758af-5408-48bc-b74d-ac461c859b10",
+        "session_locate_error": null,
+        "session_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-initial-01\\session.v4.jsonl",
+        "stage": "initial",
+        "task_id": "task-0001",
+        "timed_out": false,
+        "tool_calls": 5
+      },
+      {
+        "elapsed_s": 16.593,
+        "event_lines": 27,
+        "events": 27,
+        "events_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-revise-02\\events.jsonl",
+        "exit_code": 0,
+        "meta_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-revise-02\\meta.json",
+        "prompt_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-revise-02\\prompt.txt",
+        "run_label": "S2-revise-02",
+        "scenario": "S2",
+        "session_id": "session-46fae760-aee9-4a79-a076-98255f65b22b",
+        "session_locate_error": null,
+        "session_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-revise-02\\session.v4.jsonl",
+        "stage": "revise",
+        "task_id": "task-0001",
+        "timed_out": false,
+        "tool_calls": 5
+      },
+      {
+        "elapsed_s": 17.828,
+        "event_lines": 18,
+        "events": 18,
+        "events_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S3-initial-03\\events.jsonl",
+        "exit_code": 1,
+        "meta_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S3-initial-03\\meta.json",
+        "prompt_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S3-initial-03\\prompt.txt",
+        "run_label": "S3-initial-03",
+        "scenario": "S3",
+        "session_id": "session-54103520-aef9-4a36-b4cc-b41065b4a324",
+        "session_locate_error": null,
+        "session_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S3-initial-03\\session.v4.jsonl",
+        "stage": "initial",
+        "task_id": "task-0002",
+        "timed_out": false,
+        "tool_calls": 3
+      }
+    ],
+    "tool_calls_total": 13
+  },
+  "duration_s": 53.64,
+  "engine": "dsh",
+  "engine_requested": "dsh",
+  "error": "RuntimeError: POST /v1/scenarios/tasks -> 502: {\"error\":{\"code\":\"upstream_unavailable\",\"message\":\"DSH run failed with exit_code=1 (evidence: runs\\\\e2e\\\\e199-dsh\\\\e199-dsh-01\\\\dsh\\\\S3-initial-03\\\\meta.json); stderr tail: ed arguments:\\n{\\\"task_id\\\": \\\"task-0002\\\", \\\"revision\\\": 1, \\\"assemble\\\": true, \\\"source\\\": \\\"generated\\\", \\\"content\\\": \\\"# ××县2026年重点项目推进工作会议纪要\\\\n\\\\n会议时间：2026年11月20日 14:30\\\\n会议地点：县政府三楼会议室\\\\n主持人：李××\\\\n参会人\",\"request_id\":\"req-2d29bdf6a1dd\",\"details\":{\"reason\":\"generation_failed\"}}}",
+  "requests": 3,
+  "result": "fail",
+  "run_id": "e199-dsh-01",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 1321, in main\n    result = run_flows(http_client, reviewer, run_id, dsh_mode=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 436, in run_flows\n    s3_created = create(\"S3\", s3[\"input\"], assemble=True)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 355, in create\n    _check(response, \"POST\", \"/v1/scenarios/tasks\", 201)\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 142, in _check\n    raise RuntimeError(\nRuntimeError: POST /v1/scenarios/tasks -> 502: {\"error\":{\"code\":\"upstream_unavailable\",\"message\":\"DSH run failed with exit_code=1 (evidence: runs\\\\e2e\\\\e199-dsh\\\\e199-dsh-01\\\\dsh\\\\S3-initial-03\\\\meta.json); stderr tail: ed arguments:\\n{\\\"task_id\\\": \\\"task-0002\\\", \\\"revision\\\": 1, \\\"assemble\\\": true, \\\"source\\\": \\\"generated\\\", \\\"content\\\": \\\"# ××县2026年重点项目推进工作会议纪要\\\\n\\\\n会议时间：2026年11月20日 14:30\\\\n会议地点：县政府三楼会议室\\\\n主持人：李××\\\\n参会人\",\"request_id\":\"req-2d29bdf6a1dd\",\"details\":{\"reason\":\"generation_failed\"}}}\n"
+}

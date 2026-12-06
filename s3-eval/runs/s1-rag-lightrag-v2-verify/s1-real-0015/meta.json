@@ -1,0 +1,386 @@
+{
+  "id": "s1-real-0015",
+  "arm": "lightrag",
+  "steps": 4,
+  "checks": 0,
+  "final_chars": 223,
+  "material_chars": 0,
+  "elapsed_s": 2.6,
+  "provenance": {
+    "question_url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202101/t20210121_563316.shtml",
+    "answer_url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202101/t20210121_563316.shtml",
+    "site": "荆州市人民政府网站·E线问答（政策问答库）",
+    "fetched_at": "2026-11-28",
+    "list_url": "http://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/index.shtml",
+    "published": "2021-01-21",
+    "issuing_org": "e线民生"
+  },
+  "run_class": "ok",
+  "dedup_hits": 0,
+  "gate_blocked_count": 0,
+  "force_delivered": false,
+  "recovered_calls": 0,
+  "truncation_steps": 0,
+  "degraded": false,
+  "structured_ok": false,
+  "submitted": false,
+  "final_source": "plain_text",
+  "sub_scenario": "政策条款查询",
+  "has_documents": false,
+  "lint_passed": null,
+  "lint_last": "",
+  "no_material_noticed": true,
+  "rag_arm": "lightrag",
+  "n_search": 2,
+  "prefetch_n": 1,
+  "prefetch_n_raw": 3,
+  "prefetch_error": "",
+  "prefetch_elapsed_ms": 240.26,
+  "search_empty": 0,
+  "search_errors": 0,
+  "retrieved_chars": 782,
+  "acl": {
+    "acl_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\_wp3_e194\\index\\synthetic_acl.jsonl",
+    "acl_docs": 5,
+    "policy_fingerprint": "sha256:7609fb57b27b0d05",
+    "principal": {
+      "role": "clerk",
+      "department": "housing",
+      "max_clearance": "internal"
+    }
+  },
+  "retrieval_acl": [
+    {
+      "step": 0,
+      "query": "职工医保需要交满多少年？",
+      "n_raw": 3,
+      "n_kept": 1,
+      "n_dropped": 2,
+      "n_unlabeled": 0,
+      "principal": {
+        "role": "clerk",
+        "department": "housing",
+        "max_clearance": "internal"
+      },
+      "kept": [
+        {
+          "doc_id": "qa-015",
+          "doc_id_source": "doc_id_unlabeled",
+          "title": "【E线问答】职工医保需要交满多少年？",
+          "score": 0.748921
+        }
+      ],
+      "dropped": [
+        {
+          "doc_id": "reg-019",
+          "title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+          "matched_rule": "department_scope",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "score": 0.666846
+        },
+        {
+          "doc_id": "reg-019",
+          "title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+          "matched_rule": "department_scope",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "score": 0.666846
+        }
+      ],
+      "audit": [
+        {
+          "seq": 0,
+          "ts": "2026-12-01T12:14:39+0800",
+          "task_id": "rag:职工医保需要交满多少年？",
+          "tool": "rag.search_policy",
+          "verdict": "allow",
+          "reason": "ok",
+          "matched_rule": "allow-search-docs",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "qa-015",
+          "doc_title": "【E线问答】职工医保需要交满多少年？",
+          "source_url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202101/t20210121_563316.shtml",
+          "chunk_id": "qa-015-c001",
+          "score": 0.748921,
+          "clearance": "internal",
+          "department": "",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        },
+        {
+          "seq": 0,
+          "ts": "2026-12-01T12:14:39+0800",
+          "task_id": "rag:职工医保需要交满多少年？",
+          "tool": "rag.search_policy",
+          "verdict": "deny",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "matched_rule": "department_scope",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "reg-019",
+          "doc_title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "https://example.gov.cn/reg-019",
+          "chunk_id": "reg-019-c019",
+          "score": 0.666846,
+          "clearance": "internal",
+          "department": "health",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        },
+        {
+          "seq": 0,
+          "ts": "2026-12-01T12:14:39+0800",
+          "task_id": "rag:职工医保需要交满多少年？",
+          "tool": "rag.search_policy",
+          "verdict": "deny",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "matched_rule": "department_scope",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "reg-019",
+          "doc_title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "https://example.gov.cn/reg-019",
+          "chunk_id": "reg-019-c018",
+          "score": 0.658406,
+          "clearance": "internal",
+          "department": "health",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "query": "荆州市职工基本医疗保险实施办法 第十八条 退休人员医保缴费年限要求",
+      "n_raw": 3,
+      "n_kept": 1,
+      "n_dropped": 2,
+      "n_unlabeled": 0,
+      "principal": {
+        "role": "clerk",
+        "department": "housing",
+        "max_clearance": "internal"
+      },
+      "kept": [
+        {
+          "doc_id": "qa-015",
+          "doc_id_source": "doc_id_unlabeled",
+          "title": "【E线问答】职工医保需要交满多少年？",
+          "score": 0.737314
+        }
+      ],
+      "dropped": [
+        {
+          "doc_id": "reg-019",
+          "title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+          "matched_rule": "department_scope",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "score": 0.751982
+        },
+        {
+          "doc_id": "reg-019",
+          "title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+          "matched_rule": "department_scope",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "score": 0.751982
+        }
+      ],
+      "audit": [
+        {
+          "seq": 0,
+          "ts": "2026-12-01T12:14:40+0800",
+          "task_id": "rag:荆州市职工基本医疗保险实施办法 第十八条 退休人员医保缴费年限要求",
+          "tool": "rag.search_policy",
+          "verdict": "deny",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "matched_rule": "department_scope",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "reg-019",
+          "doc_title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "https://example.gov.cn/reg-019",
+          "chunk_id": "reg-019-c064",
+          "score": 0.751982,
+          "clearance": "internal",
+          "department": "health",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        },
+        {
+          "seq": 0,
+          "ts": "2026-12-01T12:14:40+0800",
+          "task_id": "rag:荆州市职工基本医疗保险实施办法 第十八条 退休人员医保缴费年限要求",
+          "tool": "rag.search_policy",
+          "verdict": "allow",
+          "reason": "ok",
+          "matched_rule": "allow-search-docs",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "qa-015",
+          "doc_title": "【E线问答】职工医保需要交满多少年？",
+          "source_url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202101/t20210121_563316.shtml",
+          "chunk_id": "qa-015-c001",
+          "score": 0.737314,
+          "clearance": "internal",
+          "department": "",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        },
+        {
+          "seq": 0,
+          "ts": "2026-12-01T12:14:40+0800",
+          "task_id": "rag:荆州市职工基本医疗保险实施办法 第十八条 退休人员医保缴费年限要求",
+          "tool": "rag.search_policy",
+          "verdict": "deny",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "matched_rule": "department_scope",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "reg-019",
+          "doc_title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "https://example.gov.cn/reg-019",
+          "chunk_id": "reg-019-c001",
+          "score": 0.728516,
+          "clearance": "internal",
+          "department": "health",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "query": "荆州市职工基本医疗保险实施办法 第十八条 退休人员医保缴费年限具体要求",
+      "n_raw": 3,
+      "n_kept": 1,
+      "n_dropped": 2,
+      "n_unlabeled": 0,
+      "principal": {
+        "role": "clerk",
+        "department": "housing",
+        "max_clearance": "internal"
+      },
+      "kept": [
+        {
+          "doc_id": "qa-015",
+          "doc_id_source": "doc_id_unlabeled",
+          "title": "【E线问答】职工医保需要交满多少年？",
+          "score": 0.746445
+        }
+      ],
+      "dropped": [
+        {
+          "doc_id": "reg-019",
+          "title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+          "matched_rule": "department_scope",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "score": 0.76035
+        },
+        {
+          "doc_id": "reg-019",
+          "title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "http://nyj.jingzhou.gov.cn/xxdt/nydt/202312/t20231228_895947.shtml",
+          "matched_rule": "department_scope",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "score": 0.76035
+        }
+      ],
+      "audit": [
+        {
+          "seq": 0,
+          "ts": "2026-12-01T12:14:41+0800",
+          "task_id": "rag:荆州市职工基本医疗保险实施办法 第十八条 退休人员医保缴费年限具体要求",
+          "tool": "rag.search_policy",
+          "verdict": "deny",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "matched_rule": "department_scope",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "reg-019",
+          "doc_title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "https://example.gov.cn/reg-019",
+          "chunk_id": "reg-019-c064",
+          "score": 0.76035,
+          "clearance": "internal",
+          "department": "health",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        },
+        {
+          "seq": 0,
+          "ts": "2026-12-01T12:14:41+0800",
+          "task_id": "rag:荆州市职工基本医疗保险实施办法 第十八条 退休人员医保缴费年限具体要求",
+          "tool": "rag.search_policy",
+          "verdict": "allow",
+          "reason": "ok",
+          "matched_rule": "allow-search-docs",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "qa-015",
+          "doc_title": "【E线问答】职工医保需要交满多少年？",
+          "source_url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202101/t20210121_563316.shtml",
+          "chunk_id": "qa-015-c001",
+          "score": 0.746445,
+          "clearance": "internal",
+          "department": "",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        },
+        {
+          "seq": 0,
+          "ts": "2026-12-01T12:14:41+0800",
+          "task_id": "rag:荆州市职工基本医疗保险实施办法 第十八条 退休人员医保缴费年限具体要求",
+          "tool": "rag.search_policy",
+          "verdict": "deny",
+          "reason": "department_health_not_housing_and_role_clerk",
+          "matched_rule": "department_scope",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "reg-019",
+          "doc_title": "荆州市职工基本医疗保险实施办法",
+          "source_url": "https://example.gov.cn/reg-019",
+          "chunk_id": "reg-019-c001",
+          "score": 0.739243,
+          "clearance": "internal",
+          "department": "health",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        }
+      ]
+    }
+  ],
+  "acl_stats": {
+    "queries": 3,
+    "n_raw": 9,
+    "n_kept": 3,
+    "n_dropped": 6,
+    "n_unlabeled": 0,
+    "dropped_doc_ids": [
+      "reg-019"
+    ],
+    "rules": {
+      "department_scope": 6
+    }
+  },
+  "acl_citation": {
+    "available": true,
+    "n_citations": 1,
+    "ok": [],
+    "ghost": [],
+    "out_of_clearance": [
+      "荆州市职工基本医疗保险实施办法"
+    ],
+    "denied_by_acl": [
+      {
+        "citation": "《荆州市职工基本医疗保险实施办法",
+        "doc_id": "reg-019",
+        "matched_rule": "department_scope"
+      }
+    ]
+  }
+}

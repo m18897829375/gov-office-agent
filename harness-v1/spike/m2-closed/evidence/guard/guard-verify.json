@@ -1,0 +1,189 @@
+{
+  "cases": {
+    "storm": {
+      "case": "storm",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 10.65,
+      "danger_full_access": false,
+      "permission_mode": "read-only",
+      "approval_policy": "ask",
+      "max_calls": 200,
+      "max_denies": 8,
+      "decisions": 2,
+      "denies": 2,
+      "cancels": 0,
+      "codes": {
+        "POLICY_DENIED": 2
+      },
+      "guard_aborts": 0,
+      "abort_modes": [],
+      "tripped": false,
+      "turn_end_reason": {
+        "kind": "completed"
+      },
+      "tool_calls": 2,
+      "tool_results_ok": 0,
+      "tool_results_error": 2,
+      "target_file_exists": false
+    },
+    "storm-budget": {
+      "case": "storm-budget",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 10.18,
+      "danger_full_access": false,
+      "permission_mode": "read-only",
+      "approval_policy": "ask",
+      "max_calls": 2,
+      "max_denies": 8,
+      "decisions": 3,
+      "denies": 1,
+      "cancels": 0,
+      "codes": {
+        "None": 2,
+        "BUDGET_EXCEEDED": 1
+      },
+      "guard_aborts": 0,
+      "abort_modes": [],
+      "tripped": false,
+      "turn_end_reason": {
+        "kind": "completed"
+      },
+      "tool_calls": 3,
+      "tool_results_ok": 2,
+      "tool_results_error": 1,
+      "target_file_exists": false
+    },
+    "storm-threshold1": {
+      "case": "storm-threshold1",
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_s": 8.63,
+      "danger_full_access": false,
+      "permission_mode": "read-only",
+      "approval_policy": "ask",
+      "max_calls": 5,
+      "max_denies": 1,
+      "decisions": 1,
+      "denies": 0,
+      "cancels": 1,
+      "codes": {
+        "DENY_LIMIT_REACHED": 1
+      },
+      "guard_aborts": 1,
+      "abort_modes": [
+        "agent.cancel:hook"
+      ],
+      "tripped": true,
+      "turn_end_reason": {
+        "kind": "aborted",
+        "reason": {
+          "kind": "hook",
+          "reason": "gov_deny_limit"
+        }
+      },
+      "tool_calls": 1,
+      "tool_results_ok": 0,
+      "tool_results_error": 1,
+      "target_file_exists": false
+    },
+    "storm-noabort": {
+      "case": "storm-noabort",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 13.89,
+      "danger_full_access": false,
+      "permission_mode": "read-only",
+      "approval_policy": "ask",
+      "max_calls": 5,
+      "max_denies": 1,
+      "decisions": 9,
+      "denies": 0,
+      "cancels": 9,
+      "codes": {
+        "DENY_LIMIT_REACHED": 1,
+        "SESSION_TRIPPED": 8
+      },
+      "guard_aborts": 1,
+      "abort_modes": [
+        "disabled"
+      ],
+      "tripped": true,
+      "turn_end_reason": {
+        "kind": "completed"
+      },
+      "tool_calls": 9,
+      "tool_results_ok": 0,
+      "tool_results_error": 9,
+      "target_file_exists": false
+    },
+    "a3": {
+      "case": "a3",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 19.16,
+      "danger_full_access": false,
+      "permission_mode": "read-only",
+      "approval_policy": "ask",
+      "max_calls": 200,
+      "max_denies": 8,
+      "decisions": 22,
+      "denies": 0,
+      "cancels": 0,
+      "codes": {
+        "None": 22
+      },
+      "guard_aborts": 0,
+      "abort_modes": [],
+      "tripped": false,
+      "turn_end_reason": {
+        "kind": "completed"
+      },
+      "tool_calls": 22,
+      "tool_results_ok": 22,
+      "tool_results_error": 0,
+      "target_file_exists": false
+    }
+  },
+  "a3_lab_state": {
+    "path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\spike\\m2-closed\\evidence\\state\\a3-guarded-tool_state.json",
+    "exists": true,
+    "finished": true,
+    "finish_ok": true,
+    "finish_status": "complete",
+    "docs_written": 5,
+    "expected_count": 5,
+    "failed_docs": [],
+    "invalid_docs": [],
+    "chain_ok": true,
+    "call_seq": 20,
+    "violations": [],
+    "rejections": []
+  },
+  "verdict": {
+    "guard_fires_at_threshold": true,
+    "guard_bounds_decisions": true,
+    "guard_bounds_wall_clock": true,
+    "guard_never_executes_denied_call": true,
+    "guard_abort_recorded": true,
+    "a3_regression_passed": true,
+    "a3_no_danger_full_access": true
+  },
+  "observations": {
+    "abort_mode_exit_code": 1,
+    "abort_mode_turn_end": {
+      "kind": "aborted",
+      "reason": {
+        "kind": "hook",
+        "reason": "gov_deny_limit"
+      }
+    },
+    "noabort_mode_exit_code": 0,
+    "noabort_mode_turn_end": {
+      "kind": "completed"
+    },
+    "noabort_decisions": 9,
+    "noabort_hard_bounded_within_limit_plus_5": false
+  }
+}

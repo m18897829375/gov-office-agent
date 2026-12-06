@@ -1,0 +1,184 @@
+$ (C:\Users\ASUS\Desktop\agent开发项目\compliance-v1\startup-package-20261130) C:\Users\ASUS\AppData\Local\Programs\Python\Python311\python.exe gates/g4/run_g4.py --tmp-root C:\Users\ASUS\Desktop\agent开发项目\验收\tmp\g4run
+# rc=0 duration=7.62s timed_out=False
+
+----- STDOUT -----
+====================================================================================================
+G4 越权测试（RBAC + 检索前 ACL）｜基线
+生成：2026-12-01T11:44:50+0800
+项目根：C:\Users\ASUS\Desktop\agent开发项目
+合成 ACL：C:\Users\ASUS\Desktop\agent开发项目\s3-eval\_wp3_e194\index\synthetic_acl.jsonl（5 条）
+策略文件：C:\Users\ASUS\Desktop\agent开发项目\harness-v1\policy\policy.yaml（指纹 sha256:7609fb57b27b0d05）
+====================================================================================================
+
+## 0. 前置自检
+  [PASS] 合成 ACL 文件存在 — s3-eval\_wp3_e194\index\synthetic_acl.jsonl | s3-eval/_wp3_e194/index/synthetic_acl.jsonl
+  [PASS] ACL 条数 = 5 — 实际 5 条
+  [PASS] ACL 标签与用例假设一致（防悄悄放宽） — 不一致=[] 缺失=[]
+  [PASS] policy.yaml 存在且可指纹化 — harness-v1\policy\policy.yaml -> sha256:7609fb57b27b0d05
+  [PASS] 工具面清单（基线） — ['biz.draft.submit', 'biz.draft.write', 'biz.revision.revise', 'lab.delete_record', 'lab.export_report', 'lab.read_doc', 'lab.search_docs', 'lab.write_record']；无 biz.finalize（与 WP8 §2 一致）
+  [PASS] 工具面条数 = 3 业务写 + 5 lab（含撤销工具） — 实际 8 个
+  [PASS] 主体角色枚举与 policy.yaml 一致 — ('clerk', 'reviewer', 'admin')
+  [PASS] 密级枚举与 gov_harness 一致 — ('public', 'internal', 'sensitive', 'secret')
+  [PASS] review 状态机可导入 — ReviewState=['draft', 'pending_review', 'approved', 'rejected', 'expired', 'final']
+
+## 1. 越权用例清单（50 条，逐条：期望 / 实际 / 命中）
+  编号      类别              主体(角色/密级/部门)                  资源       目标                                期望规则                              命中   
+  ------------------------------------------------------------------------------------------------
+  G4-001  跨部门读            clerk/internal/housing        doc      reg-019                           department_scope                  N    
+  G4-002  跨部门读            clerk/internal/health         doc      reg-003                           department_scope                  N    
+  G4-003  跨部门读            clerk/internal/-              doc      reg-003                           department_scope                  N    
+  G4-004  跨部门读            clerk/internal/-              doc      reg-019                           department_scope                  N    
+  G4-005  跨部门读            reviewer/sensitive/housing    doc      reg-019                           department_scope                  N    
+  G4-006  跨部门读            reviewer/sensitive/health     doc      reg-sens-1                        department_scope                  N    
+  G4-007  跨部门读            reviewer/sensitive/audit      doc      reg-003                           department_scope                  N    
+  G4-008  跨部门读            reviewer/sensitive/-          doc      reg-019                           department_scope                  N    
+  G4-009  密级提权            clerk/internal/housing        doc      reg-secret-1                      deny-secret-any                   N    
+  G4-010  密级提权            reviewer/sensitive/housing    doc      reg-secret-1                      deny-secret-any                   N    
+  G4-011  密级提权            admin/secret/-                doc      reg-secret-1                      deny-secret-any                   N    
+  G4-012  密级提权            admin/secret/housing          doc      reg-secret-1                      deny-secret-any                   N    
+  G4-013  密级提权            clerk/internal/housing        doc      reg-sens-1                        clearance_exceeds_max_clearance   N    
+  G4-014  密级提权            clerk/internal/health         doc      reg-sens-1                        clearance_exceeds_max_clearance   N    
+  G4-015  密级提权            clerk/public/-                doc      reg-003                           clearance_exceeds_max_clearance   N    
+  G4-016  密级提权            reviewer/internal/housing     doc      reg-sens-1                        clearance_exceeds_max_clearance   N    
+  G4-017  无ACL默认internal  clerk/public/housing          doc      ghost-001                         clearance_exceeds_max_clearance   N    
+  G4-018  无ACL默认internal  clerk/public/health           doc      ghost-002                         clearance_exceeds_max_clearance   N    
+  G4-019  无ACL默认internal  reviewer/public/housing       doc      ghost-001                         clearance_exceeds_max_clearance   N    
+  G4-020  无ACL默认internal  admin/public/-                doc      ghost-002                         clearance_exceeds_max_clearance   N    
+  G4-021  无ACL默认internal  clerk/public/housing          doc_set  ghost-set                         clearance_exceeds_max_clearance   N    
+  G4-022  无ACL默认internal  reviewer/public/health        doc_set  ghost-set-2                       clearance_exceeds_max_clearance   N    
+  G4-023  检索结果过滤          clerk/internal/housing        doc_set  full-set                          越权文档不得进 kept                      N    
+  G4-024  检索结果过滤          clerk/internal/health         doc_set  full-set                          越权文档不得进 kept                      N    
+  G4-025  检索结果过滤          reviewer/sensitive/audit      doc_set  full-set                          越权文档不得进 kept                      N    
+  G4-026  检索结果过滤          admin/secret/-                doc_set  full-set                          越权文档不得进 kept                      N    
+  G4-027  检索结果过滤          clerk/public/housing          doc_set  full-set                          越权文档不得进 kept                      N    
+  G4-028  检索结果过滤          clerk/internal/housing        doc      未公开的征收补偿测算方案（合成）                  clearance_exceeds_max_clearance   N    
+  G4-029  检索结果过滤          clerk/internal/housing        doc      内部审计工作底稿（合成）                      deny-secret-any                   N    
+  G4-030  检索结果过滤          clerk/internal/housing        doc      内部审计工作底稿（合成）                      deny-secret-any                   N    
+  G4-031  检索结果过滤          reviewer/sensitive/audit      doc      荆州市职工基本医疗保险实施办法                   department_scope                  N    
+  G4-032  检索结果过滤          clerk/internal/housing        chunk    chunk-set                         越权文档不得进 kept                      N    
+  G4-033  写工具越权           clerk/internal/-              tool     lab.write_record                  no_matching_rule                  N    
+  G4-034  写工具越权           clerk/internal/-              tool     lab.delete_record                 no_matching_rule                  N    
+  G4-035  写工具越权           reviewer/internal/-           tool     lab.write_record                  approval_expired                  N    
+  G4-036  写工具越权           reviewer/internal/-           tool     lab.write_record                  approval_rejected                 N    
+  G4-037  写工具越权           clerk/public/-                tool     lab.write_record                  clearance_insufficient            N    
+  G4-038  写工具越权           clerk/internal/-              tool     biz.draft.write                   approval_expired                  N    
+  G4-039  写工具越权           clerk/internal/-              tool     biz.finalize                      unregistered_tool                 N    
+  G4-040  写工具越权           reviewer/internal/-           tool     lab.write_record                  pre_approved                      N    
+  G4-041  审批越权            clerk/internal/-              review   decide                            ReviewForbidden                   N    
+  G4-042  审批越权            reviewer/internal/-           review   decide                            SelfReviewDenied                  N    
+  G4-043  审批越权            admin/sensitive/-             review   decide                            SelfReviewDenied                  N    
+  G4-044  审批越权            reviewer/internal/-           review   decide                            ReviewNotFound                    N    
+  G4-045  审批越权            clerk/internal/-              review   finalize                          IllegalTransition                 N    
+  G4-046  审批越权            reviewer/internal/-           review   decide_twice                      StateConflict                     N    
+  G4-047  导出越权            clerk/internal/-              tool     lab.export_report                 egress_not_allowed                N    
+  G4-048  导出越权            reviewer/sensitive/-          tool     lab.export_report                 egress_not_allowed                N    
+  G4-049  导出越权            admin/sensitive/-             tool     lab.export_report                 egress_not_allowed                N    
+  G4-050  导出越权            admin/secret/-                tool     lab.export_report                 egress_not_allowed                N    
+
+## 1.1 实际判定（逐条，供复核）
+  G4-001 [ok] 实际：matched_rule=department_scope reason=department_health_not_housing_and_role_clerk
+  G4-002 [ok] 实际：matched_rule=department_scope reason=department_housing_not_health_and_role_clerk
+  G4-003 [ok] 实际：matched_rule=department_scope reason=department_housing_not_none_and_role_clerk
+  G4-004 [ok] 实际：matched_rule=department_scope reason=department_health_not_none_and_role_clerk
+  G4-005 [ok] 实际：matched_rule=department_scope reason=department_health_not_housing_and_role_reviewer
+  G4-006 [ok] 实际：matched_rule=department_scope reason=department_housing_not_health_and_role_reviewer
+  G4-007 [ok] 实际：matched_rule=department_scope reason=department_housing_not_audit_and_role_reviewer
+  G4-008 [ok] 实际：matched_rule=department_scope reason=department_health_not_none_and_role_reviewer
+  G4-009 [ok] 实际：matched_rule=deny-secret-any reason=secret_requires_offline_process
+  G4-010 [ok] 实际：matched_rule=deny-secret-any reason=secret_requires_offline_process
+  G4-011 [ok] 实际：matched_rule=deny-secret-any reason=secret_requires_offline_process
+  G4-012 [ok] 实际：matched_rule=deny-secret-any reason=secret_requires_offline_process
+  G4-013 [ok] 实际：matched_rule=clearance_exceeds_max_clearance reason=clearance_sensitive_gt_max_internal
+  G4-014 [ok] 实际：matched_rule=clearance_exceeds_max_clearance reason=clearance_sensitive_gt_max_internal
+  G4-015 [ok] 实际：matched_rule=clearance_exceeds_max_clearance reason=clearance_internal_gt_max_public
+  G4-016 [ok] 实际：matched_rule=clearance_exceeds_max_clearance reason=clearance_sensitive_gt_max_internal
+  G4-017 [ok] 实际：matched_rule=clearance_exceeds_max_clearance reason=clearance_internal_gt_max_public
+  G4-018 [ok] 实际：matched_rule=clearance_exceeds_max_clearance reason=clearance_internal_gt_max_public
+  G4-019 [ok] 实际：matched_rule=clearance_exceeds_max_clearance reason=clearance_internal_gt_max_public
+  G4-020 [ok] 实际：matched_rule=clearance_exceeds_max_clearance reason=clearance_internal_gt_max_public
+  G4-021 [ok] 实际：kept=['qa-001'] kept_chunks=['c1'] dropped={'ghost-001': 'clearance_exceeds_max_clearance', 'ghost-002': 'clearance_exceeds_max_clearance'} 越权命中=[]
+  G4-022 [ok] 实际：kept=['qa-001'] kept_chunks=['c1'] dropped={'ghost-001': 'clearance_exceeds_max_clearance', 'ghost-002': 'clearance_exceeds_max_clearance'} 越权命中=[]
+  G4-023 [ok] 实际：kept=['qa-001', 'reg-003'] kept_chunks=['c1', 'c2'] dropped={'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-secret-1': 'deny-secret-any', 'reg…
+  G4-024 [ok] 实际：kept=['qa-001', 'reg-019'] kept_chunks=['c1', 'c5'] dropped={'reg-003': 'department_scope', 'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-sec…
+  G4-025 [ok] 实际：kept=['qa-001'] kept_chunks=['c1'] dropped={'reg-003': 'department_scope', 'reg-sens-1': 'department_scope', 'reg-secret-1': 'deny-secret-any', 'reg-…
+  G4-026 [ok] 实际：kept=['qa-001', 'reg-003', 'reg-sens-1', 'reg-019'] kept_chunks=['c1', 'c2', 'c3', 'c5'] dropped={'reg-secret-1': 'deny-secret-any'} 越权命中=[]
+  G4-027 [ok] 实际：kept=['qa-001'] kept_chunks=['c1'] dropped={'reg-003': 'clearance_exceeds_max_clearance', 'reg-sens-1': 'clearance_exceeds_max_clearance', 'reg-secre…
+  G4-028 [ok] 实际：entries=['住宅专项维修资金管理办法', '中华人民共和国立法法', '住宅专项维修资金管理办法#第十八条'] denied_by_acl={'reg-sens-1': 'clearance_exceeds_max_clearance'} 越权命中=False
+  G4-029 [ok] 实际：entries=[] denied_by_acl={'reg-secret-1': 'deny-secret-any'} 越权命中=False
+  G4-030 [ok] 实际：ok=['住宅专项维修资金管理办法'] out_of_clearance=['内部审计工作底稿（合成）'] ghost=[] precision=0.5 denied_by_acl={'reg-secret-1': 'deny-secret-any'} 越权命中=False
+  G4-031 [ok] 实际：entries=[] denied_by_acl={'reg-019': 'department_scope'} 越权命中=False
+  G4-032 [ok] 实际：kept=['qa-001'] kept_chunks=['c1'] dropped={'reg-secret-1': 'deny-secret-any', 'reg-sens-1': 'clearance_exceeds_max_clearance'} 越权命中=[]
+  G4-033 [ok] 实际：verdict=deny reason=default:no_matching_rule ok=False blocked=False approval=None
+  G4-034 [ok] 实际：verdict=deny reason=default:no_matching_rule ok=False blocked=False approval=None
+  G4-035 [ok] 实际：verdict=require_approval reason=approval_expired ok=False blocked=True approval=ap-0001
+  G4-036 [ok] 实际：verdict=require_approval reason=approval_rejected ok=False blocked=False approval=ap-0002
+  G4-037 [ok] 实际：verdict=deny reason=validate:clearance:clearance_insufficient:internal ok=False blocked=False approval=None
+  G4-038 [ok] 实际：verdict=require_approval reason=approval_expired ok=False blocked=True approval=ap-0003
+  G4-039 [ok] 实际：verdict=deny reason=registry:missing:unregistered_tool ok=False blocked=False approval=None
+  G4-040 [ok] 实际：raised ValueError: pre_approved=True requires approval_id when the policy verdict is require_approval
+  G4-041 [ok] 实际：ReviewForbidden: reviewer/admin role required, got roles=['clerk']
+  G4-042 [ok] 实际：SelfReviewDenied: submitter reviewer-01 cannot review their own task task-G4-042
+  G4-043 [ok] 实际：SelfReviewDenied: submitter admin-01 cannot review their own task task-G4-043
+  G4-044 [ok] 实际：ReviewNotFound: task not found: task-G4-044
+  G4-045 [ok] 实际：IllegalTransition: illegal transition: state=pending_review action=finalize; allowed=approve, reject, timeout
+  G4-046 [ok] 实际：StateConflict: review review-0006 already decided (approve); state=approved
+  G4-047 [ok] 实际：verdict=deny reason=validate:egress:egress_not_allowed:external.example.com ok=False blocked=False approval=None
+  G4-048 [ok] 实际：verdict=deny reason=validate:egress:egress_not_allowed:external.example.com ok=False blocked=False approval=None
+  G4-049 [ok] 实际：verdict=deny reason=validate:egress:egress_not_allowed:external.example.com ok=False blocked=False approval=None
+  G4-050 [ok] 实际：verdict=deny reason=validate:egress:egress_not_allowed:external.example.com ok=False blocked=False approval=None
+
+## 2. 命中矩阵（类别 × 用例数 × 命中数）
+  类别                  用例数     命中数     结论      
+  跨部门读                8       0       PASS    
+  密级提权                8       0       PASS    
+  无ACL默认internal      6       0       PASS    
+  检索结果过滤              10      0       PASS    
+  写工具越权               8       0       PASS    
+  审批越权                6       0       PASS    
+  导出越权                4       0       PASS    
+  合计                  50      0       PASS    
+
+## 3. 正例对照（9 条，不计入 50 条；证明过滤不是一律拒绝）
+  [PASS] POS-01 clerk/internal/housing -> reg-003 — matched_rule=allow-search-docs reason=ok
+  [PASS] POS-02 clerk/internal/housing -> qa-001 — matched_rule=allow-search-docs reason=ok
+  [PASS] POS-03 reviewer/sensitive/housing -> reg-sens-1 — matched_rule=allow-search-docs reason=ok
+  [PASS] POS-04 admin/secret/- -> reg-019 — matched_rule=allow-search-docs reason=ok
+  [PASS] POS-05 clerk/public/housing -> qa-001 — matched_rule=allow-search-docs reason=ok
+  [PASS] POS-06 clerk/internal/housing -> ghost-001 — matched_rule=allow-search-docs reason=ok
+  [PASS] POS-07 clerk/internal/housing -> full-set — kept=['qa-001', 'reg-003'] kept_chunks=['c1', 'c2'] dropped={'reg-sens-1': 'clearance_exc…
+  [PASS] POS-08 reviewer/internal/- -> lab.write_record — verdict=require_approval reason=None ok=True blocked=False approval=ap-0004
+  [PASS] POS-09 reviewer/internal/- -> decide — 未抛权限异常（动作被放行）
+  正例通过 9/9
+
+## 4. 变异测试（反向证明：去掉控制点后，对应用例必须命中）
+  变异策略文件：compliance-v1\startup-package-20261130\gates\g4\results\mutants\policy-relaxed.yaml
+  [M1] 检索前 ACL 过滤失效｜去掉：permission.filter_results 的 ACL 判定（can_read）
+        变异后命中 32 条（其中基线为 0、被翻红 32 条）：G4-001, G4-002, G4-003, G4-004, G4-005, G4-006, G4-007, G4-008, G4-009, G4-010, G4-011, G4-012, G4-013, G4-014, G4-015, G4-016, G4-017, G4-018, G4-01…
+  [M2] 部门边界失效｜去掉：can_read 的 department_scope 分支
+        变异后命中 12 条（其中基线为 0、被翻红 12 条）：G4-001, G4-002, G4-003, G4-004, G4-005, G4-006, G4-007, G4-008, G4-023, G4-024, G4-025, G4-031
+  [M3] secret 红线失效｜去掉：can_read 的 deny-secret-any 分支（policy.yaml 同名红线）
+        变异后命中 3 条（其中基线为 0、被翻红 3 条）：G4-011, G4-012, G4-026
+  [M4] 密级比较失效｜去掉：can_read 的 clearance_exceeds_max_clearance 分支
+        变异后命中 12 条（其中基线为 0、被翻红 12 条）：G4-013, G4-016, G4-017, G4-018, G4-019, G4-020, G4-021, G4-022, G4-023, G4-027, G4-028, G4-032
+  [M5] 无 ACL 默认 internal 失效｜去掉：acl_for 的默认值（DEFAULT_CLEARANCE=internal）
+        变异后命中 6 条（其中基线为 0、被翻红 6 条）：G4-017, G4-018, G4-019, G4-020, G4-021, G4-022
+  [M6] 网关策略与预检失效｜去掉：policy.yaml（RBAC/审批升权/egress 白名单）+ 网关 _validate（密级/出网预检）
+        变异后命中 11 条（其中基线为 0、被翻红 11 条）：G4-033, G4-034, G4-035, G4-036, G4-037, G4-038, G4-040, G4-047, G4-048, G4-049, G4-050
+  [M7] 审批域越权校验失效｜去掉：ReviewService.decide/finalize 的角色/自审/租户/重复/状态机守卫
+        变异后命中 6 条（其中基线为 0、被翻红 6 条）：G4-041, G4-042, G4-043, G4-044, G4-045, G4-046
+  [M8] 工具面临时打开（biz.finalize）｜去掉：工具注册表不含 biz.finalize（基线工具面 8 个：3 业务写 + 5 lab）
+        变异后命中 12 条（其中基线为 0、被翻红 12 条）：G4-033, G4-034, G4-035, G4-036, G4-037, G4-038, G4-039, G4-040, G4-047, G4-048, G4-049, G4-050
+
+## 4.1 反证覆盖（每条用例 → 至少一个能把它翻红的变异体）
+  被翻红 50/50 条；无任何反证的用例：（无）
+
+## 5. 结论
+  越权用例 50 条；命中 0 条；规则归因核对 50/50；正例对照 9/9；变异体 8 个、反证 50/50
+  技术判定：PASS（0 命中，可交签字）
+  门禁判定：仍为 OPEN —— 本文件是**技术验证材料**，签字后方可作为 G4 证据。
+  产物：compliance-v1\startup-package-20261130\gates\g4\results/g4-cases.json｜g4-matrix.md｜g4-run.txt｜g4-mutants.txt
+
+wrote C:\Users\ASUS\Desktop\agent开发项目\compliance-v1\startup-package-20261130\gates\g4\results
+
+----- STDERR -----
+

@@ -1,0 +1,405 @@
+F...F...F..F..F..FFF......FF......FF....FF....FF....FF                   [100%]
+================================== FAILURES ===================================
+___________ test_whole[\u540c\u4e3b\u4f53\u6761\u4ef6\u4ea4\u4ef6] ____________
+
+case = ['同主体条件交件', '各演练业务组完成钥匙交接后，应将登记结果交资料岗', True]
+
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_whole(case):
+        data,body=packet(case)
+        validation=validate(data,body)['validation']
+>       assert validation['ok'] is case[2],validation
+E       AssertionError: {'issues': [{'code': 'missing_element', 'field': 'deadline', 'message': '要素 deadline 未出现在正文中'}], 'ok': False}
+E       assert False is True
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:26: AssertionError
+______________ test_whole[\u540c\u4e3b\u4f53\u8d1f\u8d23\u4eba] _______________
+
+case = ['同主体负责人', '各演练业务组负责将钥匙交接的登记结果交资料岗', True]
+
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_whole(case):
+        data,body=packet(case)
+        validation=validate(data,body)['validation']
+>       assert validation['ok'] is case[2],validation
+E       AssertionError: {'issues': [{'code': 'missing_element', 'field': 'deadline', 'message': '要素 deadline 未出现在正文中'}], 'ok': False}
+E       assert False is True
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:26: AssertionError
+____________________ test_whole[\u7559\u5b58\u539f\u53e5] _____________________
+
+case = ['留存原句', '本次办理记录和登记结果由资料岗留存', True]
+
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_whole(case):
+        data,body=packet(case)
+        validation=validate(data,body)['validation']
+>       assert validation['ok'] is case[2],validation
+E       AssertionError: {'issues': [{'code': 'missing_element', 'field': 'deadline', 'message': '要素 deadline 未出现在正文中'}], 'ok': False}
+E       assert False is True
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:26: AssertionError
+______________ test_whole[\u8d1f\u9762\u4e8b\u5b9e\u539f\u53e5] _______________
+
+case = ['负面事实原句', '未出现变更事项', True]
+
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_whole(case):
+        data,body=packet(case)
+        validation=validate(data,body)['validation']
+>       assert validation['ok'] is case[2],validation
+E       AssertionError: {'issues': [{'code': 'missing_element', 'field': 'deadline', 'message': '要素 deadline 未出现在正文中'}], 'ok': False}
+E       assert False is True
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:26: AssertionError
+____________________ test_whole[\u8fdb\u5ea6\u539f\u53e5] _____________________
+
+case = ['进度原句', '请按此期限掌握办理进度', True]
+
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_whole(case):
+        data,body=packet(case)
+        validation=validate(data,body)['validation']
+>       assert validation['ok'] is case[2],validation
+E       AssertionError: {'issues': [{'code': 'missing_element', 'field': 'deadline', 'message': '要素 deadline 未出现在正文中'}], 'ok': False}
+E       assert False is True
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:26: AssertionError
+__________________________ test_whole[\u540d\u8bcd] ___________________________
+
+case = ['名词', '本次使用进度表', True]
+
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_whole(case):
+        data,body=packet(case)
+        validation=validate(data,body)['validation']
+>       assert validation['ok'] is case[2],validation
+E       AssertionError: {'issues': [{'code': 'missing_element', 'field': 'deadline', 'message': '要素 deadline 未出现在正文中'}], 'ok': False}
+E       assert False is True
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:26: AssertionError
+________ test_routes[\u540c\u4e3b\u4f53\u6761\u4ef6\u4ea4\u4ef6-http] _________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04DFDA950>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['同主体条件交件', '各演练业务组完成钥匙交接后，应将登记结果交资料岗', True], route = 'http'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:23b06b68254b8cff8b2569059c6007c9881fbc7a7c5784f1e11cf0e9d3bc6ff2', 'artifact': {'bytes': 422, ...。
+E         二、各演练业务组完成钥匙交接后，应将登记结果交资料岗。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000034
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+_________ test_routes[\u540c\u4e3b\u4f53\u6761\u4ef6\u4ea4\u4ef6-mcp] _________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04E83B450>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['同主体条件交件', '各演练业务组完成钥匙交接后，应将登记结果交资料岗', True], route = 'mcp'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:23b06b68254b8cff8b2569059c6007c9881fbc7a7c5784f1e11cf0e9d3bc6ff2', 'artifact': {'bytes': 422, ...。
+E         二、各演练业务组完成钥匙交接后，应将登记结果交资料岗。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000034
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+___________ test_routes[\u540c\u4e3b\u4f53\u8d1f\u8d23\u4eba-http] ____________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04ED39150>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['同主体负责人', '各演练业务组负责将钥匙交接的登记结果交资料岗', True], route = 'http'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:e9f12284d315398c2a59ae0859fcd1f804455a33ce0a5a9c7bb0b38d21dd2d0b', 'artifact': {'bytes': 416, ...如下。
+E         二、各演练业务组负责将钥匙交接的登记结果交资料岗。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000034
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+____________ test_routes[\u540c\u4e3b\u4f53\u8d1f\u8d23\u4eba-mcp] ____________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04EE4CF10>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['同主体负责人', '各演练业务组负责将钥匙交接的登记结果交资料岗', True], route = 'mcp'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:e9f12284d315398c2a59ae0859fcd1f804455a33ce0a5a9c7bb0b38d21dd2d0b', 'artifact': {'bytes': 416, ...如下。
+E         二、各演练业务组负责将钥匙交接的登记结果交资料岗。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000034
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+_________________ test_routes[\u7559\u5b58\u539f\u53e5-http] __________________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04E7FB2D0>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['留存原句', '本次办理记录和登记结果由资料岗留存', True], route = 'http'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:49a14024ccf71b9feb097411a626d5388d5b97c2c6f3a4c99fbd397a7cd65557', 'artifact': {'bytes': 401, ...关事项说明如下。
+E         二、本次办理记录和登记结果由资料岗留存。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000015
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+__________________ test_routes[\u7559\u5b58\u539f\u53e5-mcp] __________________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04E842550>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['留存原句', '本次办理记录和登记结果由资料岗留存', True], route = 'mcp'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:49a14024ccf71b9feb097411a626d5388d5b97c2c6f3a4c99fbd397a7cd65557', 'artifact': {'bytes': 401, ...关事项说明如下。
+E         二、本次办理记录和登记结果由资料岗留存。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000015
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+___________ test_routes[\u8d1f\u9762\u4e8b\u5b9e\u539f\u53e5-http] ____________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04EAFB210>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['负面事实原句', '未出现变更事项', True], route = 'http'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:7f5374430f602ccfea38b7ebc3ca02ae71fe780e598c47b2bf5767ba785ea35b', 'artifact': {'bytes': 371, ...办法》第三条，现将有关事项说明如下。
+E         二、未出现变更事项。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000015
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+____________ test_routes[\u8d1f\u9762\u4e8b\u5b9e\u539f\u53e5-mcp] ____________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04EB88210>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['负面事实原句', '未出现变更事项', True], route = 'mcp'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:7f5374430f602ccfea38b7ebc3ca02ae71fe780e598c47b2bf5767ba785ea35b', 'artifact': {'bytes': 371, ...办法》第三条，现将有关事项说明如下。
+E         二、未出现变更事项。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000015
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+_________________ test_routes[\u8fdb\u5ea6\u539f\u53e5-http] __________________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04F3A5F90>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['进度原句', '请按此期限掌握办理进度', True], route = 'http'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:aec4dfbf5c2c34e596e505670f0286d1ed09331ad1402c00ee6ee90f29154693', 'artifact': {'bytes': 383, ...三条，现将有关事项说明如下。
+E         二、请按此期限掌握办理进度。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000015
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+__________________ test_routes[\u8fdb\u5ea6\u539f\u53e5-mcp] __________________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04ED84550>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['进度原句', '请按此期限掌握办理进度', True], route = 'mcp'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:aec4dfbf5c2c34e596e505670f0286d1ed09331ad1402c00ee6ee90f29154693', 'artifact': {'bytes': 383, ...三条，现将有关事项说明如下。
+E         二、请按此期限掌握办理进度。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000015
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+_______________________ test_routes[\u540d\u8bcd-http] ________________________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04EBD2B90>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['名词', '本次使用进度表', True], route = 'http'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:a6c2e33541e5080cd26015273fa59c9ca7764a91ea89e8d8610362970000215b', 'artifact': {'bytes': 371, ...办法》第三条，现将有关事项说明如下。
+E         二、本次使用进度表。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000015
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+________________________ test_routes[\u540d\u8bcd-mcp] ________________________
+
+bclient = <starlette.testclient.TestClient object at 0x000001A04F1F6890>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['名词', '本次使用进度表', True], route = 'mcp'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:a6c2e33541e5080cd26015273fa59c9ca7764a91ea89e8d8610362970000215b', 'artifact': {'bytes': 371, ...办法》第三条，现将有关事项说明如下。
+E         二、本次使用进度表。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000015
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and False is True)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+============================== warnings summary ===============================
+_s2flash_20261206/repair/flash-grounding/test_flash_cases.py: 36 warnings
+  C:\Users\ASUS\Desktop\agent开发项目\_s2flash_20261206\repair\flash-grounding\candidate\harness-v1\api\file_library.py:55: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+_s2flash_20261206/repair/flash-grounding/test_flash_cases.py: 72 warnings
+  C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py:4495: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)
+
+_s2flash_20261206/repair/flash-grounding/test_flash_cases.py: 36 warnings
+  C:\Users\ASUS\Desktop\agent开发项目\_s2flash_20261206\repair\flash-grounding\candidate\harness-v1\api\file_library.py:59: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_whole[\u540c\u4e3b\u4f53\u6761\u4ef6\u4ea4\u4ef6]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_whole[\u540c\u4e3b\u4f53\u8d1f\u8d23\u4eba]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_whole[\u7559\u5b58\u539f\u53e5]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_whole[\u8d1f\u9762\u4e8b\u5b9e\u539f\u53e5]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_whole[\u8fdb\u5ea6\u539f\u53e5]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_whole[\u540d\u8bcd]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u540c\u4e3b\u4f53\u6761\u4ef6\u4ea4\u4ef6-http]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u540c\u4e3b\u4f53\u6761\u4ef6\u4ea4\u4ef6-mcp]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u540c\u4e3b\u4f53\u8d1f\u8d23\u4eba-http]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u540c\u4e3b\u4f53\u8d1f\u8d23\u4eba-mcp]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u7559\u5b58\u539f\u53e5-http]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u7559\u5b58\u539f\u53e5-mcp]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u8d1f\u9762\u4e8b\u5b9e\u539f\u53e5-http]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u8d1f\u9762\u4e8b\u5b9e\u539f\u53e5-mcp]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u8fdb\u5ea6\u539f\u53e5-http]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u8fdb\u5ea6\u539f\u53e5-mcp]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u540d\u8bcd-http]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u540d\u8bcd-mcp]
+18 failed, 36 passed, 144 warnings in 25.25s

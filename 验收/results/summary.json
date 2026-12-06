@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "generated_at": "2026-12-01T17:44:18+0800",
+    "duration_s": 0.05,
+    "host": "LAPTOP-4PQL7VO6",
+    "python": "3.11.8",
+    "root": "C:\\Users\\ASUS\\Desktop\\agent开发项目",
+    "tier": "a",
+    "only": "W2.3"
+  },
+  "counts": {
+    "PASS": 2,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "readonly_audit": {
+    "changed": [],
+    "missing": []
+  },
+  "results": [
+    {
+      "id": "X.0",
+      "title": "工具自检：本次运行未改动被监控的交付文件",
+      "status": "PASS",
+      "detail": "监控 10 个关键文件；变化 0 个、丢失 0 个。",
+      "evidence": [
+        "上线前五项关键工作-执行报告.md",
+        "compliance-v1/startup-package-20261130/tracker.csv",
+        "compliance-v1/startup-package-20261130/gates/G4-越权测试报告.md",
+        "compliance-v1/startup-package-20261130/gates/G5-日志合规抽样报告.md",
+        "compliance-v1/startup-package-20261130/gates/G7-标识与注入防护报告.md"
+      ],
+      "expectation_source": "只读硬约束",
+      "command": "",
+      "duration_s": 0.0,
+      "observed": {},
+      "note": "",
+      "readonly_guard": ""
+    },
+    {
+      "id": "W2.3",
+      "title": "DSH 闭环双目录：engine=dsh、mock=false、pass、5/5；两轮自研双链（audit/review_audit）非空，a2-dsh 另有 exec/approval 插件审计",
+      "status": "PASS",
+      "detail": "- e199-dsh: 摘要符合=True，assertions=5 全 ok=True，自研双链={'audit.ndjson': True, 'review_audit.ndjson': True}，插件审计={'exec-audit.ndjson': False, 'approval-audit.ndjson': False}\n- a2-dsh: 摘要符合=True，assertions=5 全 ok=True，自研双链={'audit.ndjson': True, 'review_audit.ndjson': True}，插件审计={'exec-audit.ndjson': True, 'approval-audit.ndjson': True}\n- gpu-accept-03: 摘要符合=True，assertions=5 全 ok=True，自研双链={'audit.ndjson': True, 'review_audit.ndjson': True}，插件审计={'exec-audit.ndjson': True, 'approval-audit.ndjson': True}\n说明：e199-dsh 只有自研双链（audit/review_audit），插件审计 exec/approval 在 a2-dsh 才出现——这与报告 §11.1「A2 修复相对 run_dir 导致的 ENOENT」一致，已作为已知差异披露。\n说明：gpu-accept-03 是 2026-12-01 GPU 现场复验轮（S2 修订轮提示词修复后的 5/5），见 验收/DSH-GPU-ACCEPTANCE.md。",
+      "evidence": [
+        "harness-v1/runs/e2e/e199-dsh/e199-dsh-01/summary.json",
+        "harness-v1/runs/e2e/a2-dsh/a2-dsh-01/summary.json",
+        "harness-v1/runs/e2e/e199-dsh/e199-dsh-01",
+        "harness-v1/runs/e2e/a2-dsh/a2-dsh-01"
+      ],
+      "expectation_source": "任务书工作二要求「审计双链（DSH 事件 + 自研哈希链）均落」；e199 为 A2 修复前产物只有自研双链，a2 为修复后产物应四件齐全；报告 §11.1 已注明该差异。",
+      "command": "",
+      "duration_s": 0.02,
+      "observed": {
+        "runs": [
+          {
+            "run": "e199-dsh",
+            "fields_ok": true,
+            "assertions": 5,
+            "all_ok": true,
+            "audits": {
+              "audit.ndjson": true,
+              "review_audit.ndjson": true
+            },
+            "plugin": {
+              "exec-audit.ndjson": false,
+              "approval-audit.ndjson": false
+            }
+          },
+          {
+            "run": "a2-dsh",
+            "fields_ok": true,
+            "assertions": 5,
+            "all_ok": true,
+            "audits": {
+              "audit.ndjson": true,
+              "review_audit.ndjson": true
+            },
+            "plugin": {
+              "exec-audit.ndjson": true,
+              "approval-audit.ndjson": true
+            }
+          },
+          {
+            "run": "gpu-accept-03",
+            "fields_ok": true,
+            "assertions": 5,
+            "all_ok": true,
+            "audits": {
+              "audit.ndjson": true,
+              "review_audit.ndjson": true
+            },
+            "plugin": {
+              "exec-audit.ndjson": true,
+              "approval-audit.ndjson": true
+            }
+          }
+        ],
+        "problems": []
+      },
+      "note": "",
+      "readonly_guard": ""
+    }
+  ]
+}

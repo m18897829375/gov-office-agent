@@ -1,0 +1,39 @@
+--- a/harness-v1/web/app.js
++++ b/harness-v1/web/app.js
+@@ -1052,6 +1052,7 @@
+ 
+ function renderHead() {
+   const t = state.task;
++  document.body.classList.toggle("s2-detail", t.scenario_key === "S2");
+   const rows = [
+     ["任务", esc(t.id)],
+     ["标题", esc(t.title)],
+@@ -1065,6 +1066,12 @@
+     ["控制面任务", esc((t.control && t.control.status) || "—")],
+     ["最终产物", t.final_artifact ? esc(t.final_artifact.path) : "—"],
+   ];
++  if (t.scenario_key === "S2" && ["draft", "rejected"].includes(t.state)) {
++    const basisIssue = (t.head?.validation?.issues || []).find(
++      issue => issue.field === "basis" && issue.message?.startsWith("依据待补")
++    );
++    if (basisIssue) rows.unshift(["当前稿校验", esc(basisIssue.message)]);
++  }
+   const dshSessions = dshSessionsFor(t.id);
+   if (dshSessions.length) rows.push(["DSH 证据", dshEvidenceHtml(dshSessions[0], dshSessions.length)]);
+   $("#task-head").innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("");
+--- a/harness-v1/web/style.css
++++ b/harness-v1/web/style.css
+@@ -251,3 +251,13 @@
+   .review-check input { width: auto; }
+   dialog { max-width: 94vw; }
+ }
++
++/* Keep the selected S2 revision and its review status visible together on desktop. */
++@media (min-width: 980px) {
++  .s2-detail .layout.single {
++    grid-template-columns: minmax(290px, 32%) minmax(0, 1fr);
++  }
++  .s2-detail .layout.single > .card { min-width: 0; }
++  .s2-detail .layout.single > .card:nth-child(n + 3) { grid-column: 1 / -1; }
++  .s2-detail #task-head { grid-template-columns: 5em minmax(0, 1fr); }
++}

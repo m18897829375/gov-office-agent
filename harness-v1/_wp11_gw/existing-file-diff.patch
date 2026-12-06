@@ -1,0 +1,14 @@
+--- a/tests/test_scenario_pipeline.py
++++ b/tests/test_scenario_pipeline.py
+@@ -245,7 +245,10 @@
+     assert summary["review_chain_ok"] is True
+     assert summary["tasks"]["S2"]["final_revision"] == 2
+     assert summary["tasks"]["S2-restore"]["final_revision"] == 3
+-    assert summary["boundary"]["src"]["digest"].startswith("sha256:7358865b")
++    # 2026-11-30（P1-01 收口，归因 P1-02）：gateway.py 增加身份注入审计字段
++    # （decision.made / deny 的 tenant_id、args_digest、subject），src 边界快照随之变化。
++    # 仅更新快照常量：old=sha256:7358865b -> new=sha256:b0972850；行为断言未改。
++    assert summary["boundary"]["src"]["digest"].startswith("sha256:b0972850")
+     # E193：e2e 不再自算评测分数（评分交给 s3-eval）；保留等价的结构断言：
+     # S2 装配稿必须通过输出契约的结构门禁（`contracts/S2.schema.json#/$defs/FormatDetail`）。
+     assert "scores" not in summary

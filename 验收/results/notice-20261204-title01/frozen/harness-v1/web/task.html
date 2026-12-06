@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>任务详情 · 政务业务闭环</title>
+  <link rel="stylesheet" href="style.css?v=b4a">
+</head>
+<body data-task-page="1">
+  <header class="topbar">
+    <div class="brand"><a href="index.html" style="color:#fff">← 任务列表</a> <span class="muted" style="color:#9fb6ca">任务详情 / 人审 / 定稿</span>
+      <a href="/timeline" style="color:#9fd3ff;margin-left:10px">时间线</a>
+    </div>
+    <div class="identity">
+      <span id="view-mode" class="view-mode hidden"></span>
+      <label>当前身份
+        <select id="key-select">
+          <option value="clerk-key">起草人 clerk-01</option>
+          <option value="reviewer-key">审核人 reviewer-01</option>
+          <option value="admin-key">管理员 admin-01</option>
+        </select>
+      </label>
+      <span id="me" class="muted" style="color:#dbe7f3"></span>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <main class="layout single">
+    <section class="card">
+      <div id="task-head" class="kv"></div>
+      <div id="actions" class="actions"></div>
+      <div id="action-status" class="muted" style="margin-top:8px"></div>
+    </section>
+
+    <section class="card" id="session-card">
+      <h2>AI 会话记录 <span class="hint" style="font-weight:400">（这一版稿子由 AI 起草/修改的过程摘要 · 只读）</span></h2>
+      <div id="session-summary" class="session-summary muted">加载中…</div>
+      <div id="session-list" class="session-list"></div>
+      <div id="session-alert" class="session-alert hidden"></div>
+      <div class="session-grid">
+        <div class="session-col">
+          <h3 class="sub">本轮指令 / 材料</h3>
+          <div id="session-request" class="kv kv-small"></div>
+        </div>
+        <div class="session-col">
+          <h3 class="sub" id="session-files-title">本次产物</h3>
+          <div id="session-files" class="session-files"></div>
+        </div>
+      </div>
+      <!-- 开发者 / 评测视图：只有 URL 带 ?dev=1 时才由 app.js 填充（事件流 + raw 证据 + 诊断字段）。
+           用户视图不渲染这一段，页面也不含任何事件流 DOM。 -->
+      <div id="session-dev" class="hidden"></div>
+      <template id="session-events-template"><pre id="session-events" class="light"></pre></template>
+
+      <hr class="sep">
+      <h3 class="sub">继续修改（给 AI 的指令）</h3>
+      <label class="field">
+        <span>指令（1–4000 字）。AI 据此起一个新 revision（draft/rejected/final 可改；待审/已批准须先走人审）</span>
+        <textarea id="message-instruction" style="min-height:64px" placeholder="例如：正文第三段改成三点式；结尾补联系人块；不要改标题与主送。"></textarea>
+      </label>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="message-submit"> 改完顺便提交审核</label>
+        <button type="button" class="primary" id="message-send">继续修改</button>
+        <span id="message-status" class="muted"></span>
+      </div>
+
+      <hr class="sep">
+      <h3 class="sub">附件（文本材料；≤3 篇 / 每篇 ≤8000 字；仅草稿可加）</h3>
+      <div class="row">
+        <label class="field" style="margin:0;max-width:280px"><span>文件名（.txt / .md）</span>
+          <input id="material-name" placeholder="补充材料.md"></label>
+        <button type="button" id="material-add">添加材料</button>
+        <span id="material-status" class="muted"></span>
+      </div>
+      <label class="field">
+        <span>材料正文（纯文本；写进任务输入 references，下一次修改由 AI 带上）</span>
+        <textarea id="material-text" style="min-height:80px" placeholder="第十二条 ……"></textarea>
+      </label>
+      <div id="material-list" class="material-list"></div>
+      <div class="hint">不提供任意文件上传/执行入口：这里只收纯文本，落库到任务输入，不落文件系统、不解析、不外发。</div>
+    </section>
+
+    <section class="card">
+      <nav class="tabs" id="tabs">
+        <button type="button" data-tab="content" class="active">正文</button>
+        <button type="button" data-tab="validation">校验</button>
+        <button type="button" data-tab="citations">引用</button>
+        <button type="button" data-tab="diff">diff</button>
+        <button type="button" data-tab="trajectory" data-dev-only="1" class="hidden">轨迹</button>
+        <button type="button" data-tab="audit">审计</button>
+        <button type="button" data-tab="events" data-dev-only="1" class="hidden">事件</button>
+      </nav>
+      <div id="tab-content" class="tab-body"></div>
+    </section>
+
+    <section class="card" id="revisions-card">
+      <h2>版本历史</h2>
+      <table id="revisions-table">
+        <thead>
+          <tr><th>版本</th><th>父版</th><th>来源</th><th>摘要</th><th>创建人</th><th>时间</th><th>操作</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="card" id="reviews-card">
+      <h2>审批记录</h2>
+      <table id="reviews-table">
+        <thead>
+          <tr><th>审批单</th><th>版本</th><th>动作</th><th>提交人</th><th>审核人</th><th>原因码</th><th>决定时间</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <dialog id="reject-dialog">
+    <div class="dialog-body">
+      <h3>驳回当前版本</h3>
+      <label class="field">
+        <span>原因码（固定枚举；是唯一结构化判据）</span>
+        <select id="reject-code"></select>
+      </label>
+      <label class="field">
+        <span>补充说明（选“其他”时必填）</span>
+        <textarea id="reject-text" placeholder="例如：正文缺少标准联系方式块"></textarea>
+      </label>
+      <div class="hint">驳回后起草人可修订出新 revision；审批单会记录 reviewer_id / role / decided_at / reason_code / reason_text。</div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" id="reject-cancel">取消</button>
+      <button type="button" id="reject-confirm" class="danger">确认驳回</button>
+    </div>
+  </dialog>
+
+  <div id="toast-host"></div>
+  <script src="app.js?v=b4a"></script>
+</body>
+</html>

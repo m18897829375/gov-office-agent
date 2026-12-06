@@ -1,0 +1,19 @@
+=== 启动日志 ===
+ready after 3 polls
+--- say hello ---
+GET /v1/healthz  -> 200
+GET /health      -> 404（本项目实际路由是 /v1/healthz）
+--- body ---
+{"status":"ok","version":"m6-c/v1","policy_fingerprint":"sha256:9867df59fddd7ba3033190ae30d0f2a4a59ee5107c350a2b2795856f5f12d1d5","model":"moe-a3b","router":{"mode":"failover","ready":true,"active":"moe-a3b","models":1,"models_config_fingerprint":"sha256:4c69ba180f5f74cbee05874de6a221f2d894574047e4c9e55598bc284a11c92a"},"tools":5,"engine":"unknown"}
+=== api.log ===
+INFO:     Started server process [16034]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+[serve_api] supply gate PASS servers=1 tools=0
+[serve_api] state=/root/gov/state policy_fp=sha256:9867df59fddd7ba3033190ae30d0f2a4a59ee5107c350a2b2795856f5f12d1d5
+INFO:     127.0.0.1:53144 - "GET /v1/healthz HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53156 - "GET /v1/healthz HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53160 - "GET /health HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53168 - "GET /v1/healthz HTTP/1.1" 200 OK
+healthz_with_nonet=200

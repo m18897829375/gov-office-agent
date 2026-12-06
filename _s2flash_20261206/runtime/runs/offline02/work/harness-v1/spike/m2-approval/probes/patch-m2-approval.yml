@@ -1,0 +1,8 @@
+# Overlay for the M2-b E2E: mount BOTH layers.
+# L1 = tools/pre-execute policy gate (registers callId -> args)
+# L2 = approval/request terminal answerer (replays the L1 registry by callId)
+- insert:
+    - id: gov-pre-execute
+      name: '@gov/pre-execute'
+    - id: gov-approval
+      name: '@gov/approval'

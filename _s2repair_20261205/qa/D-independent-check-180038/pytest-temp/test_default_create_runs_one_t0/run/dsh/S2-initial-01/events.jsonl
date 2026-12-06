@@ -1,0 +1,10 @@
+{"type": "session", "sessionId": "session-test-0001", "cwd": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2repair_20261205\\D"}
+{"type": "status", "phase": "turn_start", "turn": 1}
+{"type": "tool_call", "callId": "call-read", "tool": "mcp__business__biz_read_context", "input": {"scenario": "S2"}}
+{"type": "tool_result", "callId": "call-read", "status": "completed", "result": "{\"ok\": true, \"tool\": \"biz.read_context\", \"read_only\": true}"}
+{"type": "tool_call", "callId": "call-write", "tool": "mcp__business__biz_draft_write", "input": {"task_id": "task-0001", "revision": 1, "_dsh": {"session_id": "dshtok-test-S2-initial-1-247f201dea34", "call_id": "task-0001:r1"}}}
+{"type": "tool_result", "callId": "call-write", "status": "completed", "result": "{\"ok\": true, \"tool\": \"biz.draft.write\", \"task_id\": \"task-0001\", \"revision\": 1, \"idempotency_key\": \"task-0001:1\", \"args_digest\": \"sha256:5b4b244b18c53df6fa298e21958035a3338f38bbcef557748d61f48cc2daa2cd\", \"dedup_hit\": false, \"artifact\": {\"path\": \"artifacts/task-0001/r0001/draft.md\", \"sha256\": \"sha256:b7c35e11ecd73bd7ee52ecf217ddec4890d4b2746365c828217a91b8aeca61ff\", \"bytes\": 276}, \"validation\": {\"ok\": false, \"issues\": [{\"field\": \"assignment\", \"code\": \"other\", \"message\": \"新增巡查交办，未找到对应任务原文：请开展巡查\"}]}, \"content\": \"测试县文化局关于开展资料整理的通知\\n\\n各服务站：\\n\\n根据《资料清单》、《整理指南》第二条，现将有关事项通知如下。\\n\\n请开展巡查。\\n\\n联系人：联络岗　联系电话：1234\\n\\n测试县文化局\\n二〇二六年十二月五日\", \"state\": \"draft\", \"opened_task\": false, \"http_status\": 200, \"http_request_id\": \"req-897b3cd12239\", \"replay\": false, \"join_kind\": \"heuristic\"}"}
+{"type": "tool_call", "callId": "call-submit", "tool": "mcp__business__biz_draft_submit", "input": {"task_id": "task-0001", "_dsh": {"session_id": "dshtok-test-S2-initial-1-247f201dea34"}}}
+{"type": "tool_result", "callId": "call-submit", "status": "completed", "result": "{\"ok\": true, \"tool\": \"biz.draft.submit\"}"}
+{"type": "text", "text": "DONE"}
+{"type": "final", "reason": "completed"}

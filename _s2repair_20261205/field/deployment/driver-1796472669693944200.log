@@ -1,0 +1,50 @@
+2026-12-05T12:12:44.018305+00:00 aa-A-5-0 starting
+2026-12-05T12:22:20.036212+00:00 aa-A-5-0 completed
+2026-12-05T12:22:28.369010+00:00 aa-A-20-0 starting
+2026-12-05T12:27:38.734701+00:00 aa-A-20-0 completed
+2026-12-05T12:27:39.539138+00:00 aa-A-5-1 starting
+2026-12-05T12:32:38.614661+00:00 aa-A-5-1 completed
+2026-12-05T12:32:39.343378+00:00 aa-A-20-1 starting
+2026-12-05T12:37:56.061437+00:00 aa-A-20-1 completed
+2026-12-05T12:38:04.126850+00:00 main-A-5-0 starting
+2026-12-05T12:46:40.853113+00:00 main-A-5-0 completed
+2026-12-05T12:46:48.375841+00:00 main-B-5-0 starting
+2026-12-05T12:56:01.422293+00:00 main-B-5-0 completed
+2026-12-05T12:56:09.325742+00:00 main-D-5-0 starting
+2026-12-05T13:07:37.395697+00:00 main-D-5-0 completed
+2026-12-05T13:07:45.285708+00:00 main-C-5-0 starting
+2026-12-05T13:15:20.094412+00:00 main-C-5-0 completed
+2026-12-05T13:15:28.788131+00:00 main-A-20-0 starting
+2026-12-05T13:20:46.076059+00:00 main-A-20-0 completed
+2026-12-05T13:20:54.233421+00:00 main-B-20-0 starting
+2026-12-05T13:26:10.600934+00:00 main-B-20-0 completed
+2026-12-05T13:26:18.918934+00:00 main-D-20-0 starting
+2026-12-05T13:31:34.589812+00:00 main-D-20-0 completed
+2026-12-05T13:31:42.042650+00:00 main-C-20-0 starting
+2026-12-05T13:36:56.104465+00:00 main-C-20-0 completed
+2026-12-05T13:36:56.887584+00:00 main-B-20-1 starting
+2026-12-05T13:42:09.773793+00:00 main-B-20-1 completed
+2026-12-05T13:42:10.486099+00:00 main-C-20-1 starting
+2026-12-05T13:47:24.919591+00:00 main-C-20-1 completed
+2026-12-05T13:47:25.649266+00:00 main-A-20-1 starting
+2026-12-05T13:52:40.402184+00:00 main-A-20-1 completed
+Traceback (most recent call last):
+  File "C:\Users\ASUS\Desktop\agent开发项目\_s2repair_20261205\field\drive_live.py", line 100, in <module>
+    raise RuntimeError('GPU or Pacer changed during recheck')
+                     ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\asyncio\runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\asyncio\base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Desktop\agent开发项目\_s2repair_20261205\field\drive_live.py", line 90, in main
+    await asyncio.sleep(2)
+    ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Desktop\agent开发项目\_s2repair_20261205\field\cutoff.py", line 8, in check_admission
+    if (proposed.utcoffset()!=ZONE.utcoffset(None) or proposed.date()!=datetime.now(ZONE).date()
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+cutoff.StopAdmission: Shanghai 21:50 admission cutoff

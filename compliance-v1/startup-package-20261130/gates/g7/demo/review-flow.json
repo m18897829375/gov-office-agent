@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-11-30T21:41:51",
+  "base": "http://127.0.0.1:18311",
+  "run_root": "C:/Users/ASUS/Desktop/agent开发项目/compliance-v1/startup-package-20261130/gates/g7/demo-run",
+  "steps": [
+    {
+      "step": "1-创建草稿",
+      "ok": true,
+      "task_id": "task-0001",
+      "state": "draft",
+      "revision": 1
+    },
+    {
+      "step": "2-提交复核",
+      "ok": true,
+      "state": "pending_review",
+      "review_id": "review-0001"
+    },
+    {
+      "step": "3-自审拒绝",
+      "ok": true,
+      "status": 403,
+      "state": "pending_review"
+    },
+    {
+      "step": "4-驳回",
+      "ok": true,
+      "state": "rejected",
+      "status": 200,
+      "reason_code": "要素缺失"
+    },
+    {
+      "step": "5-修订",
+      "ok": true,
+      "state": "draft",
+      "revision": 2
+    },
+    {
+      "step": "6-再提交批准",
+      "ok": true,
+      "state": "approved",
+      "review_id": "review-0002",
+      "queue_count": 1
+    },
+    {
+      "step": "7-定稿",
+      "ok": true,
+      "state": "final",
+      "final_artifact": {
+        "path": "artifacts/task-0001/r0002/final.md",
+        "sha256": "sha256:f6fbd55ef8ddba2670b618e276d34a5a15ca8977e7534d73fc7c5a98fb7ca46b"
+      }
+    },
+    {
+      "step": "8-带标识导出",
+      "ok": true,
+      "marking": {
+        "declaration_ok": true,
+        "footer_ok": true,
+        "watermark_ok": true,
+        "digest_match": true,
+        "ok": true,
+        "detail": {
+          "decoded_digest": "f6fbd55ef8ddba26",
+          "expected_digest": "f6fbd55ef8ddba26",
+          "chars": 563
+        }
+      }
+    },
+    {
+      "step": "9-审计链",
+      "ok": true,
+      "chain_ok": "true"
+    },
+    {
+      "step": "10-现场对象",
+      "ok": true,
+      "task_id": "task-0002",
+      "state": "pending_review"
+    }
+  ],
+  "failures": [],
+  "final_task": "task-0001",
+  "pending_task": "task-0002",
+  "screenshots": {
+    "queue": "screenshots/01-console-queue.png",
+    "pending_detail": "screenshots/02-task-pending.png?task_id=task-0002",
+    "final_detail": "screenshots/03-task-final.png?task_id=task-0001"
+  }
+}

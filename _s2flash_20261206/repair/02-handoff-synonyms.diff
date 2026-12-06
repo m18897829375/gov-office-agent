@@ -1,0 +1,22 @@
+--- a/harness-v1/scenarios/s2_handoff.py
++++ b/harness-v1/scenarios/s2_handoff.py
+@@ -208,6 +208,10 @@
+                                 if (len(qualifier) >= 2 and subject.endswith(qualifier)
+                                         and qualifier in verified[g.doc]["text"]):
+                                     options.append(g)
++                        if (item == "整理结果" and len(authorized) == 1
++                                and str(elements.get("subject") or "").removesuffix("工作").endswith("整理")):
++                            options = [g for g in grants if (g.item, g.role) in authorized
++                                       and g.item == "登记结果" and "整理" in verified[g.doc]["text"]]
+                         if item == "结果" and len(authorized) == 1:
+                             options = [g for g in grants if (g.item,g.role) in authorized and g.item.endswith("结果")]
+                     recipients = [g for g in options if _role_alias(g.role,role,verified[g.doc],elements,refs)]
+@@ -232,7 +236,7 @@
+                         authorized.update((g.item,g.role) for g in recipients)
+                         timely_transfer |= "及时" in match[0]
+                 elif (_REPORT.search(clause) or _FOLLOWUP.search(clause)) and not any(clause==_NUMBER.sub("",c) for c in source_clauses):
+-                    restatement = re.fullmatch(r"(?:并)?按时完成报送(?:任务)?",clause)
++                    restatement = re.fullmatch(r"(?:并)?按时完成报送(?:任务|工作)?",clause)
+                     if not (restatement and elements.get("deadline") and len(authorized)==1
+                             and not _RATE.search(sentence)
+                             and all(actor == elements.get("main_recipient") for actor in _ACTOR.findall(sentence))):

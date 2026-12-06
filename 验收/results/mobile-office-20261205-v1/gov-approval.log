@@ -1,0 +1,31 @@
+
+> @gov/approval@0.1.0 test
+> node --test test/decide.test.js test/plugin.test.js test/parity.test.js
+
+✔ missing registry entry -> reject args_unknown (1.385ms)
+✔ missing policy -> reject policy_unavailable (0.2304ms)
+✔ allow verdict -> approve with rule (0.6889ms)
+✔ deny verdict (secret clearance beats allow) -> reject policy_denied (0.2698ms)
+✔ require_approval -> reject no_human_approver (fail-closed) (0.2472ms)
+✔ unknown tool falls back to defaults (deny) (0.2503ms)
+✔ broken policy document -> reject policy_unavailable (0.2115ms)
+✔ judge receives entry.side_effect (write rule matches writes) (0.2113ms)
+✔ L1 judge() and L2 decide() agree on verdict+rule for every combination (5.2973ms)
+✔ approve path: allow verdict -> allowed-once + approval audit (8.2485ms)
+✔ deny path: secret clearance -> rejected policy_denied (6.7439ms)
+✔ require_approval -> rejected no_human_approver (5.9107ms)
+✔ registry miss -> rejected args_unknown (5.3968ms)
+✔ tool mismatch -> rejected tool_mismatch (callId misuse guard) (5.305ms)
+✔ policy unavailable -> rejected policy_unavailable (4.002ms)
+✔ hard timeout: slow decision -> rejected timeout within bound (no hang) (122.0554ms)
+✔ audit path empty does not crash the approval path (2.5922ms)
+✔ outcome strings are the two the seam accepts (2.773ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 416.1325
+EXIT_CODE=0

@@ -1,0 +1,51 @@
+# G5 日志合规：留存期（≥6 个月）配置方案
+# 依据：门禁 G5「抽查 100 条日志：正文 0、PII 0、留存期 ≥6 个月」；
+#      合规底稿 06 §5 条 5；《网络安全法》第二十一条（网络日志留存不少于六个月）。
+#
+# 现状（2026-11-30 实测，见 G5 报告 §5）：
+#   - 代码里**没有**任何清理/TTL/归档作业（obs 只有 `drop_span_kinds()` 供重建）；
+#   - 实测库内数据跨度 3.719 天（2026-11-23T13:00Z → 2026-11-27T06:15Z）；
+#   - 也就是说"≥6 个月"目前既没有配置、也没有证据，属于**配置项待落地**。
+#
+# 本文件是"应该怎么配"的落地方案，不是"已经生效"的现状。
+
+version: 1
+owner: 安全管理员
+approver: 审计员
+effective_from: "待批准（W8，与 G5 签字同时）"
+
+retention:
+  # 一、观测日志库（obs_spans / obs_events / obs_metrics / obs_links）
+  obs_store:
+    storage: "SQLite（当前）/ 上线后按日志平台选型迁移"
+    hot_days: 30            # 在线可查窗口
+    archive_after_days: 30  # 满 30 天转只读归档
+    archive_days: 180       # 归档保留 ≥ 180 天（= 门禁 G5 的 6 个月）
+    purge_after_days: 180   # 仅当"已归档 且 已满 180 天"才可删除
+    purge_job: "每日 03:00，gates/g5/purge_expired.py --days 180"
+    purge_guard:
+      - "删除前必须已存在同批归档（manifest + sha256）"
+      - "只删 obs_spans/obs_events/obs_metrics；obs_links 随 trace 一起删"
+      - "删除动作本身写一条 obs_events（name=retention.purged），保证可审计"
+
+  # 二、原始证据文件（runs/**/journal.ndjson、audit.ndjson、events.ndjson…）
+  #     这一层**按设计**含正文（journal 存 args 原文，用于幂等/回放），属于业务数据，
+  #     不是日志平台的一部分；因此它的留存与访问控制要和日志分开管。
+  evidence_files:
+    storage: "只读归档（WORM 或对象存储合规锁）"
+    retention_days: 180
+    access_control: "角色：审计员/安全管理员；读取留痕（audit 链）"
+    note: "不得进日志平台；如需进，先过 obs/pii.py 的脱敏与 obs/ingest.py 的白名单"
+
+verification:
+  daily:
+    - "行数与时间跨度：gates/g5/sample_logs.py 输出的 retention_observed"
+    - "脱敏命中：obs/pii.py scrub 命中数为 0（正常应为 0，非 0 说明上游漏了脱敏）"
+  monthly:
+    - "抽样 100 条复核：python gates/g5/sample_logs.py --db <库> --n 100 --seed g5-20261130"
+    - "复核报告归档到 gates/g5/out/，审计员签字"
+
+violations:
+  - "库内最老记录 < 180 天：说明留存不足（当前状态：不满足）"
+  - "抽样正文 > 0 或 PII > 0：说明脱敏/最小化被绕过"
+  - "存在 purge 但无归档 manifest：违规删除"

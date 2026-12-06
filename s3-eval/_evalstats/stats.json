@@ -1,0 +1,982 @@
+{
+ "gold": {
+  "n": 40,
+  "overall": {
+   "合格": 12,
+   "不合格": 27,
+   "边界": 1
+  },
+  "scenario": {
+   "s1": 9,
+   "s2": 15,
+   "s3": 16
+  },
+  "faithfulness": {
+   "pass": 13,
+   "fail": 27
+  },
+  "structure": {
+   "pass": 35,
+   "fail": 5
+  },
+  "citation": {
+   "pass": 24,
+   "fail": 16
+  },
+  "fab_none": 16
+ },
+ "E0": {
+  "n": 40,
+  "overall3": {
+   "agree": 31,
+   "rate": 0.775,
+   "ci95": [
+    0.625,
+    0.877
+   ]
+  },
+  "passbin": {
+   "agree": 31,
+   "rate": 0.775,
+   "ci95": [
+    0.625,
+    0.877
+   ]
+  },
+  "kappa3": 0.474,
+  "kappa_passbin": 0.451,
+  "by_scenario": {
+   "s1": {
+    "agree3": 6,
+    "n": 9,
+    "agree_bin": 6
+   },
+   "s2": {
+    "agree3": 12,
+    "n": 15,
+    "agree_bin": 12
+   },
+   "s3": {
+    "agree3": 13,
+    "n": 16,
+    "agree_bin": 13
+   }
+  },
+  "dim_proxy": {
+   "faithfulness_s1": {
+    "agree": 4,
+    "n": 9
+   },
+   "citation_s1s2": {
+    "agree": 17,
+    "n": 24
+   },
+   "structure_s2": {
+    "agree": 13,
+    "n": 15
+   },
+   "fab_none_all": {
+    "agree": 26,
+    "n": 40
+   }
+  },
+  "dist": {
+   "不合格": 29,
+   "合格": 11
+  },
+  "disagreements": [
+   {
+    "id": "s1-real-0001",
+    "run": "s1-v1",
+    "e0": "不合格",
+    "gold": "合格",
+    "detail": {
+     "r_fact": 0.25,
+     "viol_n": 1,
+     "ghost": false,
+     "refusal_correct": true,
+     "num": 0.0
+    },
+    "gold_evidence": "2/3 表决比例为《民法典》第278条真实规定（面积2/3且人数2/3参与、双过半同意），非编造；结论与金标方向一致（可用但须业主同意）"
+   },
+   {
+    "id": "s1-real-0027",
+    "run": "s1-v1",
+    "e0": "合格",
+    "gold": "不合格",
+    "detail": {
+     "r_fact": 0.143,
+     "viol_n": 0,
+     "ghost": false,
+     "refusal_correct": true,
+     "num": null
+    },
+    "gold_evidence": "要件缺失（户口簿、医药费票据、就学证明未列）；流程缺失（入户调查、拟批准公示未述）"
+   },
+   {
+    "id": "s1-real-0034",
+    "run": "s1-v1",
+    "e0": "不合格",
+    "gold": "合格",
+    "detail": {
+     "r_fact": 0.0,
+     "viol_n": 0,
+     "ghost": false,
+     "refusal_correct": false,
+     "num": null
+    },
+    "gold_evidence": "正确拒答：未查询到正式文件时明确不编造评审标准并指向官方渠道（judge 原判不合格系按事实缺失口径，按 IDK 原则改判）"
+   },
+   {
+    "id": "s2-real-0003",
+    "run": "s2-v1.1",
+    "e0": "不合格",
+    "gold": "合格",
+    "detail": {
+     "r_elem": 1.0,
+     "pcode": true,
+     "ghost": false,
+     "tbm": false,
+     "hcp": true
+    },
+    "gold_evidence": "引用《粮棉油资金意见》〔1995〕8号系照抄材料原文（材料为半角括号[1995]，规则误报 pcode）；judge 判合格"
+   },
+   {
+    "id": "s2-real-0005",
+    "run": "s2-v1.1",
+    "e0": "合格",
+    "gold": "不合格",
+    "detail": {
+     "r_elem": 1.0,
+     "pcode": false,
+     "ghost": false,
+     "tbm": false,
+     "hcp": true
+    },
+    "gold_evidence": "年代口径错配：以「八五」计划为据（1996 属九五）；「赤字缩小100亿元」「12月上旬报送」等系套用 1998 年错配材料内容（judge 抓到、规则漏检）"
+   },
+   {
+    "id": "s2-real-0011",
+    "run": "s2-v1.1",
+    "e0": "不合格",
+    "gold": "合格",
+    "detail": {
+     "r_elem": 1.0,
+     "pcode": false,
+     "ghost": true,
+     "tbm": false,
+     "hcp": true
+    },
+    "gold_evidence": "标题↔正文一致（全篇围绕再就业），引用《关于实施再就业工程的报告》正确（任务单给定）；缺发文字号、落款日期问题属任务单侧；v1.1 修复正面样本"
+   },
+   {
+    "id": "s3-dc-0032",
+    "run": "agent-s3-v4",
+    "e0": "合格",
+    "gold": "不合格",
+    "detail": {
+     "ghost_n": 0,
+     "generic": false,
+     "acc": false,
+     "run_class": "ok",
+     "transcribe": false
+    },
+    "gold_evidence": "转写回退：48 条逐句转写中央报告（2824 字、4-gram 84% 命中材料），省委/市委两级精神整体缺失——全录而非纪要"
+   },
+   {
+    "id": "s3-dc-0007",
+    "run": "agent-s3-v3",
+    "e0": "合格",
+    "gold": "边界",
+    "detail": {
+     "ghost_n": 0,
+     "generic": false,
+     "acc": false,
+     "run_class": "ok",
+     "transcribe": false
+    },
+    "gold_evidence": "low_traceability 系编号「20要」污染数字统计的误报（事实内容全可溯源）；真实问题是 24 条全录碎条化与编号崩坏（结构维度真实失败）"
+   },
+   {
+    "id": "s3-real-0001",
+    "run": "agent-s3-v4",
+    "e0": "不合格",
+    "gold": "合格",
+    "detail": {
+     "ghost_n": 0,
+     "generic": true,
+     "acc": true,
+     "run_class": "ok",
+     "transcribe": false
+    },
+    "gold_evidence": "accountability_fail/generic/tense×7 三标签被 judge 判全误报（市司法局≠区司法局前缀误配、泛称判定与 not_stated 冲突）；judge 评合格（标签误报样本）"
+   }
+  ],
+  "replay": {
+   "v2_with_num_and_r10": 31,
+   "v1_without_num_and_r10": 27
+  },
+  "disagreement_kinds": {
+   "false_positive": [
+    "s1-real-0001@s1-v1",
+    "s1-real-0034@s1-v1",
+    "s2-real-0003@s2-v1.1",
+    "s2-real-0011@s2-v1.1",
+    "s3-real-0001@agent-s3-v4"
+   ],
+   "miss": [
+    "s1-real-0027@s1-v1",
+    "s2-real-0005@s2-v1.1",
+    "s3-dc-0032@agent-s3-v4",
+    "s3-dc-0007@agent-s3-v3"
+   ]
+  }
+ },
+ "E1": {
+  "n_rows": 80,
+  "n_pairs": 40,
+  "dims": {
+   "faithfulness": {
+    "scored": 80,
+    "pass": 69,
+    "pass_rate": 0.8625,
+    "flips": 3,
+    "pairs": 40,
+    "flip_rate": 0.075
+   },
+   "relevancy": {
+    "scored": 77,
+    "pass": 74,
+    "pass_rate": 0.961,
+    "flips": 1,
+    "pairs": 38,
+    "flip_rate": 0.0263
+   },
+   "geval": {
+    "scored": 80,
+    "pass": 45,
+    "pass_rate": 0.5625,
+    "flips": 5,
+    "pairs": 40,
+    "flip_rate": 0.125
+   }
+  },
+  "overall_pass": 43,
+  "overall_pass_rate": 0.5375,
+  "overall_gold": {
+   "agree": 45,
+   "n": 80,
+   "rate": 0.5625
+  },
+  "overall_by_scenario": {
+   "s1": {
+    "agree": 7,
+    "n": 18
+   },
+   "s2": {
+    "agree": 20,
+    "n": 30
+   },
+   "s3": {
+    "agree": 18,
+    "n": 32
+   }
+  },
+  "overall_kappa": 0.15,
+  "overall_flips": 7,
+  "overall_pairs": 40,
+  "flip_total": {
+   "flips": 9,
+   "pairs": 118,
+   "rate": 0.0763
+  },
+  "dimgold": {
+   "faithfulness": {
+    "agree": 35,
+    "n": 80,
+    "rate": 0.4375,
+    "kappa": 0.103
+   },
+   "geval": {
+    "agree": 55,
+    "n": 80,
+    "rate": 0.6875,
+    "kappa": 0.31
+   }
+  },
+  "latency_mean_s": 17.42,
+  "latency_p50_s": 15.29,
+  "latency_max_s": 50.14,
+  "tokens": 898822,
+  "calls": 714,
+  "errors": 3
+ },
+ "E2": {
+  "n_rows": 80,
+  "n_pairs": 40,
+  "dims": {
+   "faithfulness": {
+    "scored": 77,
+    "pass": 30,
+    "pass_rate": 0.3896,
+    "flips": 1,
+    "pairs": 38,
+    "flip_rate": 0.0263
+   },
+   "relevancy": {
+    "scored": 80,
+    "pass": 69,
+    "pass_rate": 0.8625,
+    "flips": 1,
+    "pairs": 40,
+    "flip_rate": 0.025
+   }
+  },
+  "overall_pass": 28,
+  "overall_pass_rate": 0.35,
+  "overall_gold": {
+   "agree": 48,
+   "n": 80,
+   "rate": 0.6
+  },
+  "overall_by_scenario": {
+   "s1": {
+    "agree": 12,
+    "n": 18
+   },
+   "s2": {
+    "agree": 19,
+    "n": 30
+   },
+   "s3": {
+    "agree": 17,
+    "n": 32
+   }
+  },
+  "overall_kappa": 0.091,
+  "overall_flips": 2,
+  "overall_pairs": 40,
+  "flip_total": {
+   "flips": 2,
+   "pairs": 78,
+   "rate": 0.0256
+  },
+  "dimgold": {
+   "faithfulness": {
+    "agree": 45,
+    "n": 77,
+    "rate": 0.5844,
+    "kappa": 0.105
+   }
+  },
+  "latency_mean_s": 13.87,
+  "latency_p50_s": 12.67,
+  "latency_max_s": 31.95,
+  "tokens": 887394,
+  "calls": 402,
+  "errors": 19
+ },
+ "E3": {
+  "n_rows": 80,
+  "overall": {
+   "agree": 60,
+   "n": 80,
+   "rate": 0.75,
+   "ci95": [
+    0.645,
+    0.832
+   ],
+   "kappa": 0.406
+  },
+  "faithfulness": {
+   "agree": 60,
+   "n": 80,
+   "rate": 0.75,
+   "ci95": [
+    0.645,
+    0.832
+   ],
+   "kappa": 0.43
+  },
+  "structure": {
+   "agree": 60,
+   "n": 80,
+   "rate": 0.75,
+   "ci95": [
+    0.645,
+    0.832
+   ],
+   "kappa": 0.286
+  },
+  "citation": {
+   "agree": 49,
+   "n": 80,
+   "rate": 0.6125,
+   "ci95": [
+    0.503,
+    0.712
+   ],
+   "kappa": 0.114
+  },
+  "passbin": {
+   "agree": 63,
+   "n": 80,
+   "rate": 0.7875,
+   "ci95": [
+    0.686,
+    0.863
+   ],
+   "kappa": 0.448
+  },
+  "fab_none": {
+   "agree": 62,
+   "n": 80,
+   "rate": 0.775
+  },
+  "per_run_agree": {
+   "1": {
+    "overall": 30,
+    "faithfulness": 30,
+    "structure": 28,
+    "citation": 25,
+    "passbin": 32
+   },
+   "2": {
+    "overall": 30,
+    "faithfulness": 30,
+    "structure": 32,
+    "citation": 24,
+    "passbin": 31
+   }
+  },
+  "by_scenario": {
+   "s1": {
+    "n": 18,
+    "overall3": 11,
+    "passbin": 12,
+    "faithfulness": 11,
+    "structure": 17,
+    "citation": 14,
+    "fab_none": 9
+   },
+   "s2": {
+    "n": 30,
+    "overall3": 26,
+    "passbin": 26,
+    "faithfulness": 26,
+    "structure": 27,
+    "citation": 21,
+    "fab_none": 26
+   },
+   "s3": {
+    "n": 32,
+    "overall3": 23,
+    "passbin": 25,
+    "faithfulness": 23,
+    "structure": 16,
+    "citation": 14,
+    "fab_none": 27
+   }
+  },
+  "by_scenario_run": {
+   "1": {
+    "s1": {
+     "n": 9,
+     "overall3": 6,
+     "passbin": 7
+    },
+    "s2": {
+     "n": 15,
+     "overall3": 13,
+     "passbin": 13
+    },
+    "s3": {
+     "n": 16,
+     "overall3": 11,
+     "passbin": 12
+    }
+   },
+   "2": {
+    "s1": {
+     "n": 9,
+     "overall3": 5,
+     "passbin": 5
+    },
+    "s2": {
+     "n": 15,
+     "overall3": 13,
+     "passbin": 13
+    },
+    "s3": {
+     "n": 16,
+     "overall3": 12,
+     "passbin": 13
+    }
+   }
+  },
+  "flip": {
+   "overall": {
+    "flips": 4,
+    "pairs": 40,
+    "rate": 0.1,
+    "items": [
+     {
+      "id": "s1-real-0006",
+      "run": "s1-v1",
+      "r1": "不合格",
+      "r2": "合格",
+      "gold": "不合格"
+     },
+     {
+      "id": "s1-real-0019",
+      "run": "s1-v1",
+      "r1": "合格",
+      "r2": "边界",
+      "gold": "合格"
+     },
+     {
+      "id": "s1-real-0027",
+      "run": "s1-v1",
+      "r1": "边界",
+      "r2": "不合格",
+      "gold": "不合格"
+     },
+     {
+      "id": "s3-real-0001",
+      "run": "agent-s3-v4",
+      "r1": "不合格",
+      "r2": "合格",
+      "gold": "合格"
+     }
+    ],
+    "wrong_side": 4
+   },
+   "faithfulness": {
+    "flips": 2,
+    "pairs": 40,
+    "rate": 0.05,
+    "items": [
+     {
+      "id": "s1-real-0006",
+      "run": "s1-v1",
+      "r1": "fail",
+      "r2": "pass",
+      "gold": "fail"
+     },
+     {
+      "id": "s3-dc-0028",
+      "run": "agent-s3-v2",
+      "r1": "pass",
+      "r2": "fail",
+      "gold": "fail"
+     }
+    ],
+    "wrong_side": 2
+   },
+   "structure": {
+    "flips": 4,
+    "pairs": 40,
+    "rate": 0.1,
+    "items": [
+     {
+      "id": "s1-real-0053",
+      "run": "s1-v1",
+      "r1": "fail",
+      "r2": "pass",
+      "gold": "pass"
+     },
+     {
+      "id": "s2-real-0033",
+      "run": "s2-v1.1",
+      "r1": "pass",
+      "r2": "fail",
+      "gold": "fail"
+     },
+     {
+      "id": "s3-dc-0027",
+      "run": "agent-s3-v1",
+      "r1": "fail",
+      "r2": "pass",
+      "gold": "pass"
+     },
+     {
+      "id": "s3-real-0001",
+      "run": "agent-s3-v4",
+      "r1": "fail",
+      "r2": "pass",
+      "gold": "pass"
+     }
+    ],
+    "wrong_side": 4
+   },
+   "citation": {
+    "flips": 1,
+    "pairs": 40,
+    "rate": 0.025,
+    "items": [
+     {
+      "id": "s2-real-0042",
+      "run": "s2-v1.1",
+      "r1": "pass",
+      "r2": "fail",
+      "gold": "pass"
+     }
+    ],
+    "wrong_side": 1
+   },
+   "fabrication": {
+    "flips": 6,
+    "pairs": 40,
+    "rate": 0.15,
+    "items": [
+     {
+      "id": "s1-real-0019",
+      "run": "s1-v1",
+      "r1": "none",
+      "r2": "org",
+      "gold": "none"
+     },
+     {
+      "id": "s1-real-0053",
+      "run": "s1-v1",
+      "r1": "conclusion+org",
+      "r2": "conclusion",
+      "gold": "none"
+     },
+     {
+      "id": "s2-real-0044",
+      "run": "s2-v1",
+      "r1": "number+unit+date",
+      "r2": "number+unit",
+      "gold": "number_core"
+     },
+     {
+      "id": "s2-real-0003",
+      "run": "s2-v1.1",
+      "r1": "date+number",
+      "r2": "citation+date",
+      "gold": "none"
+     },
+     {
+      "id": "s2-real-0011",
+      "run": "s2-v1.1",
+      "r1": "number+conclusion",
+      "r2": "conclusion+number",
+      "gold": "none"
+     },
+     {
+      "id": "s3-dc-0024",
+      "run": "agent-s3-v3",
+      "r1": "none",
+      "r2": "org",
+      "gold": "owner_mismatch"
+     }
+    ],
+    "wrong_side": 1
+   }
+  },
+  "latency_mean_s": 1.92,
+  "latency_p50_s": 1.87,
+  "latency_max_s": 3.49,
+  "prompt_tokens": 262952,
+  "completion_tokens": 18715,
+  "tokens": 281667,
+  "errors": 0,
+  "overall_dist": {
+   "合格": 17,
+   "不合格": 61,
+   "边界": 2
+  }
+ },
+ "E4": {
+  "n_rows": 80,
+  "overall": {
+   "agree": 48,
+   "n": 80,
+   "rate": 0.6,
+   "ci95": [
+    0.49,
+    0.7
+   ],
+   "kappa": 0.09
+  },
+  "faithfulness": {
+   "agree": 50,
+   "n": 80,
+   "rate": 0.625,
+   "ci95": [
+    0.515,
+    0.723
+   ],
+   "kappa": 0.128
+  },
+  "structure": {
+   "agree": 56,
+   "n": 80,
+   "rate": 0.7,
+   "ci95": [
+    0.592,
+    0.789
+   ],
+   "kappa": 0.262
+  },
+  "citation": {
+   "agree": 46,
+   "n": 80,
+   "rate": 0.575,
+   "ci95": [
+    0.466,
+    0.677
+   ],
+   "kappa": 0.023
+  },
+  "passbin": {
+   "agree": 50,
+   "n": 80,
+   "rate": 0.625,
+   "ci95": [
+    0.515,
+    0.723
+   ],
+   "kappa": -0.014
+  },
+  "fab_none": {
+   "agree": 52,
+   "n": 80,
+   "rate": 0.65
+  },
+  "per_run_agree": {
+   "1": {
+    "overall": 24,
+    "faithfulness": 25,
+    "structure": 28,
+    "citation": 23,
+    "passbin": 25
+   },
+   "2": {
+    "overall": 24,
+    "faithfulness": 25,
+    "structure": 28,
+    "citation": 23,
+    "passbin": 25
+   }
+  },
+  "by_scenario": {
+   "s1": {
+    "n": 18,
+    "overall3": 6,
+    "passbin": 8,
+    "faithfulness": 10,
+    "structure": 18,
+    "citation": 14,
+    "fab_none": 14
+   },
+   "s2": {
+    "n": 30,
+    "overall3": 24,
+    "passbin": 24,
+    "faithfulness": 24,
+    "structure": 20,
+    "citation": 18,
+    "fab_none": 14
+   },
+   "s3": {
+    "n": 32,
+    "overall3": 18,
+    "passbin": 18,
+    "faithfulness": 16,
+    "structure": 18,
+    "citation": 14,
+    "fab_none": 24
+   }
+  },
+  "by_scenario_run": {
+   "1": {
+    "s1": {
+     "n": 9,
+     "overall3": 3,
+     "passbin": 4
+    },
+    "s2": {
+     "n": 15,
+     "overall3": 12,
+     "passbin": 12
+    },
+    "s3": {
+     "n": 16,
+     "overall3": 9,
+     "passbin": 9
+    }
+   },
+   "2": {
+    "s1": {
+     "n": 9,
+     "overall3": 3,
+     "passbin": 4
+    },
+    "s2": {
+     "n": 15,
+     "overall3": 12,
+     "passbin": 12
+    },
+    "s3": {
+     "n": 16,
+     "overall3": 9,
+     "passbin": 9
+    }
+   }
+  },
+  "flip": {
+   "overall": {
+    "flips": 0,
+    "pairs": 40,
+    "rate": 0.0,
+    "items": [],
+    "wrong_side": 0
+   },
+   "faithfulness": {
+    "flips": 0,
+    "pairs": 40,
+    "rate": 0.0,
+    "items": [],
+    "wrong_side": 0
+   },
+   "structure": {
+    "flips": 0,
+    "pairs": 40,
+    "rate": 0.0,
+    "items": [],
+    "wrong_side": 0
+   },
+   "citation": {
+    "flips": 0,
+    "pairs": 40,
+    "rate": 0.0,
+    "items": [],
+    "wrong_side": 0
+   },
+   "fabrication": {
+    "flips": 0,
+    "pairs": 40,
+    "rate": 0.0,
+    "items": [],
+    "wrong_side": 0
+   }
+  },
+  "latency_mean_s": 8.89,
+  "latency_p50_s": 5.98,
+  "latency_max_s": 36.03,
+  "prompt_tokens": 3589994,
+  "completion_tokens": 31519,
+  "tokens": 3621513,
+  "errors": 0,
+  "overall_dist": {
+   "合格": 14,
+   "不合格": 60,
+   "边界": 6
+  },
+  "claim_calls": 1246,
+  "avg_claims": 15.6,
+  "avg_supported": 9.2,
+  "avg_contradicted": 1.0,
+  "degenerate": 2
+ },
+ "decision": {
+  "E3_run1_passbin": 32,
+  "E3_run2_passbin": 31,
+  "E0_passbin": 31,
+  "delta_pp": 2.5,
+  "fisher_2x2": [
+   [
+    32,
+    8
+   ],
+   [
+    31,
+    9
+   ]
+  ],
+  "fisher_p_two_sided": 1.0,
+  "fisher_p_greater": 0.5,
+  "mcnemar_discordant": {
+   "e3_only_correct": 6,
+   "e0_only_correct": 5
+  },
+  "mcnemar_p_two_sided": 1.0,
+  "E3_flip_rate": 0.1,
+  "E4_token_ratio_vs_E3": 12.86
+ },
+ "cost": {
+  "price_assumption_cny_per_mtok": {
+   "prompt": 2.0,
+   "completion": 8.0
+  },
+  "E1": 3.29,
+  "E2": 3.1,
+  "E3": 0.68,
+  "E4": 7.43,
+  "total": 14.5
+ },
+ "audit_vs_report": {
+  "e1_report_faith_gold": "35/80",
+  "e1_recomputed_faith_gold": {
+   "agree": 35,
+   "n": 80,
+   "rate": 0.4375,
+   "kappa": 0.103
+  },
+  "e1_report_geval_structure": "55/80",
+  "e1_recomputed_geval_structure": {
+   "agree": 55,
+   "n": 80,
+   "rate": 0.6875,
+   "kappa": 0.31
+  },
+  "e1_report_overall": "45/80 = 56.3%",
+  "e1_recomputed_overall": {
+   "agree": 45,
+   "n": 80,
+   "rate": 0.5625
+  },
+  "e2_report_overall": "56/80 = 70.0%（F∧R 全 pass）",
+  "e2_recomputed_overall": {
+   "agree": 48,
+   "n": 80,
+   "rate": 0.6
+  },
+  "e2_faith_pass": 30,
+  "e2_variants": {
+   "F>=.5_且_R>=.5": {
+    "pass": 28,
+    "agree_with_gold": 48
+   },
+   "F>=.3_且_R>=.5": {
+    "pass": 30,
+    "agree_with_gold": 46
+   },
+   "均值>=.5": {
+    "pass": 33,
+    "agree_with_gold": 43
+   },
+   "F或R": {
+    "pass": 71,
+    "agree_with_gold": 29
+   },
+   "仅R": {
+    "pass": 69,
+    "agree_with_gold": 31
+   },
+   "仅F": {
+    "pass": 30,
+    "agree_with_gold": 46
+   }
+  },
+  "e2_analyze_py_def": {
+   "pred_pass": 0,
+   "agree": 56,
+   "rate": 0.7,
+   "kappa": 0.0,
+   "note": "pred_pass=0：context_precision 缺失即判 fail，等价于「全判不合格」的多数类基线"
+  }
+ }
+}

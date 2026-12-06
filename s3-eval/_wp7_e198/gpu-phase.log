@@ -1,0 +1,14 @@
+[19:18:18] 6017 就绪（等待 1682s）：
+[19:18:18] ▶ run-answers: C:\Users\ASUS\AppData\Local\Programs\Python\Python311\python.exe _wp7_e198/run_s1_rag_eval_wp7.py --arm lightrag --items-file _wp7_e198/eval-100/eval-100-set.jsonl --max-steps 8
+[19:25:42] ◀ run-answers rc=0 444.4s
+[19:25:42]   stdout尾: ['[97/100] s1-prop-0024  steps=4 checks=1 chars=371 7.1s run_class=ok sub=标准与时限 rag=3+1 nodocs lint=pass', '[98/100] s1-prop-0025  steps=4 checks=0 chars=259 3.2s run_class=ok sub=政策条款查询 rag=3+2 nodocs', '[99/100] s1-prop-0026  steps=4 checks=0 chars=257 3.3s run_class=ok sub=政策条款查询 rag=3+2 nodocs', '[100/100] s1-prop-0027  steps=4 checks=0 chars=287 3.5s run_class=ok sub=材料清单 rag=3+2 nodocs', '', '完成 100/100（跳过 0），臂 lightrag 总耗时 443s，产物在 C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\_wp7_e198\\eval-100\\runs\\s1-rag-lightrag']
+[19:25:42] ▶ score-project: C:\Users\ASUS\AppData\Local\Programs\Python\Python311\python.exe score_s1_eval_v2.py --no-selftest --items-file _wp7_e198/eval-100/eval-100-set.jsonl --runs-root _wp7_e198/eval-100/runs/s1-rag-lightrag --out-prefix _wp7_e198/eval-100/agent-score-s1-100
+[19:25:43] ◀ score-project rc=0 0.4s
+[19:25:43]   stdout尾: ['  s1-real-0070 rc=ok chars=235 r_fact=0.048 forbidden=all_unche/0u3 cit_p=0.0 num_trace=0.0', '  s1-real-0071 rc=ok chars=138 r_fact=0.1 forbidden=all_unche/0u3 cit_p=None num_trace=None', '  s1-real-0072 rc=ok chars=485 r_fact=0.276 forbidden=violation/1u3 cit_p=0.0 num_trace=0.0', '  s1-real-0073 rc=ok chars=228 r_fact=0.333 forbidden=violation/2u1 cit_p=0.0 num_trace=1.0', '', '产物：C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\_wp7_e198\\eval-100\\agent-score-s1-100.jsonl / _wp7_e198/eval-100/agent-score-s1-100-summary.json']
+[19:25:43] ▶ score-dual: C:\Users\ASUS\AppData\Local\Programs\Python\Python311\python.exe _wp7_e198/score_dual.py
+[19:25:43] ◀ score-dual rc=0 0.2s
+[19:25:43]   stdout尾: ['  "data_side:gold_is_page_title": 41,', '  "data_side:file_not_in_corpus": 46,', '  "model_side:file_in_corpus_but_missed": 9,', '  "model_side_items": 7', ' }', '}']
+[19:25:43] ▶ render-report: C:\Users\ASUS\AppData\Local\Programs\Python\Python311\python.exe _wp7_e198/render_report.py
+[19:25:43] ◀ render-report rc=0 0.1s
+[19:25:43]   stdout尾: ['写成 C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\_wp7_e198\\eval-100\\report.md 100 行']
+[19:25:43] 完成：主判定 不达标 → S1 降级为『不编造+拒答』弱口径；r_citation 严格 16/95 = 0.1684

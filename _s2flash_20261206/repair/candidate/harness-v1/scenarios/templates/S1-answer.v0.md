@@ -1,0 +1,3 @@
+{{answer}}
+
+{{citations_block}}

@@ -1,0 +1,8 @@
+[gov-business] api_base=http://127.0.0.1:3322 links=C:\Users\ASUS\Desktop\agent开发项目\_s2perf_20261204\runner\isolated\iso-mix-adj-fixed-19-100-n20\runtime\mcp-links.ndjson task_timeout_ms=60000
+[gov-business] WARN biz_draft_write: S2 装配生效（标题/主送/落款/成文日期按要素表装配）
+dsh: MALFORMED_RESPONSE: Tool call "ask_user_question": Unexpected non-whitespace character after JSON at position 577 (line 1 column 578)
+
+Received arguments:
+{"questions": [{"id": "missing-basis", "question": "依据《办公用品库存核对任务记录》中‘事项：各业务组核对登记内容，并将核对表交资料岗’，请确认是否需在正文中明确‘依据该记录’作为工作依据？", "header": "确认依据", "options": [{"label": "是，需在正文写明依据", "description": "确保正文引用材料原文，符合 S2 要求。"}, {"label": "否，不需写明", "description": "仅以‘现决定开展……’开头，不提具体依据。"}], "multi_select": false}, {"id": "deadline-in-content", "question": "请确认是否需在正文第3条中明确‘核对工作须于2026年12月13日前完成’，以确保时限要素完整？", "header": "确认时限", "options": [{"label": "是，需写明", "description": "确保 deadline 要素在正文体现，避免校验失败。"}, {"label": "否，不需写明", "description": "由系统装配块自动包含，正文无需重复。"}], "multi_select": false}]}}
+
+, "header": "请确认是否需在正文写明依据和时限", "options": [{"label": "是，需在正文写明依据和时限", "description": "确保要素完整，通过校验。"}, {"label": "否，不需写明", "description": "保持正文简洁，由系统装配。"}], "multi_select": false}, {"id": "revise-content", "question": "请确认是否需修改正文，将‘依据该记录’和‘2026年12月13日前’直接写入正文，以通过校验？", "header": "确认修改", "options": [{"label": "是，修改正文", "description": "确保校验通过，不依赖装配。"}, {"label": "否，不修改", "description": "保持当前状态，交由人工处理。"}], "multi_select": false}], "multi_select": false}}

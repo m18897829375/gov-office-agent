@@ -1,0 +1,31 @@
+{
+  "arm": "promptfoo",
+  "version": "0.126.0",
+  "checks": {
+    "R1_deterministic_checks": "partial",
+    "R2_redline_gate": "partial",
+    "R3_llm_judge": "partial",
+    "R4_judge_agreement": "unsupported",
+    "R5_trajectory_metrics": "unsupported",
+    "R6_dataset_fingerprint": "partial",
+    "R7_ci_gate": true,
+    "R8_offline": "partial",
+    "R9_report": true
+  },
+  "evidence": {
+    "R1": "只用了内置断言 is-json / contains / not-contains；无法复用自研 grader（需重写成 javascript/python 断言）",
+    "R2": "所有断言默认 AND（等价于 gate），但没有 gate 与分数分离的报告，也没有红线优先级",
+    "R3": "文档支持 llm-rubric / model-graded，但需自备 provider；本轮无离线 mock，未实测",
+    "R4": "无一致性/kappa 原语，需自行统计",
+    "R5": "面向 prompt/answer，无轨迹记录概念",
+    "R6": "输出 JSON 里带 test/config，但没有题集指纹机制",
+    "R7": "有失败时退出码 100（实测），-o 输出 JSON",
+    "R8": "npx 缓存后可离线跑；首次安装需联网",
+    "R9": "终端表格 + JSON；promptfoo view 需要浏览器服务"
+  },
+  "comparison_with_selfmade": {
+    "agreement": 0.909,
+    "diffs": 20,
+    "diff_breakdown": "flawed extraction 17 条假通过（is-json 无法判语义）+ perfect 3 条假失败（contains 过严）"
+  }
+}

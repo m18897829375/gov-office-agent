@@ -1,0 +1,447 @@
+{
+  "simulated_peer_hold_s": 6.8,
+  "concurrency": 6,
+  "after": false,
+  "first_http": {
+    "500": 6
+  },
+  "errors": [
+    {
+      "error": "database is locked",
+      "sqlite_code": "SQLITE_BUSY",
+      "frames": [
+        {
+          "file": "scenarios.py",
+          "function": "_run_async",
+          "line": 485,
+          "source": "return await run_in_threadpool(fn, *args, **kwargs)"
+        },
+        {
+          "file": "concurrency.py",
+          "function": "run_in_threadpool",
+          "line": 39,
+          "source": "return await anyio.to_thread.run_sync(func, *args)"
+        },
+        {
+          "file": "to_thread.py",
+          "function": "run_sync",
+          "line": 56,
+          "source": "return await get_async_backend().run_sync_in_worker_thread("
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run_sync_in_worker_thread",
+          "line": 2461,
+          "source": "return await future"
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run",
+          "line": 962,
+          "source": "result = context.run(func, *args)"
+        },
+        {
+          "file": "service.py",
+          "function": "ordered",
+          "line": 221,
+          "source": "with self._api.serialize_notice_revision():"
+        },
+        {
+          "file": "contextlib.py",
+          "function": "__enter__",
+          "line": 137,
+          "source": "return next(self.gen)"
+        },
+        {
+          "file": "store.py",
+          "function": "serialize_notice_revision",
+          "line": 148,
+          "source": "conn.execute(\"BEGIN IMMEDIATE\")"
+        }
+      ]
+    },
+    {
+      "error": "database is locked",
+      "sqlite_code": "SQLITE_BUSY",
+      "frames": [
+        {
+          "file": "scenarios.py",
+          "function": "_run_async",
+          "line": 485,
+          "source": "return await run_in_threadpool(fn, *args, **kwargs)"
+        },
+        {
+          "file": "concurrency.py",
+          "function": "run_in_threadpool",
+          "line": 39,
+          "source": "return await anyio.to_thread.run_sync(func, *args)"
+        },
+        {
+          "file": "to_thread.py",
+          "function": "run_sync",
+          "line": 56,
+          "source": "return await get_async_backend().run_sync_in_worker_thread("
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run_sync_in_worker_thread",
+          "line": 2461,
+          "source": "return await future"
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run",
+          "line": 962,
+          "source": "result = context.run(func, *args)"
+        },
+        {
+          "file": "service.py",
+          "function": "ordered",
+          "line": 221,
+          "source": "with self._api.serialize_notice_revision():"
+        },
+        {
+          "file": "contextlib.py",
+          "function": "__enter__",
+          "line": 137,
+          "source": "return next(self.gen)"
+        },
+        {
+          "file": "store.py",
+          "function": "serialize_notice_revision",
+          "line": 148,
+          "source": "conn.execute(\"BEGIN IMMEDIATE\")"
+        }
+      ]
+    },
+    {
+      "error": "database is locked",
+      "sqlite_code": "SQLITE_BUSY",
+      "frames": [
+        {
+          "file": "scenarios.py",
+          "function": "_run_async",
+          "line": 485,
+          "source": "return await run_in_threadpool(fn, *args, **kwargs)"
+        },
+        {
+          "file": "concurrency.py",
+          "function": "run_in_threadpool",
+          "line": 39,
+          "source": "return await anyio.to_thread.run_sync(func, *args)"
+        },
+        {
+          "file": "to_thread.py",
+          "function": "run_sync",
+          "line": 56,
+          "source": "return await get_async_backend().run_sync_in_worker_thread("
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run_sync_in_worker_thread",
+          "line": 2461,
+          "source": "return await future"
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run",
+          "line": 962,
+          "source": "result = context.run(func, *args)"
+        },
+        {
+          "file": "service.py",
+          "function": "ordered",
+          "line": 221,
+          "source": "with self._api.serialize_notice_revision():"
+        },
+        {
+          "file": "contextlib.py",
+          "function": "__enter__",
+          "line": 137,
+          "source": "return next(self.gen)"
+        },
+        {
+          "file": "store.py",
+          "function": "serialize_notice_revision",
+          "line": 148,
+          "source": "conn.execute(\"BEGIN IMMEDIATE\")"
+        }
+      ]
+    },
+    {
+      "error": "database is locked",
+      "sqlite_code": "SQLITE_BUSY",
+      "frames": [
+        {
+          "file": "scenarios.py",
+          "function": "_run_async",
+          "line": 485,
+          "source": "return await run_in_threadpool(fn, *args, **kwargs)"
+        },
+        {
+          "file": "concurrency.py",
+          "function": "run_in_threadpool",
+          "line": 39,
+          "source": "return await anyio.to_thread.run_sync(func, *args)"
+        },
+        {
+          "file": "to_thread.py",
+          "function": "run_sync",
+          "line": 56,
+          "source": "return await get_async_backend().run_sync_in_worker_thread("
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run_sync_in_worker_thread",
+          "line": 2461,
+          "source": "return await future"
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run",
+          "line": 962,
+          "source": "result = context.run(func, *args)"
+        },
+        {
+          "file": "service.py",
+          "function": "ordered",
+          "line": 221,
+          "source": "with self._api.serialize_notice_revision():"
+        },
+        {
+          "file": "contextlib.py",
+          "function": "__enter__",
+          "line": 137,
+          "source": "return next(self.gen)"
+        },
+        {
+          "file": "store.py",
+          "function": "serialize_notice_revision",
+          "line": 148,
+          "source": "conn.execute(\"BEGIN IMMEDIATE\")"
+        }
+      ]
+    },
+    {
+      "error": "database is locked",
+      "sqlite_code": "SQLITE_BUSY",
+      "frames": [
+        {
+          "file": "scenarios.py",
+          "function": "_run_async",
+          "line": 485,
+          "source": "return await run_in_threadpool(fn, *args, **kwargs)"
+        },
+        {
+          "file": "concurrency.py",
+          "function": "run_in_threadpool",
+          "line": 39,
+          "source": "return await anyio.to_thread.run_sync(func, *args)"
+        },
+        {
+          "file": "to_thread.py",
+          "function": "run_sync",
+          "line": 56,
+          "source": "return await get_async_backend().run_sync_in_worker_thread("
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run_sync_in_worker_thread",
+          "line": 2461,
+          "source": "return await future"
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run",
+          "line": 962,
+          "source": "result = context.run(func, *args)"
+        },
+        {
+          "file": "service.py",
+          "function": "ordered",
+          "line": 221,
+          "source": "with self._api.serialize_notice_revision():"
+        },
+        {
+          "file": "contextlib.py",
+          "function": "__enter__",
+          "line": 137,
+          "source": "return next(self.gen)"
+        },
+        {
+          "file": "store.py",
+          "function": "serialize_notice_revision",
+          "line": 148,
+          "source": "conn.execute(\"BEGIN IMMEDIATE\")"
+        }
+      ]
+    },
+    {
+      "error": "database is locked",
+      "sqlite_code": "SQLITE_BUSY",
+      "frames": [
+        {
+          "file": "scenarios.py",
+          "function": "_run_async",
+          "line": 485,
+          "source": "return await run_in_threadpool(fn, *args, **kwargs)"
+        },
+        {
+          "file": "concurrency.py",
+          "function": "run_in_threadpool",
+          "line": 39,
+          "source": "return await anyio.to_thread.run_sync(func, *args)"
+        },
+        {
+          "file": "to_thread.py",
+          "function": "run_sync",
+          "line": 56,
+          "source": "return await get_async_backend().run_sync_in_worker_thread("
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run_sync_in_worker_thread",
+          "line": 2461,
+          "source": "return await future"
+        },
+        {
+          "file": "_asyncio.py",
+          "function": "run",
+          "line": 962,
+          "source": "result = context.run(func, *args)"
+        },
+        {
+          "file": "service.py",
+          "function": "ordered",
+          "line": 221,
+          "source": "with self._api.serialize_notice_revision():"
+        },
+        {
+          "file": "contextlib.py",
+          "function": "__enter__",
+          "line": 137,
+          "source": "return next(self.gen)"
+        },
+        {
+          "file": "store.py",
+          "function": "serialize_notice_revision",
+          "line": 148,
+          "source": "conn.execute(\"BEGIN IMMEDIATE\")"
+        }
+      ]
+    }
+  ],
+  "actions": {
+    "task-0001": {
+      "first": {
+        "task": "task-0001",
+        "status": 500,
+        "elapsed": 5.453,
+        "code": "internal",
+        "state": null
+      },
+      "after_first": "draft",
+      "retry": {
+        "task": "task-0001",
+        "status": 200,
+        "elapsed": 0.156,
+        "code": null,
+        "state": "pending_review"
+      }
+    },
+    "task-0002": {
+      "first": {
+        "task": "task-0002",
+        "status": 500,
+        "elapsed": 5.484,
+        "code": "internal",
+        "state": null
+      },
+      "after_first": "draft",
+      "retry": {
+        "task": "task-0002",
+        "status": 200,
+        "elapsed": 0.172,
+        "code": null,
+        "state": "pending_review"
+      }
+    },
+    "task-0003": {
+      "first": {
+        "task": "task-0003",
+        "status": 500,
+        "elapsed": 5.516,
+        "code": "internal",
+        "state": null
+      },
+      "after_first": "draft",
+      "retry": {
+        "task": "task-0003",
+        "status": 200,
+        "elapsed": 0.172,
+        "code": null,
+        "state": "pending_review"
+      }
+    },
+    "task-0004": {
+      "first": {
+        "task": "task-0004",
+        "status": 500,
+        "elapsed": 5.453,
+        "code": "internal",
+        "state": null
+      },
+      "after_first": "draft",
+      "retry": {
+        "task": "task-0004",
+        "status": 200,
+        "elapsed": 0.156,
+        "code": null,
+        "state": "pending_review"
+      }
+    },
+    "task-0005": {
+      "first": {
+        "task": "task-0005",
+        "status": 500,
+        "elapsed": 5.406,
+        "code": "internal",
+        "state": null
+      },
+      "after_first": "draft",
+      "retry": {
+        "task": "task-0005",
+        "status": 200,
+        "elapsed": 0.157,
+        "code": null,
+        "state": "pending_review"
+      }
+    },
+    "task-0006": {
+      "first": {
+        "task": "task-0006",
+        "status": 500,
+        "elapsed": 5.531,
+        "code": "internal",
+        "state": null
+      },
+      "after_first": "draft",
+      "retry": {
+        "task": "task-0006",
+        "status": 200,
+        "elapsed": 0.156,
+        "code": null,
+        "state": "pending_review"
+      }
+    }
+  },
+  "reviews": {
+    "task-0001": 1,
+    "task-0002": 1,
+    "task-0003": 1,
+    "task-0004": 1,
+    "task-0005": 1,
+    "task-0006": 1
+  },
+  "one_submit_journal_pair_per_task": true
+}

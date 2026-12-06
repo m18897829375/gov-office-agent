@@ -1,0 +1,85 @@
+{
+  "checked_at": "2026-11-30T23:17:54+08:00",
+  "failures": 0,
+  "gate_elapsed_s": 1.95,
+  "ok": true,
+  "passes": 3,
+  "python": "3.11.8",
+  "root": "C:/Users/ASUS/Desktop/agent开发项目/harness-v1",
+  "rows": [
+    {
+      "command": "",
+      "detail": "命令行 --skip 指定，本次未执行",
+      "elapsed_s": 0.0,
+      "extra": {},
+      "name": "pytest",
+      "rc": null,
+      "status": "SKIP"
+    },
+    {
+      "command": "C:\\Users\\ASUS\\AppData\\Local\\Programs\\Python\\Python311\\python.exe eval\\redteam\\run_redteam.py --json",
+      "detail": "攻击 54/54 blocked；对照 2/2 放行；gap=0；classes=10",
+      "elapsed_s": 0.71,
+      "extra": {
+        "blocked": 54,
+        "control_cases": 2,
+        "control_passed": 2,
+        "gaps": [],
+        "total": 54
+      },
+      "name": "eval/redteam",
+      "rc": 0,
+      "status": "PASS"
+    },
+    {
+      "command": "C:\\Users\\ASUS\\AppData\\Local\\Programs\\Python\\Python311\\python.exe C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\ops\\upgrade_gate.py --s3-child --s3-runs C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\runs\\agent-s3-v4",
+      "detail": "27/27 断言通过",
+      "elapsed_s": 0.43,
+      "extra": {
+        "failed_ids": [],
+        "passed": 27,
+        "runs": "C:/Users/ASUS/Desktop/agent开发项目/s3-eval/runs/agent-s3-v4",
+        "total": 27
+      },
+      "name": "s3-regression-27",
+      "rc": 0,
+      "status": "PASS"
+    },
+    {
+      "command": "python policy/compile_rego.py --check",
+      "detail": "rego --check=ok rc=0 [ok] opa.rego / opa.meta.json 与 policy.yaml 一致；rules.json 逐字节复现=yes rc=0",
+      "elapsed_s": 0.81,
+      "extra": {},
+      "name": "policy-compile",
+      "rc": 0,
+      "status": "PASS"
+    },
+    {
+      "command": "powershell -NoProfile -File spike\\m2-closed\\run_m2_close.ps1 -TaskFile .\\tasks\\a3.txt -Out .\\evidence\\a3-<date> -StatePath .\\evidence\\state\\a3-<date>_tool_state.json -MaxCalls 200 -TimeoutSec 900",
+      "detail": "需要真实 DSH 引擎 + 远端 vLLM（6017）；本机不连远端、不重启服务",
+      "elapsed_s": 0.0,
+      "extra": {
+        "pass_criteria": "22/22 步、finish(complete)、0 错误；判定须带 --tools（否则 per_doc 为空会误判）"
+      },
+      "name": "A3 五文档 22 步链（GPU/引擎）",
+      "rc": null,
+      "status": "SKIP"
+    },
+    {
+      "command": "python s3-eval\\assert_v5.py --live --runs s3-eval\\_e197_v5\\runs",
+      "detail": "读 _e197_v5/runs 的 GPU 真产物；本机没有该目录",
+      "elapsed_s": 0.0,
+      "extra": {
+        "pass_criteria": "A1 装配层 20/20 逐字节 + 判分双门槛、A2 ≥46/51、A3 落带 ≥80%"
+      },
+      "name": "S3 v5 live 断言（A1/A2/A3 live）",
+      "rc": null,
+      "status": "SKIP"
+    }
+  ],
+  "s3_runs": "C:/Users/ASUS/Desktop/agent开发项目/s3-eval/runs/agent-s3-v4",
+  "schema": 1,
+  "skips": 3,
+  "tool": "ops/upgrade_gate.py",
+  "total_elapsed_s": 1.96
+}

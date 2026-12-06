@@ -1,0 +1,38 @@
+﻿== collected_at ==
+2026-11-30T23:09:05.4920808+08:00
+
+== psql version ==
+psql (PostgreSQL) 18.3
+
+== Get-Service *postgres* ==
+Status  Name              DisplayName                             
+------  ----              -----------                             
+Stopped PostgreSQL-18     PostgreSQL-18                           
+Running postgresql-x64-17 postgresql-x64-17 - PostgreSQL Server 17
+Running postgresql-x64-18 postgresql-x64-18 - PostgreSQL Server 18
+
+== port 5432 ==
+TcpTestSucceeded=
+True
+
+== psql connect (no password) ==
+psql : psql: 错误: 连接到"127.0.0.1"上的服务器，端口5432失败：fe_sendauth: no password supplied
+At line:15 char:4
++   (psql -w -h 127.0.0.1 -p 5432 -U postgres -d postgres -c "select ve ...
++    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (psql: 错误: 连接到"1...ssword supplied:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+exit=
+2
+
+== drivers ==
+psycopg2 True
+asyncpg True
+
+== DATABASE_URL / GOV_DATABASE_URL ==
+DATABASE_URL=[]
+GOV_DATABASE_URL=[]
+
+== repo compose/migration files ==
+
+

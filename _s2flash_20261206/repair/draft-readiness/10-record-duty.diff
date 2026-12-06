@@ -1,0 +1,40 @@
+--- a/harness-v1/scenarios/s2_claims.py
++++ b/harness-v1/scenarios/s2_claims.py
+@@ -14,6 +14,18 @@
+ _RETENTION = re.compile(r"(?:由|交由)[^，,。；]{1,22}(?:登记)?留存(?!单|表)|(?:岗|室|组|科)(?:负责|应当|须)(?:登记)?留存")
+ _NO_CHANGE = re.compile(r"(?:未(?:曾)?(?:出现|发生|发现)|没有(?:出现|发生|发现))(?:任何)?(?:变更|变动)(?:事项|情况)?")
+ _MONITOR = re.compile(r"(?:请|须|要求|负责|应当)[^，,。；]{0,25}(?:掌握|跟踪)(?:办理|工作)进度")
++_RECORD_PAIR = re.compile(r"(?:本次)?办理记录[、和与](?:本次)?核对均由(?P<actor>[一-龥]{2,24})办理$")
++_RECORD_AUTHOR = re.compile(r"(?:请|由|责成|负责|应当|须)[^，。；]{0,30}(?:撰写|编写|填写|编制)(?:本次)?办理记录")
++
++def _same_record_duties(clause, source):
++    pair = _RECORD_PAIR.fullmatch(clause)
++    if not pair:
++        return False
++    actor = pair["actor"]
++    return all(any(item in source for item in (f"本次{task}由{actor}办理", f"{task}由{actor}办理"))
++               for task in ("办理记录", "核对"))
++
++
+ _SUGGESTION = re.compile(r"^(?:建议|可考虑|拟建议)[^，。；]{0,30}(?:予以|开展|进行)?(?:确认|复核)$")
+ _SCOPE = re.compile(r"仅限|除非|例外|前提|但|若|如果|如有|如无|如需|否则|条件|情况下|以便|去年|此前|例如|未发现|并非|未经|不得|禁止|无需|不要求|不必|不能|后[，,]|时[，,]")
+ _INVALID = re.compile(r"仅供(?:登记)?体例|仅供参考|格式参考|不作为本事项依据|历史样稿|历史资料|往年记录|上年度办理记录|其他事项办理记录|(?:本(?:记录|文件|材料|办法)|状态[：:])(?:已)?(?:废止|失效|撤销|作废)")
+@@ -60,14 +72,16 @@
+         for raw in _CLAUSE.split(statement):
+             clause = raw.strip()
+             if not (_COMPLETED.search(clause) or _REQUEST.search(clause) or _DISPOSITION.search(clause)
+-                    or _RETENTION.search(clause) or _NO_CHANGE.search(clause) or _MONITOR.search(clause)):
++                    or _RETENTION.search(clause) or _NO_CHANGE.search(clause) or _MONITOR.search(clause)
++                    or _RECORD_AUTHOR.search(clause) or _RECORD_PAIR.search(clause)):
+                 continue
+             if _SUGGESTION.fullmatch(clause) and not (_COMPLETED.search(clause) or _REQUEST.search(clause)):
+                 continue
+             key = _assertion_key(clause)
+             conflict = key and (key[0],not key[1]) in polarities
+             if not conflict and (statement in statements or
+-                    (clause in unconditional and not _SCOPE.search(statement))):
++                    ((clause in unconditional or _same_record_duties(clause, unconditional))
++                     and not _SCOPE.search(statement))):
+                 continue
+             issues.append({"field":"事实或交办","code":"other",
+                            "message":"请核实办理状态或附加交办的原文依据："+clause[:120]})

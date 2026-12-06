@@ -1,0 +1,99 @@
+--- a/harness-v1/scenarios/s2_handoff.py
++++ b/harness-v1/scenarios/s2_handoff.py
+@@ -41,6 +41,53 @@
+ def _operative(ref):
+     return [c.strip() for s in _SPLIT.split(ref["text"]) if not _CONTEXT.search(s)
+             for c in _CLAUSE.split(s) if c.strip()]
++
++
++_RECORD_INTRO = re.compile(r"^(?:本次|本事项)办理记录(?:载明|显示|记载)$")
++_RECORD_HEADER = re.compile(r"(?:^|[。；;\n])\s*(?:本次|本事项)办理记录[。：:\n]")
++_NOUN_HEADING = re.compile(r"^(?:办理(?:时限|期限)(?:和|与|及))?报送(?:安排|事项)$")
++_RECORD_CAVEAT = re.compile(r"仅限|若|如无|如有|如需|如果|除非|例外|除外|前提|但|案例|范例|已废止|其他事项")
++
++def _record_waiver(sentence, refs, verified, elements):
++    """Return None outside this construction; otherwise require the cited record itself."""
++    clauses = [c.strip() for c in _CLAUSE.split(_NUMBER.sub("",sentence.strip()))]
++    if len(clauses) < 2 or not _RECORD_INTRO.fullmatch(clauses[0]):
++        return None
++    claim = clauses[1]
++    if not (_REPORT.search(claim) or "免报" in claim) or not _NEGATIVE.search(claim):
++        return None
++    request = _OPTIONAL_REPORT.fullmatch(claim)
++    if not request:
++        return False
++    conflict_terms = "".join(request.groups())
++    def instruction_conflict(doc):
++        return any(conflict_terms in c and not _NEGATIVE.search(c) for c in _operative(doc))
++    if any(instruction_conflict(doc) for doc in refs if doc["doc_id"] in verified or doc["title"] in ("本次办理记录", "本事项办理记录")):
++        return False
++    for doc in refs:
++        if doc["title"] in ("本次办理记录","本事项办理记录"):
++            body = doc["text"]
++            subjects = re.findall(r"(?:^|[。；;\n])\s*(?:事项(?:名称)?|办理事项)[：:]([^。；;\n]+)",body)
++            if any(subject.strip()!=elements.get("subject") for subject in subjects):
++                continue
++        elif doc["doc_id"] in verified:
++            marker = _RECORD_HEADER.search(doc["text"])
++            if not marker:
++                continue
++            body = doc["text"][marker.end():]
++        else:
++            continue
++        # A subsequent article or different task section is not this record.
++        body = re.split(r"(?:^|[。；;\n])\s*(?:第[一二三四五六七八九十0-9]+条|另项办理记录|其他事项)",body)[0]
++        if (_RECORD_CAVEAT.search(body) or re.search(r"本记录(?:已)?(?:撤销|作废|失效)|历史样稿|仅供参考",body)
++                or instruction_conflict({"text":body})):
++            continue
++        for line in _SPLIT.split(body):
++            parts = [c.strip() for c in _CLAUSE.split(line)]
++            source = _OPTIONAL_REPORT.fullmatch(parts[0])
++            if source and source.groups()==request.groups() and clauses[2:]==parts[1:len(clauses)-1]:
++                return True
++    return False
+ 
+ 
+ def _supported_waiver(clause, sentence, documents):
+@@ -134,7 +181,7 @@
+ def _source_actor_transfer(prefix, sentence, clause, grants, verified, elements):
+     """A stated actor/completion condition must describe this source assignment."""
+     actor = str(elements.get("main_recipient") or "")
+-    if not actor or prefix not in ("应", actor + "负责"):
++    if not actor or prefix not in ("应", actor, actor + "负责"):
+         return False
+     source_tasks = []
+     for grant in grants:
+@@ -206,11 +253,18 @@
+         scoped_exclusions.append((item,role,rates))
+     if not grants and not any(_TRANSFER.search(c) and not _NEGATIVE.search(c)
+                               for s in _SPLIT.split(body) for c in _CLAUSE.split(s)):
++        for sentence in _SPLIT.split(body):
++            if _record_waiver(sentence, refs, verified, elements) is False:
++                return [{"field":"报送","code":"other","message":"本次办理记录未载明该免报要求："+sentence[:120]}]
+         return None
+ 
+     issues = []
+     authorized = set()
+     for sentence in _SPLIT.split(body):
++        # A numbered, standalone nominal heading carries no instruction by itself.
++        if _NUMBER.match(sentence.strip()) and _NOUN_HEADING.fullmatch(_NUMBER.sub("",sentence.strip())):
++            continue
++        record_waiver = _record_waiver(sentence, refs, verified, elements)
+         timely_transfer = False
+         for raw in _CLAUSE.split(sentence):
+             clause = _NUMBER.sub("",raw.strip())
+@@ -220,7 +274,8 @@
+                 issues.append({"field":"assignment","code":"other","message":"后续条件或豁免请对照原交办核实："+clause[:120]})
+             if (_NEGATIVE.search(clause) and (_REPORT.search(clause) or "免报" in clause)
+                     and not _CONTEXT.search(clause)
+-                    and not _supported_waiver(clause,sentence,verified.values())):
++                    and (record_waiver is False or (record_waiver is None
++                         and not _supported_waiver(clause,sentence,verified.values())))):
+                 issues.append({"field":"报送","code":"other","message":"免报表述请对照原交办核实："+clause[:120]})
+             if not _NEGATIVE.search(clause) and not _CONTEXT.search(clause):
+                 if match:
+@@ -291,3 +346,4 @@
+                         issues.append({"field":"assignment","code":"other","message":"汇总交办请对照材料核实："+clause[:120]})
+     return issues
+ 
++

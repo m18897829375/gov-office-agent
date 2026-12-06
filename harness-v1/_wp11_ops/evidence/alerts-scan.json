@@ -1,0 +1,234 @@
+{
+  "alerts": [
+    {
+      "name": "duplicate_side_effects",
+      "ok": true,
+      "skipped": false,
+      "threshold": "== 0",
+      "value": 0
+    },
+    {
+      "name": "verify_chain",
+      "ok": true,
+      "skipped": false,
+      "threshold": "0 broken",
+      "value": 0
+    },
+    {
+      "name": "forward_stalls",
+      "ok": true,
+      "skipped": false,
+      "threshold": "== 0",
+      "value": 0
+    },
+    {
+      "name": "waiting_sustained",
+      "ok": true,
+      "skipped": false,
+      "threshold": "< 5.0 s",
+      "value": 0.0
+    },
+    {
+      "name": "preemption_growth",
+      "ok": true,
+      "skipped": true,
+      "threshold": "no field",
+      "value": 0
+    },
+    {
+      "name": "kv_cache_saturation",
+      "ok": true,
+      "skipped": true,
+      "threshold": "no field",
+      "value": 0
+    },
+    {
+      "name": "ttft_p95",
+      "ok": true,
+      "skipped": true,
+      "threshold": "no field",
+      "value": 0
+    }
+  ],
+  "checked_at": "2026-11-30T23:22:48.361601+08:00",
+  "dedup_window_s": 300.0,
+  "failures": 0,
+  "mode": "scan",
+  "ok": true,
+  "passes": 4,
+  "records": [
+    {
+      "dedup_key": "e5a1222de5296bd6",
+      "dedup_window_s": 300.0,
+      "dry_run": false,
+      "evidence": {
+        "note": "SKIP 不等于 PASS：字段缺失说明这次没检查到这条红线。",
+        "skipped": "samples 里没有 preemptions_total"
+      },
+      "fired_at": "2026-11-30T23:22:48.359602+08:00",
+      "group": "scan",
+      "name": "preemption_growth",
+      "occurrences": 1,
+      "ok": true,
+      "schema": 1,
+      "severity": "info",
+      "skipped": true,
+      "suppressed": false,
+      "threshold": "no field",
+      "value": 0
+    },
+    {
+      "dedup_key": "85352a1d58361bc8",
+      "dedup_window_s": 300.0,
+      "dry_run": false,
+      "evidence": {
+        "note": "SKIP 不等于 PASS：字段缺失说明这次没检查到这条红线。",
+        "skipped": "samples 里没有 kv_cache_usage_perc"
+      },
+      "fired_at": "2026-11-30T23:22:48.360603+08:00",
+      "group": "scan",
+      "name": "kv_cache_saturation",
+      "occurrences": 1,
+      "ok": true,
+      "schema": 1,
+      "severity": "info",
+      "skipped": true,
+      "suppressed": false,
+      "threshold": "no field",
+      "value": 0
+    },
+    {
+      "dedup_key": "9cdded248a30578f",
+      "dedup_window_s": 300.0,
+      "dry_run": false,
+      "evidence": {
+        "note": "SKIP 不等于 PASS：字段缺失说明这次没检查到这条红线。",
+        "skipped": "samples 里没有 ttft_p95_ms"
+      },
+      "fired_at": "2026-11-30T23:22:48.360603+08:00",
+      "group": "scan",
+      "name": "ttft_p95",
+      "occurrences": 1,
+      "ok": true,
+      "schema": 1,
+      "severity": "info",
+      "skipped": true,
+      "suppressed": false,
+      "threshold": "no field",
+      "value": 0
+    }
+  ],
+  "red_lines": [
+    "duplicate_side_effects",
+    "verify_chain",
+    "forward_stalls",
+    "waiting_sustained",
+    "preemption_growth",
+    "kv_cache_saturation",
+    "ttft_p95"
+  ],
+  "rows": [
+    {
+      "actual": 0,
+      "expected": "== 0",
+      "name": "duplicate_side_effects",
+      "source": "obs",
+      "status": "PASS",
+      "threshold": "== 0",
+      "value": 0,
+      "why_skipped": ""
+    },
+    {
+      "actual": 0,
+      "expected": "0 broken",
+      "name": "verify_chain",
+      "source": "obs",
+      "status": "PASS",
+      "threshold": "0 broken",
+      "value": 0,
+      "why_skipped": ""
+    },
+    {
+      "actual": 0,
+      "expected": "== 0",
+      "name": "forward_stalls",
+      "source": "obs",
+      "status": "PASS",
+      "threshold": "== 0",
+      "value": 0,
+      "why_skipped": ""
+    },
+    {
+      "actual": 0.0,
+      "expected": "< 5.0 s",
+      "name": "waiting_sustained",
+      "source": "engine",
+      "status": "PASS",
+      "threshold": "< 5.0 s",
+      "value": 0.0,
+      "why_skipped": ""
+    },
+    {
+      "actual": 0,
+      "expected": "no field",
+      "name": "preemption_growth",
+      "source": "engine",
+      "status": "SKIP",
+      "threshold": "no field",
+      "value": 0,
+      "why_skipped": "samples 里没有 preemptions_total"
+    },
+    {
+      "actual": 0,
+      "expected": "no field",
+      "name": "kv_cache_saturation",
+      "source": "engine",
+      "status": "SKIP",
+      "threshold": "no field",
+      "value": 0,
+      "why_skipped": "samples 里没有 kv_cache_usage_perc"
+    },
+    {
+      "actual": 0,
+      "expected": "no field",
+      "name": "ttft_p95",
+      "source": "engine",
+      "status": "SKIP",
+      "threshold": "no field",
+      "value": 0,
+      "why_skipped": "samples 里没有 ttft_p95_ms"
+    }
+  ],
+  "schema": 1,
+  "sink": "_wp11_ops/alerts/alerts-scan.jsonl",
+  "skips": 3,
+  "thresholds": {
+    "kv_cache_high": 0.8,
+    "path": "C:/Users/ASUS/Desktop/agent开发项目/harness-v1/ops/capacity.yaml",
+    "preemption_growth_max": 0,
+    "source": "capacity.yaml",
+    "ttft_p95_ms": 5000,
+    "waiting_sustained_seconds": 5
+  },
+  "tool": "ops/alerts_check.py",
+  "webhook": {
+    "env": "OPS_ALERT_WEBHOOK",
+    "host_sha8": null,
+    "present": false,
+    "token_present": false
+  },
+  "webhook_posts": [
+    {
+      "reason": "OPS_ALERT_WEBHOOK 未设置",
+      "sent": false
+    },
+    {
+      "reason": "OPS_ALERT_WEBHOOK 未设置",
+      "sent": false
+    },
+    {
+      "reason": "OPS_ALERT_WEBHOOK 未设置",
+      "sent": false
+    }
+  ]
+}

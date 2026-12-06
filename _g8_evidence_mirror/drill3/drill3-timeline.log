@@ -1,0 +1,29 @@
+﻿
+2026-11-30T21:49:36.832+08:00 DRILL-C-BEGIN rounds=2 listen=18081 upstream=18080 restartSec=5 host=LAPTOP-4PQL7VO6
+2026-11-30T21:49:36.845+08:00 NOTE 【模拟演练】本地 TCP 转发替身代替 ssh -R 隧道；真隧道待内网网关就绪后补做
+2026-11-30T21:49:36.845+08:00 NOTE 本项不触碰远端 Pacer/6017 引擎，也不触碰 start_moe.sh
+2026-11-30T21:49:36.878+08:00 API-START pid=10176 port=18080
+2026-11-30T21:49:38.472+08:00 API-READY healthz(18080)=200
+2026-11-30T21:49:38.531+08:00 SUPERVISOR-START pid=39712
+2026-11-30T21:49:39.587+08:00 TUNNEL-READY pid=14396 healthz(18081)=200 via_tunnel=1 tunnel_setup_ms=1056
+2026-11-30T21:49:39.613+08:00 ROUND1-BEFORE tunnel_pid=14396 healthz(18081)=200
+2026-11-30T21:49:39.645+08:00 ROUND1-KILL kill-9(Stop-Process -Force) tunnel_pid=14396 t0_ms=1796046579613
+2026-11-30T21:49:41.987+08:00 ROUND1-OBS healthz(隧道)=000 （期望非200=链断）; healthz(服务直连)=200 （期望200=服务没挂）probe_ms=2337
+2026-11-30T21:49:45.230+08:00 ROUND1-RECOVERED new_tunnel_pid=28900 healthz(18081)=200 RECOVERY_MS=5617 (含取证开销 2337ms，净恢复约 3280ms)
+2026-11-30T21:49:48.254+08:00 ROUND2-BEFORE tunnel_pid=28900 healthz(18081)=200
+2026-11-30T21:49:48.299+08:00 ROUND2-KILL kill-9(Stop-Process -Force) tunnel_pid=28900 t0_ms=1796046588259
+2026-11-30T21:49:50.661+08:00 ROUND2-OBS healthz(隧道)=000 （期望非200=链断）; healthz(服务直连)=200 （期望200=服务没挂）probe_ms=2355
+2026-11-30T21:49:54.391+08:00 ROUND2-RECOVERED new_tunnel_pid=41580 healthz(18081)=200 RECOVERY_MS=6132 (含取证开销 2355ms，净恢复约 3777ms)
+2026-11-30T21:49:57.420+08:00 SUMMARY rounds=2 recovered_within_60s=2 / 2 max_recovery_ms=6132 max_net_ms=3777
+
+=== tunnel-supervisor.log（全程）===
+2026-11-30T21:49:38.877+08:00 SUPERVISOR start pid=39712 listen=18081 upstream=18080
+2026-11-30T21:49:38.909+08:00 TUNNEL-DOWN pid file missing or process gone -> initial start
+2026-11-30T21:49:38.968+08:00 TUNNEL-START pid=14396 listen=127.0.0.1:18081 upstream=127.0.0.1:18080 restartSec=5
+2026-11-30T21:49:39.704+08:00 TUNNEL-EXIT forwarder process gone -> restart
+2026-11-30T21:49:44.761+08:00 TUNNEL-START pid=28900 listen=127.0.0.1:18081 upstream=127.0.0.1:18080 restartSec=5
+2026-11-30T21:49:48.446+08:00 TUNNEL-EXIT forwarder process gone -> restart
+2026-11-30T21:49:53.490+08:00 TUNNEL-START pid=41580 listen=127.0.0.1:18081 upstream=127.0.0.1:18080 restartSec=5
+2026-11-30T21:49:57.452+08:00 SUPERVISOR-STOP pid=39712
+2026-11-30T21:50:01.530+08:00 TEARDOWN port_18081=free port_18080=free
+2026-11-30T21:50:01.532+08:00 DRILL-C-END 

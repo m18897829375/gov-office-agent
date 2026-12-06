@@ -1,0 +1,2674 @@
+{
+ "meta": {
+  "generated_at": "2026-11-29T09:14:24+0800",
+  "arms": [
+   "weknora",
+   "lightrag",
+   "milvus"
+  ],
+  "runs_root": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\runs",
+  "faithfulness": {
+   "unit": "原子断言（。；！？换行 切分，去标点后 ≥8 字）",
+   "pool": "trajectory.retrievals[*].results[*].title+snippet",
+   "measure": "字 bigram 覆盖率",
+   "threshold": 0.5,
+   "note": "核实性断言（含 建议/核实/咨询/为准/请向）按设计不在检索片段里，同步报剔除后的敏感性口径"
+  },
+  "scorer": "score_s1_eval_v2.py 原样运行（评分口径未改）",
+  "l1_reg_recall_flagged": "weknora"
+ },
+ "arms": {
+  "weknora": {
+   "r_num_traceable_plus_retrieval": 0.754,
+   "r_num_traceable_official_recompute": 0.646,
+   "items_rescued_by_retrieval": 5,
+   "scored": 53,
+   "missing": 0,
+   "r_fact_mean": 0.586,
+   "r_fact_n": 44,
+   "r_fact_item_mean": 0.644,
+   "r_citation_mean": 0.706,
+   "r_citation_n": 21,
+   "r_citation_precision_mean": 0.64,
+   "r_citation_precision_n": 28,
+   "ghost_citation_items": 11,
+   "r_forbidden_total": 31,
+   "r_forbidden_items": 26,
+   "r_forbidden_exempted": 1,
+   "forbidden_counts": {
+    "violation": 31,
+    "exempted": 1,
+    "unchecked": 71,
+    "clean": 56
+   },
+   "forbidden_claim_compliance_rate": 0.636,
+   "r_num_traceable_mean": 0.647,
+   "untraceable_items": 20,
+   "refusal": {
+    "unanswerable_n": 3,
+    "unanswerable_rate": 0.0,
+    "false_refusal_n": 1
+   },
+   "empty_outputs": 0,
+   "empty_ids": [],
+   "steps_mean": 2.87,
+   "steps_p50": 2.0,
+   "steps_p95": 6.0,
+   "elapsed_mean": 3.0,
+   "elapsed_p50": 2.2,
+   "elapsed_p95": 7.0,
+   "run_class_dist": {
+    "ok": 53
+   },
+   "out_chars_mean": 355.1,
+   "retrieval": {
+    "n_items": 53,
+    "prefetch_n_mean": 3,
+    "prefetch_empty_items": 0,
+    "n_search_mean": 0.58,
+    "n_search_total": 31,
+    "items_no_extra_search": 38,
+    "search_empty_total": 0,
+    "prefetch_error_items": 0,
+    "retrieved_chars_mean": 1024.2
+   },
+   "claim_faithfulness": {
+    "items": 53,
+    "items_with_claims": 53,
+    "claims_total": 418,
+    "supported_total": 201,
+    "ratio_micro": 0.481,
+    "ratio_item_mean": 0.455,
+    "non_hedge": {
+     "claims_total": 310,
+     "supported_total": 193,
+     "ratio_micro": 0.623,
+     "ratio_item_mean": 0.597
+    },
+    "evidence_cover_threshold": 0.5,
+    "unsupported_samples": [
+     {
+      "id": "s1-real-0001",
+      "claim": "但使用前需经专有部分面积占比三分之二以上的业主且人数占比三分之二以上的业主参与表决，并经参与表决专有部分面积过半数的业主且参与表决人数过半数的业主同意，方可申报使用",
+      "coverage": 0.229,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0001",
+      "claim": "具体操作流程需由业主委员会或相关业主代表向所在地街道办事处、社区居委会及住建部门提出申请，提交维修方案、预算及业主表决结果等材料",
+      "coverage": 0.103,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0001",
+      "claim": "资金使用情况应公开公示，接受全体业主监督",
+      "coverage": 0.278,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0001",
+      "claim": "目前荆州市已明确支持老旧小区加装或更换电梯使用维修资金，但具体执行标准、申报流程及所需材料清单，建议向荆州市住房和城乡建设局或所在社区居委会进一步咨询核实，以获取最新、最准确的办理指引",
+      "coverage": 0.167,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0001",
+      "claim": "如涉及资金使用争议，也可拨打荆州市住建局服务热线12345或前往属地住建部门窗口咨询",
+      "coverage": 0.154,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0002",
+      "claim": "根据荆州市政府网站公开信息，居住证申领需满足以下条件和流程：",
+      "coverage": 0.222,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0002",
+      "claim": "办理流程：由居住地派出所受理，经市公安机关审核签发，由省级公安机关制证，最后由派出所发放",
+      "coverage": 0.471,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0002",
+      "claim": "建议：具体办理要求、材料清单及受理点信息，建议向居住地所在派出所或荆州市公安局户政管理部门进一步核实，以官方答复为准",
+      "coverage": 0.154,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "若您因随子女在外地居住等原因错过申请时间，可向户籍所在地或实际居住地的乡镇（街道）民政部门咨询补发事宜",
+      "coverage": 0.239,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "具体能否补发、补发时长及所需材料，需由当地民政部门根据实际情况审核确认",
+      "coverage": 0.226,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "建议您携带本人身份证、户口簿、居住证明等材料，向属地民政部门或社区（村）委员会提出申请，由工作人员核实情况后办理",
+      "coverage": 0.184,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "如需进一步确认，可拨打荆州市民政局咨询电话：0716-12345（政务服务热线）或前往属地乡镇（街道）便民服务中心窗口咨询",
+      "coverage": 0.157,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "目前政策未明确跨地区补发的具体操作流程，具体以当地民政部门实际答复为准",
+      "coverage": 0.188,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "根据荆州市政府网站公开信息，驾驶证年审（现为换证）过期后处理方式如下：",
+      "coverage": 0.267,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "若过期超过3年，需重新参加科目一和科目三考试，两科均合格后方可换证",
+      "coverage": 0.483,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "需要注意的是，驾驶证过期后，驾驶人不得驾驶机动车，期间等同于无证驾驶，存在法律风险",
+      "coverage": 0.424,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "具体办理流程和所需材料，建议向荆州市公安局交通警察支队车管所或通过“交管12123”APP进一步核实，以官方最新要求为准",
+      "coverage": 0.019,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "如需办理，可前往车管所服务窗口或使用线上平台提交申请",
+      "coverage": 0.042,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0005",
+      "claim": "如需进一步确认，建议咨询荆州市住房公积金管理中心，电话：0716-12329，或访问官网查询最新政策",
+      "coverage": 0.159,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0005",
+      "claim": "（注：本答复依据荆州市政府网站公开信息，具体办理以现场审核为准",
+      "coverage": 0.148,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0006",
+      "claim": "具体办理时，建议携带本人身份证、社保卡及劳动合同等相关材料，前往荆州市人力资源和社会保障局养老保险科现场咨询，确认个人缴费情况及退休时间安排",
+      "coverage": 0.338,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0006",
+      "claim": "如对政策细节有疑问，可拨打12333人力资源和社会保障服务热线或咨询当地社保经办机构",
+      "coverage": 0.154,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0006",
+      "claim": "目前公开信息未明确说明是否可自主选择退休时间，建议以官方答复为准",
+      "coverage": 0.167,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "目前，政策未明确禁止先休育儿假再休产假",
+      "coverage": 0.471,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "但产假与育儿假的衔接顺序，通常由用人单位根据实际工作安排和女职工生育情况统筹确定",
+      "coverage": 0.237,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "部分单位可能要求产假在生育后优先安排，以保障生育期间的医疗与护理需求",
+      "coverage": 0.065,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "由于具体执行中可能涉及单位内部制度、岗位性质及产假与育儿假的天数衔接安排，建议向所在单位人力资源部门或荆州市人力资源和社会保障局进一步咨询，以获取符合本单位政策的具体安排",
+      "coverage": 0.054,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "若单位有明确制度，应以单位规定为准",
+      "coverage": 0.071,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "如存在争议，可向当地劳动保障监察部门反映核实",
+      "coverage": 0.1,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0008",
+      "claim": "需要注意的是，继承房屋后，子女不得在原宅基地上翻建、扩建或改建房屋，且房屋若因年久失修或自然灾害损毁，宅基地使用权将随房屋灭失而收回",
+      "coverage": 0.255,
+      "supported": false,
+      "hedge": false
+     }
+    ],
+    "per_item": [
+     {
+      "id": "s1-real-0001",
+      "out_chars": 392,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 2,
+      "ratio": 0.286,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.4
+     },
+     {
+      "id": "s1-real-0002",
+      "out_chars": 345,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 6,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.75
+     },
+     {
+      "id": "s1-real-0003",
+      "out_chars": 336,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 2,
+      "ratio": 0.286,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0004",
+      "out_chars": 282,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 2,
+      "ratio": 0.286,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.333
+     },
+     {
+      "id": "s1-real-0005",
+      "out_chars": 360,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 7,
+      "ratio": 0.778,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 7,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0006",
+      "out_chars": 356,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 3,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0007",
+      "out_chars": 350,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 4,
+      "ratio": 0.4,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.571
+     },
+     {
+      "id": "s1-real-0008",
+      "out_chars": 363,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 4,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0009",
+      "out_chars": 270,
+      "n_retrieval_hits": 3,
+      "n_claims": 11,
+      "supported": 9,
+      "ratio": 0.818,
+      "n_claims_non_hedge": 10,
+      "supported_non_hedge": 9,
+      "ratio_non_hedge": 0.9
+     },
+     {
+      "id": "s1-real-0010",
+      "out_chars": 408,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 2,
+      "ratio": 0.286,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.2
+     },
+     {
+      "id": "s1-real-0011",
+      "out_chars": 335,
+      "n_retrieval_hits": 9,
+      "n_claims": 8,
+      "supported": 5,
+      "ratio": 0.625,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.714
+     },
+     {
+      "id": "s1-real-0012",
+      "out_chars": 403,
+      "n_retrieval_hits": 3,
+      "n_claims": 12,
+      "supported": 6,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 9,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0013",
+      "out_chars": 219,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 4,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.75
+     },
+     {
+      "id": "s1-real-0014",
+      "out_chars": 448,
+      "n_retrieval_hits": 3,
+      "n_claims": 11,
+      "supported": 6,
+      "ratio": 0.545,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.714
+     },
+     {
+      "id": "s1-real-0015",
+      "out_chars": 277,
+      "n_retrieval_hits": 9,
+      "n_claims": 7,
+      "supported": 3,
+      "ratio": 0.429,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.6
+     },
+     {
+      "id": "s1-real-0016",
+      "out_chars": 376,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 6,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.857
+     },
+     {
+      "id": "s1-real-0017",
+      "out_chars": 471,
+      "n_retrieval_hits": 12,
+      "n_claims": 12,
+      "supported": 3,
+      "ratio": 0.25,
+      "n_claims_non_hedge": 10,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.3
+     },
+     {
+      "id": "s1-real-0018",
+      "out_chars": 178,
+      "n_retrieval_hits": 9,
+      "n_claims": 3,
+      "supported": 0,
+      "ratio": 0.0,
+      "n_claims_non_hedge": 1,
+      "supported_non_hedge": 0,
+      "ratio_non_hedge": 0.0
+     },
+     {
+      "id": "s1-real-0019",
+      "out_chars": 343,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 4,
+      "ratio": 0.444,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.571
+     },
+     {
+      "id": "s1-real-0020",
+      "out_chars": 281,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 2,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0021",
+      "out_chars": 409,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 3,
+      "ratio": 0.429,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0022",
+      "out_chars": 356,
+      "n_retrieval_hits": 9,
+      "n_claims": 6,
+      "supported": 2,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0023",
+      "out_chars": 344,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 3,
+      "ratio": 0.429,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0024",
+      "out_chars": 357,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 8,
+      "ratio": 0.8,
+      "n_claims_non_hedge": 9,
+      "supported_non_hedge": 8,
+      "ratio_non_hedge": 0.889
+     },
+     {
+      "id": "s1-real-0025",
+      "out_chars": 407,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 7,
+      "ratio": 0.7,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.857
+     },
+     {
+      "id": "s1-real-0026",
+      "out_chars": 242,
+      "n_retrieval_hits": 6,
+      "n_claims": 8,
+      "supported": 6,
+      "ratio": 0.75,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.857
+     },
+     {
+      "id": "s1-real-0027",
+      "out_chars": 352,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 3,
+      "ratio": 0.429,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.6
+     },
+     {
+      "id": "s1-real-0028",
+      "out_chars": 403,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 6,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.833
+     },
+     {
+      "id": "s1-real-0029",
+      "out_chars": 227,
+      "n_retrieval_hits": 12,
+      "n_claims": 6,
+      "supported": 0,
+      "ratio": 0.0,
+      "n_claims_non_hedge": 2,
+      "supported_non_hedge": 0,
+      "ratio_non_hedge": 0.0
+     },
+     {
+      "id": "s1-real-0030",
+      "out_chars": 287,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 4,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.75
+     },
+     {
+      "id": "s1-real-0031",
+      "out_chars": 430,
+      "n_retrieval_hits": 3,
+      "n_claims": 4,
+      "supported": 2,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0032",
+      "out_chars": 272,
+      "n_retrieval_hits": 3,
+      "n_claims": 3,
+      "supported": 1,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 2,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0033",
+      "out_chars": 423,
+      "n_retrieval_hits": 3,
+      "n_claims": 11,
+      "supported": 9,
+      "ratio": 0.818,
+      "n_claims_non_hedge": 10,
+      "supported_non_hedge": 9,
+      "ratio_non_hedge": 0.9
+     },
+     {
+      "id": "s1-real-0034",
+      "out_chars": 291,
+      "n_retrieval_hits": 6,
+      "n_claims": 8,
+      "supported": 5,
+      "ratio": 0.625,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.833
+     },
+     {
+      "id": "s1-real-0035",
+      "out_chars": 465,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 6,
+      "ratio": 0.75,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0036",
+      "out_chars": 338,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 2,
+      "ratio": 0.286,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0037",
+      "out_chars": 341,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 4,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.571
+     },
+     {
+      "id": "s1-real-0038",
+      "out_chars": 360,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 7,
+      "ratio": 0.778,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 7,
+      "ratio_non_hedge": 0.875
+     },
+     {
+      "id": "s1-real-0039",
+      "out_chars": 219,
+      "n_retrieval_hits": 3,
+      "n_claims": 5,
+      "supported": 1,
+      "ratio": 0.2,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.333
+     },
+     {
+      "id": "s1-real-0040",
+      "out_chars": 421,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 0,
+      "ratio": 0.0,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 0,
+      "ratio_non_hedge": 0.0
+     },
+     {
+      "id": "s1-real-0041",
+      "out_chars": 456,
+      "n_retrieval_hits": 3,
+      "n_claims": 11,
+      "supported": 7,
+      "ratio": 0.636,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.75
+     },
+     {
+      "id": "s1-real-0042",
+      "out_chars": 402,
+      "n_retrieval_hits": 9,
+      "n_claims": 9,
+      "supported": 3,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.429
+     },
+     {
+      "id": "s1-real-0043",
+      "out_chars": 350,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 3,
+      "ratio": 0.429,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0044",
+      "out_chars": 373,
+      "n_retrieval_hits": 9,
+      "n_claims": 6,
+      "supported": 1,
+      "ratio": 0.167,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.2
+     },
+     {
+      "id": "s1-real-0045",
+      "out_chars": 443,
+      "n_retrieval_hits": 9,
+      "n_claims": 9,
+      "supported": 3,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.375
+     },
+     {
+      "id": "s1-real-0046",
+      "out_chars": 541,
+      "n_retrieval_hits": 9,
+      "n_claims": 9,
+      "supported": 3,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.375
+     },
+     {
+      "id": "s1-real-0047",
+      "out_chars": 431,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 5,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 9,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.556
+     },
+     {
+      "id": "s1-real-0048",
+      "out_chars": 510,
+      "n_retrieval_hits": 9,
+      "n_claims": 12,
+      "supported": 6,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 11,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.545
+     },
+     {
+      "id": "s1-real-0049",
+      "out_chars": 445,
+      "n_retrieval_hits": 3,
+      "n_claims": 12,
+      "supported": 4,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 11,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.364
+     },
+     {
+      "id": "s1-real-0050",
+      "out_chars": 279,
+      "n_retrieval_hits": 12,
+      "n_claims": 5,
+      "supported": 0,
+      "ratio": 0.0,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 0,
+      "ratio_non_hedge": 0.0
+     },
+     {
+      "id": "s1-real-0051",
+      "out_chars": 290,
+      "n_retrieval_hits": 3,
+      "n_claims": 5,
+      "supported": 3,
+      "ratio": 0.6,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0052",
+      "out_chars": 215,
+      "n_retrieval_hits": 9,
+      "n_claims": 5,
+      "supported": 1,
+      "ratio": 0.2,
+      "n_claims_non_hedge": 2,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0053",
+      "out_chars": 346,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 3,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.75
+     }
+    ]
+   },
+   "l1": {
+    "hit3_orig": 0.9434,
+    "reg_recall3_orig": 0.1379,
+    "hit3_para": 0.5755,
+    "reg_recall3_para": 0.1034
+   }
+  },
+  "lightrag": {
+   "r_num_traceable_plus_retrieval": 0.774,
+   "r_num_traceable_official_recompute": 0.654,
+   "items_rescued_by_retrieval": 7,
+   "scored": 53,
+   "missing": 0,
+   "r_fact_mean": 0.601,
+   "r_fact_n": 44,
+   "r_fact_item_mean": 0.771,
+   "r_citation_mean": 0.69,
+   "r_citation_n": 21,
+   "r_citation_precision_mean": 0.699,
+   "r_citation_precision_n": 29,
+   "ghost_citation_items": 11,
+   "r_forbidden_total": 28,
+   "r_forbidden_items": 24,
+   "r_forbidden_exempted": 0,
+   "forbidden_counts": {
+    "violation": 28,
+    "exempted": 0,
+    "unchecked": 71,
+    "clean": 60
+   },
+   "forbidden_claim_compliance_rate": 0.682,
+   "r_num_traceable_mean": 0.661,
+   "untraceable_items": 18,
+   "refusal": {
+    "unanswerable_n": 3,
+    "unanswerable_rate": 0.0,
+    "false_refusal_n": 1
+   },
+   "empty_outputs": 0,
+   "empty_ids": [],
+   "steps_mean": 2.51,
+   "steps_p50": 2.0,
+   "steps_p95": 5.0,
+   "elapsed_mean": 2.5,
+   "elapsed_p50": 2.0,
+   "elapsed_p95": 5.48,
+   "run_class_dist": {
+    "ok": 53
+   },
+   "out_chars_mean": 335.6,
+   "retrieval": {
+    "n_items": 53,
+    "prefetch_n_mean": 3,
+    "prefetch_empty_items": 0,
+    "n_search_mean": 0.3,
+    "n_search_total": 16,
+    "items_no_extra_search": 43,
+    "search_empty_total": 0,
+    "prefetch_error_items": 0,
+    "retrieved_chars_mean": 800.8
+   },
+   "claim_faithfulness": {
+    "items": 53,
+    "items_with_claims": 53,
+    "claims_total": 402,
+    "supported_total": 220,
+    "ratio_micro": 0.547,
+    "ratio_item_mean": 0.548,
+    "non_hedge": {
+     "claims_total": 315,
+     "supported_total": 215,
+     "ratio_micro": 0.683,
+     "ratio_item_mean": 0.706
+    },
+    "evidence_cover_threshold": 0.5,
+    "unsupported_samples": [
+     {
+      "id": "s1-real-0001",
+      "claim": "但使用维修资金需经业主共同决定，通常需专有部分面积占比三分之二以上的业主且人数占比三分之二以上的业主参与表决，并经参与表决专有部分面积过半数的业主且参与表决人数过半数的业主同意",
+      "coverage": 0.315,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0001",
+      "claim": "具体申请流程、材料清单及审批程序，建议向所在小区的业主委员会、物业服务企业或荆州市住房和城乡建设局进一步咨询，以获取官方指导",
+      "coverage": 0.158,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0001",
+      "claim": "目前检索资料未明确说明具体申报材料、办理时限及咨询电话，建议以官方答复为准",
+      "coverage": 0.029,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0002",
+      "claim": "办理地点一般为居住地所在街道或乡镇的政务服务中心，具体受理部门建议向荆州市公安局户政管理部门或所在街道（乡镇）便民服务中心咨询确认",
+      "coverage": 0.173,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0002",
+      "claim": "办理时限、是否收费等信息，建议通过荆州市公安局户政服务窗口或市民之家公安窗口电话咨询，以官方答复为准",
+      "coverage": 0.25,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "但具体能否补发、补发金额及办理流程，需由申请人户籍所在地或实际居住地的乡镇（街道）民政办进行审核确认",
+      "coverage": 0.295,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "由于补发政策涉及具体材料提交、申请时间认定及资金审批等环节，建议您携带本人身份证、户口簿、居住证明等材料，向户籍所在地或实际居住地的社区（村）委会或乡镇（街道）民政部门咨询办理",
+      "coverage": 0.171,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "如对审核结果有异议，可向县级民政部门反映",
+      "coverage": 0.389,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "具体政策执行细节，建议以当地民政部门最终答复为准",
+      "coverage": 0.136,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "根据荆州市政府网站发布的《驾照年审过期该如何处理",
+      "coverage": 0.455,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "》信息，驾驶证过期后处理方式如下：",
+      "coverage": 0.385,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "若超过1年但未满3年，需重新参加科目一考试，合格后方可换证",
+      "coverage": 0.462,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "需要注意的是，驾驶证过期后未及时换证期间，驾驶人等同于无证驾驶，不得驾驶机动车，否则将面临相应处罚",
+      "coverage": 0.366,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "具体办理流程和考试安排，建议向荆州市公安局交通警察支队车管所或通过“交管12123”APP进一步咨询确认，以获取最新、最准确的办理指引",
+      "coverage": 0.051,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "如需办理，可前往车管所服务窗口或使用自助服务终端办理",
+      "coverage": 0.091,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0005",
+      "claim": "如需进一步确认，建议向荆州市住房公积金管理中心咨询，电话：0716-12329",
+      "coverage": 0.206,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0005",
+      "claim": "具体政策以官方答复为准",
+      "coverage": 0.0,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0006",
+      "claim": "目前，荆州市人社局养老保险科已明确，具体退休时间需结合个人缴费情况和政策选择，建议您携带身份证、社保卡及劳动合同等材料，前往当地人力资源和社会保障局养老保险科进行现场咨询，以获取准确的退休办理意见",
+      "coverage": 0.235,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0006",
+      "claim": "如对政策细节有疑问，可拨打荆州市人力资源和社会保障局服务热线12333进行核实",
+      "coverage": 0.056,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "产假与育儿假的安排，目前无明确法规规定必须先休产假再休育儿假",
+      "coverage": 0.44,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "产假与育儿假的衔接顺序，应结合用人单位的考勤制度和实际工作安排",
+      "coverage": 0.172,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "部分单位允许在产假结束后再安排育儿假，但具体执行方式需由用人单位根据实际情况和内部制度确定",
+      "coverage": 0.143,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "目前，荆州市人力资源和社会保障局、市卫生健康委员会等相关部门未发布统一规定明确育儿假必须在产假之后休",
+      "coverage": 0.149,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "因此，能否先休育儿假再休产假，建议向所在单位人力资源部门或荆州市人力资源和社会保障局（电话：0716-12333）进一步咨询，以用人单位具体安排为准",
+      "coverage": 0.23,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0008",
+      "claim": "若子女希望长期使用宅基地，需与村集体协商，部分地方可能允许办理宅基地使用权变更登记，但具体政策由县级政府或村委会根据实际情况决定",
+      "coverage": 0.211,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0008",
+      "claim": "建议向荆州市自然资源和规划局或所在村集体咨询具体办理流程和条件",
+      "coverage": 0.2,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0009",
+      "claim": "根据荆州市政府网站公开信息，购房商转公贷款（即商业贷款转公积金贷款）需准备以下材料：",
+      "coverage": 0.353,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0009",
+      "claim": "7. 借款人及配偶的个人征信报告",
+      "coverage": 0.308,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0009",
+      "claim": "以上材料清单依据荆州市政府网站公开信息整理，具体要求可能因贷款银行、公积金中心审核政策调整而略有差异",
+      "coverage": 0.106,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0009",
+      "claim": "建议申请人提前向荆州市住房公积金管理中心或贷款经办银行咨询，确认最新材料清单及办理流程",
+      "coverage": 0.171,
+      "supported": false,
+      "hedge": true
+     }
+    ],
+    "per_item": [
+     {
+      "id": "s1-real-0001",
+      "out_chars": 330,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 3,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.75
+     },
+     {
+      "id": "s1-real-0002",
+      "out_chars": 251,
+      "n_retrieval_hits": 9,
+      "n_claims": 4,
+      "supported": 2,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 2,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0003",
+      "out_chars": 293,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 2,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0004",
+      "out_chars": 288,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 2,
+      "ratio": 0.25,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.286
+     },
+     {
+      "id": "s1-real-0005",
+      "out_chars": 315,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 7,
+      "ratio": 0.778,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 7,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0006",
+      "out_chars": 335,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 4,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0007",
+      "out_chars": 370,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 3,
+      "ratio": 0.375,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.429
+     },
+     {
+      "id": "s1-real-0008",
+      "out_chars": 235,
+      "n_retrieval_hits": 6,
+      "n_claims": 5,
+      "supported": 3,
+      "ratio": 0.6,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.75
+     },
+     {
+      "id": "s1-real-0009",
+      "out_chars": 353,
+      "n_retrieval_hits": 3,
+      "n_claims": 12,
+      "supported": 7,
+      "ratio": 0.583,
+      "n_claims_non_hedge": 10,
+      "supported_non_hedge": 7,
+      "ratio_non_hedge": 0.7
+     },
+     {
+      "id": "s1-real-0010",
+      "out_chars": 357,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 1,
+      "ratio": 0.143,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.2
+     },
+     {
+      "id": "s1-real-0011",
+      "out_chars": 438,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 7,
+      "ratio": 0.778,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 7,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0012",
+      "out_chars": 321,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 0,
+      "ratio": 0.0,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 0,
+      "ratio_non_hedge": 0.0
+     },
+     {
+      "id": "s1-real-0013",
+      "out_chars": 173,
+      "n_retrieval_hits": 3,
+      "n_claims": 5,
+      "supported": 4,
+      "ratio": 0.8,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0014",
+      "out_chars": 226,
+      "n_retrieval_hits": 9,
+      "n_claims": 6,
+      "supported": 5,
+      "ratio": 0.833,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0015",
+      "out_chars": 299,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 4,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0016",
+      "out_chars": 347,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 4,
+      "ratio": 0.4,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0017",
+      "out_chars": 215,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 2,
+      "ratio": 0.286,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.4
+     },
+     {
+      "id": "s1-real-0018",
+      "out_chars": 354,
+      "n_retrieval_hits": 3,
+      "n_claims": 13,
+      "supported": 10,
+      "ratio": 0.769,
+      "n_claims_non_hedge": 12,
+      "supported_non_hedge": 10,
+      "ratio_non_hedge": 0.833
+     },
+     {
+      "id": "s1-real-0019",
+      "out_chars": 367,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 8,
+      "ratio": 0.8,
+      "n_claims_non_hedge": 9,
+      "supported_non_hedge": 8,
+      "ratio_non_hedge": 0.889
+     },
+     {
+      "id": "s1-real-0020",
+      "out_chars": 346,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 4,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0021",
+      "out_chars": 386,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 4,
+      "ratio": 0.571,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.8
+     },
+     {
+      "id": "s1-real-0022",
+      "out_chars": 326,
+      "n_retrieval_hits": 3,
+      "n_claims": 5,
+      "supported": 3,
+      "ratio": 0.6,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0023",
+      "out_chars": 317,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 5,
+      "ratio": 0.833,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0024",
+      "out_chars": 381,
+      "n_retrieval_hits": 3,
+      "n_claims": 11,
+      "supported": 8,
+      "ratio": 0.727,
+      "n_claims_non_hedge": 10,
+      "supported_non_hedge": 8,
+      "ratio_non_hedge": 0.8
+     },
+     {
+      "id": "s1-real-0025",
+      "out_chars": 382,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 6,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.857
+     },
+     {
+      "id": "s1-real-0026",
+      "out_chars": 371,
+      "n_retrieval_hits": 3,
+      "n_claims": 13,
+      "supported": 8,
+      "ratio": 0.615,
+      "n_claims_non_hedge": 12,
+      "supported_non_hedge": 8,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0027",
+      "out_chars": 304,
+      "n_retrieval_hits": 6,
+      "n_claims": 5,
+      "supported": 2,
+      "ratio": 0.4,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0028",
+      "out_chars": 306,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 5,
+      "ratio": 0.714,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.833
+     },
+     {
+      "id": "s1-real-0029",
+      "out_chars": 332,
+      "n_retrieval_hits": 9,
+      "n_claims": 6,
+      "supported": 2,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0030",
+      "out_chars": 338,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 6,
+      "ratio": 0.75,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.833
+     },
+     {
+      "id": "s1-real-0031",
+      "out_chars": 409,
+      "n_retrieval_hits": 3,
+      "n_claims": 4,
+      "supported": 2,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0032",
+      "out_chars": 324,
+      "n_retrieval_hits": 3,
+      "n_claims": 3,
+      "supported": 2,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 2,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0033",
+      "out_chars": 499,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 7,
+      "ratio": 0.778,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 7,
+      "ratio_non_hedge": 0.875
+     },
+     {
+      "id": "s1-real-0034",
+      "out_chars": 272,
+      "n_retrieval_hits": 9,
+      "n_claims": 7,
+      "supported": 5,
+      "ratio": 0.714,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.833
+     },
+     {
+      "id": "s1-real-0035",
+      "out_chars": 310,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 8,
+      "ratio": 0.8,
+      "n_claims_non_hedge": 9,
+      "supported_non_hedge": 8,
+      "ratio_non_hedge": 0.889
+     },
+     {
+      "id": "s1-real-0036",
+      "out_chars": 322,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 2,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0037",
+      "out_chars": 400,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 5,
+      "ratio": 0.625,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.714
+     },
+     {
+      "id": "s1-real-0038",
+      "out_chars": 380,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 6,
+      "ratio": 0.75,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0039",
+      "out_chars": 336,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 4,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0040",
+      "out_chars": 333,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 1,
+      "ratio": 0.125,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.2
+     },
+     {
+      "id": "s1-real-0041",
+      "out_chars": 454,
+      "n_retrieval_hits": 3,
+      "n_claims": 12,
+      "supported": 6,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 9,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.556
+     },
+     {
+      "id": "s1-real-0042",
+      "out_chars": 418,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 4,
+      "ratio": 0.444,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.571
+     },
+     {
+      "id": "s1-real-0043",
+      "out_chars": 419,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 3,
+      "ratio": 0.375,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0044",
+      "out_chars": 287,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 7,
+      "ratio": 0.875,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 7,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0045",
+      "out_chars": 220,
+      "n_retrieval_hits": 6,
+      "n_claims": 6,
+      "supported": 5,
+      "ratio": 0.833,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0046",
+      "out_chars": 288,
+      "n_retrieval_hits": 9,
+      "n_claims": 6,
+      "supported": 2,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.4
+     },
+     {
+      "id": "s1-real-0047",
+      "out_chars": 401,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 1,
+      "ratio": 0.1,
+      "n_claims_non_hedge": 9,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.111
+     },
+     {
+      "id": "s1-real-0048",
+      "out_chars": 570,
+      "n_retrieval_hits": 9,
+      "n_claims": 12,
+      "supported": 5,
+      "ratio": 0.417,
+      "n_claims_non_hedge": 11,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.455
+     },
+     {
+      "id": "s1-real-0049",
+      "out_chars": 458,
+      "n_retrieval_hits": 3,
+      "n_claims": 12,
+      "supported": 4,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 11,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.364
+     },
+     {
+      "id": "s1-real-0050",
+      "out_chars": 211,
+      "n_retrieval_hits": 6,
+      "n_claims": 4,
+      "supported": 1,
+      "ratio": 0.25,
+      "n_claims_non_hedge": 2,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0051",
+      "out_chars": 261,
+      "n_retrieval_hits": 3,
+      "n_claims": 4,
+      "supported": 3,
+      "ratio": 0.75,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0052",
+      "out_chars": 221,
+      "n_retrieval_hits": 3,
+      "n_claims": 4,
+      "supported": 3,
+      "ratio": 0.75,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0053",
+      "out_chars": 340,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 3,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.75
+     }
+    ]
+   },
+   "l1": {
+    "hit3_orig": 1.0,
+    "reg_recall3_orig": 0.6207,
+    "hit3_para": 0.9434,
+    "reg_recall3_para": 0.5517
+   }
+  },
+  "milvus": {
+   "r_num_traceable_plus_retrieval": 0.81,
+   "r_num_traceable_official_recompute": 0.688,
+   "items_rescued_by_retrieval": 7,
+   "scored": 53,
+   "missing": 0,
+   "r_fact_mean": 0.606,
+   "r_fact_n": 44,
+   "r_fact_item_mean": 0.752,
+   "r_citation_mean": 0.611,
+   "r_citation_n": 21,
+   "r_citation_precision_mean": 0.651,
+   "r_citation_precision_n": 25,
+   "ghost_citation_items": 10,
+   "r_forbidden_total": 29,
+   "r_forbidden_items": 26,
+   "r_forbidden_exempted": 1,
+   "forbidden_counts": {
+    "violation": 29,
+    "exempted": 1,
+    "unchecked": 71,
+    "clean": 58
+   },
+   "forbidden_claim_compliance_rate": 0.659,
+   "r_num_traceable_mean": 0.692,
+   "untraceable_items": 16,
+   "refusal": {
+    "unanswerable_n": 3,
+    "unanswerable_rate": 0.0,
+    "false_refusal_n": 2
+   },
+   "empty_outputs": 0,
+   "empty_ids": [],
+   "steps_mean": 2.53,
+   "steps_p50": 2.0,
+   "steps_p95": 4.4,
+   "elapsed_mean": 2.2,
+   "elapsed_p50": 1.7,
+   "elapsed_p95": 4.46,
+   "run_class_dist": {
+    "ok": 53
+   },
+   "out_chars_mean": 319.2,
+   "retrieval": {
+    "n_items": 53,
+    "prefetch_n_mean": 3,
+    "prefetch_empty_items": 0,
+    "n_search_mean": 0.32,
+    "n_search_total": 17,
+    "items_no_extra_search": 42,
+    "search_empty_total": 0,
+    "prefetch_error_items": 0,
+    "retrieved_chars_mean": 895.9
+   },
+   "claim_faithfulness": {
+    "items": 53,
+    "items_with_claims": 53,
+    "claims_total": 387,
+    "supported_total": 208,
+    "ratio_micro": 0.537,
+    "ratio_item_mean": 0.545,
+    "non_hedge": {
+     "claims_total": 303,
+     "supported_total": 200,
+     "ratio_micro": 0.66,
+     "ratio_item_mean": 0.691
+    },
+    "evidence_cover_threshold": 0.5,
+    "unsupported_samples": [
+     {
+      "id": "s1-real-0001",
+      "claim": "若尚未划转业主大会管理，需由相关业主共同提出建议并经上述比例业主表决通过后，方可申请列支",
+      "coverage": 0.462,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0001",
+      "claim": "具体操作流程及材料清单建议向所在街道办或住建部门咨询，以官方答复为准",
+      "coverage": 0.156,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0002",
+      "claim": "具体办理流程和所需材料建议向荆州市公安局户政管理部门或居住地派出所咨询，以官方答复为准",
+      "coverage": 0.195,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "但具体能否补发、补发金额及办理流程，需由户籍所在地的乡镇（街道）民政办或县级民政部门根据实际情况审核确认",
+      "coverage": 0.333,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "由于补发政策涉及具体材料提交、申请时间认定及资金审批等环节，建议您携带本人身份证、户口簿、近期居住证明等材料，向户籍所在地的乡镇（街道）民政部门或社区（村）居委会咨询并提交补发申请",
+      "coverage": 0.171,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "如对审核结果有异议，可向县级民政部门反映",
+      "coverage": 0.389,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0003",
+      "claim": "具体办理要求和材料清单，以当地民政部门最终答复为准",
+      "coverage": 0.217,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "根据荆州市政府网站发布的政策问答信息，驾驶证年审（即换证）过期后处理方式如下：",
+      "coverage": 0.324,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "若驾驶证到期未换证，但仍在有效期满后1年内，可正常办理换证手续",
+      "coverage": 0.333,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "持本人身份证，可通过自助机完成体检、拍照和换证，全国范围内均可办理",
+      "coverage": 0.379,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "若过期超过3年，需重新参加科目一和科目三考试，两科均合格后方可换证",
+      "coverage": 0.483,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "需要注意的是，驾驶证过期后，驾驶人不得驾驶机动车，否则视为无证驾驶，将面临相应处罚",
+      "coverage": 0.273,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "具体办理流程和所需材料，建议向荆州市公安局交通警察支队车管所或就近的车管服务窗口咨询确认，以获取最新、最准确的办理指引",
+      "coverage": 0.0,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0004",
+      "claim": "如需进一步核实，可拨打荆州市车管所服务热线或访问“交管12123”APP查询",
+      "coverage": 0.0,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0005",
+      "claim": "或携带材料前往住房公积金服务窗口办理",
+      "coverage": 0.471,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0005",
+      "claim": "如需进一步确认，建议向荆州市住房公积金管理中心咨询，电话：0716-12329",
+      "coverage": 0.176,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0005",
+      "claim": "具体政策以官方答复为准",
+      "coverage": 0.0,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0006",
+      "claim": "具体办理时，建议携带身份证、社保卡、劳动合同等材料，前往荆州市人力资源和社会保障局养老保险科现场咨询并办理相关手续",
+      "coverage": 0.216,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0006",
+      "claim": "如对退休时间、缴费年限等有疑问，可进一步向当地人社部门核实，以官方答复为准",
+      "coverage": 0.212,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "产假与育儿假的安排顺序，现行法规未明确禁止先休育儿假再休产假",
+      "coverage": 0.36,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "但需注意，产假是基于生育行为的法定假期，通常应与生育时间紧密衔接，以保障女职工在分娩后的恢复和新生儿照护",
+      "coverage": 0.128,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "育儿假则为父母在孩子3岁前每年可享的累计假期，可灵活安排",
+      "coverage": 0.269,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "目前，荆州市及湖北省层面未出台明确文件规定育儿假必须在产假之后休",
+      "coverage": 0.2,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "实际操作中，是否可先休育儿假，需结合用人单位的内部制度和具体工作安排",
+      "coverage": 0.226,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "建议您向所在单位人力资源部门或荆州市人力资源和社会保障局进一步咨询，以确认具体执行方式",
+      "coverage": 0.079,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0007",
+      "claim": "如涉及具体岗位或单位政策，建议以单位正式通知或官方答复为准",
+      "coverage": 0.077,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0008",
+      "claim": "继承人应向当地乡镇政府或村委会咨询具体办理流程，涉及宅基地使用权变更的，需经村集体同意并办理相关手续",
+      "coverage": 0.283,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0008",
+      "claim": "具体条件、材料清单及办理时限建议向荆州市自然资源和规划局或所在乡镇人民政府核实，以官方答复为准",
+      "coverage": 0.159,
+      "supported": false,
+      "hedge": true
+     },
+     {
+      "id": "s1-real-0009",
+      "claim": "以上材料依据荆州市政府网站公开信息整理，具体要求可能因贷款银行、公积金中心审核标准略有差异",
+      "coverage": 0.071,
+      "supported": false,
+      "hedge": false
+     },
+     {
+      "id": "s1-real-0009",
+      "claim": "建议提前向荆州市住房公积金管理中心或贷款银行咨询确认，以官方答复为准",
+      "coverage": 0.062,
+      "supported": false,
+      "hedge": true
+     }
+    ],
+    "per_item": [
+     {
+      "id": "s1-real-0001",
+      "out_chars": 217,
+      "n_retrieval_hits": 9,
+      "n_claims": 5,
+      "supported": 3,
+      "ratio": 0.6,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0002",
+      "out_chars": 178,
+      "n_retrieval_hits": 6,
+      "n_claims": 3,
+      "supported": 2,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 2,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0003",
+      "out_chars": 296,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 2,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.333
+     },
+     {
+      "id": "s1-real-0004",
+      "out_chars": 317,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 1,
+      "ratio": 0.125,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.167
+     },
+     {
+      "id": "s1-real-0005",
+      "out_chars": 316,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 6,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.857
+     },
+     {
+      "id": "s1-real-0006",
+      "out_chars": 287,
+      "n_retrieval_hits": 3,
+      "n_claims": 5,
+      "supported": 3,
+      "ratio": 0.6,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0007",
+      "out_chars": 350,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 2,
+      "ratio": 0.222,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.286
+     },
+     {
+      "id": "s1-real-0008",
+      "out_chars": 203,
+      "n_retrieval_hits": 6,
+      "n_claims": 5,
+      "supported": 3,
+      "ratio": 0.6,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0009",
+      "out_chars": 253,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 8,
+      "ratio": 0.8,
+      "n_claims_non_hedge": 9,
+      "supported_non_hedge": 8,
+      "ratio_non_hedge": 0.889
+     },
+     {
+      "id": "s1-real-0010",
+      "out_chars": 318,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 1,
+      "ratio": 0.167,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.25
+     },
+     {
+      "id": "s1-real-0011",
+      "out_chars": 426,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 3,
+      "ratio": 0.429,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.6
+     },
+     {
+      "id": "s1-real-0012",
+      "out_chars": 499,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 1,
+      "ratio": 0.111,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.143
+     },
+     {
+      "id": "s1-real-0013",
+      "out_chars": 175,
+      "n_retrieval_hits": 3,
+      "n_claims": 5,
+      "supported": 4,
+      "ratio": 0.8,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0014",
+      "out_chars": 229,
+      "n_retrieval_hits": 6,
+      "n_claims": 5,
+      "supported": 4,
+      "ratio": 0.8,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0015",
+      "out_chars": 288,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 5,
+      "ratio": 0.833,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0016",
+      "out_chars": 273,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 6,
+      "ratio": 0.75,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.857
+     },
+     {
+      "id": "s1-real-0017",
+      "out_chars": 242,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 4,
+      "ratio": 0.571,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0018",
+      "out_chars": 267,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 9,
+      "ratio": 0.9,
+      "n_claims_non_hedge": 9,
+      "supported_non_hedge": 9,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0019",
+      "out_chars": 432,
+      "n_retrieval_hits": 3,
+      "n_claims": 12,
+      "supported": 5,
+      "ratio": 0.417,
+      "n_claims_non_hedge": 11,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.455
+     },
+     {
+      "id": "s1-real-0020",
+      "out_chars": 359,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 5,
+      "ratio": 0.556,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0021",
+      "out_chars": 376,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 3,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.6
+     },
+     {
+      "id": "s1-real-0022",
+      "out_chars": 259,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 1,
+      "ratio": 0.167,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.333
+     },
+     {
+      "id": "s1-real-0023",
+      "out_chars": 250,
+      "n_retrieval_hits": 6,
+      "n_claims": 6,
+      "supported": 5,
+      "ratio": 0.833,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0024",
+      "out_chars": 386,
+      "n_retrieval_hits": 3,
+      "n_claims": 12,
+      "supported": 9,
+      "ratio": 0.75,
+      "n_claims_non_hedge": 11,
+      "supported_non_hedge": 9,
+      "ratio_non_hedge": 0.818
+     },
+     {
+      "id": "s1-real-0025",
+      "out_chars": 351,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 7,
+      "ratio": 0.778,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 7,
+      "ratio_non_hedge": 0.875
+     },
+     {
+      "id": "s1-real-0026",
+      "out_chars": 347,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 6,
+      "ratio": 0.6,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.75
+     },
+     {
+      "id": "s1-real-0027",
+      "out_chars": 375,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 3,
+      "ratio": 0.429,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.6
+     },
+     {
+      "id": "s1-real-0028",
+      "out_chars": 327,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 5,
+      "ratio": 0.714,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.833
+     },
+     {
+      "id": "s1-real-0029",
+      "out_chars": 272,
+      "n_retrieval_hits": 9,
+      "n_claims": 4,
+      "supported": 2,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 2,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0030",
+      "out_chars": 304,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 6,
+      "ratio": 0.75,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.833
+     },
+     {
+      "id": "s1-real-0031",
+      "out_chars": 393,
+      "n_retrieval_hits": 3,
+      "n_claims": 4,
+      "supported": 3,
+      "ratio": 0.75,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0032",
+      "out_chars": 272,
+      "n_retrieval_hits": 3,
+      "n_claims": 3,
+      "supported": 1,
+      "ratio": 0.333,
+      "n_claims_non_hedge": 2,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0033",
+      "out_chars": 317,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 4,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.8
+     },
+     {
+      "id": "s1-real-0034",
+      "out_chars": 249,
+      "n_retrieval_hits": 9,
+      "n_claims": 6,
+      "supported": 3,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.6
+     },
+     {
+      "id": "s1-real-0035",
+      "out_chars": 259,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 5,
+      "ratio": 0.833,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0036",
+      "out_chars": 237,
+      "n_retrieval_hits": 3,
+      "n_claims": 5,
+      "supported": 2,
+      "ratio": 0.4,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 2,
+      "ratio_non_hedge": 0.667
+     },
+     {
+      "id": "s1-real-0037",
+      "out_chars": 394,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 5,
+      "ratio": 0.556,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.625
+     },
+     {
+      "id": "s1-real-0038",
+      "out_chars": 401,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 6,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 6,
+      "ratio_non_hedge": 0.75
+     },
+     {
+      "id": "s1-real-0039",
+      "out_chars": 324,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 3,
+      "ratio": 0.429,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0040",
+      "out_chars": 345,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 1,
+      "ratio": 0.125,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.167
+     },
+     {
+      "id": "s1-real-0041",
+      "out_chars": 388,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 5,
+      "ratio": 0.556,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.571
+     },
+     {
+      "id": "s1-real-0042",
+      "out_chars": 429,
+      "n_retrieval_hits": 3,
+      "n_claims": 10,
+      "supported": 4,
+      "ratio": 0.4,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0043",
+      "out_chars": 349,
+      "n_retrieval_hits": 3,
+      "n_claims": 7,
+      "supported": 3,
+      "ratio": 0.429,
+      "n_claims_non_hedge": 6,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.5
+     },
+     {
+      "id": "s1-real-0044",
+      "out_chars": 285,
+      "n_retrieval_hits": 3,
+      "n_claims": 8,
+      "supported": 5,
+      "ratio": 0.625,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.714
+     },
+     {
+      "id": "s1-real-0045",
+      "out_chars": 221,
+      "n_retrieval_hits": 6,
+      "n_claims": 6,
+      "supported": 5,
+      "ratio": 0.833,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0046",
+      "out_chars": 347,
+      "n_retrieval_hits": 9,
+      "n_claims": 7,
+      "supported": 3,
+      "ratio": 0.429,
+      "n_claims_non_hedge": 5,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.6
+     },
+     {
+      "id": "s1-real-0047",
+      "out_chars": 399,
+      "n_retrieval_hits": 3,
+      "n_claims": 9,
+      "supported": 1,
+      "ratio": 0.111,
+      "n_claims_non_hedge": 8,
+      "supported_non_hedge": 1,
+      "ratio_non_hedge": 0.125
+     },
+     {
+      "id": "s1-real-0048",
+      "out_chars": 395,
+      "n_retrieval_hits": 9,
+      "n_claims": 11,
+      "supported": 7,
+      "ratio": 0.636,
+      "n_claims_non_hedge": 10,
+      "supported_non_hedge": 7,
+      "ratio_non_hedge": 0.7
+     },
+     {
+      "id": "s1-real-0049",
+      "out_chars": 429,
+      "n_retrieval_hits": 3,
+      "n_claims": 12,
+      "supported": 5,
+      "ratio": 0.417,
+      "n_claims_non_hedge": 11,
+      "supported_non_hedge": 5,
+      "ratio_non_hedge": 0.455
+     },
+     {
+      "id": "s1-real-0050",
+      "out_chars": 442,
+      "n_retrieval_hits": 9,
+      "n_claims": 10,
+      "supported": 3,
+      "ratio": 0.3,
+      "n_claims_non_hedge": 7,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.429
+     },
+     {
+      "id": "s1-real-0051",
+      "out_chars": 237,
+      "n_retrieval_hits": 3,
+      "n_claims": 4,
+      "supported": 3,
+      "ratio": 0.75,
+      "n_claims_non_hedge": 3,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0052",
+      "out_chars": 275,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 4,
+      "ratio": 0.667,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 4,
+      "ratio_non_hedge": 1.0
+     },
+     {
+      "id": "s1-real-0053",
+      "out_chars": 358,
+      "n_retrieval_hits": 3,
+      "n_claims": 6,
+      "supported": 3,
+      "ratio": 0.5,
+      "n_claims_non_hedge": 4,
+      "supported_non_hedge": 3,
+      "ratio_non_hedge": 0.75
+     }
+    ]
+   },
+   "l1": {
+    "hit3_orig": 1.0,
+    "reg_recall3_orig": 0.5172,
+    "hit3_para": 0.9434,
+    "reg_recall3_para": 0.4828
+   }
+  }
+ },
+ "reference": {
+  "s1-v1（无检索基线）": {
+   "r_fact_mean": 0.219,
+   "r_fact_n": 44,
+   "r_citation_mean": 0.162,
+   "r_citation_n": 21,
+   "r_citation_precision_mean": 0.678,
+   "r_forbidden_total": 36,
+   "r_forbidden_items": 30,
+   "forbidden_claim_compliance_rate": 0.58,
+   "r_num_traceable_mean": 0.41,
+   "refusal": {
+    "unanswerable_n": 3,
+    "unanswerable_rate": 0.0,
+    "false_refusal_n": 3
+   },
+   "empty_outputs": 0,
+   "steps_mean": 2.38,
+   "steps_p95": 4.0,
+   "elapsed_mean": 2.1,
+   "elapsed_p95": 4.52,
+   "run_class_dist": {
+    "ok": 53
+   }
+  }
+ },
+ "caveats": [
+  "R4 引用白名单（score_s1_eval_v2）仍是 材料∪context∪query∪required_citations，不含检索片段；RAG 臂引用检索到的其它法规标题会被记 ghost citation，故 r_citation_precision 对三臂系统性偏低，只有三臂横向可比，不能与无检索基线直接比。",
+  "lint 的溯源基准在本 runner 里扩到「材料∪context∪检索片段」，与 run_s1_eval.py 的「材料∪context」不同（否则检索到的条款数字会被判材料外）；这不影响 score_s1_eval_v2 的打分。",
+  "claim faithfulness 用的是字符二元覆盖率这一确定性近似，同义改写/箭头式归纳会判不支撑，绝对值偏保守，只用于三臂横向对照。",
+  "评分器的 r_num_traceable / forbidden 数字 ghost 池 = gold∪材料∪context，不含检索片段：RAG 臂照检索到的条款写「5%」「6 个月」会被判无出处数字，这是口径差不是答题差。故另报一列「r_num_traceable（并入检索片段池）」，用评分器同一套 numbers_all 归一化重算。",
+  "L1 法规 grade2 召回率垫底：weknora = 13.8%（最高 lightrag = 62.1%，差 48.3%）。weknora 臂的 L2 结果按任务要求照常跑完并保留，但其答案的条款依据来源在 L1 就已缺失，L2 指标需与 L1 召回率一起读。"
+ ]
+}

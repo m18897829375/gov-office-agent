@@ -1,0 +1,143 @@
+{
+  "version": "C-entry",
+  "offline_injected": true,
+  "requests": [
+    {
+      "key": "normal",
+      "mode": "normal",
+      "actor": "clerk-key",
+      "http": 201,
+      "task_id": "task-0001",
+      "revision": 1,
+      "generation_status": "committed",
+      "error": null,
+      "executions": 1
+    },
+    {
+      "key": "normal",
+      "mode": "normal",
+      "actor": "clerk-key",
+      "http": 200,
+      "task_id": "task-0001",
+      "revision": 1,
+      "generation_status": "committed",
+      "error": null,
+      "executions": 1
+    },
+    {
+      "key": "normal",
+      "mode": "normal",
+      "actor": "clerk-key",
+      "http": 409,
+      "task_id": null,
+      "revision": null,
+      "generation_status": null,
+      "error": {
+        "code": "idempotency_conflict",
+        "message": "same Idempotency-Key with different body",
+        "request_id": "req-1b3115f77dbc"
+      },
+      "executions": 1
+    },
+    {
+      "key": "cut",
+      "mode": "after",
+      "actor": "clerk-key",
+      "http": 201,
+      "task_id": "task-0002",
+      "revision": 1,
+      "generation_status": "interrupted",
+      "error": null,
+      "executions": 2
+    },
+    {
+      "key": "cut",
+      "mode": "after",
+      "actor": "clerk-key",
+      "http": 200,
+      "task_id": "task-0002",
+      "revision": 1,
+      "generation_status": "interrupted",
+      "error": null,
+      "executions": 2
+    },
+    {
+      "key": "missing",
+      "mode": "missing",
+      "actor": "clerk-key",
+      "http": 502,
+      "task_id": null,
+      "revision": null,
+      "generation_status": null,
+      "error": {
+        "code": "upstream_unavailable",
+        "message": "DSH run failed with exit_code=1 (evidence: C:\\Users\\ASUS\\AppData\\Local\\Temp\\tmpn7whvhf8\\rt\\dsh\\S2-initial-03\\meta.json); stderr tail: offline injected interruption",
+        "request_id": "req-0b7a957d2507",
+        "details": {
+          "reason": "dsh_session_failed"
+        }
+      },
+      "executions": 3
+    },
+    {
+      "key": "missing",
+      "mode": "missing",
+      "actor": "clerk-key",
+      "http": 502,
+      "task_id": null,
+      "revision": null,
+      "generation_status": null,
+      "error": {
+        "code": "upstream_unavailable",
+        "message": "DSH run failed with exit_code=1 (evidence: C:\\Users\\ASUS\\AppData\\Local\\Temp\\tmpn7whvhf8\\rt\\dsh\\S2-initial-03\\meta.json); stderr tail: offline injected interruption",
+        "request_id": "req-562025aad27e",
+        "details": {
+          "reason": "dsh_session_failed"
+        }
+      },
+      "executions": 3
+    },
+    {
+      "key": "normal",
+      "mode": "tenant",
+      "actor": "second-tenant",
+      "http": 502,
+      "task_id": null,
+      "revision": null,
+      "generation_status": null,
+      "error": {
+        "code": "upstream_unavailable",
+        "message": "DSH run failed with exit_code=1 (evidence: C:\\Users\\ASUS\\AppData\\Local\\Temp\\tmpn7whvhf8\\rt\\dsh\\S2-initial-04\\meta.json); stderr tail: offline injected interruption",
+        "request_id": "req-008d1e412467",
+        "details": {
+          "reason": "dsh_session_failed"
+        }
+      },
+      "executions": 4
+    },
+    {
+      "key": "S1",
+      "mode": "normal",
+      "actor": "clerk-key",
+      "http": 201,
+      "task_id": "task-0005",
+      "revision": 1,
+      "generation_status": "committed",
+      "error": null,
+      "executions": 5
+    },
+    {
+      "key": "S3",
+      "mode": "normal",
+      "actor": "clerk-key",
+      "http": 201,
+      "task_id": "task-0006",
+      "revision": 1,
+      "generation_status": "committed",
+      "error": null,
+      "executions": 6
+    }
+  ],
+  "missing_receipt_has_stored_revision": 1,
+  "tenant_scope_distinct": true
+}

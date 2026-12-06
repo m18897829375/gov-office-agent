@@ -1,0 +1,63 @@
+﻿==============================================================================
+verify_merge.py — 版本化合并就绪包一键校验（只读）
+==============================================================================
+
+== S1 源基线（18 个登记源，全程只读）==
+  [PASS] S1 frozen 源 14 个 md5 == 基线  — 全部一致（正式集/语料/历史产物零改动）
+  [SKIP] S1 reference 漂移 1 个  — ['score_s1_eval_v2.py']（脚本类，非本包写入；不计入失败）
+        score_s1_eval_v2.py: 基线 9fc532381d92da8270c875893c2b6fee → 当前 10f82b00701ee809401fa92995bac757
+
+== S2 版本目录哈希 ==
+  [PASS] S2 s1-eval-set-v1.1.jsonl sha256+行数  — 100 行
+  [PASS] S2 s1-rag-gold-v2.jsonl sha256+行数  — 53 行
+  [PASS] S2 proposed_changes.jsonl sha256+行数  — 9 行
+  [PASS] S2 citation-diff.jsonl sha256+行数  — 123 行
+  [PASS] S2 content_digest 可复算  — ac67a47a70c477333e61b025…
+  [PASS] S2 gem_version 唯一且为常量
+
+== S3 评测集 v1.1：原有字段逐字保留 ==
+  [PASS] S3 行数 100  — 100
+  [PASS] S3 id 顺序与 base 完全一致
+  [PASS] S3 每行 = base 字节前缀 + ',' + v2 尾巴  — 异常 []
+  [PASS] S3 原有字段键序未变  — 异常 []
+  [PASS] S3 原有字段值未变  — 异常 []
+  [PASS] S3 追加字段齐全且顺序固定  — 异常 []
+
+== S4 v2 字段与候选文件深度一致 + 口径计数 ==
+  [PASS] S4 3 个 v2 字段与 eval-100-set-v2.jsonl 深度相等  — 差异 []
+  [PASS] S4 gold_tier_v2 = rebuilt 53 / needs_corpus_add 47  — {'rebuilt': 53, 'needs_corpus_add': 47}
+  [PASS] S4 引用 123 条 = rebuilt 67 + needs 56  — 123/67/56
+  [PASS] S4 页面替代 38 条 / 条款号修正 2 条  — 38/2
+  [PASS] S4 可落地 doc_id 的引用 = 68（rebuilt 67 + s1b 索引 1）  — 68
+  [PASS] S4 所有 rebuilt 引用都有 doc_id  — []
+
+== S5 rag gold v2 ==
+  [PASS] S5 行数 53  — 53
+  [PASS] S5 每行 = base 字节前缀扩展（原字段逐字保留）  — 前缀异常 [] 值异常 []
+  [PASS] S5 gold_docs_v2 的 doc_id 全部可在语料/补语料落地  — 缺 []
+  [PASS] S5 检索金标变化条数 36 / 不变 17  — 变化 36 条
+  [PASS] S5 gem_version 一致
+
+== S6 建议变更（不直接改）==
+  [PASS] S6 共 9 条  — 9
+  [PASS] S6 全部 applied=false
+  [PASS] S6 5 改标 + 2 条款号 + 2 派生  — {'unanswerable_label': 5, 'article_number': 2, 'duplicate_citation': 2}
+  [PASS] S6 改标对象 = 集内 5 条「不可回答」  — ['s1-prop-0002', 's1-prop-0010', 's1-real-0006', 's1-real-0013', 's1-real-0014']
+  [PASS] S6 反证未生效：v1.1 里这 5 条仍是「不可回答」
+  [PASS] S6 条款号修正对象 = s1-real-0015 / s1-real-0037  — ['s1-real-0015', 's1-real-0037']
+  [PASS] S6 s1-real-0015 建议处置=hold（risk=high）  — 金标正文并列表述了旧条款号，且 forbidden_claims 明确禁止写错条文号；仅因「新条款 quote 分更高」
+  [PASS] S6 s1-real-0037 建议处置=hold（risk=high）  — 金标正文并列表述了旧条款号，且 forbidden_claims 明确禁止写错条文号；仅因「新条款 quote 分更高」
+
+== S7 语料 v1.1 ==
+  [SKIP] S7 已并入 corpus-v1.1/  — 当前未并入（dry-run 状态，属正常）；--apply 后本段必须 PASS
+
+== S8 未激活（全仓 loader 默认路径仍指旧产物）==
+  [PASS] S8 仓内 .py 无任何 loader 引用本包版本目录  — []
+  [PASS] S8 s1-eval-set-v1.jsonl 字节未变
+  [PASS] S8 _cache/s1kb/corpus.jsonl 字节未变
+
+==============================================================================
+总结论：PASS（PASS 35 / FAIL 0 / SKIP 2）
+报告：_wp11_merge\verify\VERIFY-REPORT.md；JSON：_wp11_merge\verify\verify.json
+==============================================================================
+

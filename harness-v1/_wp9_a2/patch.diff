@@ -1,0 +1,337 @@
+--- a/scenarios/dsh_generator.py
++++ b/scenarios/dsh_generator.py
+@@ -274,7 +274,12 @@
+         runner: Any = None,
+     ) -> None:
+         self._client = client
+-        self.run_dir = Path(run_dir)
++        # WP9（a2）：`run_dir` 必须是**绝对路径**。L1/L2 插件的审计路径
++        # （`GOV_EXEC_AUDIT_PATH` / `GOV_APPROVAL_AUDIT_PATH`）由本类拼成后交给
++        # DSH 子进程，而子进程的 cwd 是仓库**父目录**（`run_task.DEFAULT_CWD`），
++        # 相对路径会在那里解析成不存在的目录 → 插件 `appendFileSync` 抛 ENOENT 被
++        # 自己 catch 掉 → 审计文件静默消失（E199：`kind[approval]=0` 的真因）。
++        self.run_dir = Path(run_dir).resolve()
+         self.api_base = str(api_base).rstrip("/")
+         self.python_exe = str(python_exe)
+         self.dsh_exe = str(dsh_exe)
+--- a/mcp/business_server.py
++++ b/mcp/business_server.py
+@@ -556,6 +556,76 @@
+         return content, True
+ 
+ 
++def _s1_titled(
++    content: str,
++    *,
++    task_id: str,
++    scenario_key: str,
++    input_data: Any,
++    output: Any,
++    tool: str,
++) -> str:
++    """S1 工具层**标题归一**：与 mock/C5 共用 `validators.validate_s1().answer_md`。
++
++    DSH 契约里 S1 的正文是模型手写 markdown（没有强制标题），E199 就出现过
++    `final/S1-*.md` 首行是纯正文、没有 `#` 的政策问答。这里**不新增规则**：
++    正文不以 `#` 开头时，直接用 `validate_s1` 的 `answer_md`（`# 政策法规问答`
++    + 正文 + 引用清单）替换；已带标题 → 原样返回（不重复加标题），避免二次标题。
++
++    失败模式一律"保持原 content + warning"：拿不到 S1 的 `output`（refused/answer/
++    citations）、拿不到任务 input、结构不合法 → 原样落库，绝不伪造引用或标题。
++    """
++    try:
++        from scenarios import validators
++
++        key = str(scenario_key or "").strip().upper()
++        view: dict[str, Any] = {}
++        if key != "S1":
++            if not task_id:
++                return content
++            view = _task_view(task_id)
++            key = str(view.get("scenario_key") or "").strip().upper()
++        if key != "S1":
++            return content
++        # 已带标题（模型自己写了 `# …`）→ 不再归一，避免重复标题。
++        if content.lstrip().startswith("#"):
++            return content
++        parsed: Any = output if isinstance(output, Mapping) else None
++        if parsed is None:
++            # 兼容旧契约：S1 的 `content` 可能是严格 JSON（`{refused,answer,citations}`）
++            stripped = content.strip()
++            if stripped.startswith("{") and stripped.endswith("}"):
++                try:
++                    parsed = json.loads(stripped)
++                except json.JSONDecodeError:
++                    parsed = None
++        if not isinstance(parsed, Mapping):
++            _warn(f"{tool}: S1 标题归一跳过（拿不到结构化 output），保持原 content")
++            return content
++        data = input_data if isinstance(input_data, Mapping) else None
++        if data is None:
++            if not view:
++                view = _task_view(task_id)
++            data = view.get("input")
++        if not isinstance(data, Mapping):
++            _warn(f"{tool}: S1 标题归一跳过（拿不到任务 input），保持原 content")
++            return content
++        result = validators.validate_s1(
++            dict(data),
++            dict(parsed),
++            model_raw=content,
++            request_id=f"assemble-{task_id or 'open'}",
++        )
++        answer_md = str(result.get("answer_md") or "")
++        if not answer_md.strip() or answer_md.strip() == content.strip():
++            return content
++        _warn(f"{tool}: S1 标题归一生效（按 validate_s1().answer_md 补 `# 政策法规问答`）")
++        return answer_md
++    except Exception as exc:  # noqa: BLE001 - 归一失败不得让业务写失败
++        _warn(f"{tool}: S1 标题归一失败，保持原 content: {type(exc).__name__}: {exc}")
++        return content
++
++
+ def biz_draft_write(
+     content: str = "",
+     task_id: str = "",
+@@ -620,6 +690,7 @@
+ 
+     # WP8（e199）：S2 工具层装配 —— 模型只写正文，标题/主送/落款/成文日期由
+     # `validators.validate_s2(assemble=True)`（与 mock/C5 同一函数）装配后落盘。
++    # WP9（a2）：S1 工具层标题归一（同一模式，复用 `validate_s1().answer_md`）。
+     assemble_flag = bool(assemble)
+     if assemble_flag:
+         content, assemble_flag = _s2_assembled(
+@@ -627,6 +698,14 @@
+             task_id=task_id,
+             scenario_key=scenario,
+             input_data=input,
++            tool="biz_draft_write",
++        )
++        content = _s1_titled(
++            content,
++            task_id=task_id,
++            scenario_key=scenario,
++            input_data=input,
++            output=output,
+             tool="biz_draft_write",
+         )
+         raw_args["content"] = content
+@@ -920,6 +999,7 @@
+     if not str(content or "").strip():
+         return _error("invalid_request", "content must be a non-empty string")
+     # WP8（e199）：S2 工具层装配（同一 `validate_s2`）；非 S2 原样返回。
++    # WP9（a2）：S1 标题归一（同一 `validate_s1`）；非 S1 / 已带标题原样返回。
+     assemble_flag = bool(assemble)
+     if assemble_flag:
+         content, assemble_flag = _s2_assembled(
+@@ -927,6 +1007,14 @@
+             task_id=task_id,
+             scenario_key="",
+             input_data=None,
++            tool="biz_revision_revise",
++        )
++        content = _s1_titled(
++            content,
++            task_id=task_id,
++            scenario_key="",
++            input_data=None,
++            output=output,
+             tool="biz_revision_revise",
+         )
+         digest = args_digest(
+--- a/tests/test_business_mcp.py
++++ b/tests/test_business_mcp.py
+@@ -711,3 +711,85 @@
+         f"/v1/scenarios/tasks/{task_id}/revisions/1", headers=bearer("clerk-key")
+     ).json()["content"]
+     assert doc == S2_BODY
++
++
++# ---------------------------------------------------------------------------
++# WP9（a2）：S1 工具层标题归一（与 S2 同一模式，复用 validators.validate_s1）
++# ---------------------------------------------------------------------------
++def _s1_case() -> tuple[dict, str, dict]:
++    """`(input, 无标题正文, 结构化 output)` —— 全部取自 `s1_demo.json` 的合成样例。"""
++    sample = fixture("s1_demo.json")["sample_output"]
++    answer_md = str(sample["answer_md"])
++    body = answer_md.split("依据：")[0].strip()
++    output = {
++        "refused": False,
++        "answer": body,
++        "citations": sample["citations"],
++        "refusal_reason": None,
++    }
++    return fixture("s1_demo.json")["input"], body, output
++
++
++def test_s1_draft_write_adds_heading_when_missing(server, bclient) -> None:
++    """S1 正文不带 `#` 时，落库前用 `validate_s1().answer_md` 归一（首行 `#`）。"""
++    input_data, body, output = _s1_case()
++    assert not body.lstrip().startswith("#"), body[:20]
++    task_id = open_task(
++        bclient, scenario="S1", input_data=input_data, idem="open-s1-title"
++    )
++    out = server.biz_draft_write(
++        task_id=task_id,
++        content=body,
++        revision=1,
++        assemble=True,
++        output=output,
++        _dsh={"session_id": "s1-title", "call_id": "task:r1"},
++    )
++    assert out["ok"] is True, out
++    doc = bclient.get(
++        f"/v1/scenarios/tasks/{task_id}/revisions/1", headers=bearer("clerk-key")
++    ).json()["content"]
++    assert doc.strip().splitlines()[0] == "# 政策法规问答", doc[:80]
++    assert "依据：" in doc and "doc-pq-001#第八条" in doc
++    assert doc.count("# 政策法规问答") == 1
++
++
++def test_s1_draft_write_keeps_existing_heading(server, bclient) -> None:
++    """S1 正文已带 `#` 标题 → 不重复加；`assemble=false` 时保持原样。"""
++    input_data, body, output = _s1_case()
++    titled = f"# 政策法规问答\n\n{body}\n"
++    task_id = open_task(
++        bclient, scenario="S1", input_data=input_data, idem="open-s1-titled"
++    )
++    out = server.biz_draft_write(
++        task_id=task_id,
++        content=titled,
++        revision=1,
++        assemble=True,
++        output=output,
++        _dsh={"session_id": "s1-titled", "call_id": "task:r1"},
++    )
++    assert out["ok"] is True, out
++    doc = bclient.get(
++        f"/v1/scenarios/tasks/{task_id}/revisions/1", headers=bearer("clerk-key")
++    ).json()["content"]
++    assert doc == titled
++    assert doc.count("# 政策法规问答") == 1
++
++    # assemble=false：与 S2 同口径，工具层不碰正文（即使缺标题）
++    plain_id = open_task(
++        bclient, scenario="S1", input_data=input_data, idem="open-s1-noassemble"
++    )
++    out = server.biz_draft_write(
++        task_id=plain_id,
++        content=body,
++        revision=1,
++        assemble=False,
++        output=output,
++        _dsh={"session_id": "s1-noassemble", "call_id": "task:r1"},
++    )
++    assert out["ok"] is True, out
++    doc = bclient.get(
++        f"/v1/scenarios/tasks/{plain_id}/revisions/1", headers=bearer("clerk-key")
++    ).json()["content"]
++    assert doc == body
+--- a/tests/test_dsh_generator.py
++++ b/tests/test_dsh_generator.py
+@@ -560,6 +560,38 @@
+     assert Path(result["meta_path"]).is_file()
+ 
+ 
++def test_relative_run_dir_yields_absolute_audit_paths(monkeypatch, tmp_path) -> None:
++    """WP9/a2 回归：`--out runs/e2e/...`（相对）时 L1/L2 审计路径必须是绝对路径。
++
++    历史故障（e199）：`DSHGenerator.run_dir` 原样保存相对路径 →
++    `GOV_EXEC_AUDIT_PATH` / `GOV_APPROVAL_AUDIT_PATH` 也是相对路径。DSH 子进程的
++    cwd 是仓库**父目录**（`run_task.DEFAULT_CWD`），插件 `appendFileSync` 在那里解析
++    出不存在的目录 → ENOENT 被插件自己 catch 掉 → `exec-audit.ndjson` /
++    `approval-audit.ndjson` 一个都不生成，obs 因此 `kind[approval]=0`。
++    """
++    monkeypatch.chdir(tmp_path)
++    rel = Path("runs") / "e2e" / "rel-audit"
++    generator = DSHGenerator(
++        None,  # type: ignore[arg-type] - 只验 `_env()`，不发起任何 HTTP
++        run_dir=rel,
++        dsh_home=tmp_path / "dsh-home",
++        ensure_home=False,
++    )
++    assert generator.run_dir.is_absolute(), generator.run_dir
++    assert generator.run_dir == (tmp_path / rel).resolve()
++
++    env = generator._env()
++    for key in (
++        "GOV_EXEC_AUDIT_PATH",
++        "GOV_APPROVAL_AUDIT_PATH",
++        "DSH_BIZ_LINKS_PATH",
++        "DSH_BIZ_RUN_DIR",
++    ):
++        assert Path(env[key]).is_absolute(), (key, env[key])
++    assert Path(env["GOV_EXEC_AUDIT_PATH"]) == generator.run_dir / "exec-audit.ndjson"
++    assert Path(env["GOV_APPROVAL_AUDIT_PATH"]) == generator.run_dir / "approval-audit.ndjson"
++
++
+ def test_timeout_marks_timed_out_and_separates_elapsed(monkeypatch, tmp_path) -> None:
+     def fake_execute(command, *, cwd, env, prompt_bytes, timeout_s):
+         return b'{"type":"session","sessionId":"session-timeout"}\n', b"slow", -1, True, "", 0.5
+--- a/plugins/gov-pre-execute/lib/index.js
++++ b/plugins/gov-pre-execute/lib/index.js
+@@ -1,4 +1,4 @@
+-/**
++﻿/**
+  * M2 L1：DSH `tools/pre-execute` 确定性策略闸门 + 拒绝风暴护栏 + 审计 NDJSON。
+  *
+  * 依据（均由实验证实）：
+@@ -313,12 +313,23 @@
+     return state;
+   };
+ 
++  let auditWarningShown = false;
+   const record = (payload) => {
+     if (!auditPath) return;
+     try {
+       fs.appendFileSync(auditPath, JSON.stringify(payload) + '\n', 'utf8');
+-    } catch {
+-      /* 审计失败不得让流水线崩溃，但会体现在 deny 的 info 里（见 policyError） */
++    } catch (error) {
++      // WP9（a2）：审计写失败**必须报出来**（静默吞掉会让"插件没挂"和"插件挂了但写
++      // 不进去"无法区分 —— E199 的 exec-audit 消失就是被这里吞掉的 ENOENT）。
++      // 仍然不抛：审计失败不得让流水线崩溃。
++      if (!auditWarningShown) {
++        auditWarningShown = true;
++        console.error(
++          `[gov/pre-execute] audit write failed (${auditPath}): ${
++            error && error.message ? error.message : error
++          }`,
++        );
++      }
+     }
+   };
+ 
+--- a/plugins/gov-approval/lib/index.js
++++ b/plugins/gov-approval/lib/index.js
+@@ -1,4 +1,4 @@
+-/**
++﻿/**
+  * M2 L2：DSH `approval/request` 终端 answerer。
+  *
+  * 依据（实验实证，不重测）：
+@@ -257,12 +257,22 @@
+     policyError = `${error && error.message ? error.message : error}`;
+   }
+ 
++  let auditWarningShown = false;
+   const record = (payload) => {
+     if (!auditPath) return;
+     try {
+       fs.appendFileSync(auditPath, JSON.stringify(payload) + '\n', 'utf8');
+-    } catch {
+-      /* 审计失败不得让审批路径崩溃；由 policy_error/挂载事件暴露 */
++    } catch (error) {
++      // WP9（a2）：审计写失败**必须报出来**（与 L1 同一口径；静默吞掉会让
++      // "插件没挂" 与 "插件挂了但写不进去" 无法区分）。
++      if (!auditWarningShown) {
++        auditWarningShown = true;
++        console.error(
++          `[gov/approval] audit write failed (${auditPath}): ${
++            error && error.message ? error.message : error
++          }`,
++        );
++      }
+     }
+   };
+ 

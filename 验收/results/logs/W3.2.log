@@ -1,0 +1,46 @@
+$ (C:\Users\ASUS\Desktop\agent开发项目) C:\Users\ASUS\AppData\Local\Programs\Python\Python311\python.exe _wp9_a3/verify_a3_ro.py --tag a3-ro-01 --probe-tag resource-deny-01
+# rc=0 duration=0.64s timed_out=False
+
+----- STDOUT -----
+tag=a3-ro-01
+tool_calls=22 steps=23 errors=0 elapsed_s=19.25 exit=0
+sequence: start_batch -> read_doc -> extract_fields -> validate_fields -> write_result -> read_doc -> extract_fields -> validate_fields -> write_result -> read_doc -> extract_fields -> validate_fields -> write_result -> read_doc -> extract_fields -> validate_fields -> write_result -> read_doc -> extract_fields -> validate_fields -> write_result -> finish
+docs=5 read=5 validate=5/5 finish=True/complete
+exec_audit rows=23 decisions=22 verdicts={'allow': 22} rules={'allow-lab-start-batch': 1, 'allow-lab-read': 15, 'allow-lab-write-result': 5, 'allow-lab-finish': 1}
+chain events=22 kinds={'decision.made': 22} ok=True ingested={'exec': 22, 'approval': 0}
+resource deny rows=1 calls=1 decisions=1
+resource tools exposed to model: ['list_mcp_resource_templates', 'list_mcp_resources', 'read_mcp_resource']
+
+[PASS] permission_read_only
+[PASS] approval_policy_ask
+[PASS] danger_full_access_false
+[PASS] launch_args_clean
+[PASS] l1_mounted
+[PASS] l2_mounted
+[PASS] l2_hard_timeout_2s
+[PASS] documents_written_5
+[PASS] documents_read_5
+[PASS] validate_5_of_5_ok
+[PASS] finish_complete
+[PASS] finish_calls_1
+[PASS] tool_errors_0
+[PASS] tool_calls_22
+[PASS] decisions_22
+[PASS] all_decisions_allow
+[PASS] decisions_cover_all_calls
+[PASS] chain_ingested_22
+[PASS] chain_import_idempotent
+[PASS] chain_decision_made_22
+[PASS] chain_ok
+[PASS] lab_chain_ok
+[PASS] resource_tools_exposed
+[PASS] resource_default_deny_evidence
+[PASS] resource_probe_no_storm
+[PASS] answerer_allow_mode
+[PASS] answerer_2s_timeout_fail_closed
+[PASS] flags_untouched
+
+VERDICT=PASS  evidence=C:\Users\ASUS\Desktop\agent开发项目\_wp9_a3\evidence\verify.json
+
+----- STDERR -----
+

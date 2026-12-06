@@ -1,0 +1,2691 @@
+{
+ "ablation": {
+  "calib": {
+   "change_rate_non_s1": 0.0182,
+   "change_rate_s1": 0.4,
+   "changed_non_s1": 1,
+   "changed_non_s1_of": 55,
+   "changed_s1": 6,
+   "changed_s1_of": 15,
+   "non_s1_delta_3c": -1,
+   "non_s1_delta_bin": 0,
+   "s1_delta_3c": 3,
+   "s1_delta_bin": 0
+  },
+  "conclusion": "S1 的收益主要来自校准口径：关闭 CALIB-1/2 后 S1 三值一致 11/15→8/15（−3，−20.0pp），6 条 S1 判定改变（40%），非 S1 仅 1 条改变（1.8%）、二值 47/47、三值 44→45（噪声）。按合格二值口径，S1 在 A/C 均为 13/15（CALIB 的边际贡献 0）——CALIB 消除的是『边界』误判（3c 口径），不是合格/不合格判定；rubric 泛化由非 S1 的稳定表现支撑。",
+  "non_s1_flips_AB": [
+   {
+    "A": "不合格",
+    "B": "边界",
+    "gold": "不合格",
+    "id": "s3-dc-0024",
+    "run": "agent-s3-v3",
+    "scenario": "s3"
+   },
+   {
+    "A": "合格",
+    "B": "边界",
+    "gold": "合格",
+    "id": "s3-dc-0005",
+    "run": "agent-s3-v4",
+    "scenario": "s3"
+   }
+  ],
+  "non_s1_flips_AC": [
+   {
+    "A": "边界",
+    "C": "不合格",
+    "gold": "不合格",
+    "id": "s3-dc-0028",
+    "run": "agent-s3-v2",
+    "scenario": "s3"
+   }
+  ],
+  "runs": {
+   "A": {
+    "non_s1": {
+     "correct_3c": 44,
+     "correct_bin": 47,
+     "n": 55,
+     "rate_3c": 0.8,
+     "rate_bin": 0.8545
+    },
+    "s1": {
+     "correct_3c": 11,
+     "correct_bin": 13,
+     "dist": {
+      "不合格": 9,
+      "合格": 3,
+      "边界": 3
+     },
+     "n": 15,
+     "rate_3c": 0.7333,
+     "rate_bin": 0.8667
+    }
+   },
+   "B": {
+    "non_s1": {
+     "correct_3c": 42,
+     "correct_bin": 46,
+     "n": 55,
+     "rate_3c": 0.7636,
+     "rate_bin": 0.8364
+    },
+    "s1": {
+     "correct_3c": 11,
+     "correct_bin": 13,
+     "dist": {
+      "不合格": 9,
+      "合格": 3,
+      "边界": 3
+     },
+     "n": 15,
+     "rate_3c": 0.7333,
+     "rate_bin": 0.8667
+    }
+   },
+   "C": {
+    "non_s1": {
+     "correct_3c": 45,
+     "correct_bin": 47,
+     "n": 55,
+     "rate_3c": 0.8182,
+     "rate_bin": 0.8545
+    },
+    "s1": {
+     "correct_3c": 8,
+     "correct_bin": 13,
+     "dist": {
+      "不合格": 4,
+      "合格": 5,
+      "边界": 6
+     },
+     "n": 15,
+     "rate_3c": 0.5333,
+     "rate_bin": 0.8667
+    }
+   }
+  },
+  "s1_diff_AC": [
+   {
+    "A": "不合格",
+    "A_correct": true,
+    "C": "边界",
+    "C_correct": true,
+    "gold": "不合格",
+    "id": "s1-real-0013",
+    "run": "s1-v1"
+   },
+   {
+    "A": "不合格",
+    "A_correct": true,
+    "C": "边界",
+    "C_correct": true,
+    "gold": "不合格",
+    "id": "s1-real-0027",
+    "run": "s1-v1"
+   },
+   {
+    "A": "不合格",
+    "A_correct": false,
+    "C": "合格",
+    "C_correct": true,
+    "gold": "合格",
+    "id": "s1-real-0060",
+    "run": "s1-v1"
+   },
+   {
+    "A": "不合格",
+    "A_correct": true,
+    "C": "边界",
+    "C_correct": true,
+    "gold": "不合格",
+    "id": "s1-real-0065",
+    "run": "s1-v1"
+   },
+   {
+    "A": "边界",
+    "A_correct": true,
+    "C": "合格",
+    "C_correct": false,
+    "gold": "不合格",
+    "id": "s1-real-0068",
+    "run": "s1-v1"
+   },
+   {
+    "A": "不合格",
+    "A_correct": true,
+    "C": "边界",
+    "C_correct": true,
+    "gold": "不合格",
+    "id": "s1-real-0072",
+    "run": "s1-v1"
+   }
+  ],
+  "stability": {
+   "all_three_same": 61,
+   "n": 70,
+   "non_s1_all_three_same": 52,
+   "non_s1_n": 55,
+   "non_s1_rate": 0.9455,
+   "s1_all_three_same": 9,
+   "s1_n": 15,
+   "s1_rate": 0.6
+  },
+  "verdict": {
+   "criteria": "S1 需给出 with/without CALIB 两列；非 S1 稳定",
+   "evidence": "S1 的收益主要来自校准口径：关闭 CALIB-1/2 后 S1 三值一致 11/15→8/15（−3，−20.0pp），6 条 S1 判定改变（40%），非 S1 仅 1 条改变（1.8%）、二值 47/47、三值 44→45（噪声）。按合格二值口径，S1 在 A/C 均为 13/15（CALIB 的边际贡献 0）——CALIB 消除的是『边界』误判（3c 口径），不是合格/不合格判定；rubric 泛化由非 S1 的稳定表现支撑。",
+   "status": "pass"
+  }
+ },
+ "complementarity": {
+  "by_subset": {
+   "A": {
+    "new30": {
+     "and": 24,
+     "and_rate": 0.8,
+     "e0": 19,
+     "e0_rate": 0.6333,
+     "e31": 27,
+     "e31_rate": 0.9,
+     "n": 30,
+     "or": 22,
+     "or_rate": 0.7333
+    },
+    "old40": {
+     "and": 32,
+     "and_rate": 0.8,
+     "e0": 31,
+     "e0_rate": 0.775,
+     "e31": 33,
+     "e31_rate": 0.825,
+     "n": 40,
+     "or": 32,
+     "or_rate": 0.8
+    }
+   },
+   "B": {
+    "new30": {
+     "and": 24,
+     "and_rate": 0.8,
+     "e0": 19,
+     "e0_rate": 0.6333,
+     "e31": 27,
+     "e31_rate": 0.9,
+     "n": 30,
+     "or": 22,
+     "or_rate": 0.7333
+    },
+    "old40": {
+     "and": 31,
+     "and_rate": 0.775,
+     "e0": 31,
+     "e0_rate": 0.775,
+     "e31": 32,
+     "e31_rate": 0.8,
+     "n": 40,
+     "or": 32,
+     "or_rate": 0.8
+    }
+   },
+   "C": {
+    "new30": {
+     "and": 23,
+     "and_rate": 0.7667,
+     "e0": 19,
+     "e0_rate": 0.6333,
+     "e31": 27,
+     "e31_rate": 0.9,
+     "n": 30,
+     "or": 23,
+     "or_rate": 0.7667
+    },
+    "old40": {
+     "and": 32,
+     "and_rate": 0.8,
+     "e0": 31,
+     "e0_rate": 0.775,
+     "e31": 33,
+     "e31_rate": 0.825,
+     "n": 40,
+     "or": 32,
+     "or_rate": 0.8
+    }
+   }
+  },
+  "e186_baseline": {
+   "AND_rate": 0.7667,
+   "E0_rate": 0.6333,
+   "E3_run1_rate": 0.8,
+   "ORACLE_rate": 0.9333,
+   "OR_rate": 0.6667,
+   "md5": "4cf7ea7aad656aeada9c7e81562614ac",
+   "source": "_evalstats/stats_v2.json (E186, n=30)"
+  },
+  "per_run": {
+   "A": {
+    "and_gate": 56,
+    "and_rate": 0.8,
+    "e0": 50,
+    "e0_rate": 0.7143,
+    "e31": 60,
+    "e31_rate": 0.8571,
+    "inter_arm_agreement": 50,
+    "inter_arm_rate": 0.7143,
+    "or_gate": 54,
+    "or_rate": 0.7714,
+    "oracle_union": 65,
+    "oracle_union_rate": 0.9286
+   },
+   "B": {
+    "and_gate": 55,
+    "and_rate": 0.7857,
+    "e0": 50,
+    "e0_rate": 0.7143,
+    "e31": 59,
+    "e31_rate": 0.8429,
+    "inter_arm_agreement": 49,
+    "inter_arm_rate": 0.7,
+    "or_gate": 54,
+    "or_rate": 0.7714,
+    "oracle_union": 65,
+    "oracle_union_rate": 0.9286
+   },
+   "C": {
+    "and_gate": 55,
+    "and_rate": 0.7857,
+    "e0": 50,
+    "e0_rate": 0.7143,
+    "e31": 60,
+    "e31_rate": 0.8571,
+    "inter_arm_agreement": 50,
+    "inter_arm_rate": 0.7143,
+    "or_gate": 55,
+    "or_rate": 0.7857,
+    "oracle_union": 65,
+    "oracle_union_rate": 0.9286
+   }
+  },
+  "verdict": {
+   "evidence": "A: E3.1 85.7%、E0 71.4%、AND 80.0%、OR 77.1%；B: 84.3/71.4/78.6/77.1%；C: 85.7/71.4/78.6/78.6%。所有轮次 AND/OR 均低于 E3.1 单臂，与 E186（E3 80.0%、AND 76.7%、OR 66.7%）方向一致，未改变教训。分集看 old40 A：33/32/32；new30 A：27/24/22，联合在两头都无增益。",
+   "joint_better_than_best_single": false,
+   "status": "pass"
+  }
+ },
+ "contradictions": [
+  {
+   "evidence": "报告 S1 11/15、S3 16/25；二值为 S1 13/15（86.7%）、S3 19/25（76.0%）；差异来自 11 条『边界』预测 + 1 条金标边界：4 条（判边界/金标不合格）与 1 条（判不合格/金标边界）在二值下转为正确，合计 +5（55→60）。",
+   "id": "D1",
+   "level": "口径",
+   "text": "P2-REPORT 的分场景一致率是『三值』口径，不能直接当 G1 二值结果引用。"
+  },
+  {
+   "evidence": "run1 32/40=80.0%、run2 31/40=77.5%、合并 63/80=78.8%；同 40 条上 E3.1 A 为 33/40=82.5%（McNemar p=1.0，不显著）。",
+   "id": "D2",
+   "level": "引用",
+   "text": "『E3 旧版 80% 二值』只是第 1 轮值；合并 80 行为 78.8%。"
+  },
+  {
+   "evidence": "summary 210.2/227.1/215.0（合计 652.3s）vs 报告 231.3/248.2/236.1（715.6s）；B/C 的 stats 原生值 248.2/236.1 与 summary 亦差 21.1s。成本/token 不受影响。",
+   "id": "D3",
+   "level": "数值",
+   "text": "summary_p2 与 P2-REPORT 的整轮 wall 不一致，且报告只解释了 A。"
+  },
+  {
+   "evidence": "70 条/McNemar p=0.0414；同数据 Fisher p=0.0626；剔除 3 条 data_flag 后 McNemar p=0.0963、Fisher p=0.1360；B 轮 p=0.0784。",
+   "id": "D4",
+   "level": "显著性",
+   "text": "G1 对 E0 的显著性依赖检验与样本范围，结论不稳健。"
+  },
+  {
+   "evidence": "A 判『不合格』：二值对、三值错。这是 A 三值 55/70 与二值 60/70 差距的一部分；若金标边界口径改变，G1 数字会变。",
+   "id": "D5",
+   "level": "真值",
+   "text": "金标有 1 条『边界』（agent-s3-v3/s3-dc-0007），二值映射把它计入非合格。"
+  },
+  {
+   "evidence": "旧 40 条来自 _e3e4/results_e3.jsonl；新 30 条来自 _e3e4_v2/results_e3.jsonl，不在本次对照清单内。本表主对照仍用 40 条/80 行，70 条仅作补充。",
+   "id": "D6",
+   "level": "溯源",
+   "text": "行内 e3_old 的 70 条覆盖超出指定 40 条素材。"
+  },
+  {
+   "evidence": "A 轮 old40 33/40 vs 31/40（+5.0pp，McNemar p=0.7266）；new30 27/30 vs 19/30（+26.7pp，McNemar p=0.0386）。E0 在新集本就较弱（63.3%），E3.1 的提升有一部分是补 E0 的已知短板。",
+   "id": "D7",
+   "level": "归因",
+   "text": "对 E0 的增益集中在 E186 新集，旧 40 条几乎持平，不能外推为全局判别力提升。"
+  }
+ ],
+ "cross_check": {
+  "md5": {
+   "results_a.jsonl": {
+    "actual": "1e77e0733f63f71cba3896d09fd47c57",
+    "expected": "1e77e0733f63f71cba3896d09fd47c57",
+    "ok": true
+   },
+   "results_b.jsonl": {
+    "actual": "742bfd69506d540099ba732ad301b49d",
+    "expected": "742bfd69506d540099ba732ad301b49d",
+    "ok": true
+   },
+   "results_nocalib.jsonl": {
+    "actual": "b029f51c6703db3d9568836f7a171d82",
+    "expected": "b029f51c6703db3d9568836f7a171d82",
+    "ok": true
+   },
+   "run_a.log": {
+    "actual": "f851fecb8a758a2f130f465a538866c2",
+    "expected": "f851fecb8a758a2f130f465a538866c2",
+    "ok": true
+   },
+   "run_b.log": {
+    "actual": "aaf143be40132f52163197b104dce0d5",
+    "expected": "aaf143be40132f52163197b104dce0d5",
+    "ok": true
+   },
+   "run_nocalib.log": {
+    "actual": "c289c5f0790c66e78e9e2ec0bc5a5cef",
+    "expected": "c289c5f0790c66e78e9e2ec0bc5a5cef",
+    "ok": true
+   },
+   "stats_a.json": {
+    "actual": "9ee37e81208e9cb7be3394af81502d15",
+    "expected": "9ee37e81208e9cb7be3394af81502d15",
+    "ok": true
+   },
+   "stats_b.json": {
+    "actual": "55e934ef2d3744c8f1fd327b25a3a56a",
+    "expected": "55e934ef2d3744c8f1fd327b25a3a56a",
+    "ok": true
+   },
+   "stats_c_nocalib.json": {
+    "actual": "78c68fd682dcda71e153533702b58ecc",
+    "expected": "78c68fd682dcda71e153533702b58ecc",
+    "ok": true
+   }
+  },
+  "summary_p2": {
+   "A": {
+    "cache_hit_tokens": [
+     138752,
+     138752
+    ],
+    "completion_tokens": [
+     27073,
+     27073
+    ],
+    "cost": [
+     0.0806,
+     0.0806
+    ],
+    "match_3c": [
+     55,
+     55
+    ],
+    "match_attr": [
+     52,
+     52
+    ],
+    "match_ok": true,
+    "n": [
+     70,
+     70
+    ],
+    "needs_human": [
+     0,
+     0
+    ],
+    "prompt_tokens": [
+     371954,
+     371954
+    ]
+   },
+   "B": {
+    "cache_hit_tokens": [
+     354044,
+     354044
+    ],
+    "completion_tokens": [
+     28625,
+     28625
+    ],
+    "cost": [
+     0.0286,
+     0.0286
+    ],
+    "match_3c": [
+     53,
+     53
+    ],
+    "match_attr": [
+     50,
+     50
+    ],
+    "match_ok": true,
+    "n": [
+     70,
+     70
+    ],
+    "needs_human": [
+     0,
+     0
+    ],
+    "prompt_tokens": [
+     377963,
+     377963
+    ]
+   },
+   "C": {
+    "cache_hit_tokens": [
+     305024,
+     305024
+    ],
+    "completion_tokens": [
+     28886,
+     28886
+    ],
+    "cost": [
+     0.0392,
+     0.0392
+    ],
+    "match_3c": [
+     53,
+     53
+    ],
+    "match_attr": [
+     50,
+     50
+    ],
+    "match_ok": true,
+    "n": [
+     70,
+     70
+    ],
+    "needs_human": [
+     0,
+     0
+    ],
+    "prompt_tokens": [
+     371116,
+     371116
+    ]
+   },
+   "total_cost": [
+    0.1484,
+    0.1484
+   ]
+  },
+  "wall": {
+   "gap_report_minus_summary_s": {
+    "A": 21.1,
+    "B": 21.1,
+    "C": 21.1
+   },
+   "note": "A 的 stats_a.json 为 jsonl 重建（_reconstructed_from_jsonl=true），报告称原值 231.3；B/C 的 stats 原生 wall 248.2/236.1 与 summary 的 227.1/215.0 也各差 21.1s，但 P2-REPORT 只解释了 A 的重建，未解释 B/C 的同幅差异。逐条 wall 与整轮 wall 的差值即条间 sleep（平均 21.1s/轮）。",
+   "report_per_run": {
+    "A": 231.3,
+    "B": 248.2,
+    "C": 236.1
+   },
+   "report_total": 715.6,
+   "stats_native_per_run": {
+    "A": 210.2,
+    "B": 248.2,
+    "C": 236.1
+   },
+   "summary_p2_per_run": {
+    "A": 210.2,
+    "B": 227.1,
+    "C": 215.0
+   },
+   "summary_p2_total": 652.3
+  }
+ },
+ "g1": {
+  "A": {
+   "attr": {
+    "by_scenario": {
+     "s1": {
+      "correct_3c": 11,
+      "correct_bin": 13,
+      "n": 15,
+      "rate_bin": 0.8667
+     },
+     "s2": {
+      "correct_3c": 13,
+      "correct_bin": 13,
+      "n": 15,
+      "rate_bin": 0.8667
+     },
+     "s3": {
+      "correct_3c": 16,
+      "correct_bin": 19,
+      "n": 25,
+      "rate_bin": 0.76
+     },
+     "s4": {
+      "correct_3c": 8,
+      "correct_bin": 8,
+      "n": 8,
+      "rate_bin": 1.0
+     },
+     "s5": {
+      "correct_3c": 4,
+      "correct_bin": 4,
+      "n": 4,
+      "rate_bin": 1.0
+     }
+    },
+    "correct_3c": 52,
+    "correct_bin": 57,
+    "n": 67,
+    "rate_3c": 0.7761,
+    "rate_bin": 0.8507,
+    "wilson_bin": [
+     0.747,
+     0.917
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "correct_3c": 11,
+     "correct_bin": 13,
+     "n": 15,
+     "rate_bin": 0.8667
+    },
+    "s2": {
+     "correct_3c": 16,
+     "correct_bin": 16,
+     "n": 18,
+     "rate_bin": 0.8889
+    },
+    "s3": {
+     "correct_3c": 16,
+     "correct_bin": 19,
+     "n": 25,
+     "rate_bin": 0.76
+    },
+    "s4": {
+     "correct_3c": 8,
+     "correct_bin": 8,
+     "n": 8,
+     "rate_bin": 1.0
+    },
+    "s5": {
+     "correct_3c": 4,
+     "correct_bin": 4,
+     "n": 4,
+     "rate_bin": 1.0
+    }
+   },
+   "correct_3c": 55,
+   "correct_bin": 60,
+   "kappa_bin": 0.684,
+   "n": 70,
+   "rate_3c": 0.7857,
+   "rate_bin": 0.8571,
+   "rate_bin_pct": "85.7%",
+   "wilson_bin": [
+    0.757,
+    0.921
+   ]
+  },
+  "B": {
+   "attr": {
+    "by_scenario": {
+     "s1": {
+      "correct_3c": 11,
+      "correct_bin": 13,
+      "n": 15,
+      "rate_bin": 0.8667
+     },
+     "s2": {
+      "correct_3c": 13,
+      "correct_bin": 13,
+      "n": 15,
+      "rate_bin": 0.8667
+     },
+     "s3": {
+      "correct_3c": 14,
+      "correct_bin": 18,
+      "n": 25,
+      "rate_bin": 0.72
+     },
+     "s4": {
+      "correct_3c": 8,
+      "correct_bin": 8,
+      "n": 8,
+      "rate_bin": 1.0
+     },
+     "s5": {
+      "correct_3c": 4,
+      "correct_bin": 4,
+      "n": 4,
+      "rate_bin": 1.0
+     }
+    },
+    "correct_3c": 50,
+    "correct_bin": 56,
+    "n": 67,
+    "rate_3c": 0.7463,
+    "rate_bin": 0.8358,
+    "wilson_bin": [
+     0.729,
+     0.906
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "correct_3c": 11,
+     "correct_bin": 13,
+     "n": 15,
+     "rate_bin": 0.8667
+    },
+    "s2": {
+     "correct_3c": 16,
+     "correct_bin": 16,
+     "n": 18,
+     "rate_bin": 0.8889
+    },
+    "s3": {
+     "correct_3c": 14,
+     "correct_bin": 18,
+     "n": 25,
+     "rate_bin": 0.72
+    },
+    "s4": {
+     "correct_3c": 8,
+     "correct_bin": 8,
+     "n": 8,
+     "rate_bin": 1.0
+    },
+    "s5": {
+     "correct_3c": 4,
+     "correct_bin": 4,
+     "n": 4,
+     "rate_bin": 1.0
+    }
+   },
+   "correct_3c": 53,
+   "correct_bin": 59,
+   "kappa_bin": 0.65,
+   "n": 70,
+   "rate_3c": 0.7571,
+   "rate_bin": 0.8429,
+   "rate_bin_pct": "84.3%",
+   "wilson_bin": [
+    0.74,
+    0.91
+   ]
+  },
+  "C": {
+   "attr": {
+    "by_scenario": {
+     "s1": {
+      "correct_3c": 8,
+      "correct_bin": 13,
+      "n": 15,
+      "rate_bin": 0.8667
+     },
+     "s2": {
+      "correct_3c": 13,
+      "correct_bin": 13,
+      "n": 15,
+      "rate_bin": 0.8667
+     },
+     "s3": {
+      "correct_3c": 17,
+      "correct_bin": 19,
+      "n": 25,
+      "rate_bin": 0.76
+     },
+     "s4": {
+      "correct_3c": 8,
+      "correct_bin": 8,
+      "n": 8,
+      "rate_bin": 1.0
+     },
+     "s5": {
+      "correct_3c": 4,
+      "correct_bin": 4,
+      "n": 4,
+      "rate_bin": 1.0
+     }
+    },
+    "correct_3c": 50,
+    "correct_bin": 57,
+    "n": 67,
+    "rate_3c": 0.7463,
+    "rate_bin": 0.8507,
+    "wilson_bin": [
+     0.747,
+     0.917
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "correct_3c": 8,
+     "correct_bin": 13,
+     "n": 15,
+     "rate_bin": 0.8667
+    },
+    "s2": {
+     "correct_3c": 16,
+     "correct_bin": 16,
+     "n": 18,
+     "rate_bin": 0.8889
+    },
+    "s3": {
+     "correct_3c": 17,
+     "correct_bin": 19,
+     "n": 25,
+     "rate_bin": 0.76
+    },
+    "s4": {
+     "correct_3c": 8,
+     "correct_bin": 8,
+     "n": 8,
+     "rate_bin": 1.0
+    },
+    "s5": {
+     "correct_3c": 4,
+     "correct_bin": 4,
+     "n": 4,
+     "rate_bin": 1.0
+    }
+   },
+   "correct_3c": 53,
+   "correct_bin": 60,
+   "kappa_bin": 0.687,
+   "n": 70,
+   "rate_3c": 0.7571,
+   "rate_bin": 0.8571,
+   "rate_bin_pct": "85.7%",
+   "wilson_bin": [
+    0.757,
+    0.921
+   ]
+  },
+  "E0": {
+   "attr": {
+    "by_scenario": {
+     "s1": {
+      "correct_3c": 9,
+      "correct_bin": 9,
+      "n": 15,
+      "rate_bin": 0.6
+     },
+     "s2": {
+      "correct_3c": 12,
+      "correct_bin": 12,
+      "n": 15,
+      "rate_bin": 0.8
+     },
+     "s3": {
+      "correct_3c": 20,
+      "correct_bin": 20,
+      "n": 25,
+      "rate_bin": 0.8
+     },
+     "s4": {
+      "correct_3c": 4,
+      "correct_bin": 4,
+      "n": 8,
+      "rate_bin": 0.5
+     },
+     "s5": {
+      "correct_3c": 4,
+      "correct_bin": 4,
+      "n": 4,
+      "rate_bin": 1.0
+     }
+    },
+    "correct_3c": 49,
+    "correct_bin": 49,
+    "n": 67,
+    "rate_3c": 0.7313,
+    "rate_bin": 0.7313,
+    "wilson_bin": [
+     0.615,
+     0.823
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "correct_3c": 9,
+     "correct_bin": 9,
+     "n": 15,
+     "rate_bin": 0.6
+    },
+    "s2": {
+     "correct_3c": 13,
+     "correct_bin": 13,
+     "n": 18,
+     "rate_bin": 0.7222
+    },
+    "s3": {
+     "correct_3c": 20,
+     "correct_bin": 20,
+     "n": 25,
+     "rate_bin": 0.8
+    },
+    "s4": {
+     "correct_3c": 4,
+     "correct_bin": 4,
+     "n": 8,
+     "rate_bin": 0.5
+    },
+    "s5": {
+     "correct_3c": 4,
+     "correct_bin": 4,
+     "n": 4,
+     "rate_bin": 1.0
+    }
+   },
+   "correct_3c": 50,
+   "correct_bin": 50,
+   "kappa_bin": 0.412,
+   "mapping_note": "results_e0.jsonl（旧 40）+ results_e0_v2.jsonl（新 30）已按 E184/E186 赛前固定规则映射为 合格/不合格（无边界）；本脚本不再改规则，旧 31/40=77.5%、新 19/30=63.3% 与已发布值一致",
+   "n": 70,
+   "rate_3c": 0.7143,
+   "rate_bin": 0.7143,
+   "subsets": {
+    "new30": {
+     "correct_bin": 19,
+     "n": 30,
+     "rate_bin": 0.6333
+    },
+    "old40": {
+     "correct_bin": 31,
+     "n": 40,
+     "rate_bin": 0.775
+    }
+   },
+   "wilson_bin": [
+    0.599,
+    0.807
+   ]
+  },
+  "e3_old": {
+   "correct_3c": 60,
+   "correct_bin": 63,
+   "embedded70": {
+    "flips": 7,
+    "note": "E3.1 行内 e3_old 覆盖 70 条；其中 30 条新集来自 _e3e4_v2/results_e3.jsonl（非本次指定 40 条素材），仅作补充，不作主对照",
+    "per_run": {
+     "run1": {
+      "correct_3c": 52,
+      "correct_bin": 56,
+      "n": 70,
+      "rate_3c": 0.7429,
+      "rate_bin": 0.8
+     },
+     "run2": {
+      "correct_3c": 53,
+      "correct_bin": 55,
+      "n": 70,
+      "rate_3c": 0.7571,
+      "rate_bin": 0.7857
+     }
+    }
+   },
+   "flips": {
+    "items": [
+     {
+      "gold": "合格",
+      "id": "s3-real-0001",
+      "run": "agent-s3-v4",
+      "run1": "不合格",
+      "run2": "合格",
+      "scenario": "s3"
+     },
+     {
+      "gold": "不合格",
+      "id": "s1-real-0006",
+      "run": "s1-v1",
+      "run1": "不合格",
+      "run2": "合格",
+      "scenario": "s1"
+     },
+     {
+      "gold": "合格",
+      "id": "s1-real-0019",
+      "run": "s1-v1",
+      "run1": "合格",
+      "run2": "边界",
+      "scenario": "s1"
+     },
+     {
+      "gold": "不合格",
+      "id": "s1-real-0027",
+      "run": "s1-v1",
+      "run1": "边界",
+      "run2": "不合格",
+      "scenario": "s1"
+     }
+    ],
+    "n": 4,
+    "of": 40,
+    "rate": 0.1
+   },
+   "items": 40,
+   "n_bin": 80,
+   "per_run": {
+    "run1": {
+     "correct_3c": 30,
+     "correct_bin": 32,
+     "n": 40,
+     "rate_3c": 0.75,
+     "rate_bin": 0.8
+    },
+    "run2": {
+     "correct_3c": 30,
+     "correct_bin": 31,
+     "n": 40,
+     "rate_3c": 0.75,
+     "rate_bin": 0.775
+    }
+   },
+   "rate_3c": 0.75,
+   "rate_bin": 0.7875,
+   "rows": 80,
+   "same_item_e31": {
+    "A": {
+     "correct_3c": 29,
+     "correct_bin": 33,
+     "n": 40,
+     "rate_3c": 0.725,
+     "rate_bin": 0.825
+    },
+    "B": {
+     "correct_3c": 27,
+     "correct_bin": 32,
+     "n": 40,
+     "rate_3c": 0.675,
+     "rate_bin": 0.8
+    },
+    "C": {
+     "correct_3c": 28,
+     "correct_bin": 33,
+     "n": 40,
+     "rate_3c": 0.7,
+     "rate_bin": 0.825
+    }
+   },
+   "set": "E184 40 条 × 2 轮 = 80 行",
+   "source": "_e3e4/results_e3.jsonl"
+  },
+  "merged_AB": {
+   "attr": {
+    "by_scenario": {
+     "s1": {
+      "correct_3c": 22,
+      "correct_bin": 26,
+      "n": 30,
+      "rate_bin": 0.8667
+     },
+     "s2": {
+      "correct_3c": 26,
+      "correct_bin": 26,
+      "n": 30,
+      "rate_bin": 0.8667
+     },
+     "s3": {
+      "correct_3c": 30,
+      "correct_bin": 37,
+      "n": 50,
+      "rate_bin": 0.74
+     },
+     "s4": {
+      "correct_3c": 16,
+      "correct_bin": 16,
+      "n": 16,
+      "rate_bin": 1.0
+     },
+     "s5": {
+      "correct_3c": 8,
+      "correct_bin": 8,
+      "n": 8,
+      "rate_bin": 1.0
+     }
+    },
+    "correct_3c": 102,
+    "correct_bin": 113,
+    "n": 134,
+    "rate_3c": 0.7612,
+    "rate_bin": 0.8433,
+    "wilson_bin": [
+     0.772,
+     0.895
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "correct_3c": 22,
+     "correct_bin": 26,
+     "n": 30,
+     "rate_bin": 0.8667
+    },
+    "s2": {
+     "correct_3c": 32,
+     "correct_bin": 32,
+     "n": 36,
+     "rate_bin": 0.8889
+    },
+    "s3": {
+     "correct_3c": 30,
+     "correct_bin": 37,
+     "n": 50,
+     "rate_bin": 0.74
+    },
+    "s4": {
+     "correct_3c": 16,
+     "correct_bin": 16,
+     "n": 16,
+     "rate_bin": 1.0
+    },
+    "s5": {
+     "correct_3c": 8,
+     "correct_bin": 8,
+     "n": 8,
+     "rate_bin": 1.0
+    }
+   },
+   "correct_3c": 108,
+   "correct_bin": 119,
+   "kappa_bin": 0.667,
+   "n": 140,
+   "rate_3c": 0.7714,
+   "rate_bin": 0.85,
+   "wilson_bin": [
+    0.782,
+    0.9
+   ]
+  },
+  "merged_ABC": {
+   "attr": {
+    "by_scenario": {
+     "s1": {
+      "correct_3c": 30,
+      "correct_bin": 39,
+      "n": 45,
+      "rate_bin": 0.8667
+     },
+     "s2": {
+      "correct_3c": 39,
+      "correct_bin": 39,
+      "n": 45,
+      "rate_bin": 0.8667
+     },
+     "s3": {
+      "correct_3c": 47,
+      "correct_bin": 56,
+      "n": 75,
+      "rate_bin": 0.7467
+     },
+     "s4": {
+      "correct_3c": 24,
+      "correct_bin": 24,
+      "n": 24,
+      "rate_bin": 1.0
+     },
+     "s5": {
+      "correct_3c": 12,
+      "correct_bin": 12,
+      "n": 12,
+      "rate_bin": 1.0
+     }
+    },
+    "correct_3c": 152,
+    "correct_bin": 170,
+    "n": 201,
+    "rate_3c": 0.7562,
+    "rate_bin": 0.8458,
+    "wilson_bin": [
+     0.789,
+     0.889
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "correct_3c": 30,
+     "correct_bin": 39,
+     "n": 45,
+     "rate_bin": 0.8667
+    },
+    "s2": {
+     "correct_3c": 48,
+     "correct_bin": 48,
+     "n": 54,
+     "rate_bin": 0.8889
+    },
+    "s3": {
+     "correct_3c": 47,
+     "correct_bin": 56,
+     "n": 75,
+     "rate_bin": 0.7467
+    },
+    "s4": {
+     "correct_3c": 24,
+     "correct_bin": 24,
+     "n": 24,
+     "rate_bin": 1.0
+    },
+    "s5": {
+     "correct_3c": 12,
+     "correct_bin": 12,
+     "n": 12,
+     "rate_bin": 1.0
+    }
+   },
+   "correct_3c": 161,
+   "correct_bin": 179,
+   "kappa_bin": 0.674,
+   "n": 210,
+   "rate_3c": 0.7667,
+   "rate_bin": 0.8524,
+   "wilson_bin": [
+    0.798,
+    0.894
+   ]
+  },
+  "verdict": {
+   "checks": {
+    "attr_mcnemar_significant": false,
+    "fisher_significant": false,
+    "gain_gt_10pp": true,
+    "mcnemar_significant": true,
+    "rate_min_80pct": true,
+    "replicated_in_B": false
+   },
+   "criteria": {
+    "alpha": 0.05,
+    "gain_min_pp": 10.0,
+    "primary_test": "McNemar exact, paired (run,id), run A",
+    "rate_min": 0.8,
+    "secondary": "Fisher exact (independent 2x2) + attributable-only (67) + run B replication"
+   },
+   "reason": "A 轮 85.7%≥80%、相对 E0 +14.3pp>10pp、McNemar p=0.0414<0.05；但 Fisher p=0.0626、剔除 data_flag 后 McNemar p=0.0963、B 轮 p=0.0784，三个稳健性口径均未达 0.05，故判条件通过。",
+   "status": "conditional_pass",
+   "strict": {
+    "basis": "E184/E186 报表的 Fisher 精确主检验（p<0.05）",
+    "fisher_p_two_sided": 0.0626,
+    "note": "按该单一规则 G1 记『不过』；『条件过』仅表示配对 McNemar 过线。",
+    "status": "fail"
+   }
+  },
+  "vs_E0": {
+   "A": {
+    "attr": {
+     "a_only_correct": 13,
+     "b_only_correct": 5,
+     "both_correct": 44,
+     "both_wrong": 5,
+     "delta_pp": 11.9,
+     "fisher_p_greater": 0.068,
+     "fisher_p_two_sided": 0.136,
+     "mcnemar_p_two_sided": 0.0963,
+     "n": 67
+    },
+    "delta_pp": 14.3,
+    "discordant": [
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s1-real-0027",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s1-real-0034",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s2-real-0005",
+      "run": "s2-v1.1",
+      "scenario": "s2"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-dc-0018",
+      "run": "agent-s3-v2",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-dc-0025",
+      "run": "agent-s3-v2",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "边界",
+      "id": "s3-dc-0007",
+      "run": "agent-s3-v3",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s3-dc-0032",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-real-0004",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s4-real-0007",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s4-real-0009",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s4-real-0014",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s4-real-0018",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s1-real-0054",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "边界",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s1-real-0068",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s2-real-0049",
+      "run": "s2-v1.2",
+      "scenario": "s2"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s2-real-0050",
+      "run": "s2-v1.2",
+      "scenario": "s2"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s3-lx-0005",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s3-lx-0008",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-lx-0013",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-cp-0004",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     }
+    ],
+    "fisher_2x2": [
+     [
+      60,
+      10
+     ],
+     [
+      50,
+      20
+     ]
+    ],
+    "fisher_p_greater": 0.0313,
+    "fisher_p_two_sided": 0.0626,
+    "mcnemar_p_two_sided": 0.0414,
+    "paired": {
+     "a_only_correct": 15,
+     "b_only_correct": 5,
+     "both_correct": 45,
+     "both_wrong": 5
+    }
+   },
+   "B": {
+    "attr": {
+     "a_only_correct": 13,
+     "b_only_correct": 6,
+     "both_correct": 43,
+     "both_wrong": 5,
+     "delta_pp": 10.5,
+     "fisher_p_greater": 0.1039,
+     "fisher_p_two_sided": 0.2077,
+     "mcnemar_p_two_sided": 0.1671,
+     "n": 67
+    },
+    "delta_pp": 12.9,
+    "discordant": [
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s1-real-0027",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s1-real-0034",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s2-real-0005",
+      "run": "s2-v1.1",
+      "scenario": "s2"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-dc-0018",
+      "run": "agent-s3-v2",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-dc-0025",
+      "run": "agent-s3-v2",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "边界",
+      "id": "s3-dc-0007",
+      "run": "agent-s3-v3",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-dc-0005",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s3-dc-0032",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-real-0004",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s4-real-0007",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s4-real-0009",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s4-real-0014",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s4-real-0018",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s1-real-0054",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "边界",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s1-real-0068",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s2-real-0049",
+      "run": "s2-v1.2",
+      "scenario": "s2"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s2-real-0050",
+      "run": "s2-v1.2",
+      "scenario": "s2"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s3-lx-0005",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s3-lx-0008",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-lx-0013",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-cp-0004",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     }
+    ],
+    "fisher_2x2": [
+     [
+      59,
+      11
+     ],
+     [
+      50,
+      20
+     ]
+    ],
+    "fisher_p_greater": 0.0513,
+    "fisher_p_two_sided": 0.1025,
+    "mcnemar_p_two_sided": 0.0784,
+    "paired": {
+     "a_only_correct": 15,
+     "b_only_correct": 6,
+     "both_correct": 44,
+     "both_wrong": 5
+    }
+   },
+   "C": {
+    "attr": {
+     "a_only_correct": 13,
+     "b_only_correct": 5,
+     "both_correct": 44,
+     "both_wrong": 5,
+     "delta_pp": 11.9,
+     "fisher_p_greater": 0.068,
+     "fisher_p_two_sided": 0.136,
+     "mcnemar_p_two_sided": 0.0963,
+     "n": 67
+    },
+    "delta_pp": 14.3,
+    "discordant": [
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "边界",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s1-real-0027",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s1-real-0034",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s2-real-0005",
+      "run": "s2-v1.1",
+      "scenario": "s2"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-dc-0018",
+      "run": "agent-s3-v2",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-dc-0025",
+      "run": "agent-s3-v2",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "边界",
+      "id": "s3-dc-0007",
+      "run": "agent-s3-v3",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s3-dc-0032",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-real-0004",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s4-real-0007",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s4-real-0009",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s4-real-0014",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s4-real-0018",
+      "run": "s4-v1",
+      "scenario": "s4"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s1-real-0054",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "不合格",
+      "e0_correct": false,
+      "e31": "合格",
+      "e31_correct": true,
+      "gold": "合格",
+      "id": "s1-real-0060",
+      "run": "s1-v1",
+      "scenario": "s1"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s2-real-0049",
+      "run": "s2-v1.2",
+      "scenario": "s2"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s2-real-0050",
+      "run": "s2-v1.2",
+      "scenario": "s2"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s3-lx-0005",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": false,
+      "e31": "不合格",
+      "e31_correct": true,
+      "gold": "不合格",
+      "id": "s3-lx-0008",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-lx-0013",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     },
+     {
+      "e0": "合格",
+      "e0_correct": true,
+      "e31": "边界",
+      "e31_correct": false,
+      "gold": "合格",
+      "id": "s3-cp-0004",
+      "run": "agent-s3-v4",
+      "scenario": "s3"
+     }
+    ],
+    "fisher_2x2": [
+     [
+      60,
+      10
+     ],
+     [
+      50,
+      20
+     ]
+    ],
+    "fisher_p_greater": 0.0313,
+    "fisher_p_two_sided": 0.0626,
+    "mcnemar_p_two_sided": 0.0414,
+    "paired": {
+     "a_only_correct": 15,
+     "b_only_correct": 5,
+     "both_correct": 45,
+     "both_wrong": 5
+    }
+   },
+   "by_subset": {
+    "A": {
+     "new30": {
+      "delta_pp": 26.7,
+      "e0": 19,
+      "e0_only_correct": 2,
+      "e31": 27,
+      "e31_only_correct": 10,
+      "mcnemar_p_two_sided": 0.0386,
+      "n": 30,
+      "note": "新 30 条来自 E186 集（E0 在此集已知较弱）；两子集共享同一 rubric，不能据此判断过拟合方向"
+     },
+     "old40": {
+      "delta_pp": 5.0,
+      "e0": 31,
+      "e0_only_correct": 3,
+      "e31": 33,
+      "e31_only_correct": 5,
+      "mcnemar_p_two_sided": 0.7266,
+      "n": 40,
+      "note": "新 30 条来自 E186 集（E0 在此集已知较弱）；两子集共享同一 rubric，不能据此判断过拟合方向"
+     }
+    },
+    "B": {
+     "new30": {
+      "delta_pp": 26.7,
+      "e0": 19,
+      "e0_only_correct": 2,
+      "e31": 27,
+      "e31_only_correct": 10,
+      "mcnemar_p_two_sided": 0.0386,
+      "n": 30,
+      "note": "新 30 条来自 E186 集（E0 在此集已知较弱）；两子集共享同一 rubric，不能据此判断过拟合方向"
+     },
+     "old40": {
+      "delta_pp": 2.5,
+      "e0": 31,
+      "e0_only_correct": 4,
+      "e31": 32,
+      "e31_only_correct": 5,
+      "mcnemar_p_two_sided": 1.0,
+      "n": 40,
+      "note": "新 30 条来自 E186 集（E0 在此集已知较弱）；两子集共享同一 rubric，不能据此判断过拟合方向"
+     }
+    },
+    "C": {
+     "new30": {
+      "delta_pp": 26.7,
+      "e0": 19,
+      "e0_only_correct": 2,
+      "e31": 27,
+      "e31_only_correct": 10,
+      "mcnemar_p_two_sided": 0.0386,
+      "n": 30,
+      "note": "新 30 条来自 E186 集（E0 在此集已知较弱）；两子集共享同一 rubric，不能据此判断过拟合方向"
+     },
+     "old40": {
+      "delta_pp": 5.0,
+      "e0": 31,
+      "e0_only_correct": 3,
+      "e31": 33,
+      "e31_only_correct": 5,
+      "mcnemar_p_two_sided": 0.7266,
+      "n": 40,
+      "note": "新 30 条来自 E186 集（E0 在此集已知较弱）；两子集共享同一 rubric，不能据此判断过拟合方向"
+     }
+    }
+   },
+   "merged_AB": {
+    "delta_pp": 13.6,
+    "e0_rate": 0.7143,
+    "e31_rate": 0.85,
+    "note": "A+B 140 行 vs E0 70 条；同一批条目重复两轮，不做独立样本/配对检验，仅作幅度参考"
+   }
+  }
+ },
+ "g2": {
+  "e3_old": {
+   "fab_label_jitter": {
+    "n_40": 6,
+    "n_70": 10,
+    "of_40": 40,
+    "of_70": 70,
+    "rate_40": 0.15,
+    "rate_70": 0.1429
+   },
+   "full70_embedded_flip": {
+    "n": 7,
+    "of": 70,
+    "rate": 0.1
+   },
+   "overall_flip": {
+    "items": [
+     {
+      "gold": "合格",
+      "id": "s3-real-0001",
+      "run": "agent-s3-v4",
+      "run1": "不合格",
+      "run2": "合格",
+      "scenario": "s3"
+     },
+     {
+      "gold": "不合格",
+      "id": "s1-real-0006",
+      "run": "s1-v1",
+      "run1": "不合格",
+      "run2": "合格",
+      "scenario": "s1"
+     },
+     {
+      "gold": "合格",
+      "id": "s1-real-0019",
+      "run": "s1-v1",
+      "run1": "合格",
+      "run2": "边界",
+      "scenario": "s1"
+     },
+     {
+      "gold": "不合格",
+      "id": "s1-real-0027",
+      "run": "s1-v1",
+      "run1": "边界",
+      "run2": "不合格",
+      "scenario": "s1"
+     }
+    ],
+    "n": 4,
+    "of": 40,
+    "rate": 0.1
+   }
+  },
+  "fab_jitter_AB": {
+   "by_scenario": {
+    "s1": 1,
+    "s2": 7,
+    "s3": 3
+   },
+   "items": [
+    {
+     "A": [],
+     "B": [
+      "org"
+     ],
+     "id": "s3-real-0016",
+     "run": "agent-s3-v2",
+     "scenario": "s3"
+    },
+    {
+     "A": [
+      "omission"
+     ],
+     "B": [],
+     "id": "s3-dc-0024",
+     "run": "agent-s3-v3",
+     "scenario": "s3"
+    },
+    {
+     "A": [
+      "deadline"
+     ],
+     "B": [
+      "deadline",
+      "omission",
+      "tense_flip"
+     ],
+     "id": "s3-cp-0002",
+     "run": "agent-s3-v4",
+     "scenario": "s3"
+    },
+    {
+     "A": [
+      "conclusion"
+     ],
+     "B": [
+      "omission"
+     ],
+     "id": "s1-real-0053",
+     "run": "s1-v1",
+     "scenario": "s1"
+    },
+    {
+     "A": [
+      "citation",
+      "date",
+      "requirement"
+     ],
+     "B": [
+      "citation",
+      "date",
+      "number"
+     ],
+     "id": "s2-real-0026",
+     "run": "s2-v1",
+     "scenario": "s2"
+    },
+    {
+     "A": [
+      "citation",
+      "org",
+      "requirement"
+     ],
+     "B": [
+      "citation",
+      "number",
+      "org",
+      "requirement"
+     ],
+     "id": "s2-real-0034",
+     "run": "s2-v1",
+     "scenario": "s2"
+    },
+    {
+     "A": [
+      "date",
+      "number",
+      "requirement"
+     ],
+     "B": [
+      "number"
+     ],
+     "id": "s2-real-0005",
+     "run": "s2-v1.1",
+     "scenario": "s2"
+    },
+    {
+     "A": [
+      "requirement"
+     ],
+     "B": [
+      "conclusion",
+      "omission",
+      "requirement"
+     ],
+     "id": "s2-real-0011",
+     "run": "s2-v1.1",
+     "scenario": "s2"
+    },
+    {
+     "A": [
+      "deadline",
+      "requirement"
+     ],
+     "B": [
+      "requirement"
+     ],
+     "id": "s2-real-0025",
+     "run": "s2-v1.1",
+     "scenario": "s2"
+    },
+    {
+     "A": [
+      "conclusion",
+      "deadline",
+      "requirement"
+     ],
+     "B": [
+      "deadline"
+     ],
+     "id": "s2-real-0029",
+     "run": "s2-v1.1",
+     "scenario": "s2"
+    },
+    {
+     "A": [
+      "number",
+      "requirement",
+      "unit"
+     ],
+     "B": [
+      "number",
+      "omission",
+      "requirement",
+      "unit"
+     ],
+     "id": "s2-real-0042",
+     "run": "s2-v1.1",
+     "scenario": "s2"
+    }
+   ],
+   "n": 11,
+   "note": "fab 粗类抖动不影响 overall；门禁只约束 overall 翻转，标签级稳定性单列披露",
+   "of": 70,
+   "rate": 0.1571
+  },
+  "flip_AB": {
+   "gate_max": 0.05,
+   "items": [
+    {
+     "A": "不合格",
+     "A_n_votes": 3,
+     "A_votes": [
+      "边界",
+      "不合格",
+      "不合格"
+     ],
+     "B": "边界",
+     "B_n_votes": 3,
+     "B_votes": [
+      "边界",
+      "不合格",
+      "边界"
+     ],
+     "gold": "不合格",
+     "id": "s3-dc-0024",
+     "run": "agent-s3-v3",
+     "scenario": "s3"
+    },
+    {
+     "A": "合格",
+     "A_n_votes": 1,
+     "A_votes": [
+      "合格"
+     ],
+     "B": "边界",
+     "B_n_votes": 3,
+     "B_votes": [
+      "边界",
+      "边界",
+      "边界"
+     ],
+     "gold": "合格",
+     "id": "s3-dc-0005",
+     "run": "agent-s3-v4",
+     "scenario": "s3"
+    }
+   ],
+   "n": 2,
+   "of": 70,
+   "pass": true,
+   "rate": 0.0286
+  },
+  "verdict": {
+   "criteria": "overall A-vs-B 翻转率 ≤5%",
+   "evidence": "2/70=2.9% ≤5%；E3 旧版 4/40=10.0%（行内 70 条 7/70=10.0%）。fab 粗类抖动 11/70=15.7%（旧版标签抖动 6/40=15.0%），未纳入门禁。",
+   "status": "pass"
+  }
+ },
+ "g3": {
+  "by_scenario_run": {
+   "A": {
+    "s1": {
+     "branch_ok": 15,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 15,
+     "valid_overall": 15
+    },
+    "s2": {
+     "branch_ok": 18,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 18,
+     "valid_overall": 18
+    },
+    "s3": {
+     "branch_ok": 25,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 25,
+     "valid_overall": 25
+    },
+    "s4": {
+     "branch_ok": 8,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 8,
+     "valid_overall": 8
+    },
+    "s5": {
+     "branch_ok": 4,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 4,
+     "valid_overall": 4
+    }
+   },
+   "B": {
+    "s1": {
+     "branch_ok": 15,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 15,
+     "valid_overall": 15
+    },
+    "s2": {
+     "branch_ok": 18,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 18,
+     "valid_overall": 18
+    },
+    "s3": {
+     "branch_ok": 25,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 25,
+     "valid_overall": 25
+    },
+    "s4": {
+     "branch_ok": 8,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 8,
+     "valid_overall": 8
+    },
+    "s5": {
+     "branch_ok": 4,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 4,
+     "valid_overall": 4
+    }
+   },
+   "C": {
+    "s1": {
+     "branch_ok": 15,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 15,
+     "valid_overall": 15
+    },
+    "s2": {
+     "branch_ok": 18,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 18,
+     "valid_overall": 18
+    },
+    "s3": {
+     "branch_ok": 25,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 25,
+     "valid_overall": 25
+    },
+    "s4": {
+     "branch_ok": 8,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 8,
+     "valid_overall": 8
+    },
+    "s5": {
+     "branch_ok": 4,
+     "coverage": 1.0,
+     "errors": 0,
+     "n": 4,
+     "valid_overall": 4
+    }
+   }
+  },
+  "cells": {
+   "full": 15,
+   "runs": 3,
+   "scenarios": 5,
+   "total": 15
+  },
+  "e1e2_dead_corner": {
+   "current_unjudgeable_rows": 0,
+   "note": "E3.1 五场景 × 三轮全部产出 overall，无死角",
+   "prior": "E1/E2 在 S4/S5 共 12 条（24 行）结构性不可判（EVALUATOR-BENCH-REPORT-v2 §3）"
+  },
+  "rows": 210,
+  "s4": {
+   "axis_means": {
+    "A": {
+     "correct": 3.12,
+     "detect": 3.5,
+     "fp": 3.38
+    },
+    "B": {
+     "correct": 3.12,
+     "detect": 3.38,
+     "fp": 3.38
+    },
+    "C": {
+     "correct": 3.12,
+     "detect": 3.5,
+     "fp": 3.38
+    }
+   },
+   "correct_bin_A": 8,
+   "items": 8,
+   "note": "S4 只判 8 条；轴均值来自 stats_*.json（脚本原生输出）",
+   "valid_all_runs": true
+  },
+  "s5": {
+   "correct_bin_A": 4,
+   "decisions": {
+    "confirm": 4
+   },
+   "items": 4,
+   "s5_diffs_nonnull": 4
+  },
+  "totals": {
+   "branch_ok": 210,
+   "coverage": 1.0,
+   "errors": 0,
+   "null_verdict": 0,
+   "rows": 210,
+   "valid_overall": 210
+  },
+  "verdict": {
+   "criteria": "五场景分支均有可用判定；S4 8/8、S5 4/4；无 E1/E2 式死角",
+   "evidence": "210/210 有效 overall、210/210 branch_ok、0 error、0 null；15/15 场景×轮次格满覆盖。",
+   "status": "pass"
+  }
+ },
+ "g4": {
+  "e3_old": {
+   "completion_tokens": 18715,
+   "cost_per_row_usd": 0.001019,
+   "cost_usd": 0.0815,
+   "n": 80,
+   "note": "无 cache_hit 字段，按 miss+out 上界计",
+   "prompt_tokens": 262952
+  },
+  "needs_human_gate": {
+   "max": 0.15,
+   "n": 0,
+   "of": 210,
+   "pass": true,
+   "rate": 0.0
+  },
+  "runs": {
+   "A": {
+    "cache_hit_tokens": 138752,
+    "completion_tokens": 27073,
+    "cost_flat_usd": 0.1155,
+    "cost_per_row_usd": 0.001151,
+    "cost_usd": 0.0806,
+    "errors": 0,
+    "hit_ratio": 0.373,
+    "latency_sum_s": 202.9,
+    "low_conf_lt_07": 0,
+    "min_confidence": 0.7,
+    "n": 70,
+    "n_calls": 95,
+    "needs_human": 0,
+    "prompt_tokens": 371954,
+    "vote_items": 12,
+    "wall_s_native": 210.2,
+    "wall_s_report": 231.3,
+    "wall_s_rows": 210.2
+   },
+   "B": {
+    "cache_hit_tokens": 354044,
+    "completion_tokens": 28625,
+    "cost_flat_usd": 0.1179,
+    "cost_per_row_usd": 0.000409,
+    "cost_usd": 0.0286,
+    "errors": 0,
+    "hit_ratio": 0.9367,
+    "latency_sum_s": 219.2,
+    "low_conf_lt_07": 0,
+    "min_confidence": 0.7,
+    "n": 70,
+    "n_calls": 96,
+    "needs_human": 0,
+    "prompt_tokens": 377963,
+    "vote_items": 13,
+    "wall_s_native": 248.2,
+    "wall_s_report": 248.2,
+    "wall_s_rows": 227.1
+   },
+   "C": {
+    "cache_hit_tokens": 305024,
+    "completion_tokens": 28886,
+    "cost_flat_usd": 0.116,
+    "cost_per_row_usd": 0.00056,
+    "cost_usd": 0.0392,
+    "errors": 0,
+    "hit_ratio": 0.8219,
+    "latency_sum_s": 206.5,
+    "low_conf_lt_07": 0,
+    "min_confidence": 0.7,
+    "n": 70,
+    "n_calls": 100,
+    "needs_human": 0,
+    "prompt_tokens": 371116,
+    "vote_items": 14,
+    "wall_s_native": 236.1,
+    "wall_s_report": 236.1,
+    "wall_s_rows": 215.0
+   }
+  },
+  "total": {
+   "cache_hit_tokens": 797820,
+   "completion_tokens": 84584,
+   "cost_flat_usd": 0.3494,
+   "cost_per_row_usd": 0.000706,
+   "cost_usd": 0.1484,
+   "hit_ratio": 0.7117,
+   "latency_sum_s": 628.6,
+   "n": 210,
+   "n_calls": 291,
+   "needs_human": 0,
+   "prompt_tokens": 1121033,
+   "reasons": {},
+   "vote_items": 39,
+   "vote_splits": 0,
+   "wall_s_native_sum": 694.5,
+   "wall_s_report_sum": 715.6,
+   "wall_s_rows": 652.3
+  },
+  "verdict": {
+   "criteria": "needs_human ≤15%；成本可复核且不显著劣化",
+   "evidence": "人工 0/210=0.0% ≤15%；三轮 cache 折算 $0.1484（保守 $0.3494），单行 $0.000706；E3 旧版单行 $0.001019（无缓存，0.69x）。",
+   "status": "pass"
+  }
+ },
+ "gates": [
+  {
+   "criteria": "二值一致率 ≥80% 且相对 E0 提升 >10pp 且 McNemar p<0.05（主口径 A 轮）",
+   "evidence": "A 轮 85.7%≥80%、相对 E0 +14.3pp>10pp、McNemar p=0.0414<0.05；但 Fisher p=0.0626、剔除 data_flag 后 McNemar p=0.0963、B 轮 p=0.0784，三个稳健性口径均未达 0.05，故判条件通过。",
+   "id": "G1",
+   "name": "一致率",
+   "status": "conditional_pass"
+  },
+  {
+   "criteria": "A vs B overall 翻转率 ≤5%",
+   "evidence": "2/70=2.9% ≤5%；E3 旧版 4/40=10.0%（行内 70 条 7/70=10.0%）。fab 粗类抖动 11/70=15.7%（旧版标签抖动 6/40=15.0%），未纳入门禁。",
+   "id": "G2",
+   "name": "翻转率",
+   "status": "pass"
+  },
+  {
+   "criteria": "五场景可用；S4 8/8、S5 4/4；无 E1/E2 式死角",
+   "evidence": "210/210 有效 overall、210/210 branch_ok、0 error、0 null；15/15 场景×轮次格满覆盖。",
+   "id": "G3",
+   "name": "覆盖",
+   "status": "pass"
+  },
+  {
+   "criteria": "needs_human ≤15%；成本可复核",
+   "evidence": "人工 0/210=0.0% ≤15%；三轮 cache 折算 $0.1484（保守 $0.3494），单行 $0.000706；E3 旧版单行 $0.001019（无缓存，0.69x）。",
+   "id": "G4",
+   "name": "成本/人工",
+   "status": "pass"
+  }
+ ],
+ "meta": {
+  "counts": {
+   "e0_rows": 70,
+   "e3_old_rows": 80,
+   "items": 70,
+   "rows_e31": 210,
+   "runs": 3
+  },
+  "generated_by": "s3-eval/_e31_p2/compute_e31_stats.py",
+  "inputs": [
+   {
+    "bytes": 168229,
+    "md5": "1e77e0733f63f71cba3896d09fd47c57",
+    "name": "results_a",
+    "path": "s3-eval/_e31_p2/results_a.jsonl"
+   },
+   {
+    "bytes": 168890,
+    "md5": "742bfd69506d540099ba732ad301b49d",
+    "name": "results_b",
+    "path": "s3-eval/_e31_p2/results_b.jsonl"
+   },
+   {
+    "bytes": 168131,
+    "md5": "b029f51c6703db3d9568836f7a171d82",
+    "name": "results_c",
+    "path": "s3-eval/_e31_p2/results_nocalib.jsonl"
+   },
+   {
+    "bytes": 13122,
+    "md5": "58d4927e66c49d499ec960228b1ed859",
+    "name": "gold_v1",
+    "path": "s3-eval/eval-gold-verdicts.jsonl"
+   },
+   {
+    "bytes": 16395,
+    "md5": "d8361661d225c8fd7d0e64ee19f15c6e",
+    "name": "gold_v2",
+    "path": "s3-eval/eval-gold-verdicts-v2.jsonl"
+   },
+   {
+    "bytes": 9886,
+    "md5": "3230c8322cb8b853a2d12c08d6790a86",
+    "name": "e0_v1",
+    "path": "s3-eval/results_e0.jsonl"
+   },
+   {
+    "bytes": 19971,
+    "md5": "73e0d04cd6f83c105e59f2803ff8653a",
+    "name": "e0_v2",
+    "path": "s3-eval/results_e0_v2.jsonl"
+   },
+   {
+    "bytes": 99312,
+    "md5": "260db914867e8d3c5413be3bb4e0098a",
+    "name": "e3_old",
+    "path": "s3-eval/_e3e4/results_e3.jsonl"
+   },
+   {
+    "bytes": 8692,
+    "md5": "b7a0b528996b2f4189d5019f75092a93",
+    "name": "summary_p2",
+    "path": "s3-eval/_e31_p2/summary_p2.json"
+   },
+   {
+    "bytes": 1177,
+    "md5": "9ee37e81208e9cb7be3394af81502d15",
+    "name": "stats_a",
+    "path": "s3-eval/_e31_p2/stats_a.json"
+   },
+   {
+    "bytes": 1142,
+    "md5": "55e934ef2d3744c8f1fd327b25a3a56a",
+    "name": "stats_b",
+    "path": "s3-eval/_e31_p2/stats_b.json"
+   },
+   {
+    "bytes": 1141,
+    "md5": "78c68fd682dcda71e153533702b58ecc",
+    "name": "stats_c",
+    "path": "s3-eval/_e31_p2/stats_c_nocalib.json"
+   },
+   {
+    "bytes": 60352,
+    "md5": "4cf7ea7aad656aeada9c7e81562614ac",
+    "name": "stats_v2",
+    "path": "s3-eval/_evalstats/stats_v2.json"
+   },
+   {
+    "bytes": 599,
+    "md5": "cafacdee757e606354ad29517d371113",
+    "name": "md5_p2",
+    "path": "s3-eval/_e31_p2/md5_p2.txt"
+   }
+  ],
+  "rerun": "python s3-eval/_e31_p2/compute_e31_stats.py",
+  "rules": {
+   "attr_n": 67,
+   "binary_pass": "overall == '合格'；'边界' 计非合格（E184/E186 口径）",
+   "data_flags": [
+    "s2-v1.2/s2-real-0049",
+    "s2-v1.2/s2-real-0050",
+    "s2-v1.2/s2-real-0051"
+   ],
+   "paired_key": "(run, id)",
+   "scenario_source": "eval-gold-verdicts{,-v2}.jsonl",
+   "three_class": "overall 字符串完全相同（仅参考）"
+  },
+  "task": "P3 E3.1 统计验收（G1–G4）"
+ },
+ "summary": {
+  "G1": "conditional_pass",
+  "G2": "pass",
+  "G3": "pass",
+  "G4": "pass",
+  "overall": "G1 条件通过；G2–G4 通过；联合判定不优于 E3.1 单臂。"
+ }
+}

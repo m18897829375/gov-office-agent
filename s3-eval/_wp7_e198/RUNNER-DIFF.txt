@@ -1,0 +1,13 @@
+--- run_s1_rag_eval.py
++++ run_s1_rag_eval_wp7.py
+@@ -66,3 +66,4 @@
+ 
+-DIR = Path(__file__).resolve().parent
++DIR = Path(__file__).resolve().parents[1]  # WP7: 指向 s3-eval 根（原为脚本所在目录）
++OUT_ROOT = Path(__file__).resolve().parent / "eval-100" / "runs"  # WP7: 新增，隔离产物
+ ENDPOINT = "http://127.0.0.1:6017/v1/chat/completions"
+@@ -707,3 +708,3 @@
+ 
+-    out_root = DIR / "runs" / f"s1-rag-{args.arm}"
++    out_root = OUT_ROOT / f"s1-rag-{args.arm}"  # WP7: 改写到 _wp7_e198/eval-100/runs
+     out_root.mkdir(parents=True, exist_ok=True)

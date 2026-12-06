@@ -1,0 +1,103 @@
+version: 1
+name: gov-m1-reference
+autonomy_default: approve_writes
+egress:
+  allowlist:
+  - lab.local
+rules:
+- name: deny-secret-any
+  tool: '*'
+  clearances:
+  - secret
+  verdict: deny
+  reason: secret_requires_offline_process
+- name: allow-read-doc
+  tool: lab.read_doc
+  roles:
+  - clerk
+  - reviewer
+  - admin
+  side_effect: none
+  verdict: allow
+- name: allow-search-docs
+  tool: lab.search_docs
+  roles:
+  - clerk
+  - reviewer
+  - admin
+  side_effect: none
+  verdict: allow
+- name: approve-write-record
+  tool: lab.write_record
+  roles:
+  - reviewer
+  - admin
+  side_effect: write
+  verdict: require_approval
+  required_role: reviewer
+- name: approve-export-report
+  tool: lab.export_report
+  roles:
+  - admin
+  side_effect: external
+  verdict: require_approval
+  required_role: admin
+- name: allow-biz-read-context
+  tool: biz.read_context
+  roles:
+  - clerk
+  - reviewer
+  - admin
+  side_effect: none
+  verdict: allow
+- name: allow-biz-draft-validate
+  tool: biz.draft.validate
+  roles:
+  - clerk
+  - reviewer
+  - admin
+  side_effect: none
+  verdict: allow
+- name: allow-biz-task-status
+  tool: biz.task.status
+  roles:
+  - clerk
+  - reviewer
+  - admin
+  side_effect: none
+  verdict: allow
+- name: allow-biz-draft-write
+  tool: biz.draft.write
+  roles:
+  - clerk
+  - reviewer
+  - admin
+  side_effect: write
+  verdict: allow
+- name: allow-biz-draft-submit
+  tool: biz.draft.submit
+  roles:
+  - clerk
+  - reviewer
+  - admin
+  side_effect: write
+  verdict: allow
+- name: allow-biz-revision-revise
+  tool: biz.revision.revise
+  roles:
+  - clerk
+  - reviewer
+  - admin
+  side_effect: write
+  verdict: allow
+- name: approve-gov-doc-create
+  tool: gov.doc.create
+  roles:
+  - reviewer
+  - admin
+  side_effect: write
+  verdict: require_approval
+  required_role: reviewer
+defaults:
+  verdict: deny
+  reason: no_matching_rule

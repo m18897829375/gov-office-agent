@@ -1,0 +1,25 @@
+version: 1
+# Egress proxy 域名 allowlist 示例（T39）。
+#
+# 判定顺序见 sandbox/egress_proxy.py 模块 docstring：
+#   1) allowlist（精确或 *.suffix，通配只匹配子域，不匹配 apex）
+#   2) 端口白名单
+#   3) DNS 解析后逐 IP 校验：元数据地址永远拒绝；非公网地址默认拒绝
+#
+# 与 policy/policy.rules.json 的 `egress_allowlist` 的关系：
+#   - policy 侧是**参数级启发式**（挡"模型把 URL 塞进参数"）；
+#   - 本文件是**网络层白名单**（工具真出网时的代理拦截）。
+#   两者应保持同步；policy 侧较宽时，以本文件为最后一道。
+
+domains:
+  - "lab.local"            # 本地实验工具
+  - "*.example.gov.cn"     # 子域通配（不匹配 example.gov.cn 本身，需要就显式加）
+
+ports:
+  - 443
+  - 80
+
+# 说明：
+# - 云元数据地址（169.254.169.254 / 169.254.170.2 / 100.100.100.200 / fd00:ec2::254）
+#   即使写进 domains 也会被**永远拒绝**，这是硬编码的。
+# - 生产部署时把本文件替换为经合规复核的域名清单，并纳入 supply/ 的供应链准入流程。

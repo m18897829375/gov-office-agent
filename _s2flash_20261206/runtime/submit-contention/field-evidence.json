@@ -1,0 +1,124 @@
+{
+  "wave": "old-prompt20",
+  "native_session": "S2-initial-15",
+  "business_task": "task-0014",
+  "native_actions": [
+    {
+      "tool": "mcp__business__biz_read_context",
+      "status": 200,
+      "request_id": "req-ec612d23defd",
+      "state": null,
+      "revision": null,
+      "review": null,
+      "reason": null
+    },
+    {
+      "tool": "mcp__business__biz_draft_write",
+      "status": 200,
+      "request_id": "req-ad86a6c93526",
+      "state": "draft",
+      "revision": 1,
+      "review": null,
+      "reason": null
+    },
+    {
+      "tool": "mcp__business__biz_draft_submit",
+      "status": 500,
+      "request_id": "req-17fd57ec4fef",
+      "state": null,
+      "revision": null,
+      "review": null,
+      "reason": "OperationalError: database is locked"
+    },
+    {
+      "tool": "mcp__business__biz_task_status",
+      "status": 200,
+      "request_id": "req-f2f6b9d440f6",
+      "state": "draft",
+      "revision": null,
+      "review": null,
+      "reason": null
+    },
+    {
+      "tool": "mcp__business__biz_draft_submit",
+      "status": 200,
+      "request_id": "req-5c49fc99b37d",
+      "state": "pending_review",
+      "revision": 1,
+      "review": "review-0011",
+      "reason": null
+    }
+  ],
+  "submit_links": [
+    {
+      "http_request_id": "req-17fd57ec4fef",
+      "http_status": 500,
+      "ts": "2026-12-06T07:35:47.430585+00:00",
+      "idempotency_key": "task-0014:1:submit",
+      "args_digest": "sha256:73b820463270c0608587a35e88d50caac55a60e9cfe6073c0a4bcdb778efec4b"
+    },
+    {
+      "http_request_id": "req-5c49fc99b37d",
+      "http_status": 200,
+      "ts": "2026-12-06T07:35:52.245561+00:00",
+      "idempotency_key": "task-0014:1:submit",
+      "args_digest": "sha256:73b820463270c0608587a35e88d50caac55a60e9cfe6073c0a4bcdb778efec4b"
+    }
+  ],
+  "journal": [
+    {
+      "step": 1,
+      "phase": "begin",
+      "created_at": "2026-12-06 15:35:38.118481"
+    },
+    {
+      "step": 1,
+      "phase": "commit",
+      "created_at": "2026-12-06 15:35:38.656050"
+    },
+    {
+      "step": 1,
+      "phase": "begin",
+      "created_at": "2026-12-06 15:35:52.096007"
+    },
+    {
+      "step": 1,
+      "phase": "commit",
+      "created_at": "2026-12-06 15:35:52.209327"
+    }
+  ],
+  "gateway": [
+    {
+      "tool": "biz.draft.write",
+      "status": "committed",
+      "started_at": "2026-12-06 15:35:38.108182",
+      "ended_at": "2026-12-06 15:35:38.652556"
+    },
+    {
+      "tool": "biz.draft.submit",
+      "status": "committed",
+      "started_at": "2026-12-06 15:35:52.089463",
+      "ended_at": "2026-12-06 15:35:52.205991"
+    }
+  ],
+  "review": [
+    {
+      "id": "review-0011",
+      "revision": 1,
+      "action": "submit",
+      "state_after": "pending_review",
+      "created_at": "2026-12-06T15:35:52.111418"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "rev-0004",
+      "revision": 1,
+      "created_at": "2026-12-06T15:35:38.265231"
+    }
+  ],
+  "original_and_field_lock_function_sha256": [
+    "dc2ca877e48a5e47aaea23dbe2812e26d4bbb3eefc86e26354a7b4f161b7eb76",
+    "dc2ca877e48a5e47aaea23dbe2812e26d4bbb3eefc86e26354a7b4f161b7eb76"
+  ]
+}

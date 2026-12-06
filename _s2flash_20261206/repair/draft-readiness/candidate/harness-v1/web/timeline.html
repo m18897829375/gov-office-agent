@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>任务时间线 · 观测树与三条红线</title>
+  <link rel="stylesheet" href="style.css?v=wp12b">
+</head>
+<body data-timeline-page="1">
+  <header class="topbar">
+    <div class="brand">
+      <a href="index.html" style="color:#fff">← 任务列表</a>
+      <span class="muted" style="color:#9fb6ca">任务时间线 / 七层观测树 / 三条红线</span>
+      <a href="/timeline" style="color:#9fd3ff;margin-left:8px">时间线</a>
+    </div>
+    <div class="identity">
+      <span id="obs-meta" class="muted" style="color:#dbe7f3"></span>
+      <button type="button" id="obs-refresh" class="secondary">刷新</button>
+    </div>
+  </header>
+
+  <div id="obs-alert-banner" class="banner hidden"></div>
+
+  <main class="layout">
+    <div>
+      <section class="card">
+        <div class="row space">
+          <h2 style="margin:0">trace</h2>
+          <label class="field" style="margin:0">
+            <span>task_id 过滤</span>
+            <input id="obs-task-filter" placeholder="task-0001" autocomplete="off">
+          </label>
+        </div>
+        <div id="trace-list" class="trace-list">加载中…</div>
+        <div id="trace-empty" class="hint hidden">没有 trace。</div>
+        <div class="hint" style="margin-top:10px">
+          数据源 <code>/obs/traces</code>（只读）。没有数据说明服务启动时没给 <code>--obs-db</code>。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>三条红线</h2>
+        <div id="alert-detail" class="hint">加载中…</div>
+        <div class="hint" style="margin-top:8px">
+          来源 <code>/obs/alerts</code>：<code>duplicate_side_effects</code> /
+          <code>verify_chain</code> / <code>forward_stalls</code>。SKIP 会明确标出——没检查过不等于通过。
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <div class="row space">
+          <h2 style="margin:0" id="tree-title">观测树</h2>
+          <span id="tree-meta" class="hint"></span>
+        </div>
+        <div id="tree-pane" class="tree-pane">
+          <p class="muted">从左侧选一条 trace。</p>
+        </div>
+        <div class="tree-legend hint">
+          <span class="kind-chip kind-llm">llm</span>
+          <span class="kind-chip kind-approval">approval</span>
+          <span class="kind-chip kind-revision">revision</span>
+          <span>缩进表达层级；每层 <code>name · kind · status · duration_ms</code>。悬停节点可看路径与 span_id。</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast-host"></div>
+  <script src="app.js?v=wp12b"></script>
+</body>
+</html>

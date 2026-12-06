@@ -1,0 +1,17 @@
+....................F...                                                 [100%]
+================================== FAILURES ===================================
+______________ test_draft[\u5355\u72ec\u5f53\u524d\u8bb0\u5f55] _______________
+
+case = ['单独当前记录', '本次办理记录载明，本事项无需每周报送进展情况', 'separate', True]
+
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_draft(case):
+        v=validate(*packet(case))['validation']
+>       assert v['ok'] is case[-1],v
+E       AssertionError: {'issues': [{'code': 'other', 'field': '报送', 'message': '免报表述请对照原交办核实：本事项无需每周报送进展情况'}], 'ok': False}
+E       assert False is True
+
+_s2flash_20261206\repair\release03\test_reporting.py:32: AssertionError
+=========================== short test summary info ===========================
+FAILED _s2flash_20261206/repair/release03/test_reporting.py::test_draft[\u5355\u72ec\u5f53\u524d\u8bb0\u5f55]
+1 failed, 23 passed, 48 deselected in 1.79s

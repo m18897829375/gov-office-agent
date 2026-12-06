@@ -1,0 +1,236 @@
+{
+  "chain_files": {
+    "control": [
+      "runs\\e2e\\d3-final-check\\runtime\\audit.jsonl"
+    ],
+    "review": [
+      "runs\\e2e\\d3-final-check\\runtime\\review_audit.jsonl"
+    ]
+  },
+  "chains": {
+    "control": "runs\\e2e\\d3-final-check\\runtime\\audit.jsonl",
+    "review": "runs\\e2e\\d3-final-check\\runtime\\review_audit.jsonl"
+  },
+  "counts": {
+    "kinds": {
+      "approval": 8,
+      "http": 177,
+      "llm": 50,
+      "phase": 79,
+      "revision": 85,
+      "step": 51,
+      "task": 13,
+      "tool": 79
+    },
+    "spans": 542,
+    "traces": 14,
+    "traces_in_run": 5
+  },
+  "counts_before": {
+    "links": 34,
+    "spans": 245,
+    "traces": 13
+  },
+  "db": "..\\compliance-v1\\startup-package-20261130\\gates\\g5\\evidence\\obs-after.db",
+  "dsh_task_attribution": {
+    "S1-initial-05": {
+      "scenario": "S1",
+      "session_id": "session-96acd5b5-8147-49a4-a62a-b97d45c11a84",
+      "source": "meta.json:business_task_id",
+      "stage": "initial",
+      "task_id": "task-0003"
+    },
+    "S1-revise-06": {
+      "scenario": "S1",
+      "session_id": "session-a862ceed-7e78-4b51-8126-1ee7701229e6",
+      "source": "meta.json:business_task_id",
+      "stage": "revise",
+      "task_id": "task-0003"
+    },
+    "S2-initial-01": {
+      "scenario": "S2",
+      "session_id": "session-bef4895f-6100-469b-ab3f-44e20b572b56",
+      "source": "meta.json:business_task_id",
+      "stage": "initial",
+      "task_id": "task-0001"
+    },
+    "S2-initial-07": {
+      "scenario": "S2",
+      "session_id": "session-6abd3450-44f9-49bd-97fa-f9d895263c3a",
+      "source": "meta.json:business_task_id",
+      "stage": "initial",
+      "task_id": "task-0004"
+    },
+    "S2-revise-02": {
+      "scenario": "S2",
+      "session_id": "session-98d9a0e7-ff0e-4bf3-a252-d9deeba631b9",
+      "source": "meta.json:business_task_id",
+      "stage": "revise",
+      "task_id": "task-0001"
+    },
+    "S3-initial-03": {
+      "scenario": "S3",
+      "session_id": "session-7129c90d-d828-436a-af7d-2821141bdebf",
+      "source": "meta.json:business_task_id",
+      "stage": "initial",
+      "task_id": "task-0002"
+    },
+    "S3-revise-04": {
+      "scenario": "S3",
+      "session_id": "session-8cf385f5-07d9-4e49-8e6f-e03fcbab1988",
+      "source": "meta.json:business_task_id",
+      "stage": "revise",
+      "task_id": "task-0002"
+    }
+  },
+  "generated_at": "2026-11-30T21:44:54.520053+08:00",
+  "invalid_duration_span_ids": [],
+  "invalid_durations": 0,
+  "kinds_in_run": {
+    "approval": 7,
+    "http": 177,
+    "llm": 40,
+    "phase": 56,
+    "revision": 43,
+    "step": 28,
+    "task": 4,
+    "tool": 56
+  },
+  "link_rules": "obs/README.md §13",
+  "links": {
+    "by_join_kind": {
+      "exact": 14,
+      "heuristic": 0,
+      "not_dsh_origin": 6,
+      "readonly": 14,
+      "unmatched": 0
+    },
+    "by_join_method": {
+      "dsh_param+idempotency_key": 14,
+      "none": 6
+    },
+    "denominator": 14,
+    "dsh_unmatched": 0,
+    "exact_ratio": 1.0,
+    "gaps": [],
+    "heuristic_ratio": 0.0,
+    "journal_only_unmatched": 0,
+    "not_dsh_origin": 6,
+    "note": "分母＝DSH 侧写调用（exact + heuristic + DSH 侧 unmatched）；网关侧孤儿 unmatched（evidence.source=journal, reason=no_dsh_event）不占分母，但仍落行、仍进 gaps。",
+    "readonly": 14,
+    "readonly_call_ids": [
+      "chatcmpl-tool-809710165a1274eb",
+      "chatcmpl-tool-8175ee5126dc941d",
+      "chatcmpl-tool-8511397336f799f0",
+      "chatcmpl-tool-85332971166023ea",
+      "chatcmpl-tool-883b4196de07b975",
+      "chatcmpl-tool-8e4a0a623925c7c7",
+      "chatcmpl-tool-a1f53bdaf49e061f",
+      "chatcmpl-tool-a2a61079bd852c9f",
+      "chatcmpl-tool-a979157e30cf18ec",
+      "chatcmpl-tool-ab3903dc13975ac8",
+      "chatcmpl-tool-ac43a2418d328005",
+      "chatcmpl-tool-ad947f05adefa016",
+      "chatcmpl-tool-b0ee57e18e82b885",
+      "chatcmpl-tool-bfa35895d64f372d"
+    ],
+    "total": 20,
+    "unique_rows": 20,
+    "unmapped_call_ids": [],
+    "unmapped_dsh_call_id": 0,
+    "unmatched": 0,
+    "write_calls": 14
+  },
+  "namespace": "",
+  "notes": [],
+  "review_split_from_audit": false,
+  "run_id": "d3-final-check",
+  "sources": {
+    "approval_audit": {
+      "path": "runs\\e2e\\d3-final-check\\approval-audit.ndjson",
+      "rows": 7,
+      "skipped": 0,
+      "used": 7
+    },
+    "audit": {
+      "control_rows": 40,
+      "path": "runs\\e2e\\d3-final-check\\audit.ndjson",
+      "review_rows_in_audit": 31,
+      "rows": 71,
+      "skipped": 0,
+      "used": 40
+    },
+    "dsh_events": {
+      "path": "runs\\e2e\\d3-final-check\\dsh\\S3-revise-04\\events.jsonl",
+      "rows": 23,
+      "skipped": 15,
+      "used": 8
+    },
+    "dsh_session": {
+      "path": "runs\\e2e\\d3-final-check\\dsh\\S3-revise-04\\session.v4.jsonl",
+      "rows": 37,
+      "skipped": 14,
+      "used": 23
+    },
+    "events": {
+      "path": "runs\\e2e\\d3-final-check\\events.ndjson",
+      "rows": 75,
+      "skipped": 4,
+      "used": 71
+    },
+    "exec_audit": {
+      "path": "runs\\e2e\\d3-final-check\\exec-audit.ndjson",
+      "rows": 35,
+      "skipped": 7,
+      "used": 28
+    },
+    "http": {
+      "path": "runs\\e2e\\d3-final-check\\http.ndjson",
+      "rows": 126,
+      "skipped": 0,
+      "used": 126
+    },
+    "journal": {
+      "path": "runs\\e2e\\d3-final-check\\runtime\\journal.ndjson",
+      "rows": 40,
+      "skipped": 0,
+      "used": 40
+    },
+    "mcp_links": {
+      "path": "runs\\e2e\\d3-final-check\\mcp-links.ndjson",
+      "rows": 14,
+      "skipped": 0,
+      "used": 14
+    },
+    "review_audit": {
+      "path": "runs\\e2e\\d3-final-check\\runtime\\review_audit.jsonl",
+      "rows": 31,
+      "skipped": 0,
+      "used": 31
+    },
+    "trajectory": {
+      "path": "runs\\e2e\\d3-final-check\\trajectory.ndjson",
+      "rows": 49,
+      "skipped": 29,
+      "used": 20
+    }
+  },
+  "sources_absent": [
+    "requests"
+  ],
+  "spans_added": 297,
+  "trace_ids": [
+    "tr-d3-final-check-unattributed",
+    "tr-task-0001",
+    "tr-task-0002",
+    "tr-task-0003",
+    "tr-task-0004"
+  ],
+  "unattributed_http": 0,
+  "unattributed_http_paths": [],
+  "unattributed_http_request_ids": [],
+  "unattributed_llm": 0,
+  "unattributed_llm_request_ids": [],
+  "unknown_kind_counts": {},
+  "unknown_kinds": []
+}

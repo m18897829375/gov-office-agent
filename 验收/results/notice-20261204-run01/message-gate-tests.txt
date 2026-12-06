@@ -1,0 +1,27 @@
+..F....................                                                  [100%]
+================================== FAILURES ===================================
+_____ test_messages_with_invalid_revision_keeps_draft_and_returns_reason ______
+
+srt = Runtime(root=WindowsPath('C:/Users/ASUS/AppData/Local/Temp/pytest-of-ASUS/pytest-717/test_messages_with_invalid_rev0/b...TrajectoryWriter object at 0x000001CF00084890>, gateway=<gov_harness.gateway.ToolGateway object at 0x000001CF000846D0>)
+
+    def test_messages_with_invalid_revision_keeps_draft_and_returns_reason(srt) -> None:
+        class UnassembledFixture(FixtureGenerator):
+            def generate(self, **kwargs):
+                return super().generate(**{**kwargs, "assemble": False})
+    
+        client = new_client(srt, generator=UnassembledFixture())
+        task = create_s2(client)
+        response = client.post(
+            f"/v1/scenarios/tasks/{task['task_id']}/messages",
+            json={"instruction": "仅保留已有材料", "submit": True},
+            headers=bearer("clerk-key"),
+        )
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"error":{"code":"internal","message":"TypeError: FixtureGenerator.generate() got an unexpected keyword argument 'instruction'","request_id":"req-d083eb675c43"}}
+E       assert 500 == 200
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+harness-v1\tests\test_b3_messages_materials.py:211: AssertionError
+=========================== short test summary info ===========================
+FAILED harness-v1\tests\test_b3_messages_materials.py::test_messages_with_invalid_revision_keeps_draft_and_returns_reason
+1 failed, 22 passed in 8.44s

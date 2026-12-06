@@ -1,0 +1,468 @@
+# ===== api/auth.py =====--- a/api/auth.py
++++ b/api/auth.py
+@@ -1,10 +1,11 @@
+-"""鉴权（M6 静态 key stub + T34 可插拔身份 Provider；契约见 08 §4）。
++"""鉴权（M6 静态 key stub + T34 可插拔身份 Provider；P1-02 接 OIDC；契约见 08 §4）。
+ 
+ 规则：
+ - `Authorization: Bearer <token>`：
+   - `GOV_AUTH_MODE=static`（默认）→ 在 `GOV_API_KEYS`（JSON: key -> claim）里查；
+   - `GOV_AUTH_MODE=hmac` → 用 `authz.identity.HMACTokenProvider` 验 HS256 令牌；
+-  - `oidc` → **启动期报错**（未实现，见 `authz/README.md`）；
++  - `GOV_AUTH_MODE=oidc`（P1-02）→ 用 `authz.oidc.OIDCProvider` 验 RS256 令牌
++    （discovery/JWKS 在应用启动期加载；坏 token/未知 issuer → 401）；
+ - `GOV_API_DEV_SUBJECT=1` 时额外允许 `X-Subject-JSON` 直传（**默认关闭**，仅开发/测试，
+   响应头会带 `X-Auth-Mode: dev`）；
+ - 无凭证/坏令牌 → 401；凭证明文只在 env 里，不进日志（本模块不打印）。
+@@ -39,7 +40,7 @@
+ class Principal:
+     subject: Subject
+     key_id: str | None = None
+-    #: `static` / `hmac` / `dev`（由 Provider 决定，响应头 `X-Auth-Mode` 用它）
++    #: `static` / `hmac` / `oidc` / `dev`（由 Provider 决定，响应头 `X-Auth-Mode` 用它）
+     auth_method: str = "static"
+ 
+     @property
+@@ -125,7 +126,7 @@
+ ) -> Principal:
+     """从请求头解析主体；失败统一 401（不区分"没给"和"给错"，防枚举）。
+ 
+-    `provider` 给出时走 Provider（static/hmac）；否则保持 M6 的静态 key 老路径
++    `provider` 给出时走 Provider（static/hmac/oidc）；否则保持 M6 的静态 key 老路径
+     （两者语义一致，老路径仅为兼容既有测试与装配）。
+     """
+     if dev_subject and dev_subject_header:
+
+# ===== api/app.py =====--- a/api/app.py
++++ b/api/app.py
+@@ -193,6 +193,7 @@
+     auth_issuer: str | None = None,
+     auth_audience: str | None = None,
+     auth_leeway_s: int = 0,
++    oidc_config: Any | None = None,
+     scenario_options: ScenarioOptions | None = None,
+ ) -> FastAPI:
+     """建 ASGI 应用。测试用 `TestClient(create_app(rt))`，**不启端口**。
+@@ -201,10 +202,11 @@
+     - 显式传 `budget_ledger` 优先；否则只有配置了 `budget_limits_path`（或环境变量
+       `GOV_BUDGET_LIMITS`）时才建账本 —— **默认不限制**，既有 12 个端点语义不变。
+ 
+-    身份（T34）：
++    身份（T34 / P1-02）：
+     - `auth_mode` 缺省读 `GOV_AUTH_MODE`，再缺省 `static`（与 M6 行为一致）；
+     - `hmac` 模式必须给 `hmac_secret`（或 `GOV_AUTH_HMAC_SECRET`），否则启动失败；
+-    - `oidc` 未实现 → **启动期 `NotImplementedError`**，不假装支持。
++    - `oidc` 模式用 `oidc_config`（`authz.oidc.OIDCConfig`）或 `GOV_OIDC_*` 环境变量，
++      启动期完成 discovery；缺配置/连不上 → **启动期 `ValueError`**（fail-closed）。
+     """
+     limits_path = (
+         budget_limits_path
+@@ -224,6 +226,7 @@
+         issuer=auth_issuer,
+         audience=auth_audience,
+         leeway_s=auth_leeway_s,
++        oidc_config=oidc_config,
+     )
+ 
+     state = AppState(
+@@ -319,6 +322,11 @@
+         meta = app.state.gov.api.task_meta_get(task_id)
+         if row is None or meta is None:
+             # 不存在与不可见不区分，防枚举（08 §3）
++            raise ApiError("not_found", "task not found")
++        # P1-02：租户隔离由身份注入贯通到每一个读路径（跨租户一律按"不存在"处理，
++        # 避免用 403/404 的差异枚举别的租户的任务；admin 也不跨任务读，跨租户只走
++        # 显式的 /v1/usage 管理查询）。
++        if str(row.get("tenant_id") or "default") != principal.subject.tenant_id:
+             raise ApiError("not_found", "task not found")
+         task_rank = CLEARANCE_RANK[str(meta["clearance"])]
+         if principal.clearance_rank < task_rank and need_body:
+@@ -661,6 +669,9 @@
+                 reason=decision.reason,
+                 matched_rule=decision.matched_rule,
+                 policy_fingerprint=decision.policy_fingerprint,
++                tenant_id=principal.subject.tenant_id,
++                args_digest=args_digest,
++                subject=principal.subject.to_dict(),
+             )
+             approval_id = rt.ids.new("ap")
+             rt.store.create_approval(
+
+# ===== authz/identity.py =====--- a/authz/identity.py
++++ b/authz/identity.py
+@@ -8,9 +8,11 @@
+   保持既有 4xx/2xx 语义不变；
+ - **`HMACTokenProvider`**：标准库实现的 **HS256 紧凑令牌**（三段 `header.payload.signature`），
+   校验签名、`exp`/`nbf`、`iss`/`aud`，**不引入 PyJWT**；
+-- **`OIDCProvider` 只是接口占位**：RS256/JWKS 需要 `cryptography` 或内网身份代理，
+-  本任务**不实现**；`build_provider(mode="oidc")` 在启动期直接报错（fail-closed），
+-  绝不假装支持；
++- **`OIDCProvider`（P1-02 已实现）**：OIDC 授权码流 + RS256/JWKS（标准库实现），
++  代码在 `authz/oidc.py`；`build_provider(mode="oidc")` 缺配置时**启动期**报错（fail-closed），
++  配置齐全时在启动期完成 discovery（连接失败同样启动失败）；
++- 旧版本本模块内的 `OIDCProvider` 占位类已移除：`authz.identity.OIDCProvider` 通过模块
++  `__getattr__` 惰性指向真实实现，保持既有 import 路径兼容；
+ - 所有校验失败都抛 `AuthzError`，由 API 层统一映射为 401（不区分"没给"和"给错"，防枚举）。
+ 
+ 不变量：
+@@ -354,23 +356,19 @@
+         return claims
+ 
+ 
+-# ---------------------------------------------------------------- OIDC 占位
+-
+-
+-class OIDCProvider:
+-    """**未实现**：RS256/JWKS 校验需要 `cryptography` 或内网身份代理。
+-
+-    保留协议形状，`authenticate` 一律抛 `NotImplementedError`；`build_provider`
+-    在 mode="oidc" 时于**启动期**报错，避免"看起来支持、运行时才炸"。
++# ---------------------------------------------------------------- OIDC 惰性导出
++
++
++def __getattr__(name: str) -> object:
++    """`authz.identity.OIDCProvider` → `authz.oidc.OIDCProvider`（惰性，避免循环导入）。
++
++    旧版本这里的占位类已由真实实现取代；保留该名字是为了不破坏既有 import 路径。
+     """
+-
+-    name = "oidc"
+-
+-    def authenticate(self, headers: Mapping[str, str]) -> PrincipalClaims:  # pragma: no cover - 明确不实现
+-        raise NotImplementedError(
+-            "OIDCProvider is not implemented: RS256/JWKS requires `cryptography` "
+-            "or an intranet identity proxy; see authz/README.md"
+-        )
++    if name == "OIDCProvider":
++        from .oidc import OIDCProvider
++
++        return OIDCProvider
++    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+ 
+ 
+ # ---------------------------------------------------------------- 工厂
+@@ -385,8 +383,16 @@
+     audience: str | None = None,
+     leeway_s: int = 0,
+     now: Callable[[], float] | None = None,
++    oidc_config: Any | None = None,
++    oidc_provider: IdentityProvider | None = None,
+ ) -> IdentityProvider:
+-    """按模式构建 Provider。默认 static；配置缺失/未知模式一律 fail-closed。"""
++    """按模式构建 Provider。默认 static；配置缺失/未知模式一律 fail-closed。
++
++    `oidc` 模式（P1-02）：
++    - `oidc_provider` 显式注入时直接使用（测试/内网代理用，不再拉 discovery）；
++    - 否则用 `oidc_config`（`authz.oidc.OIDCConfig`）或 `GOV_OIDC_*` 环境变量；
++    - 配置齐全后**启动期**拉一次 discovery：连不上/issuer 不匹配 → `OIDCConfigError(ValueError)`。
++    """
+     resolved = (mode or os.environ.get("GOV_AUTH_MODE") or "static").strip().lower()
+     if resolved == "static":
+         return StaticKeyProvider(keys or {})
+@@ -402,10 +408,25 @@
+             now=now,
+         )
+     if resolved == "oidc":
+-        raise NotImplementedError(
+-            "GOV_AUTH_MODE=oidc is not implemented: RS256/JWKS requires `cryptography` "
+-            "or an intranet identity proxy; use static/hmac for now"
+-        )
++        from .oidc import OIDCConfig, OIDCConfigError, OIDCProvider
++
++        if oidc_provider is not None:
++            return oidc_provider
++        try:
++            config = oidc_config if oidc_config is not None else OIDCConfig.from_env()
++        except OIDCConfigError as exc:
++            raise ValueError(f"GOV_AUTH_MODE=oidc config invalid: {exc}") from exc
++        if config is None:
++            raise ValueError(
++                "GOV_AUTH_MODE=oidc requires GOV_OIDC_ISSUER and GOV_OIDC_CLIENT_ID "
++                "(or an explicit oidc_config)"
++            )
++        provider = OIDCProvider(config, now=now)
++        try:
++            provider.load_discovery()
++        except OIDCConfigError as exc:
++            raise ValueError(f"GOV_AUTH_MODE=oidc startup failed: {exc}") from exc
++        return provider
+     raise ValueError(f"unknown GOV_AUTH_MODE: {resolved!r}")
+ 
+ 
+
+# ===== src/gov_harness/gateway.py =====--- a/src/gov_harness/gateway.py
++++ b/src/gov_harness/gateway.py
+@@ -316,6 +316,10 @@
+             reason=decision.reason,
+             matched_rule=decision.matched_rule,
+             policy_fingerprint=decision.policy_fingerprint,
++            # P1-02：身份注入贯通到审计——每次裁决都能回答"哪个租户/谁/什么参数"
++            tenant_id=ctx.subject.tenant_id,
++            args_digest=args_digest,
++            subject=ctx.subject.to_dict(),
+         )
+ 
+         if decision.verdict is Verdict.DENY:
+@@ -1184,6 +1188,9 @@
+                 reason=decision.reason,
+                 matched_rule=decision.matched_rule,
+                 policy_fingerprint=decision.policy_fingerprint,
++                tenant_id=ctx.subject.tenant_id,
++                args_digest=args_digest,
++                subject=ctx.subject.to_dict(),
+             )
+         self._store.update_tool_call(
+             call_id, status=CallStatus.DENIED, ended_at=self._clock.now()
+
+# ===== scripts/web_server.py =====--- a/scripts/web_server.py
++++ b/scripts/web_server.py
+@@ -74,6 +74,37 @@
+         return False
+ 
+ 
++def auth_mode() -> str:
++    """当前身份模式；缺省 static（与 api.app 保持一致）。"""
++    return (os.environ.get("GOV_AUTH_MODE") or "static").strip().lower()
++
++
++def print_startup_identity(app, host: str, port: int, stream=None) -> str | None:
++    """把 Web 启动期的身份提示打到 **stdout**（P1-02 ③）。
++
++    - `static`：打印开发 key 提示（仅本地演示）；
++    - `oidc`：打印**一次性登录 URL**（含 state/nonce，但不含任何密钥/令牌），
++      供操作员在浏览器打开；**绝不写日志、报告或 run_root 文件**。
++
++    返回打印出的登录 URL（非 oidc 模式返回 None）。
++    """
++    out = stream if stream is not None else sys.stdout
++    provider = getattr(getattr(app, "state", None), "gov", None)
++    provider = getattr(provider, "auth_provider", None)
++    if provider is not None and getattr(provider, "name", "") == "oidc":
++        login = provider.authorization_url(
++            redirect_uri=f"http://{host}:{port}/sso/callback"
++        )
++        print(
++            "[web] SSO 登录（仅本次 stdout，不落日志/报告；回调 /sso/callback 需 OA 注册）:",
++            file=out,
++        )
++        print(f"[web] {login.url}", file=out)
++        return login.url
++    print("[web] keys       : clerk-key / reviewer-key / admin-key（仅开发演示）", file=out)
++    return None
++
++
+ def build_app(
+     port: int = 3082,
+     engine_kind: str = "fixture",
+@@ -179,7 +210,7 @@
+     print(f"[web] review     : {run_root / 'review_audit.jsonl'}")
+     print(f"[web] generator  : {args.engine} (mock={args.engine != 'real'})")
+     print(f"[web] engine 6017: {'OK' if health else 'unreachable（夹具演示不依赖它）'}")
+-    print("[web] keys       : clerk-key / reviewer-key / admin-key（仅开发演示）")
++    print_startup_identity(app, args.host, args.port)
+     if obs_db is not None:
+         print(f"[web] obs db     : {obs_db}")
+         print(f"[web] obs run dir: {obs_run_dir if obs_run_dir is not None else '（未给：forward_stalls 记 SKIP）'}")
+
+# ===== tests/test_authz_identity.py =====--- a/tests/test_authz_identity.py
++++ b/tests/test_authz_identity.py
+@@ -1,4 +1,4 @@
+-"""T34：身份适配层单测（HS256 令牌 / 静态 key / 工厂 / OIDC 占位）。
++"""T34：身份适配层单测（HS256 令牌 / 静态 key / 工厂 / P1-02 OIDC 入口）。
+ 
+ 口径：
+ - 不用真实时钟：Provider 注入 `now`，令牌显式写 `exp`/`nbf`；
+@@ -253,15 +253,19 @@
+     assert p.name == "hmac"
+ 
+ 
+-def test_build_provider_oidc_fails_closed() -> None:
+-    with pytest.raises(NotImplementedError) as ei:
++def test_build_provider_oidc_without_config_fails_closed(monkeypatch) -> None:
++    """P1-02：oidc 已实现，但**没配置**时仍是启动期失败（fail-closed 不变）。"""
++    monkeypatch.delenv("GOV_OIDC_ISSUER", raising=False)
++    monkeypatch.delenv("GOV_OIDC_CLIENT_ID", raising=False)
++    with pytest.raises(ValueError) as ei:
+         build_provider({}, mode="oidc")
+-    assert "not implemented" in str(ei.value)
+-
+-
+-def test_oidc_provider_placeholder_never_pretends() -> None:
+-    with pytest.raises(NotImplementedError):
+-        OIDCProvider().authenticate({})
++    assert "GOV_OIDC_ISSUER" in str(ei.value)
++
++
++def test_oidc_provider_requires_explicit_config() -> None:
++    """占位类已删除；真实 Provider 必须显式配置（绝不静默放行）。"""
++    with pytest.raises(TypeError):
++        OIDCProvider()  # type: ignore[call-arg]
+ 
+ 
+ def test_unknown_mode_fails_closed() -> None:
+
+# ===== tests/test_api_auth_mode.py =====--- a/tests/test_api_auth_mode.py
++++ b/tests/test_api_auth_mode.py
+@@ -6,7 +6,7 @@
+ - 篡改/过期令牌 → 401；
+ - dev 旁路需显式开启，且响应头标 `X-Auth-Mode: dev`；
+ - static 默认模式行为不变（既有 400+ 用例仍走这条）；
+-- 配置错误在**启动期**失败（hmac 缺密钥、oidc 未实现）。
++- 配置错误在**启动期**失败（hmac 缺密钥、oidc 缺 OIDC 配置）。
+ """
+ 
+ from __future__ import annotations
+@@ -124,9 +124,13 @@
+     assert "GOV_AUTH_HMAC_SECRET" in str(ei.value)
+ 
+ 
+-def test_oidc_mode_fails_at_startup(rt) -> None:
+-    with pytest.raises(NotImplementedError):
++def test_oidc_mode_without_config_fails_at_startup(rt, monkeypatch) -> None:
++    """P1-02：oidc 已实现；没给 OIDC 配置时仍在启动期报错（不是运行时才炸）。"""
++    monkeypatch.delenv("GOV_OIDC_ISSUER", raising=False)
++    monkeypatch.delenv("GOV_OIDC_CLIENT_ID", raising=False)
++    with pytest.raises(ValueError) as ei:
+         create_app(rt, api_keys=KEYS, openapi_out=None, auth_mode="oidc")
++    assert "GOV_OIDC_ISSUER" in str(ei.value)
+ 
+ 
+ def test_hmac_tenant_scoping_still_applies(rt) -> None:
+
+# ===== authz/README.md =====--- a/authz/README.md
++++ b/authz/README.md
+@@ -31,7 +31,7 @@
+ |---|---|---|---|
+ | `static`（默认） | `StaticKeyProvider` | ✅ | 本地试点：`GOV_API_KEYS`（JSON: key → claim） |
+ | `hmac` | `HMACTokenProvider` | ✅ | 内网签发 HS256 令牌（标准库实现，无 PyJWT） |
+-| `oidc` | `OIDCProvider` | ❌ **占位** | 启动期直接 `NotImplementedError`，不假装支持 |
++| `oidc` | `OIDCProvider`（`authz/oidc.py`） | ✅ | OA/Keycloak 授权码流 + RS256/JWKS；缺配置/连不上 IdP → 启动期失败 |
+ 
+ ### HMAC（HS256）令牌
+ 
+@@ -55,14 +55,34 @@
+ 
+ 本地签发（测试/开发工具，**生产由身份系统签发**）：`authz.identity.issue_hs256(claims, secret, ttl_s=...)`。
+ 
+-### 为什么 OIDC 不实现
++### OIDC（RS256 / 授权码流）
+ 
+-RS256/JWKS 需要非对称验签与 JWKS 缓存/轮换，标准库做不到；引入 `cryptography` 会增加离线包依赖。
+-两条落地路径（二选一，**均未在本版实现**）：
++`authz/oidc.py` 用**标准库**实现（`pow` + `hashlib`，不引入 PyJWT/cryptography）：
+ 
+-1. **网关前置**：内网 API 网关（如 APISIX/Kong）做 OIDC 校验，向后端注入可信头（`X-Auth-User/Tenant/Roles`），
+-   本层再加一个 `TrustedHeaderProvider`（当前**未实现**，属下一步）；
+-2. **身份代理**：Keycloak 只做 `token endpoint`，由代理把 Token 换成本层的 HS256 短令牌。
++1. **discovery**：`{issuer}/.well-known/openid-configuration`，`issuer` 必须逐字一致；
++2. **授权码流**：`authorization_url()` 带 `state`/`nonce`；`exchange_code()` 换 token 并校验 `state`/`nonce`；
++3. **令牌校验**：只接受 RS256（`none`/HS256 拒绝），JWKS 取 `kid` 公钥，校验 `iss`/`aud`/`exp`/`nbf`/`iat`；
++4. **claim 映射**：`sub/tenant_id|tenant|org_id/roles|groups|realm_access.roles/clearance/dept`，
++   可用 `GOV_OIDC_CLAIM_MAP` 覆盖（支持 `a.b` 嵌套）；缺字段/非法值 → 401。
++
++配置（env）：
++
++| 变量 | 必填 | 说明 |
++|---|---|---|
++| `GOV_OIDC_ISSUER` / `GOV_OIDC_CLIENT_ID` | oidc 必填 | IdP issuer 与 client id |
++| `GOV_OIDC_CLIENT_SECRET` | 视认证方式 | `client_secret_post`（默认）需要 |
++| `GOV_OIDC_AUDIENCE` / `GOV_OIDC_REDIRECT_URI` / `GOV_OIDC_SCOPES` | 否 | 默认为 client_id / 无 / `openid profile` |
++| `GOV_OIDC_DISCOVERY_URL` / `GOV_OIDC_JWKS_CACHE_S` | 否 | discovery 地址、JWKS 缓存秒数 |
++| `GOV_OIDC_CLAIM_MAP` / `GOV_OIDC_DEFAULT_CLEARANCE` | 否 | claim 覆盖；clearance 显式兜底（不设则缺失即 401） |
++
++**mock IdP 只在 `tests/mock_idp.py`**（测试进程内生成 RSA 密钥，不落盘、不打印）；
++真实 OA 的接入步骤、40 人账号映射、回滚与 token 纪律见 `docs/p1-sso.md`。
++
++### 为什么不再走"网关注入可信头"
++
++原方案（APISIX/Kong 验完 OIDC 后注入 `X-Auth-User/Tenant/Roles`）仍可作为部署选项，但需要额外信任边界
++（后端必须只接受来自网关的连接），且无法离线验收。本版直接由应用验 RS256，**减少一跳信任**；
++如后续确实前置 OIDC 网关，可再补 `TrustedHeaderProvider`（当前未实现）。
+ 
+ ---
+ 
+@@ -83,26 +103,30 @@
+ | 密钥管理服务 | 规模化 | 需在部署侧实现，本层只消费注入后的 env |
+ 
+ - **不打印凭据**：本层与 `api/auth.py` 均不写日志；`key_id` 只保留前 4 位；
+-- 轮换：`GOV_AUTH_HMAC_SECRET` 变更后旧令牌立即失效（无 kid/多密钥支持，属已知限制）。
++- 轮换：`GOV_AUTH_HMAC_SECRET` 变更后旧令牌立即失效；OIDC 签名密钥轮换由 JWKS 未知 `kid` 触发的强制刷新覆盖。
+ 
+ ---
+ 
+ ## 5. 已知限制（诚实清单）
+ 
+-1. **只实现 HS256**：不支持 RS256/ES256/JWKS、不支持 `kid` 多密钥轮换；
+-2. **无吊销/黑名单**：只能靠短 `exp`；
++1. **HMAC 只实现 HS256**；OIDC 只实现 RS256（不支持 ES256/加密 token）；均无吊销列表；
++2. **无吊销/黑名单**：只能靠短 `exp`；OIDC 无 refresh token；
+ 3. **无 `nbf` 时钟偏移**以外的宽容；`leeway_s` 需显式配置；
+ 4. **`dept` 只透传**，未参与授权（角色/密级才参与）；
+-5. **dev 旁路**（`GOV_API_DEV_SUBJECT=1`）仅供开发：它绕过一切凭据校验，**生产必须关闭**（`deploy/gov.env.example` 默认注释）。
++5. **dev 旁路**（`GOV_API_DEV_SUBJECT=1`）仅供开发：它绕过一切凭据校验，**生产必须关闭**（`deploy/gov.env.example` 默认注释）；
++6. **OIDC 无浏览器会话**：`authz` 只提供 `authorization_url()/exchange_code()`，Web 的 `/sso/callback` 尚未实现（见 `docs/p1-sso.md` §10）。
+ 
+ ---
+ 
+ ## 6. 测试
+ 
+ ```bash
+-python -m pytest harness-v1/tests/test_authz_identity.py -q   # 单测：签名/时间/iss/aud/claim/工厂
++python -m pytest harness-v1/tests/test_authz_identity.py -q   # 单测：HS256/静态 key/工厂
+ python -m pytest harness-v1/tests/test_api_auth_mode.py -q    # API 集成：401/200/dev/启动期失败
++python -m pytest harness-v1/tests/test_authz_oidc.py -q       # OIDC 单测（mock IdP）
++python -m pytest harness-v1/tests/test_p1_sso_integration.py -q
+ ```
+ 
+ 覆盖：合法令牌、篡改 payload、篡改签名、过期、`nbf` 未到、错 `iss`、错 `aud`、缺 `exp`、
+-`alg=none`、错密钥、缺 tenant、非法 clearance、空 roles、静态 key 正常/未知 key、工厂与 OIDC 占位。
++`alg=none`、错密钥、缺 tenant、非法 clearance、空 roles、静态 key 正常/未知 key、工厂、
++OIDC discovery/授权码/state/nonce/RS256/claim 映射、启动期 fail-closed。
+
+# ===== web/README.md =====--- a/web/README.md
++++ b/web/README.md
+@@ -75,7 +75,8 @@
+ 
+ ## 5. 已知边界
+ 
+-- 身份是**静态开发 key**（页面右上角），不是 OIDC/SSO；生产需另接身份。
++- 身份是**静态开发 key**（页面右上角）；后端已支持 OIDC（`GOV_AUTH_MODE=oidc`，见 `docs/p1-sso.md`），
++  但 Web 的 `/sso/callback` 浏览器会话**尚未实现**，生产需前置 OIDC 网关或完成该改造。
+ - 默认生成器是夹具（`mock=true`）；`-Engine real` 才用真引擎（`moe-a3b` + eval-v1 校验）；真引擎 e2e 证据在 `runs/e2e/<run>/`。
+ - 同一进程单 worker；SQLite（review 库 SQLAlchemy/WAL）；不是多 worker/Postgres 形态。
+ - `follow=1` SSE 为轮询跟随（服务端 0.5s 轮询 + idle 关闭），不是 token 级流式。
+@@ -106,7 +107,8 @@
+ 用于把"审批人视角"直接发给复核者。
+ 
+ **生产禁用**：URL 片段会进浏览器历史、代理/网关访问日志、截图与工单；
+-生产环境必须走 SSO/OIDC（本仓库 `authz` 已预留 Provider 接口，OIDC 未实现）。
++生产环境必须走 SSO/OIDC（`GOV_AUTH_MODE=oidc` 已实现，配置见 `docs/p1-sso.md`；
++Web 的浏览器会话改造仍需 OA 回调登记，见该文档 §10）。
+ 
+ ## 网关审批（挂起）面板
+ 
+
+# ===== deploy/gov.env.example =====--- a/deploy/gov.env.example
++++ b/deploy/gov.env.example
+@@ -3,6 +3,20 @@
+ 
+ # 静态 API key -> 主体声明（JSON）。空值 = 拒绝启动（fail-closed）。
+ GOV_API_KEYS={"CHANGE-ME-demo-key":{"user_id":"u-demo","roles":["clerk"],"clearance":"public","tenant_id":"t1"}}
++
++# ---- 身份模式：static（默认，保持现网行为）| hmac | oidc ----
++# 切换 OIDC = 改这一行 + 下面 5 个必填项；回滚 = 改回 static 并重启（见 docs/p1-sso.md §6）
++GOV_AUTH_MODE=static
++
++# OIDC（仅 GOV_AUTH_MODE=oidc 时生效；真实凭据由部署系统注入，禁止写进仓库/报告）
++# GOV_OIDC_ISSUER=https://oa.example/realms/gov
++# GOV_OIDC_CLIENT_ID=gov-harness
++# GOV_OIDC_CLIENT_SECRET=CHANGE-ME-IN-SECRET-MANAGER
++# GOV_OIDC_REDIRECT_URI=https://gw.example/sso/callback
++# GOV_OIDC_CLAIM_MAP={"tenant_id":"org_id","roles":"groups","clearance":"clearance"}
++# GOV_OIDC_LEEWAY_S=60
++# GOV_OIDC_DEFAULT_CLEARANCE=public
++
+ 
+ # PDP：builtin（默认）| opa（需先启用 gov-opa.service）
+ GOV_PDP=builtin
+

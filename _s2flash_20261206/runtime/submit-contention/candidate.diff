@@ -1,0 +1,24 @@
+--- a/api/store.py
++++ b/api/store.py
+@@ -143,12 +143,15 @@
+         The artifact gateway and revision ledger have separate stores. Holding this
+         transaction orders concurrent writers across API processes without a new table.
+         """
+-        conn = self._conn()
+-        try:
+-            conn.execute("BEGIN IMMEDIATE")
+-            yield
+-        finally:
+-            conn.close()
++        # Queue competing S2 workers before starting SQLite's five-second busy
++        # window. Keep BEGIN IMMEDIATE for ordering against existing API writers.
++        with kernel_file_lock(self.path.with_suffix(".s2-write.lock"), wait=True):
++            conn = self._conn()
++            try:
++                conn.execute("BEGIN IMMEDIATE")
++                yield
++            finally:
++                conn.close()
+ 
+     @contextmanager
+     def creation_owner(self, scope: str, key: str):

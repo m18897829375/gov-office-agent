@@ -1,0 +1,4058 @@
+{
+ "meta": {
+  "generated_at": "2026-11-30T18:06:21+0800",
+  "arm": "lightrag",
+  "rerank_model": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\_cache\\rerank-e193\\models\\bge-reranker-base",
+  "rerank_pool": 20,
+  "queries": {
+   "orig": 53,
+   "para": 106
+  },
+  "vectors": "bge-small-zh-v1.5 (512d), LightRAG naive 模式",
+  "baseline_source": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\_cache\\s1kb\\l1cache\\l1_lightrag.jsonl",
+  "baseline_repro": {
+   "compared": 159,
+   "top3_identical_order": 159,
+   "top3_identical_set": 159,
+   "note": "实跑候选池 20 的向量序 top-3 与 E1–E4 历史 l1cache top-3 的一致性"
+  },
+  "errors": 0,
+  "rerank_errors": [],
+  "elapsed_ms_p50": 2943.7,
+  "elapsed_ms_p95": 3773.8
+ },
+ "baseline_hist": {
+  "orig": {
+   "1": {
+    "n": 53,
+    "k": 1,
+    "hit": 1.0,
+    "self_hit": 0.9623,
+    "mrr": 1.0,
+    "reg_pair_recall": 0.069,
+    "reg_pair_hit": 2,
+    "reg_pair_n": 29,
+    "reg_query_recall": 0.125,
+    "reg_query_hit": 2,
+    "reg_query_n": 16
+   },
+   "3": {
+    "n": 53,
+    "k": 3,
+    "hit": 1.0,
+    "self_hit": 0.9811,
+    "mrr": 1.0,
+    "reg_pair_recall": 0.6207,
+    "reg_pair_hit": 18,
+    "reg_pair_n": 29,
+    "reg_query_recall": 0.9375,
+    "reg_query_hit": 15,
+    "reg_query_n": 16
+   },
+   "5": {
+    "n": 53,
+    "k": 5,
+    "hit": 1.0,
+    "self_hit": 0.9811,
+    "mrr": 1.0,
+    "reg_pair_recall": 0.6207,
+    "reg_pair_hit": 18,
+    "reg_pair_n": 29,
+    "reg_query_recall": 0.9375,
+    "reg_query_hit": 15,
+    "reg_query_n": 16
+   }
+  },
+  "para": {
+   "1": {
+    "n": 106,
+    "k": 1,
+    "hit": 0.8491,
+    "self_hit": 0.7925,
+    "mrr": 0.8491,
+    "reg_pair_recall": 0.1034,
+    "reg_pair_hit": 6,
+    "reg_pair_n": 58,
+    "reg_query_recall": 0.1875,
+    "reg_query_hit": 6,
+    "reg_query_n": 32
+   },
+   "3": {
+    "n": 106,
+    "k": 3,
+    "hit": 0.9434,
+    "self_hit": 0.9057,
+    "mrr": 0.8931,
+    "reg_pair_recall": 0.5517,
+    "reg_pair_hit": 32,
+    "reg_pair_n": 58,
+    "reg_query_recall": 0.875,
+    "reg_query_hit": 28,
+    "reg_query_n": 32
+   },
+   "5": {
+    "n": 106,
+    "k": 5,
+    "hit": 0.9434,
+    "self_hit": 0.9057,
+    "mrr": 0.8931,
+    "reg_pair_recall": 0.5517,
+    "reg_pair_hit": 32,
+    "reg_pair_n": 58,
+    "reg_query_recall": 0.875,
+    "reg_query_hit": 28,
+    "reg_query_n": 32
+   }
+  }
+ },
+ "sets": {
+  "orig": {
+   "n_queries": 53,
+   "hist": {
+    "1": {
+     "n": 53,
+     "k": 1,
+     "hit": 1.0,
+     "self_hit": 0.9623,
+     "mrr": 1.0,
+     "reg_pair_recall": 0.069,
+     "reg_pair_hit": 2,
+     "reg_pair_n": 29,
+     "reg_query_recall": 0.125,
+     "reg_query_hit": 2,
+     "reg_query_n": 16
+    },
+    "3": {
+     "n": 53,
+     "k": 3,
+     "hit": 1.0,
+     "self_hit": 0.9811,
+     "mrr": 1.0,
+     "reg_pair_recall": 0.6207,
+     "reg_pair_hit": 18,
+     "reg_pair_n": 29,
+     "reg_query_recall": 0.9375,
+     "reg_query_hit": 15,
+     "reg_query_n": 16
+    },
+    "5": {
+     "n": 53,
+     "k": 5,
+     "hit": 1.0,
+     "self_hit": 0.9811,
+     "mrr": 1.0,
+     "reg_pair_recall": 0.6207,
+     "reg_pair_hit": 18,
+     "reg_pair_n": 29,
+     "reg_query_recall": 0.9375,
+     "reg_query_hit": 15,
+     "reg_query_n": 16
+    }
+   },
+   "vec": {
+    "1": {
+     "n": 53,
+     "k": 1,
+     "hit": 1.0,
+     "self_hit": 0.9623,
+     "mrr": 1.0,
+     "reg_pair_recall": 0.069,
+     "reg_pair_hit": 2,
+     "reg_pair_n": 29,
+     "reg_query_recall": 0.125,
+     "reg_query_hit": 2,
+     "reg_query_n": 16
+    },
+    "3": {
+     "n": 53,
+     "k": 3,
+     "hit": 1.0,
+     "self_hit": 0.9811,
+     "mrr": 1.0,
+     "reg_pair_recall": 0.6207,
+     "reg_pair_hit": 18,
+     "reg_pair_n": 29,
+     "reg_query_recall": 0.9375,
+     "reg_query_hit": 15,
+     "reg_query_n": 16
+    },
+    "5": {
+     "n": 53,
+     "k": 5,
+     "hit": 1.0,
+     "self_hit": 1.0,
+     "mrr": 1.0,
+     "reg_pair_recall": 0.6897,
+     "reg_pair_hit": 20,
+     "reg_pair_n": 29,
+     "reg_query_recall": 0.9375,
+     "reg_query_hit": 15,
+     "reg_query_n": 16
+    }
+   },
+   "rerank": {
+    "1": {
+     "n": 53,
+     "k": 1,
+     "hit": 1.0,
+     "self_hit": 0.9811,
+     "mrr": 1.0,
+     "reg_pair_recall": 0.0345,
+     "reg_pair_hit": 1,
+     "reg_pair_n": 29,
+     "reg_query_recall": 0.0625,
+     "reg_query_hit": 1,
+     "reg_query_n": 16
+    },
+    "3": {
+     "n": 53,
+     "k": 3,
+     "hit": 1.0,
+     "self_hit": 0.9811,
+     "mrr": 1.0,
+     "reg_pair_recall": 0.5862,
+     "reg_pair_hit": 17,
+     "reg_pair_n": 29,
+     "reg_query_recall": 0.9375,
+     "reg_query_hit": 15,
+     "reg_query_n": 16
+    },
+    "5": {
+     "n": 53,
+     "k": 5,
+     "hit": 1.0,
+     "self_hit": 0.9811,
+     "mrr": 1.0,
+     "reg_pair_recall": 0.6552,
+     "reg_pair_hit": 19,
+     "reg_pair_n": 29,
+     "reg_query_recall": 0.9375,
+     "reg_query_hit": 15,
+     "reg_query_n": 16
+    }
+   },
+   "delta": {
+    "k3": {
+     "reg_pair_recall_vec": 0.6207,
+     "reg_pair_recall_rerank": 0.5862
+    },
+    "k5": {
+     "reg_pair_recall_vec": 0.6897,
+     "reg_pair_recall_rerank": 0.6552
+    }
+   },
+   "significance": {
+    "k3": {
+     "mcnemar": {
+      "b": 3,
+      "c": 2,
+      "p_onesided": 0.5,
+      "p": 1.0,
+      "n_discordant": 5,
+      "b_pre_hit_post_miss": 3,
+      "c_pre_miss_post_hit": 2
+     },
+     "bootstrap_vec": {
+      "point": 0.6207,
+      "ci95": [
+       0.4483,
+       0.7931
+      ],
+      "n_boot": 2000
+     },
+     "bootstrap_rerank": {
+      "point": 0.5862,
+      "ci95": [
+       0.4138,
+       0.7586
+      ],
+      "n_boot": 2000
+     }
+    },
+    "k5": {
+     "mcnemar": {
+      "b": 2,
+      "c": 1,
+      "p_onesided": 0.5,
+      "p": 1.0,
+      "n_discordant": 3,
+      "b_pre_hit_post_miss": 2,
+      "c_pre_miss_post_hit": 1
+     },
+     "bootstrap_vec": {
+      "point": 0.6897,
+      "ci95": [
+       0.5172,
+       0.8621
+      ],
+      "n_boot": 2000
+     },
+     "bootstrap_rerank": {
+      "point": 0.6552,
+      "ci95": [
+       0.4828,
+       0.8276
+      ],
+      "n_boot": 2000
+     }
+    }
+   },
+   "changes": {}
+  },
+  "para": {
+   "n_queries": 106,
+   "hist": {
+    "1": {
+     "n": 106,
+     "k": 1,
+     "hit": 0.8491,
+     "self_hit": 0.7925,
+     "mrr": 0.8491,
+     "reg_pair_recall": 0.1034,
+     "reg_pair_hit": 6,
+     "reg_pair_n": 58,
+     "reg_query_recall": 0.1875,
+     "reg_query_hit": 6,
+     "reg_query_n": 32
+    },
+    "3": {
+     "n": 106,
+     "k": 3,
+     "hit": 0.9434,
+     "self_hit": 0.9057,
+     "mrr": 0.8931,
+     "reg_pair_recall": 0.5517,
+     "reg_pair_hit": 32,
+     "reg_pair_n": 58,
+     "reg_query_recall": 0.875,
+     "reg_query_hit": 28,
+     "reg_query_n": 32
+    },
+    "5": {
+     "n": 106,
+     "k": 5,
+     "hit": 0.9434,
+     "self_hit": 0.9057,
+     "mrr": 0.8931,
+     "reg_pair_recall": 0.5517,
+     "reg_pair_hit": 32,
+     "reg_pair_n": 58,
+     "reg_query_recall": 0.875,
+     "reg_query_hit": 28,
+     "reg_query_n": 32
+    }
+   },
+   "vec": {
+    "1": {
+     "n": 106,
+     "k": 1,
+     "hit": 0.8491,
+     "self_hit": 0.7925,
+     "mrr": 0.8491,
+     "reg_pair_recall": 0.1034,
+     "reg_pair_hit": 6,
+     "reg_pair_n": 58,
+     "reg_query_recall": 0.1875,
+     "reg_query_hit": 6,
+     "reg_query_n": 32
+    },
+    "3": {
+     "n": 106,
+     "k": 3,
+     "hit": 0.9434,
+     "self_hit": 0.9057,
+     "mrr": 0.8931,
+     "reg_pair_recall": 0.5517,
+     "reg_pair_hit": 32,
+     "reg_pair_n": 58,
+     "reg_query_recall": 0.875,
+     "reg_query_hit": 28,
+     "reg_query_n": 32
+    },
+    "5": {
+     "n": 106,
+     "k": 5,
+     "hit": 0.9623,
+     "self_hit": 0.9151,
+     "mrr": 0.8978,
+     "reg_pair_recall": 0.6724,
+     "reg_pair_hit": 39,
+     "reg_pair_n": 58,
+     "reg_query_recall": 0.9062,
+     "reg_query_hit": 29,
+     "reg_query_n": 32
+    }
+   },
+   "rerank": {
+    "1": {
+     "n": 106,
+     "k": 1,
+     "hit": 0.9057,
+     "self_hit": 0.8491,
+     "mrr": 0.9057,
+     "reg_pair_recall": 0.1034,
+     "reg_pair_hit": 6,
+     "reg_pair_n": 58,
+     "reg_query_recall": 0.1875,
+     "reg_query_hit": 6,
+     "reg_query_n": 32
+    },
+    "3": {
+     "n": 106,
+     "k": 3,
+     "hit": 0.9717,
+     "self_hit": 0.9434,
+     "mrr": 0.934,
+     "reg_pair_recall": 0.5345,
+     "reg_pair_hit": 31,
+     "reg_pair_n": 58,
+     "reg_query_recall": 0.875,
+     "reg_query_hit": 28,
+     "reg_query_n": 32
+    },
+    "5": {
+     "n": 106,
+     "k": 5,
+     "hit": 0.9811,
+     "self_hit": 0.9623,
+     "mrr": 0.9363,
+     "reg_pair_recall": 0.6207,
+     "reg_pair_hit": 36,
+     "reg_pair_n": 58,
+     "reg_query_recall": 0.875,
+     "reg_query_hit": 28,
+     "reg_query_n": 32
+    }
+   },
+   "delta": {
+    "k3": {
+     "reg_pair_recall_vec": 0.5517,
+     "reg_pair_recall_rerank": 0.5345
+    },
+    "k5": {
+     "reg_pair_recall_vec": 0.6724,
+     "reg_pair_recall_rerank": 0.6207
+    }
+   },
+   "significance": {
+    "k3": {
+     "mcnemar": {
+      "b": 3,
+      "c": 2,
+      "p_onesided": 0.5,
+      "p": 1.0,
+      "n_discordant": 5,
+      "b_pre_hit_post_miss": 3,
+      "c_pre_miss_post_hit": 2
+     },
+     "bootstrap_vec": {
+      "point": 0.5517,
+      "ci95": [
+       0.431,
+       0.6897
+      ],
+      "n_boot": 2000
+     },
+     "bootstrap_rerank": {
+      "point": 0.5345,
+      "ci95": [
+       0.3966,
+       0.6724
+      ],
+      "n_boot": 2000
+     }
+    },
+    "k5": {
+     "mcnemar": {
+      "b": 4,
+      "c": 1,
+      "p_onesided": 0.1875,
+      "p": 0.375,
+      "n_discordant": 5,
+      "b_pre_hit_post_miss": 4,
+      "c_pre_miss_post_hit": 1
+     },
+     "bootstrap_vec": {
+      "point": 0.6724,
+      "ci95": [
+       0.5517,
+       0.7759
+      ],
+      "n_boot": 2000
+     },
+     "bootstrap_rerank": {
+      "point": 0.6207,
+      "ci95": [
+       0.5,
+       0.7414
+      ],
+      "n_boot": 2000
+     }
+    }
+   },
+   "changes": {}
+  }
+ },
+ "changes": {
+  "n_queries_changed_top3": 115,
+  "n_queries": 159,
+  "reg_gain_queries": 4,
+  "reg_lose_queries": 6,
+  "items": [
+   {
+    "set": "orig",
+    "qid": "s1-real-0002",
+    "variant": "",
+    "query": "居住证如何办理？",
+    "reg_g2": [],
+    "before": [
+     "qa-002",
+     "qa-016",
+     "qa-016"
+    ],
+    "after": [
+     "qa-002",
+     "qa-002",
+     "qa-002"
+    ],
+    "gained": [],
+    "lost": [
+     "qa-016",
+     "qa-016"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0004",
+    "variant": "",
+    "query": "驾照年审过期该如何处理？",
+    "reg_g2": [],
+    "before": [
+     "qa-004",
+     "reg-007",
+     "reg-017"
+    ],
+    "after": [
+     "qa-004",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001",
+     "reg-001"
+    ],
+    "lost": [
+     "reg-007",
+     "reg-017"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     },
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0005",
+    "variant": "",
+    "query": "公积金能不能提取交物业费？",
+    "reg_g2": [],
+    "before": [
+     "qa-005",
+     "reg-003",
+     "reg-003"
+    ],
+    "after": [
+     "qa-005",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001",
+     "reg-001"
+    ],
+    "lost": [
+     "reg-003",
+     "reg-003"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     },
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0006",
+    "variant": "",
+    "query": "女性生产线操作员满50岁能不能办理退休？",
+    "reg_g2": [],
+    "before": [
+     "qa-006",
+     "reg-004",
+     "reg-014"
+    ],
+    "after": [
+     "qa-006",
+     "reg-004",
+     "reg-004"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-014"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0009",
+    "variant": "",
+    "query": "购房商转公贷款需要准备什么材料？",
+    "reg_g2": [],
+    "before": [
+     "qa-009",
+     "reg-003",
+     "reg-003"
+    ],
+    "after": [
+     "qa-009",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001",
+     "reg-001"
+    ],
+    "lost": [
+     "reg-003",
+     "reg-003"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     },
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0010",
+    "variant": "",
+    "query": "开放式厨房能开通天然气吗？",
+    "reg_g2": [
+     "reg-027",
+     "reg-028"
+    ],
+    "before": [
+     "qa-010",
+     "reg-028",
+     "reg-006"
+    ],
+    "after": [
+     "qa-010",
+     "reg-027",
+     "reg-027"
+    ],
+    "gained": [
+     "reg-027",
+     "reg-027"
+    ],
+    "lost": [
+     "reg-028",
+     "reg-006"
+    ],
+    "reg_gain": [
+     "reg-027",
+     "reg-027"
+    ],
+    "reg_lose": [
+     "reg-028"
+    ],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": [
+     {
+      "doc_id": "reg-027",
+      "title": "燃气工程项目规范"
+     },
+     {
+      "doc_id": "reg-027",
+      "title": "燃气工程项目规范"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0011",
+    "variant": "",
+    "query": "单人低保申请条件和低保边缘家庭认定条件",
+    "reg_g2": [
+     "reg-017",
+     "reg-018"
+    ],
+    "before": [
+     "reg-017",
+     "qa-011",
+     "reg-018"
+    ],
+    "after": [
+     "qa-011",
+     "reg-018",
+     "reg-018"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-017"
+    ],
+    "reg_gain": [],
+    "reg_lose": [
+     "reg-017"
+    ],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0012",
+    "variant": "",
+    "query": "婚前购房，婚后办证算几套房？",
+    "reg_g2": [
+     "reg-007"
+    ],
+    "before": [
+     "qa-012",
+     "reg-005",
+     "reg-005"
+    ],
+    "after": [
+     "qa-012",
+     "reg-005",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0013",
+    "variant": "",
+    "query": "怎样办理出国护照？",
+    "reg_g2": [],
+    "before": [
+     "qa-013",
+     "reg-005",
+     "reg-012"
+    ],
+    "after": [
+     "qa-013",
+     "qa-002",
+     "reg-001"
+    ],
+    "gained": [
+     "qa-002",
+     "reg-001"
+    ],
+    "lost": [
+     "reg-005",
+     "reg-012"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-002",
+      "title": "居住证如何办理？"
+     },
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0014",
+    "variant": "",
+    "query": "毕业后学校将个人档案转至当地人才中心托管，现需查询个人档案具体在何处？调档流程是什么？",
+    "reg_g2": [],
+    "before": [
+     "qa-014",
+     "qa-002",
+     "reg-017"
+    ],
+    "after": [
+     "qa-014",
+     "reg-001",
+     "reg-005"
+    ],
+    "gained": [
+     "reg-001",
+     "reg-005"
+    ],
+    "lost": [
+     "qa-002",
+     "reg-017"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     },
+     {
+      "doc_id": "reg-005",
+      "title": "婚姻登记条例"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0016",
+    "variant": "",
+    "query": "“居住权”如何设立？何时生效？",
+    "reg_g2": [
+     "reg-001"
+    ],
+    "before": [
+     "qa-016",
+     "reg-001",
+     "qa-016"
+    ],
+    "after": [
+     "qa-016",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0017",
+    "variant": "",
+    "query": "“居住权”可以转让、继承、出租吗？",
+    "reg_g2": [
+     "reg-001"
+    ],
+    "before": [
+     "qa-016",
+     "reg-001",
+     "reg-001"
+    ],
+    "after": [
+     "qa-016",
+     "reg-001",
+     "qa-016"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0019",
+    "variant": "",
+    "query": "居住权的注意事项有哪些？",
+    "reg_g2": [
+     "reg-001"
+    ],
+    "before": [
+     "qa-016",
+     "qa-016",
+     "reg-001"
+    ],
+    "after": [
+     "qa-016",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0021",
+    "variant": "",
+    "query": "父亲90岁，因年迈行动不便，无法到登记窗口现场办理房产继承，该如何申请办理不动产登记？",
+    "reg_g2": [],
+    "before": [
+     "qa-017",
+     "qa-019",
+     "qa-019"
+    ],
+    "after": [
+     "qa-017",
+     "qa-019",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0022",
+    "variant": "",
+    "query": "国家机关如何查询不动产信息?",
+    "reg_g2": [],
+    "before": [
+     "qa-018",
+     "qa-018",
+     "reg-001"
+    ],
+    "after": [
+     "qa-018",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0023",
+    "variant": "",
+    "query": "在河源市区的房屋办理了银行抵押，在抵押情况下怎么办理过户呢？",
+    "reg_g2": [],
+    "before": [
+     "qa-017",
+     "qa-017",
+     "reg-003"
+    ],
+    "after": [
+     "qa-017",
+     "qa-017",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001"
+    ],
+    "lost": [
+     "reg-003"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0024",
+    "variant": "",
+    "query": "办理非公证继承登记业务需要提供什么材料？",
+    "reg_g2": [],
+    "before": [
+     "qa-019",
+     "reg-001",
+     "qa-019"
+    ],
+    "after": [
+     "qa-019",
+     "qa-019",
+     "qa-019"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-001"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0025",
+    "variant": "",
+    "query": "残疾人“两项补贴”政策办理条件是什么？到哪里办理？",
+    "reg_g2": [],
+    "before": [
+     "qa-020",
+     "reg-018",
+     "qa-023"
+    ],
+    "after": [
+     "qa-020",
+     "qa-023",
+     "qa-022"
+    ],
+    "gained": [
+     "qa-022"
+    ],
+    "lost": [
+     "reg-018"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-022",
+      "title": "【高频事项】【政策问答】：临时救助政策申请条件是什么？需要哪些材料？到哪里申请？怎样申请？"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0027",
+    "variant": "",
+    "query": "临时救助政策申请条件是什么？需要哪些材料？到哪里申请？怎样申请？",
+    "reg_g2": [],
+    "before": [
+     "qa-022",
+     "qa-023",
+     "reg-018"
+    ],
+    "after": [
+     "qa-022",
+     "qa-023",
+     "qa-021"
+    ],
+    "gained": [
+     "qa-021"
+    ],
+    "lost": [
+     "reg-018"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-021",
+      "title": "政策问答：城乡低保政策申请条件是什么？需要哪些材料？到哪里申请？怎样申请？"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0028",
+    "variant": "",
+    "query": "城乡特困人员政策申请条件是什么？需要哪些材料？到哪里申请？怎样申请？",
+    "reg_g2": [],
+    "before": [
+     "qa-023",
+     "qa-022",
+     "qa-021"
+    ],
+    "after": [
+     "qa-023",
+     "qa-021",
+     "qa-022"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0029",
+    "variant": "",
+    "query": "职业培训补贴如何申领？",
+    "reg_g2": [],
+    "before": [
+     "qa-024",
+     "reg-024",
+     "reg-019"
+    ],
+    "after": [
+     "qa-024",
+     "reg-008",
+     "reg-004"
+    ],
+    "gained": [
+     "reg-008",
+     "reg-004"
+    ],
+    "lost": [
+     "reg-024",
+     "reg-019"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-008",
+      "title": "中华人民共和国军人保险法"
+     },
+     {
+      "doc_id": "reg-004",
+      "title": "女职工劳动保护特别规定"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0030",
+    "variant": "",
+    "query": "个体经营或灵活就业人员就业登记的范围是什么？",
+    "reg_g2": [],
+    "before": [
+     "qa-025",
+     "reg-019",
+     "reg-001"
+    ],
+    "after": [
+     "qa-025",
+     "reg-001",
+     "reg-019"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0031",
+    "variant": "",
+    "query": "《兰陵县婴幼儿照护服务示范县创建活动工作方案》在何背景下制定？",
+    "reg_g2": [
+     "reg-012",
+     "reg-020"
+    ],
+    "before": [
+     "qa-026",
+     "reg-014",
+     "reg-012"
+    ],
+    "after": [
+     "qa-026",
+     "reg-012",
+     "reg-012"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-014"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0032",
+    "variant": "",
+    "query": "《兰陵县矿产资源总体规划（2021—2025年）》编制依据是？",
+    "reg_g2": [
+     "reg-006",
+     "reg-013",
+     "reg-022",
+     "reg-023",
+     "reg-024",
+     "reg-025"
+    ],
+    "before": [
+     "qa-027",
+     "reg-023",
+     "reg-025"
+    ],
+    "after": [
+     "qa-027",
+     "reg-023",
+     "reg-023"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-025"
+    ],
+    "reg_gain": [],
+    "reg_lose": [
+     "reg-025"
+    ],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0036",
+    "variant": "",
+    "query": "福彩圆梦·孤儿助学工程办理条件是什么？到哪里办理？",
+    "reg_g2": [],
+    "before": [
+     "qa-031",
+     "reg-024",
+     "reg-001"
+    ],
+    "after": [
+     "qa-031",
+     "qa-022",
+     "reg-024"
+    ],
+    "gained": [
+     "qa-022"
+    ],
+    "lost": [
+     "reg-001"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-022",
+      "title": "【高频事项】【政策问答】：临时救助政策申请条件是什么？需要哪些材料？到哪里申请？怎样申请？"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0037",
+    "variant": "",
+    "query": "什么是国有土地有偿使用制度？土地有偿使用方式有哪些？",
+    "reg_g2": [
+     "reg-002"
+    ],
+    "before": [
+     "qa-032",
+     "reg-002",
+     "reg-010"
+    ],
+    "after": [
+     "qa-032",
+     "reg-010",
+     "reg-002"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0038",
+    "variant": "",
+    "query": "什么是国有土地使用权划拨？划拨土地范围有哪些？",
+    "reg_g2": [
+     "reg-002",
+     "reg-010",
+     "reg-011"
+    ],
+    "before": [
+     "qa-033",
+     "reg-010",
+     "reg-001"
+    ],
+    "after": [
+     "qa-033",
+     "reg-002",
+     "reg-010"
+    ],
+    "gained": [
+     "reg-002"
+    ],
+    "lost": [
+     "reg-001"
+    ],
+    "reg_gain": [
+     "reg-002"
+    ],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": [
+     {
+      "doc_id": "reg-002",
+      "title": "中华人民共和国土地管理法"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0039",
+    "variant": "",
+    "query": "没有入住是否可以不交物业服务费?",
+    "reg_g2": [],
+    "before": [
+     "qa-034",
+     "reg-001",
+     "reg-003"
+    ],
+    "after": [
+     "qa-034",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-003"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0040",
+    "variant": "",
+    "query": "什么是处方药和非处方药？",
+    "reg_g2": [],
+    "before": [
+     "qa-035",
+     "reg-014",
+     "reg-001"
+    ],
+    "after": [
+     "qa-035",
+     "reg-001",
+     "reg-014"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0042",
+    "variant": "",
+    "query": "年老体弱是否就能办理低保？有多个子女、子女购买机动车、商品房的是否不能办理低保？",
+    "reg_g2": [],
+    "before": [
+     "qa-037",
+     "qa-036",
+     "reg-017"
+    ],
+    "after": [
+     "qa-037",
+     "reg-017",
+     "qa-036"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0045",
+    "variant": "",
+    "query": "灾后住房倒塌或严重损坏，如何申请重建补助？",
+    "reg_g2": [],
+    "before": [
+     "qa-040",
+     "reg-009",
+     "reg-003"
+    ],
+    "after": [
+     "qa-040",
+     "qa-041",
+     "reg-009"
+    ],
+    "gained": [
+     "qa-041"
+    ],
+    "lost": [
+     "reg-003"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-041",
+      "title": "【文字】政策问答：灾害发生后，如何求救或报告灾情？"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0047",
+    "variant": "",
+    "query": "新方案在提升政务服务效率方面提出了“1530”和“2110”等新概念，这些具体指什么，将如何改变企业的办事体验？",
+    "reg_g2": [],
+    "before": [
+     "qa-042",
+     "reg-024",
+     "qa-044"
+    ],
+    "after": [
+     "qa-042",
+     "qa-043",
+     "reg-024"
+    ],
+    "gained": [
+     "qa-043"
+    ],
+    "lost": [
+     "qa-044"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-043",
+      "title": "【文字】政策问答：方案有哪些创新举措破解 中小企业融资难、融资贵问题？"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0048",
+    "variant": "",
+    "query": "中小企业融资难、融资贵问题备受关注，新方案有哪些超越传统信贷支持的创新举措来系统性破解这一难题？",
+    "reg_g2": [],
+    "before": [
+     "qa-043",
+     "reg-024",
+     "reg-024"
+    ],
+    "after": [
+     "qa-043",
+     "qa-044",
+     "reg-024"
+    ],
+    "gained": [
+     "qa-044"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-044",
+      "title": "【文字】政策问答：《方案》在“优化人才和就业服务”方面有哪些创新举措？"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0049",
+    "variant": "",
+    "query": "《方案》在“优化人才和就业服务”方面有哪些创新举措？",
+    "reg_g2": [],
+    "before": [
+     "qa-044",
+     "reg-024",
+     "reg-024"
+    ],
+    "after": [
+     "qa-044",
+     "qa-043",
+     "reg-024"
+    ],
+    "gained": [
+     "qa-043"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-043",
+      "title": "【文字】政策问答：方案有哪些创新举措破解 中小企业融资难、融资贵问题？"
+     }
+    ]
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0051",
+    "variant": "",
+    "query": "若办理婚姻登记的一方是内地居民，另一方是外国人、港澳台居民或者华侨，也能适用“全国通办”吗？",
+    "reg_g2": [],
+    "before": [
+     "qa-045",
+     "reg-005",
+     "qa-045"
+    ],
+    "after": [
+     "qa-045",
+     "qa-045",
+     "qa-045"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-005"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "orig",
+    "qid": "s1-real-0053",
+    "variant": "",
+    "query": "双方当事人原来都是内地居民，在内地办理的结婚登记，现在居住在香港，身份也发生了变化。这种情况下应该在哪里补领结婚证呢？",
+    "reg_g2": [],
+    "before": [
+     "qa-045",
+     "reg-005",
+     "reg-005"
+    ],
+    "after": [
+     "qa-045",
+     "qa-045",
+     "reg-005"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0001",
+    "variant": "v1",
+    "query": "我们小区电梯老坏，想换个新的，这个钱能不能从维修基金里出啊？",
+    "reg_g2": [
+     "reg-003"
+    ],
+    "before": [
+     "qa-001",
+     "reg-003",
+     "reg-001"
+    ],
+    "after": [
+     "qa-001",
+     "reg-001",
+     "reg-003"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0001",
+    "variant": "v2",
+    "query": "楼里的电梯年头太久想更新，那笔大家交房时交的维修钱够不够用，要走什么手续才能动？",
+    "reg_g2": [
+     "reg-003"
+    ],
+    "before": [
+     "qa-001",
+     "reg-003",
+     "reg-003"
+    ],
+    "after": [
+     "reg-001",
+     "reg-003",
+     "reg-003"
+    ],
+    "gained": [
+     "reg-001"
+    ],
+    "lost": [
+     "qa-001"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0002",
+    "variant": "v1",
+    "query": "我是外地来这边打工的，想办个居住证，得去哪儿弄、要带啥？",
+    "reg_g2": [],
+    "before": [
+     "qa-002",
+     "qa-002",
+     "reg-001"
+    ],
+    "after": [
+     "qa-002",
+     "qa-002",
+     "qa-002"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-001"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0002",
+    "variant": "v2",
+    "query": "在这边长期住下来，听说要办个居住证明，具体找哪个部门？",
+    "reg_g2": [],
+    "before": [
+     "qa-002",
+     "reg-001",
+     "qa-016"
+    ],
+    "after": [
+     "qa-002",
+     "qa-002",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [
+     "qa-016"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0004",
+    "variant": "v1",
+    "query": "我的驾驶证年检时间过了，现在该怎么办才好？",
+    "reg_g2": [],
+    "before": [
+     "qa-004",
+     "reg-007",
+     "reg-001"
+    ],
+    "after": [
+     "qa-004",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-007"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0005",
+    "variant": "v2",
+    "query": "想用住房公积金那笔钱去抵物业费，能取吗？",
+    "reg_g2": [],
+    "before": [
+     "qa-005",
+     "reg-003",
+     "reg-001"
+    ],
+    "after": [
+     "qa-005",
+     "reg-001",
+     "reg-003"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0006",
+    "variant": "v1",
+    "query": "我在厂里流水线上干了多年，女的到了五十岁能不能退下来？",
+    "reg_g2": [],
+    "before": [
+     "qa-006",
+     "reg-004",
+     "reg-017"
+    ],
+    "after": [
+     "qa-006",
+     "reg-004",
+     "reg-006"
+    ],
+    "gained": [
+     "reg-006"
+    ],
+    "lost": [
+     "reg-017"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-006",
+      "title": "中华人民共和国矿产资源法"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0006",
+    "variant": "v2",
+    "query": "女工在车间干活，年龄到五十了，能不能办退休手续？",
+    "reg_g2": [],
+    "before": [
+     "qa-006",
+     "reg-004",
+     "reg-019"
+    ],
+    "after": [
+     "qa-006",
+     "reg-004",
+     "reg-004"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-019"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0007",
+    "variant": "v2",
+    "query": "生完孩子以后，是先把育儿假休掉还是先请产假，可以自己安排吗？",
+    "reg_g2": [
+     "reg-004",
+     "reg-014",
+     "reg-015"
+    ],
+    "before": [
+     "qa-007",
+     "reg-004",
+     "reg-014"
+    ],
+    "after": [
+     "qa-007",
+     "reg-004",
+     "reg-020"
+    ],
+    "gained": [
+     "reg-020"
+    ],
+    "lost": [
+     "reg-014"
+    ],
+    "reg_gain": [],
+    "reg_lose": [
+     "reg-014"
+    ],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": [
+     {
+      "doc_id": "reg-020",
+      "title": "优化生育政策促进人口长期均衡发展实施方案"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0008",
+    "variant": "v2",
+    "query": "乡下自家盖的房和宅基地，能不能算遗产传给孩子？",
+    "reg_g2": [],
+    "before": [
+     "qa-008",
+     "reg-001",
+     "reg-001"
+    ],
+    "after": [
+     "qa-008",
+     "reg-001",
+     "reg-002"
+    ],
+    "gained": [
+     "reg-002"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-002",
+      "title": "中华人民共和国土地管理法"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0009",
+    "variant": "v2",
+    "query": "当时用商贷买的房，能不能改成公积金贷，手续要哪些？",
+    "reg_g2": [],
+    "before": [
+     "qa-009",
+     "reg-003",
+     "reg-003"
+    ],
+    "after": [
+     "qa-009",
+     "reg-001",
+     "reg-002"
+    ],
+    "gained": [
+     "reg-001",
+     "reg-002"
+    ],
+    "lost": [
+     "reg-003",
+     "reg-003"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     },
+     {
+      "doc_id": "reg-002",
+      "title": "中华人民共和国土地管理法"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0010",
+    "variant": "v2",
+    "query": "厨房和客厅打通了、不装门，还能不能装天然气？",
+    "reg_g2": [
+     "reg-027",
+     "reg-028"
+    ],
+    "before": [
+     "qa-010",
+     "reg-028",
+     "reg-027"
+    ],
+    "after": [
+     "qa-010",
+     "reg-027",
+     "reg-027"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-028"
+    ],
+    "reg_gain": [],
+    "reg_lose": [
+     "reg-028"
+    ],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0011",
+    "variant": "v1",
+    "query": "我一个人过日子，想申请低保，要够什么条件？还有那种刚过低保线、算困难户的又怎么认定？",
+    "reg_g2": [
+     "reg-017",
+     "reg-018"
+    ],
+    "before": [
+     "reg-017",
+     "reg-017",
+     "reg-017"
+    ],
+    "after": [
+     "qa-021",
+     "qa-011",
+     "reg-017"
+    ],
+    "gained": [
+     "qa-021",
+     "qa-011"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": [
+     {
+      "doc_id": "qa-021",
+      "title": "政策问答：城乡低保政策申请条件是什么？需要哪些材料？到哪里申请？怎样申请？"
+     },
+     {
+      "doc_id": "qa-011",
+      "title": "单人低保申请条件和低保边缘家庭认定条件"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0011",
+    "variant": "v2",
+    "query": "单身的人办低保要满足哪些要求？家里稍微困难一点但还没到低保程度的，算不算低保边缘？",
+    "reg_g2": [
+     "reg-017",
+     "reg-018"
+    ],
+    "before": [
+     "reg-017",
+     "reg-017",
+     "qa-011"
+    ],
+    "after": [
+     "qa-011",
+     "reg-017",
+     "reg-017"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0012",
+    "variant": "v1",
+    "query": "结婚前买的房子，结婚以后才去办产权证，这算第几套？",
+    "reg_g2": [
+     "reg-007"
+    ],
+    "before": [
+     "qa-012",
+     "qa-016",
+     "reg-003"
+    ],
+    "after": [
+     "qa-012",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001",
+     "reg-001"
+    ],
+    "lost": [
+     "qa-016",
+     "reg-003"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     },
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0012",
+    "variant": "v2",
+    "query": "领证前自己买的房，婚后拿房本，家庭住房套数怎么算？",
+    "reg_g2": [
+     "reg-007"
+    ],
+    "before": [
+     "qa-012",
+     "reg-005",
+     "reg-005"
+    ],
+    "after": [
+     "qa-012",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001",
+     "reg-001"
+    ],
+    "lost": [
+     "reg-005",
+     "reg-005"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     },
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0013",
+    "variant": "v2",
+    "query": "头一回办因私护照，流程是啥，先去哪儿递材料？",
+    "reg_g2": [],
+    "before": [
+     "reg-018",
+     "reg-001",
+     "reg-017"
+    ],
+    "after": [
+     "qa-002",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [
+     "qa-002"
+    ],
+    "lost": [
+     "reg-018",
+     "reg-017"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-002",
+      "title": "居住证如何办理？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0014",
+    "variant": "v1",
+    "query": "大学毕业时学校把档案放到市里的人才市场托管了，现在想查它到底落在哪个地方，要调出来得走哪些步骤？",
+    "reg_g2": [],
+    "before": [
+     "qa-014",
+     "qa-002",
+     "reg-017"
+    ],
+    "after": [
+     "qa-014",
+     "reg-024",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-024",
+     "reg-001"
+    ],
+    "lost": [
+     "qa-002",
+     "reg-017"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-024",
+      "title": "兰陵县国民经济和社会发展第十四个五年规划和2035年远景目标纲要"
+     },
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0014",
+    "variant": "v2",
+    "query": "毕业那会儿档案被转到当地的人才服务机构，现在不知道它具体在哪儿，想取出来要怎么办手续？",
+    "reg_g2": [],
+    "before": [
+     "qa-014",
+     "qa-002",
+     "reg-001"
+    ],
+    "after": [
+     "qa-014",
+     "reg-001",
+     "qa-044"
+    ],
+    "gained": [
+     "qa-044"
+    ],
+    "lost": [
+     "qa-002"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-044",
+      "title": "【文字】政策问答：《方案》在“优化人才和就业服务”方面有哪些创新举措？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0015",
+    "variant": "v2",
+    "query": "上班族交的医疗保险，累计缴多少年才算够？",
+    "reg_g2": [
+     "reg-008",
+     "reg-019"
+    ],
+    "before": [
+     "qa-015",
+     "reg-019",
+     "reg-019"
+    ],
+    "after": [
+     "reg-019",
+     "qa-015",
+     "reg-019"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0016",
+    "variant": "v1",
+    "query": "居住权这个东西怎么才能弄上，什么时候算真正起作用？",
+    "reg_g2": [
+     "reg-001"
+    ],
+    "before": [
+     "qa-016",
+     "qa-016",
+     "reg-001"
+    ],
+    "after": [
+     "qa-016",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0016",
+    "variant": "v2",
+    "query": "想在自己的房子上给别人设一个居住权，要怎么弄，从哪天开始才算数？",
+    "reg_g2": [
+     "reg-001"
+    ],
+    "before": [
+     "reg-001",
+     "qa-016",
+     "reg-001"
+    ],
+    "after": [
+     "qa-016",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0017",
+    "variant": "v1",
+    "query": "居住权能不能转给别人、能不能传给子女、能不能租出去？",
+    "reg_g2": [
+     "reg-001"
+    ],
+    "before": [
+     "qa-016",
+     "reg-001",
+     "reg-001"
+    ],
+    "after": [
+     "qa-016",
+     "reg-001",
+     "qa-016"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0017",
+    "variant": "v2",
+    "query": "手里这份居住权，能不能转卖、传给孩子或者租给别人？",
+    "reg_g2": [
+     "reg-001"
+    ],
+    "before": [
+     "qa-016",
+     "reg-001",
+     "reg-001"
+    ],
+    "after": [
+     "reg-001",
+     "qa-016",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0018",
+    "variant": "v1",
+    "query": "头一回给房子设居住权、跑登记，需要准备哪些材料？",
+    "reg_g2": [],
+    "before": [
+     "qa-016",
+     "reg-001",
+     "qa-016"
+    ],
+    "after": [
+     "qa-016",
+     "qa-016",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0018",
+    "variant": "v2",
+    "query": "居住权头一回办登记，需要提交什么手续和证明？",
+    "reg_g2": [],
+    "before": [
+     "qa-016",
+     "qa-016",
+     "reg-001"
+    ],
+    "after": [
+     "qa-016",
+     "qa-016",
+     "qa-002"
+    ],
+    "gained": [
+     "qa-002"
+    ],
+    "lost": [
+     "reg-001"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-002",
+      "title": "居住证如何办理？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0019",
+    "variant": "v1",
+    "query": "弄居住权这事儿，有哪些地方得留个心眼？",
+    "reg_g2": [
+     "reg-001"
+    ],
+    "before": [
+     "qa-016",
+     "reg-001",
+     "reg-001"
+    ],
+    "after": [
+     "reg-001",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [
+     "qa-016"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0019",
+    "variant": "v2",
+    "query": "关于居住权，办的时候有什么要特别注意的坑？",
+    "reg_g2": [
+     "reg-001"
+    ],
+    "before": [
+     "qa-016",
+     "reg-001",
+     "qa-016"
+    ],
+    "after": [
+     "qa-016",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0020",
+    "variant": "v1",
+    "query": "现在去办个房本，大概要等多久才能拿到手？",
+    "reg_g2": [],
+    "before": [
+     "qa-002",
+     "qa-017",
+     "reg-017"
+    ],
+    "after": [
+     "qa-017",
+     "qa-019",
+     "qa-002"
+    ],
+    "gained": [
+     "qa-019"
+    ],
+    "lost": [
+     "reg-017"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-019",
+      "title": "一问一答——“非公证继承”篇"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0020",
+    "variant": "v2",
+    "query": "交完材料以后，产权证一般几天能下来？",
+    "reg_g2": [],
+    "before": [
+     "qa-019",
+     "qa-017",
+     "reg-006"
+    ],
+    "after": [
+     "qa-019",
+     "reg-001",
+     "qa-017"
+    ],
+    "gained": [
+     "reg-001"
+    ],
+    "lost": [
+     "reg-006"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0021",
+    "variant": "v1",
+    "query": "我爸九十岁了，走路都费劲，来不了窗口，房子继承的过户登记手续该怎么办？",
+    "reg_g2": [],
+    "before": [
+     "qa-017",
+     "reg-003",
+     "qa-019"
+    ],
+    "after": [
+     "qa-017",
+     "qa-008",
+     "reg-001"
+    ],
+    "gained": [
+     "qa-008",
+     "reg-001"
+    ],
+    "lost": [
+     "reg-003",
+     "qa-019"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-008",
+      "title": "农村自建房、宅基地的遗产继承问题"
+     },
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0021",
+    "variant": "v2",
+    "query": "老人卧床出不了门，想把房子过户给子女，这种继承登记能不能不让他亲自跑？",
+    "reg_g2": [],
+    "before": [
+     "qa-017",
+     "qa-008",
+     "qa-019"
+    ],
+    "after": [
+     "qa-008",
+     "reg-001",
+     "qa-017"
+    ],
+    "gained": [
+     "reg-001"
+    ],
+    "lost": [
+     "qa-019"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0022",
+    "variant": "v1",
+    "query": "单位要用到别人的房产情况，作为机关该怎么去查？",
+    "reg_g2": [],
+    "before": [
+     "reg-001",
+     "qa-018",
+     "reg-007"
+    ],
+    "after": [
+     "qa-018",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-007"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0023",
+    "variant": "v1",
+    "query": "房子还在银行抵押着，这种情况下想过户给别人，能办吗、怎么弄？",
+    "reg_g2": [],
+    "before": [
+     "qa-017",
+     "reg-003",
+     "reg-001"
+    ],
+    "after": [
+     "reg-001",
+     "reg-001",
+     "qa-017"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-003"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0024",
+    "variant": "v1",
+    "query": "不走公证、直接办继承过户，需要交哪些材料？",
+    "reg_g2": [],
+    "before": [
+     "qa-019",
+     "qa-019",
+     "reg-001"
+    ],
+    "after": [
+     "qa-019",
+     "qa-019",
+     "qa-019"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-001"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0024",
+    "variant": "v2",
+    "query": "继承房产如果不做公证，登记时要带什么证明材料？",
+    "reg_g2": [],
+    "before": [
+     "reg-001",
+     "qa-019",
+     "qa-019"
+    ],
+    "after": [
+     "qa-019",
+     "qa-019",
+     "qa-019"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-001"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0025",
+    "variant": "v1",
+    "query": "残疾人那两项补贴，得符合什么条件才能领，去哪个地方办？",
+    "reg_g2": [],
+    "before": [
+     "qa-020",
+     "reg-018",
+     "qa-023"
+    ],
+    "after": [
+     "qa-020",
+     "reg-017",
+     "qa-023"
+    ],
+    "gained": [
+     "reg-017"
+    ],
+    "lost": [
+     "reg-018"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-017",
+      "title": "湖北省最低生活保障审核确认实施办法"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0025",
+    "variant": "v2",
+    "query": "家里人有残疾，听说有两种补贴可以领，要什么条件、上哪儿去办？",
+    "reg_g2": [],
+    "before": [
+     "qa-020",
+     "reg-018",
+     "reg-017"
+    ],
+    "after": [
+     "qa-020",
+     "reg-017",
+     "qa-023"
+    ],
+    "gained": [
+     "qa-023"
+    ],
+    "lost": [
+     "reg-018"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-023",
+      "title": "【高频事项】【政策问答】：城乡特困人员政策申请条件是什么？需要哪些材料？到哪里申请？怎样申请？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0026",
+    "variant": "v2",
+    "query": "想给家里申请低保，条件、材料、找谁办、怎么走程序，能一次说清吗？",
+    "reg_g2": [],
+    "before": [
+     "reg-017",
+     "reg-017",
+     "reg-017"
+    ],
+    "after": [
+     "qa-021",
+     "reg-017",
+     "reg-017"
+    ],
+    "gained": [
+     "qa-021"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-021",
+      "title": "政策问答：城乡低保政策申请条件是什么？需要哪些材料？到哪里申请？怎样申请？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0027",
+    "variant": "v1",
+    "query": "家里突然出了急事、手头过不下去，申请临时救助要什么条件，材料交到哪，怎么办？",
+    "reg_g2": [],
+    "before": [
+     "qa-022",
+     "reg-018",
+     "reg-017"
+    ],
+    "after": [
+     "qa-022",
+     "reg-001",
+     "reg-017"
+    ],
+    "gained": [
+     "reg-001"
+    ],
+    "lost": [
+     "reg-018"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0027",
+    "variant": "v2",
+    "query": "遇到突发困难想申请临时救助，得够什么资格、带哪些东西、去哪个窗口递？",
+    "reg_g2": [],
+    "before": [
+     "qa-022",
+     "reg-018",
+     "reg-017"
+    ],
+    "after": [
+     "qa-022",
+     "reg-017",
+     "qa-023"
+    ],
+    "gained": [
+     "qa-023"
+    ],
+    "lost": [
+     "reg-018"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-023",
+      "title": "【高频事项】【政策问答】：城乡特困人员政策申请条件是什么？需要哪些材料？到哪里申请？怎样申请？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0028",
+    "variant": "v1",
+    "query": "无依无靠、没收入也没人管的那种人，特困供养要什么条件、要交什么材料，去哪儿办？",
+    "reg_g2": [],
+    "before": [
+     "reg-018",
+     "reg-018",
+     "qa-023"
+    ],
+    "after": [
+     "qa-023",
+     "reg-018",
+     "reg-018"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0028",
+    "variant": "v2",
+    "query": "想申请特困人员救助，要求是什么、要交什么材料、找哪个部门？",
+    "reg_g2": [],
+    "before": [
+     "qa-023",
+     "qa-022",
+     "reg-018"
+    ],
+    "after": [
+     "qa-023",
+     "qa-022",
+     "reg-017"
+    ],
+    "gained": [
+     "reg-017"
+    ],
+    "lost": [
+     "reg-018"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-017",
+      "title": "湖北省最低生活保障审核确认实施办法"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0029",
+    "variant": "v1",
+    "query": "参加了技能培训，那个培训补贴怎么去领，找谁办？",
+    "reg_g2": [],
+    "before": [
+     "qa-024",
+     "reg-024",
+     "reg-001"
+    ],
+    "after": [
+     "qa-024",
+     "reg-008",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-008"
+    ],
+    "lost": [
+     "reg-024"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-008",
+      "title": "中华人民共和国军人保险法"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0029",
+    "variant": "v2",
+    "query": "学完技能课能拿一笔补贴，申领的步骤是怎样的，去哪个窗口？",
+    "reg_g2": [],
+    "before": [
+     "qa-024",
+     "reg-024",
+     "reg-018"
+    ],
+    "after": [
+     "qa-024",
+     "qa-025",
+     "reg-001"
+    ],
+    "gained": [
+     "qa-025",
+     "reg-001"
+    ],
+    "lost": [
+     "reg-024",
+     "reg-018"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-025",
+      "title": "政策问答：个体经营或灵活就业人员就业登记的范围是什么？"
+     },
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0030",
+    "variant": "v1",
+    "query": "自己开小店的、打零工的，做就业登记时哪些人算在范围里？",
+    "reg_g2": [],
+    "before": [
+     "reg-001",
+     "qa-025",
+     "reg-007"
+    ],
+    "after": [
+     "qa-025",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-007"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0031",
+    "variant": "v1",
+    "query": "兰陵县搞的那个托育示范县的方案，当初是根据什么情况弄出来的？",
+    "reg_g2": [
+     "reg-012",
+     "reg-020"
+    ],
+    "before": [
+     "qa-029",
+     "reg-024",
+     "reg-024"
+    ],
+    "after": [
+     "qa-026",
+     "reg-024",
+     "reg-024"
+    ],
+    "gained": [
+     "qa-026"
+    ],
+    "lost": [
+     "qa-029"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-026",
+      "title": "【政策问答】《兰陵县婴幼儿照护服务示范县创建活动工作方案》在何背景下制定？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0031",
+    "variant": "v2",
+    "query": "县里出台的那份管婴幼儿托育的文件，背景是什么，为什么要做？",
+    "reg_g2": [
+     "reg-012",
+     "reg-020"
+    ],
+    "before": [
+     "reg-014",
+     "reg-014",
+     "reg-015"
+    ],
+    "after": [
+     "qa-026",
+     "reg-012",
+     "reg-012"
+    ],
+    "gained": [
+     "qa-026",
+     "reg-012",
+     "reg-012"
+    ],
+    "lost": [
+     "reg-014",
+     "reg-014",
+     "reg-015"
+    ],
+    "reg_gain": [
+     "reg-012",
+     "reg-012"
+    ],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": true,
+    "gained_docs": [
+     {
+      "doc_id": "qa-026",
+      "title": "【政策问答】《兰陵县婴幼儿照护服务示范县创建活动工作方案》在何背景下制定？"
+     },
+     {
+      "doc_id": "reg-012",
+      "title": "国务院办公厅关于促进3岁以下婴幼儿照护服务发展的指导意见"
+     },
+     {
+      "doc_id": "reg-012",
+      "title": "国务院办公厅关于促进3岁以下婴幼儿照护服务发展的指导意见"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0032",
+    "variant": "v2",
+    "query": "县里矿产资源那版五年规划，编制的时候主要参考了哪些依据？",
+    "reg_g2": [
+     "reg-006",
+     "reg-013",
+     "reg-022",
+     "reg-023",
+     "reg-024",
+     "reg-025"
+    ],
+    "before": [
+     "reg-013",
+     "reg-013",
+     "reg-013"
+    ],
+    "after": [
+     "reg-013",
+     "qa-027",
+     "reg-013"
+    ],
+    "gained": [
+     "qa-027"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": [
+     {
+      "doc_id": "qa-027",
+      "title": "【政策问答】《兰陵县矿产资源总体规划（2021—2025年）》编制依据是？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0034",
+    "variant": "v1",
+    "query": "县里评教学成果的那个奖励办法，评的时候按什么标准打分？",
+    "reg_g2": [],
+    "before": [
+     "qa-029",
+     "reg-010",
+     "reg-010"
+    ],
+    "after": [
+     "qa-029",
+     "reg-010",
+     "reg-024"
+    ],
+    "gained": [
+     "reg-024"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-024",
+      "title": "兰陵县国民经济和社会发展第十四个五年规划和2035年远景目标纲要"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0034",
+    "variant": "v2",
+    "query": "兰陵县评教学成果，看哪些指标才算过关，标准是怎么定的？",
+    "reg_g2": [],
+    "before": [
+     "qa-029",
+     "qa-030",
+     "reg-024"
+    ],
+    "after": [
+     "qa-029",
+     "reg-024",
+     "qa-030"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0035",
+    "variant": "v1",
+    "query": "县里那份残疾预防的行动计划，里面定了哪些主要指标？",
+    "reg_g2": [],
+    "before": [
+     "qa-030",
+     "reg-018",
+     "reg-024"
+    ],
+    "after": [
+     "qa-030",
+     "reg-024",
+     "reg-008"
+    ],
+    "gained": [
+     "reg-008"
+    ],
+    "lost": [
+     "reg-018"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-008",
+      "title": "中华人民共和国军人保险法"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0036",
+    "variant": "v1",
+    "query": "福彩圆梦资助孤儿上学的项目，什么条件的孩子能报，去哪里申请？",
+    "reg_g2": [],
+    "before": [
+     "qa-031",
+     "reg-024",
+     "reg-001"
+    ],
+    "after": [
+     "qa-031",
+     "qa-022",
+     "reg-024"
+    ],
+    "gained": [
+     "qa-022"
+    ],
+    "lost": [
+     "reg-001"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-022",
+      "title": "【高频事项】【政策问答】：临时救助政策申请条件是什么？需要哪些材料？到哪里申请？怎样申请？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0036",
+    "variant": "v2",
+    "query": "孤儿上学能拿福彩圆梦的资助，需要什么资格、找哪个部门递材料？",
+    "reg_g2": [],
+    "before": [
+     "qa-031",
+     "reg-001",
+     "reg-024"
+    ],
+    "after": [
+     "qa-031",
+     "reg-024",
+     "qa-022"
+    ],
+    "gained": [
+     "qa-022"
+    ],
+    "lost": [
+     "reg-001"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-022",
+      "title": "【高频事项】【政策问答】：临时救助政策申请条件是什么？需要哪些材料？到哪里申请？怎样申请？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0037",
+    "variant": "v1",
+    "query": "国家的地怎么算有偿使用，具体有哪几种要交钱的方式？",
+    "reg_g2": [
+     "reg-002"
+    ],
+    "before": [
+     "reg-002",
+     "reg-010",
+     "qa-032"
+    ],
+    "after": [
+     "qa-032",
+     "reg-010",
+     "reg-002"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0038",
+    "variant": "v1",
+    "query": "国家的土地划拨是啥意思，哪些地可以这么划出去？",
+    "reg_g2": [
+     "reg-002",
+     "reg-010",
+     "reg-011"
+    ],
+    "before": [
+     "qa-033",
+     "reg-010",
+     "reg-002"
+    ],
+    "after": [
+     "reg-002",
+     "reg-010",
+     "qa-033"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0038",
+    "variant": "v2",
+    "query": "国有土地划拨使用权指的是什么，能划拨的地包括哪些范围？",
+    "reg_g2": [
+     "reg-002",
+     "reg-010",
+     "reg-011"
+    ],
+    "before": [
+     "qa-033",
+     "reg-010",
+     "reg-001"
+    ],
+    "after": [
+     "qa-033",
+     "reg-002",
+     "reg-010"
+    ],
+    "gained": [
+     "reg-002"
+    ],
+    "lost": [
+     "reg-001"
+    ],
+    "reg_gain": [
+     "reg-002"
+    ],
+    "reg_lose": [],
+    "reg_hit_before": true,
+    "reg_hit_after": true,
+    "gained_docs": [
+     {
+      "doc_id": "reg-002",
+      "title": "中华人民共和国土地管理法"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0039",
+    "variant": "v1",
+    "query": "房子空着没住人，物业费能不能不交？",
+    "reg_g2": [],
+    "before": [
+     "qa-034",
+     "reg-003",
+     "reg-001"
+    ],
+    "after": [
+     "qa-034",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-003"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0039",
+    "variant": "v2",
+    "query": "收房以后一直没搬进去住，物业那边催的费还得照交吗？",
+    "reg_g2": [],
+    "before": [
+     "reg-001",
+     "qa-034",
+     "reg-003"
+    ],
+    "after": [
+     "reg-001",
+     "qa-034",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-003"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0040",
+    "variant": "v1",
+    "query": "有的药得拿医生开的处方才能买，有的在货架上自己拿，这两类怎么分？",
+    "reg_g2": [],
+    "before": [
+     "qa-035",
+     "reg-019",
+     "reg-001"
+    ],
+    "after": [
+     "qa-035",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-019"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0040",
+    "variant": "v2",
+    "query": "药店买药，非处方药和处方药到底怎么区分，看标识吗？",
+    "reg_g2": [],
+    "before": [
+     "qa-035",
+     "reg-019",
+     "reg-001"
+    ],
+    "after": [
+     "qa-035",
+     "reg-001",
+     "reg-019"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0041",
+    "variant": "v1",
+    "query": "哪些情况是办不了低保的？",
+    "reg_g2": [],
+    "before": [
+     "reg-017",
+     "reg-017",
+     "qa-036"
+    ],
+    "after": [
+     "qa-036",
+     "reg-017",
+     "reg-017"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0041",
+    "variant": "v2",
+    "query": "什么情况下申请低保会被卡住、不给批？",
+    "reg_g2": [],
+    "before": [
+     "reg-017",
+     "reg-017",
+     "reg-017"
+    ],
+    "after": [
+     "reg-018",
+     "qa-036",
+     "reg-017"
+    ],
+    "gained": [
+     "reg-018",
+     "qa-036"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-018",
+      "title": "荆州市最低生活保障边缘家庭认定实施办法"
+     },
+     {
+      "doc_id": "qa-036",
+      "title": "什么情形不能纳入低保范围？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0042",
+    "variant": "v1",
+    "query": "人老了身体差就一定能吃低保吗？孩子好几个、还买了车、另外还有套商品房的，这就算办不成了？",
+    "reg_g2": [],
+    "before": [
+     "qa-037",
+     "reg-017",
+     "reg-017"
+    ],
+    "after": [
+     "qa-037",
+     "reg-017",
+     "qa-036"
+    ],
+    "gained": [
+     "qa-036"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-036",
+      "title": "什么情形不能纳入低保范围？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0042",
+    "variant": "v2",
+    "query": "岁数大、干不动活就能申请低保？儿女多的、或者儿女名下有轿车和商品房的，会不会被拒？",
+    "reg_g2": [],
+    "before": [
+     "qa-036",
+     "qa-037",
+     "reg-017"
+    ],
+    "after": [
+     "qa-037",
+     "qa-036",
+     "reg-017"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0043",
+    "variant": "v1",
+    "query": "土地二轮承包再延三十年那事，为啥家里添了人不给补地、人口少了也不收回？",
+    "reg_g2": [],
+    "before": [
+     "qa-038",
+     "reg-002",
+     "reg-001"
+    ],
+    "after": [
+     "qa-038",
+     "reg-001",
+     "reg-002"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0043",
+    "variant": "v2",
+    "query": "延包以后地为什么不再按人口调整，添丁不加、减口不减，是什么道理？",
+    "reg_g2": [],
+    "before": [
+     "qa-038",
+     "reg-001",
+     "reg-001"
+    ],
+    "after": [
+     "qa-038",
+     "reg-001",
+     "reg-010"
+    ],
+    "gained": [
+     "reg-010"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-010",
+      "title": "节约集约利用土地规定"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0045",
+    "variant": "v1",
+    "query": "房子在灾害里塌了或者成了危房，想申请重建的钱要怎么走？",
+    "reg_g2": [],
+    "before": [
+     "qa-040",
+     "reg-009",
+     "reg-003"
+    ],
+    "after": [
+     "qa-040",
+     "reg-003",
+     "reg-002"
+    ],
+    "gained": [
+     "reg-002"
+    ],
+    "lost": [
+     "reg-009"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-002",
+      "title": "中华人民共和国土地管理法"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0045",
+    "variant": "v2",
+    "query": "家里房子被灾毁坏了，重建补助该找谁、怎么报？",
+    "reg_g2": [],
+    "before": [
+     "qa-040",
+     "reg-009",
+     "qa-041"
+    ],
+    "after": [
+     "qa-040",
+     "reg-003",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-003",
+     "reg-001"
+    ],
+    "lost": [
+     "reg-009",
+     "qa-041"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-003",
+      "title": "住宅专项维修资金管理办法"
+     },
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0047",
+    "variant": "v1",
+    "query": "新方案里说的1530、2110这两个概念，具体是什么意思，企业去办事的效率会有什么变化？",
+    "reg_g2": [],
+    "before": [
+     "qa-042",
+     "reg-007",
+     "reg-001"
+    ],
+    "after": [
+     "qa-042",
+     "qa-043",
+     "qa-044"
+    ],
+    "gained": [
+     "qa-043",
+     "qa-044"
+    ],
+    "lost": [
+     "reg-007",
+     "reg-001"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "qa-043",
+      "title": "【文字】政策问答：方案有哪些创新举措破解 中小企业融资难、融资贵问题？"
+     },
+     {
+      "doc_id": "qa-044",
+      "title": "【文字】政策问答：《方案》在“优化人才和就业服务”方面有哪些创新举措？"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0047",
+    "variant": "v2",
+    "query": "文件里讲的1530、2110到底指啥，政务服务上跑审批、企业办事会有哪些不一样？",
+    "reg_g2": [],
+    "before": [
+     "qa-042",
+     "reg-018",
+     "reg-024"
+    ],
+    "after": [
+     "qa-042",
+     "reg-024",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001"
+    ],
+    "lost": [
+     "reg-018"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0048",
+    "variant": "v1",
+    "query": "中小企业借钱又难又贵，新方案里除了常规贷款，还有什么新招能真正解决这个问题？",
+    "reg_g2": [],
+    "before": [
+     "qa-043",
+     "reg-007",
+     "qa-044"
+    ],
+    "after": [
+     "qa-043",
+     "qa-044",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001"
+    ],
+    "lost": [
+     "reg-007"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0049",
+    "variant": "v1",
+    "query": "方案里关于招人和就业帮扶这块，有哪些新做法？",
+    "reg_g2": [],
+    "before": [
+     "qa-044",
+     "reg-024",
+     "reg-024"
+    ],
+    "after": [
+     "qa-044",
+     "reg-024",
+     "reg-017"
+    ],
+    "gained": [
+     "reg-017"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-017",
+      "title": "湖北省最低生活保障审核确认实施办法"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0050",
+    "variant": "v2",
+    "query": "想让领证顺顺利利，除了带齐东西，还有什么要格外注意的？",
+    "reg_g2": [
+     "reg-005"
+    ],
+    "before": [
+     "reg-001",
+     "reg-005",
+     "reg-001"
+    ],
+    "after": [
+     "reg-001",
+     "reg-001",
+     "reg-001"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-005"
+    ],
+    "reg_gain": [],
+    "reg_lose": [
+     "reg-005"
+    ],
+    "reg_hit_before": true,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0051",
+    "variant": "v2",
+    "query": "结婚的两个人一边是大陆户口，一边拿外国护照、港澳台身份或者是华侨，这种还能不能走全国通办？",
+    "reg_g2": [],
+    "before": [
+     "qa-045",
+     "qa-045",
+     "reg-005"
+    ],
+    "after": [
+     "qa-045",
+     "qa-045",
+     "qa-045"
+    ],
+    "gained": [],
+    "lost": [
+     "reg-005"
+    ],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0052",
+    "variant": "v1",
+    "query": "现在跨省也能办离婚了，递申请和正式登记这两步，能不能分别在两个不同的地方办？",
+    "reg_g2": [],
+    "before": [
+     "qa-045",
+     "qa-045",
+     "reg-005"
+    ],
+    "after": [
+     "qa-045",
+     "reg-005",
+     "reg-005"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0052",
+    "variant": "v2",
+    "query": "现在离婚可以异地办了吗？先递申请、再正式登记，是不是非得在同一家机关？",
+    "reg_g2": [],
+    "before": [
+     "qa-045",
+     "qa-045",
+     "reg-005"
+    ],
+    "after": [
+     "qa-045",
+     "reg-005",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0053",
+    "variant": "v1",
+    "query": "两个人原先都是内地人、在内地领的结婚证，如今定居香港，身份跟以前也不一样了，想把证补回来该去哪个地方办？",
+    "reg_g2": [],
+    "before": [
+     "qa-045",
+     "qa-045",
+     "reg-005"
+    ],
+    "after": [
+     "qa-045",
+     "reg-005",
+     "reg-005"
+    ],
+    "gained": [],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": []
+   },
+   {
+    "set": "para",
+    "qid": "s1-real-0053",
+    "variant": "v2",
+    "query": "原先在内地登记结婚的两口子，如今定居香港、户口身份都换了，结婚证丢了要补，找哪儿？",
+    "reg_g2": [],
+    "before": [
+     "qa-045",
+     "qa-045",
+     "qa-045"
+    ],
+    "after": [
+     "qa-045",
+     "qa-045",
+     "reg-001"
+    ],
+    "gained": [
+     "reg-001"
+    ],
+    "lost": [],
+    "reg_gain": [],
+    "reg_lose": [],
+    "reg_hit_before": false,
+    "reg_hit_after": false,
+    "gained_docs": [
+     {
+      "doc_id": "reg-001",
+      "title": "中华人民共和国民法典"
+     }
+    ]
+   }
+  ]
+ }
+}

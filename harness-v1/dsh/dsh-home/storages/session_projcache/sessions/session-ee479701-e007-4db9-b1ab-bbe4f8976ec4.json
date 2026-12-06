@@ -1,0 +1,176 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1796119087580,
+      "cwd": "C:\\Users\\ASUS\\Desktop\\agent开发项目",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 35,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 32,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 34
+          },
+          "lastTurn": 1
+        }
+      },
+      "approvalState": {
+        "ver": 1,
+        "seq": 35,
+        "val": {
+          "policy": "ask",
+          "turnOpen": false
+        }
+      },
+      "tokenMeasurement": {
+        "ver": 2,
+        "seq": 35,
+        "val": {
+          "headerSeq": 10,
+          "stepStart": null,
+          "anchor": {
+            "headerSeq": 10,
+            "assistantTokens": 9,
+            "usage": {
+              "inputTokens": 7583,
+              "outputTokens": 2,
+              "totalTokens": 7585
+            }
+          },
+          "invalidSeq": null
+        }
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 35,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 35,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 30523,
+            "outputTokens": 557,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 1,
+            "step": 5,
+            "buckets": {
+              "uncachedInputTokens": 7583,
+              "outputTokens": 2,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 35,
+        "val": "workspace-write"
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 35,
+        "val": {
+          "surfaceTokens": 3064,
+          "contextWindow": 65536,
+          "pressureTokens": 7583,
+          "sampledSurfaceTokens": 3055
+        }
+      },
+      "title": {
+        "ver": 1,
+        "seq": 35,
+        "val": "# 场景任务与产出要求（正文"
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 35,
+        "val": {}
+      },
+      "modelSelection": {
+        "ver": 3,
+        "seq": 35,
+        "val": {
+          "lastUsed": {
+            "provider": "moe-a3b",
+            "model": "moe-a3b"
+          },
+          "pending": null
+        }
+      },
+      "contextBreakdown": {
+        "ver": 6,
+        "seq": 35,
+        "val": {
+          "systems": [
+            {
+              "seq": 7,
+              "tokens": 70
+            }
+          ],
+          "surfaceTokens": 3064,
+          "breakdown": {
+            "systemTokens": 70,
+            "toolsTokens": 1451,
+            "messageTokens": 2994
+          }
+        }
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 35,
+        "val": {
+          "first": {
+            "seq": 8,
+            "text": "# 场景任务与产出要求（正文按此生成）\n\n# S2 公文初稿（正文 + 系统装配）v0（2026-11-27）\n\n你是政务公文起草助手。本次**只写正文**：标题、主送机关、联系方式、落款、成文日期都由系统从要素表装配，你不要输出这些结构块。\n\n## 输入\n\n```json\n{\n  \"doc_type\": \"通知\",\n  \"elements\": {\n    \"basis\": [\n      \"《××县政府投资项目管理办法》第十二条\"\n    ],\n    \"contact\": {\n      \"name\": \"王××\",\n      \"phone\": \"0871-12345678\"\n    },\n    \"copy_to\": [\n      \"××县财政局\"\n    ],\n    \"deadline\": \"2026年12月20日前\",\n    \"issuing_agency\": \"××县发展改革局\",\n    \"main_recipient\": \"××县各乡镇人民政府\",\n    \"subject\": \"做好2026年度重点项目申报工作\"\n  },\n  \"references\": [\n    {\n      \"doc_id\": \"ref-001\",\n      \"text\": \"第十二条 项目申报单位应当于每年十二月二十日前，将项目建议书、可行性研究报告和资金筹措方案报县发展改革局。逾期未申报的，转入下一年度项目库。\",\n      \"title\": \"《××县政府投资项目管理办法》（节选）\"\n    }\n  ]\n}\n```\n\n## 要求\n\n1. 只输出正文（事由 + 事项 + 要求；文种为请示时以“妥否，请批示。”收束）；不要标题、主送、落款、日期、联系方式。\n2. 依据只能来自 `elements.basis` 或 `references` 原文；没有原文时写“依据有关规定”，**不得编造文号、条款或数字**。\n3. 正文用“一、二、三、”分段；时限使用 `elements.deadline` 原文。\n4. 只输出正文文本，不要 JSON、不要代码围栏、不要解释。\n5. 若下方给“审核意见”，必须逐条修正后重新输出正文。\n\n\n\n\n----\n\n# 交付方式（优先级最高，覆盖上文任何\"输出/只写正文/输出 JSON\"的字面含义）\n\n**你不是在对话里交作业，而是在一个受限的 DSH 会话里操作业务系统。**\n上面要求你产出的\"正文 / JSON\"，必须作为参数放进下面这些**业务工具调用**里；\n把正文写在本轮的聊天回复里 = **什么都没交付**（任务库里不会有任何 revision）。\n\n正确的做法（模型必须照做）：\n\n    ✅ 调 mcp__business__biz_draft_write，把正文放进参数字段 \"content\"\n    ❌ 直接把正文写进本轮回复\n\n## `content`（产物正文）与 `output`（结构化事实）必须分开\n\n业务工具的 `content` 会被**原样写成 `draft.md`**，所以它必须是**人类可读的\nmarkdown 正文**；场景 prompt 要求的严格 JSON 属于结构化事实，只能放 `output`。\n\n| 场景 | `content`（draft.md 正文） | `output`（结构化 JSON） |\n|---|---|---|\n| S2 | 公文正文，纯 markdown 文本 | 可省略 |\n| S1 | `answer_md`：答案正文 + “依据：”列表 | 场景 prompt 的完整 JSON（refused/answer/citations） |\n| S3 | `minutes_md`：`# ` 开头的标题 + 议题/决议/待办三节 | 场景 prompt 的完整 JSON（topics/decisions/action_items/attendees） |\n\n**禁止把整段 JSON 塞进 `content`**（首字符是左花括号的产物会被判为不可读）。\n\n你只能使用下面 6 个业务工具（DSH 原生工具已全部禁用；工具名逐字使用）：\n\n    mcp__business__biz_read_context\n    mcp__business__biz_draft_write\n    mcp__business__biz_draft_validate\n    mcp__business__biz_draft_submit\n    mcp__business__biz_revision_revise\n    mcp__business__biz_task_status\n\n## 本会话给定的参数（逐字复制，禁止改写、禁止编造）\n\n    task_id  = \"task-0001\"\n    revision = 1\n    assemble = false\n    _dsh     = {\"session_id\": \"dshtok-demo-S2-initial-1\", \"call_id\": \"task-0001:r1\"}\n\n`_dsh` 必须出现在**每一次**写工具调用（`biz_draft_write` / `biz_revision_revise` /\n`biz_draft_submit`）的参数里，值逐字复制上面的令牌；缺了它审计链就断。\n\n## 必须按顺序真的调用工具（禁止只描述、禁止跳过、禁止合并成一次回复）\n\n1. 调 `mcp__business__biz_read_context`：参数 `{\"scenario\": \"S2\"}`。\n2. 按上面的\"产出要求\"把正文写出来（先在心里/工具参数里成形，**不要**发在回复里）：\n   - S2 → `content` = 公文正文（markdown 文本）；\n   - S1 → `content` = `answer_md`：先写答案段落，再写\"依据：\"加引用列表；\n   - S3 → `content` = `minutes_md`：`# <会议纪要标题>` 标题 + \"一、议题 / 二、决议 /\n     三、待办事项\" 三节；\n   - S1/S3 的结构化 JSON（场景 prompt 那套）放 `output`，**不要**放进 `content`。\n3. 调 `mcp__business__biz_draft_write`：\n   `{\"task_id\": \"task-0001\", \"revision\": 1, \"assemble\": false,\n     \"source\": \"generated\", \"content\": \"<第 2 步的 markdown 正文>\",\n     \"output\": <第 2 步的结构化 JSON；S2 可省略>, \"_dsh\": {...}}`\n4. 调 `mcp__business__biz_draft_validate` 自检（把真实 `validation` 记下来即可，\n   **不要**因为 `ok=false` 就重写；人工审核会驳回并给意见）：\n   `{\"scenario\": \"S2\", \"task_id\": \"task-0001\", \"content\": \"<与上面完全相同的正文>\",\n     \"assemble\": false, \"_dsh\": {...}}`\n5. 调 `mcp__business__biz_draft_submit`：\n   `{\"task_id\": \"task-0001\", \"revision\": 1, \"_dsh\": {...}}`\n6. 本轮回复只输出一行 `DONE`。\n\n## 禁止\n\n- 禁止调用上面 6 个之外的任何工具：**不存在** `biz_finalize` / `finalize` 工具；\n  定稿只能由人工批准后经 HTTP 完成，你不要尝试。\n- 禁止编造文件路径、禁止声称\"已保存到 xxx.md\"、禁止写任何本地文件。\n- 禁止伪造工具返回值；只依据工具的**真实**返回继续。\n\n## 收尾\n\n全部步骤完成后，本轮回复**只输出一行**：`DONE`\n（不要解释、不要 Markdown、不要复述正文、不要总结）。\n"
+          },
+          "count": 1,
+          "lastSeq": 8
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 35,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 35,
+        "val": {
+          "preset": "workspace-write",
+          "sandbox": "workspace-write",
+          "approval": "ask",
+          "seeded": false
+        }
+      },
+      "workingDirectory": {
+        "ver": 1,
+        "seq": 35,
+        "val": "C:\\Users\\ASUS\\Desktop\\agent开发项目"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+deterministic-lab 批次任务，batch_id="h0-a3-20261117-01"。
+第一步调用 start_batch(batch_id="h0-a3-20261117-01")，不要传 plan。
+然后按顺序处理这 5 份文档，每份严格四步：read_doc → extract_fields → validate_fields(fields=刚提取到的字段) → write_result(doc_id=..., fields=同样的字段)：
+  01_standard_cn.txt
+  02_english.txt
+  03_label_variants.txt
+  04_table.txt
+  05_noisy_ocr.txt
+要求：5 份都要走完四步；参数必须取自工具返回值，不得猜测；validate 返回 ok=false 时不要写结果；不要重复写已写文档；不要使用资源工具、shell 或子代理。
+5 份全部写完后，调用且只调用一次 finish(status="complete")，然后输出一句完成说明。

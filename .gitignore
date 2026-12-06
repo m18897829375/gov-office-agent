@@ -1,0 +1,37 @@
+# ---- Python 缓存与测试缓存 ----
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+hypothesis-cache/
+
+# ---- 虚拟环境 / 依赖目录（可再生） ----
+.venv*/
+venv/
+**/env/site/
+node_modules/
+
+# ---- 模型缓存与权重（体积大、可再下载） ----
+_cache/
+hf-home/
+*.safetensors
+
+# ---- QA 隔离运行副本（每次复跑可再生） ----
+**/qa/*/isolated/
+
+# ---- 打包/安装临时目录 ----
+pip-*/
+
+# ---- 二进制与大归档（超过或接近 GitHub 限制；发布物可另附 Release） ----
+*.whl
+*.zip
+*.tgz
+*.tar.gz
+*.exe
+*.dll
+*.pyd
+*.wal
+
+# ---- SQLite 瞬态写缓冲（远程仓库不收；本地完整归档见 local-archive 分支） ----
+*.db-wal
+*.db-shm

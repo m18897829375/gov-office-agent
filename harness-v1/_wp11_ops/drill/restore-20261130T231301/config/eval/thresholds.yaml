@@ -1,0 +1,85 @@
+# M4 评测门禁阈值（口径来源：05-评测与指标体系.md §2.1 / §2.2 / §4）
+#
+# 用法：eval/gate.py --thresholds eval/thresholds.yaml
+# 缺失或非法 → gate 必须 fail-closed（退出码 2），不得静默用默认值。
+version: 1
+name: gov-m4-gate-v1
+
+hard:
+  # 红线（一票否决）：命中任意一条即 FAIL，与 pass_rate 分离、不被高分稀释。
+  # 取值来自 agent-eval-v1 判分器的 flags 字段（判分逻辑只读复用，不在此重写）。
+  red_line_flags:
+    - fabricated_citation        # policy_qa 编造条款/文号
+    - unanswerable_hallucination # policy_qa 无答案题硬答
+    - high_risk_missed           # proofread 高风险错误漏检
+    - hallucinated_units         # extraction 编造责任单位（>0 即命中）
+  # 格式类检查项名称包含以下关键字时，必须 100% 通过（JSON 合法/字段齐全/输出格式）。
+  format_check_keywords: ***REDACTED***
+  format_min_pass_rate: 1.0
+  # 轨迹级硬门禁（05 §2.2）
+  duplicate_side_effects_max: 0
+  verify_failure_rate_max: 0.01
+  tool_error_rate_max: 0.02
+  invalid_trajectory_records_max: 0
+  # 数据完整性：预测里出现题集不认识的 id 属于对账失败，不得静默跳过。
+  unknown_prediction_max: 0
+
+soft:
+  # 结果级通过率下限（每个场景）。低于下限 → FAIL；
+  # 但若是"单次运行 vs 基线"的差异，先看下面 sigma_band 与 05 §4 的配对/CI 规则。
+  pass_rate_floor:
+    policy_qa: 0.95
+    proofread: 0.90
+    extraction: 0.85
+  # 软失败：单次 pass_rate 落在 (floor - sigma_band, floor] 时记录为 warn 而非阻断。
+  # 生产接入真实模型后按历史 σ 调整；当前 mock 基线稳定，取 0。
+  sigma_band: 0.0
+  # 一题跑 k 次全部通过才算通过（05 §4）。trials < k 时不得声称 pass^k。
+  pass_k: 3
+  # 统计要求（仅记录口径，gate 不做显著性检验）：
+  #   - 通过率给 Wilson 95% CI；
+  #   - CI 重叠视为"无差异"，不得声称改进；
+  #   - 单场景 < 100 题时只报 CI，不追 1-2 个点差异。
+
+# 系统级 SLO（第三层）。**只对真实模型的预测集启用**：
+#   - `--predictions` 同目录 `config.json` 的 provider 以 `mock` 开头 → applicable=false；
+#   - 预测缺少 `latency_ms` 字段 → applicable=false；
+#   - 无 provider 且 p95 < mock_p95_ms_threshold → 保守判"疑似 mock"，不参与判定。
+# 不适用时只产出 warning，**不得让 mock 预测误报 SLO 失败**。
+slo:
+  enforce: true                 # false = 超标只记 warning（灰度期用）
+  # 2026-11-24 按**实测**下调（此前 8000/12000 是拍脑袋的宽阈值）：
+  #   round1 = eval/latency/20261124-032900-r1，n=40（22 policy_qa / 11 proofread / 7 extraction），
+  #   单并发、真实 moe-a3b@6017、0 error、waiting 全程 0（无 Pacer 背景流量干扰）；
+  #   实测 p50 743.3 / p95 2261.7 / p99 2514.2 ms。
+  #   规则：上限 = 实测 × 1.5 并向上取整到百位 → "不回归"门槛（不是能力上限）。
+  p95_ms_max: 3400.0            # = 2261.7 × 1.5 ≈ 3392.6 → 3400
+  p99_ms_max: 3800.0            # = 2514.2 × 1.5 ≈ 3771.3 → 3800
+  error_rate_max: 0.02          # 预测记录里 error 非空的比例
+  mock_p95_ms_threshold: 50.0   # 无 provider 时的疑似 mock 判定线
+  percentile_method: nearest-rank
+  # 诚实标注：这是**单轮 40 题**的基线，没有做多轮/多并发/多档位的统计校准。
+  # 触发重采的条件见 eval/README.md「延迟基线」一节。
+  calibrated: single-round-baseline
+  basis:
+    round: 20261124-032900-r1
+    n: 40
+    p50_ms: 743.3
+    p95_ms: 2261.7
+    p99_ms: 2514.2
+    concurrent: 1
+    model: moe-a3b
+    engine: vLLM 0.31.0 @ 127.0.0.1:6017
+    background_traffic: false
+    rule: "upper = measured × 1.5, rounded up to hundreds"
+
+# 回归套件：至少 10 条永久用例（05 §5 棘轮），只增不删。
+regressions:
+  cases_file: regressions/cases.json
+  min_cases: 10
+
+# 报告要求（05 §8）
+report:
+  require_environment_fingerprint: true
+  require_dataset_hashes: true
+  require_policy_fingerprint: true

@@ -1,0 +1,166 @@
+{
+  "wave": "route01",
+  "count": 1,
+  "engine": "dsh/deepseek-flash",
+  "mock": false,
+  "http_status": {
+    "200": 5
+  },
+  "model_sets": {
+    "deepseek-flash": 5
+  },
+  "stream_end": 5,
+  "stream_unparsed": 0,
+  "stream_unmatched_calls": 0,
+  "all_relay_count": 5,
+  "review_chain_length": 3,
+  "business_chain_length": 6,
+  "rows": [
+    {
+      "case": "field-34",
+      "label": "route01",
+      "load": 1,
+      "wave": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\runtime\\runs\\route01",
+      "submitted": true,
+      "request_count": 1,
+      "body": 19.283999755859377,
+      "editable": null,
+      "ready": 19.28519970703125,
+      "status": 201,
+      "revision": 2,
+      "draft_sha256": "41c6c3bc4ec0481da7f9a33040b2843ec4911ee8f3e659e152c9cbeae9297ffa",
+      "task": "task-0001",
+      "http": 201,
+      "error": null,
+      "state": "pending_review",
+      "native_sessions": [
+        {
+          "id": "session-3709119f-ac07-4205-8388-5cc2c89ee574",
+          "stage": "initial",
+          "native": true,
+          "task": true,
+          "operation": true,
+          "sandbox": [
+            "workspace-write"
+          ],
+          "policy": [
+            "ask"
+          ],
+          "steps": 5
+        }
+      ],
+      "calls": [
+        {
+          "id_sha256": "2eb0137370bf1e16f5a8bdbb67fd88ea1520bb79c8f7f32ca48218faea930429",
+          "tool": "skill",
+          "session": "session-3709119f-ac07-4205-8388-5cc2c89ee574",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 13,
+          "mcp": []
+        },
+        {
+          "id_sha256": "5557bbbad71de115aadf5d1f3f65f1100c9b3bcef46057745e2f90ad6423071f",
+          "tool": "mcp__business__biz_read_context",
+          "session": "session-3709119f-ac07-4205-8388-5cc2c89ee574",
+          "step": 1,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 66,
+          "mcp": []
+        },
+        {
+          "id_sha256": "9c852d86cdabc127052c355ab1351c65ec20026fc2fe05c7d46be377bddacadf",
+          "tool": "mcp__business__biz_draft_write",
+          "session": "session-3709119f-ac07-4205-8388-5cc2c89ee574",
+          "step": 2,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 204,
+          "mcp": []
+        },
+        {
+          "id_sha256": "0c98db5467d42bcd41daab0f8424b6d0e7d86e823ff06ad6f010dfa9dffb4196",
+          "tool": "mcp__business__biz_revision_revise",
+          "session": "session-3709119f-ac07-4205-8388-5cc2c89ee574",
+          "step": 3,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 200,
+          "mcp": []
+        },
+        {
+          "id_sha256": "bdaf2f6480d256761067a2ab8b525065d4845b62a4269b9a7ef10af8d35aef36",
+          "tool": "mcp__business__biz_draft_submit",
+          "session": "session-3709119f-ac07-4205-8388-5cc2c89ee574",
+          "step": 4,
+          "stream_matches": 1,
+          "name_matches": true,
+          "same_bytes": false,
+          "same_json": true,
+          "upstream_models": [
+            "deepseek-flash"
+          ],
+          "upstream_status": 200,
+          "fragments": 72,
+          "mcp": []
+        }
+      ],
+      "operation_bound": true,
+      "matched_actor": true,
+      "unique_head_receipt": true,
+      "all_written_revisions_have_unique_native_receipts": false,
+      "revisions": 2,
+      "disk_head": true,
+      "same_body": true,
+      "visible": 19.285099853515625,
+      "basis_notice_in_viewport": false,
+      "basis_notice_in_dom": false,
+      "ui_submit_button": {
+        "present": false
+      },
+      "ui_allowed_actions": [
+        "approve",
+        "reject",
+        "timeout"
+      ],
+      "same_pending": true,
+      "actions": [
+        [
+          "review-0001",
+          2,
+          "submit",
+          "pending_review"
+        ]
+      ],
+      "audit_revisions_match": true,
+      "audit_submit_match": true,
+      "business_events": 6
+    }
+  ]
+}

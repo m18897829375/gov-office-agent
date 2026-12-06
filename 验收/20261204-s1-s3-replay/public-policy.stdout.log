@@ -1,0 +1,43 @@
+UI: http://127.0.0.1:19389
+run_root: C:\Users\ASUS\Desktop\agent开发项目\验收\20261204-s1-s3-replay\public-policy
+audit: C:\Users\ASUS\Desktop\agent开发项目\验收\20261204-s1-s3-replay\public-policy\audit.jsonl
+review_audit: C:\Users\ASUS\Desktop\agent开发项目\验收\20261204-s1-s3-replay\public-policy\review_audit.jsonl
+engine: dsh
+keys: clerk-key / reviewer-key / admin-key（仅开发演示）
+========================================================================
+[web] 政务业务闭环 C1–C6 最小 UI
+[web] URL        : http://127.0.0.1:19389
+[web] run_root   : C:\Users\ASUS\Desktop\agent开发项目\验收\20261204-s1-s3-replay\public-policy
+[web] audit      : C:\Users\ASUS\Desktop\agent开发项目\验收\20261204-s1-s3-replay\public-policy\audit.jsonl
+[web] review     : C:\Users\ASUS\Desktop\agent开发项目\验收\20261204-s1-s3-replay\public-policy\review_audit.jsonl
+[web] generator  : dsh（**产品默认**；mock=False；真实 DSH headless 会话 + 业务 MCP）
+[web] engine 6017: OK
+========================================================================
+[web] URL        : http://127.0.0.1:19389
+[web] 页面       : http://127.0.0.1:19389/#key=clerk-key（仅本地开发 key 提示，不打印密钥明文）
+[web] dsh home   : C:\Users\ASUS\Desktop\agent开发项目\harness-v1\dsh\dsh-home
+[web] dsh profile: biz
+[web] dsh timeout: 300s
+[web] dsh 证据   : C:\Users\ASUS\Desktop\agent开发项目\验收\20261204-s1-s3-replay\public-policy\dsh/*/meta.json
+[web] dsh 证据 API: GET /v1/scenarios/dsh-sessions（需 Bearer key）
+[web] keys       : clerk-key / reviewer-key / admin-key（仅开发演示）
+[web] 就绪：Ctrl+C 退出
+INFO:     127.0.0.1:52828 - "POST /v1/scenarios/tasks/open HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54149 - "GET /v1/scenarios/tasks/task-0001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54533 - "GET /v1/scenarios/tasks/task-0001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55096 - "GET /v1/scenarios/tasks/task-0001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56286 - "GET /v1/scenarios/tasks/task-0001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56383 - "GET /v1/scenarios/tasks/task-0001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56476 - "POST /v1/scenarios/tasks/task-0001/drafts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57162 - "GET /v1/scenarios/tasks/task-0001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58528 - "GET /v1/scenarios/tasks/task-0001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58628 - "GET /v1/scenarios/tasks/task-0001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58722 - "POST /v1/scenarios/tasks/task-0001/drafts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59340 - "GET /v1/scenarios/tasks/task-0001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59617 - "POST /v1/scenarios/tasks/task-0001/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59725 - "GET /v1/scenarios/tasks/task-0001 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59725 - "GET /v1/scenarios/tasks/task-0001/revisions/2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52819 - "POST /v1/scenarios/tasks HTTP/1.1" 201 Created
+INFO:     127.0.0.1:52819 - "GET /v1/scenarios/tasks/task-0001?include_content=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52819 - "GET /v1/scenarios/tasks/task-0001/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62109 - "GET /v1/scenarios/tasks/task-0001 HTTP/1.1" 200 OK

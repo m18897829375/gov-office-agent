@@ -1,0 +1,48 @@
+--- a/harness-v1/scenarios/validators.py
++++ b/harness-v1/scenarios/validators.py
+@@ -654,6 +654,32 @@
+     return "", raw
+ 
+ 
++_DRAFT_SLOT = re.compile(
++    r"(?:【(?P<wide>[^】\n]{1,120})】|\[(?P<ascii>[^\]\n]{1,120})\]|〔(?P<book>[^〕\n]{1,120})〕)"
++)
++_SLOT_CONTENT = re.compile(r"^(?:待补(?:充)?|待核(?:实)?|待填)(?:[：:].*)?$|^.{1,24}(?:待补|待核|待填)$")
++
++def _notice_open_slots(body, data):
++    issues = []
++    source = [ref["text"] for ref in data.get("references") or []]
++    for sentence in re.split(r"[。；;\n]", body):
++        for slot in _DRAFT_SLOT.finditer(sentence):
++            label = next(value for value in slot.groups() if value is not None).strip()
++            if not _SLOT_CONTENT.fullmatch(label):
++                continue
++            left, right = sentence[:slot.start()], sentence[slot.end():]
++            quoted = (left.endswith("“") and right.startswith("”")) or (left.endswith('"') and right.startswith('"'))
++            if quoted:
++                prefix = left[:-1].rstrip()
++                if re.search(r"(?:无需|不必|不得|禁止)(?:填写|使用|保留|标注)$", prefix) and re.match(r"^[”\"](?:的)?占位(?:符|标记)", right):
++                    continue
++                if re.search(r"(?:占位|填写|格式)(?:符)?(?:示例|范例)(?:为|是|[：:])?$", prefix) and any(
++                        re.search(r"(?:占位|填写|格式)(?:符)?(?:示例|范例)(?:为|是|[：:])?[“\"”]?" + re.escape(slot[0]), text) for text in source):
++                    continue
++            issues.append({"code":"other","field":"待补","message":"正文仍有未解决的待补标记："+slot[0]})
++    return issues
++
++
+ def _notice_duty_issues(body: str, data: dict[str, Any]) -> list[dict[str, str]]:
+     # Check operational requirements, not every mention of an administrative term.
+     source = "。".join(ref["text"] for ref in data.get("references") or [])
+@@ -863,6 +889,7 @@
+     issues.extend(grounding_issues(body_for_draft if assemble else core, input_data))
+     from scenarios.s2_claims import claim_issues
+     issues.extend(claim_issues(core, input_data))
++    issues.extend(_notice_open_slots(draft, input_data))
+     issues.extend(_notice_duty_issues(core, input_data))
+     for clause in training_issues:
+         issues.append({"code": "other", "field": "training",
+@@ -1134,3 +1161,4 @@
+     "validate_s2",
+     "validate_s3",
+ ]
++

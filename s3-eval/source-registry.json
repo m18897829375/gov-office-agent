@@ -1,0 +1,333 @@
+{
+  "version": "2026-12-02",
+  "note": "S3 会议纪要数据源登记表。verified 字段只记录本次实际动作，未打开的不写成已验证。",
+  "sources": [
+    {
+      "id": "press-transcript",
+      "name": "政府新闻发布会文字实录",
+      "category": "R",
+      "example_url": "https://wsjkw.hebei.gov.cn/xwfb/422862.jhtml",
+      "verified": "已交付 30 条（s3a），URL 200、姓名可溯 144/144、transcript 逐字命中 30/30",
+      "scale": "数千场（国新办/部委/省市）",
+      "transcript_basis": "verbatim",
+      "gold_level": "none",
+      "leakage": false,
+      "license": "政府信息公开；内部评测可用，不得整库再分发",
+      "use_for": [
+        "无议定事项声明",
+        "数字与机构溯源",
+        "发言人归属",
+        "不编造"
+      ],
+      "caveat": "不产生议定事项，不能测决议"
+    },
+    {
+      "id": "open-executive",
+      "name": "县区「会议开放 / 常务会议公开」",
+      "category": "R",
+      "example_url": "https://www.lixin.gov.cn/XxgkContent/show/2999214.html",
+      "verified": "已交付 11 条可用（s3b，17 条中 6 条剔除）",
+      "scale": "数百至数千场",
+      "transcript_basis": "edited_digest",
+      "gold_level": "L1",
+      "leakage": true,
+      "license": "政府信息公开；内部评测可用",
+      "use_for": [
+        "名单一致性",
+        "决议抽取",
+        "责任人"
+      ],
+      "caveat": "记录与决议同页，直接当输入会泄漏；transcript 中位数仅 208 字"
+    },
+    {
+      "id": "jinan-replay",
+      "name": "济南各区「常务会议图文回放」",
+      "category": "R",
+      "example_url": "http://www.gangcheng.gov.cn/gongkai/channel_6389b586375991828264ec60/doc_6879ffb8a194ae59964955db.html",
+      "verified": "实开 2 页：济阳 836 字（6 人具名）、钢城 1,115 字（出席 5 人 + 时间轴）",
+      "scale": "单区按届次连续编号，可枚举；至少 5 个区在用",
+      "transcript_basis": "edited_digest",
+      "gold_level": "L1",
+      "leakage": true,
+      "license": "政府信息公开；内部评测可用",
+      "use_for": [
+        "名单一致性",
+        "议题清单",
+        "决议要点"
+      ],
+      "caveat": "编辑通稿，非口语转写；记录与决议同页"
+    },
+    {
+      "id": "npc-inquiry-live",
+      "name": "中国人大网 专题询问 图文直播",
+      "category": "R",
+      "example_url": "http://www.npc.gov.cn/wszb/zzzb49/",
+      "verified": "实开 200/108 KB，具名 + 分钟级时间戳，1–2 万字",
+      "scale": "本届 4 次，历年累计数十场",
+      "transcript_basis": "verbatim",
+      "gold_level": "L1（审议意见需另找）",
+      "leakage": false,
+      "license": "政府信息公开；内部评测可用",
+      "use_for": [
+        "长文压缩",
+        "观点归属",
+        "承诺事项抽取",
+        "数字溯源"
+      ],
+      "caveat": "问答体，不产生议定事项；审议意见多数在公报，配对成本高"
+    },
+    {
+      "id": "province-inquiry-live",
+      "name": "省级人大 专题询问 图文直播",
+      "category": "R",
+      "example_url": "https://dfzb.people.com.cn/txt/260161122154546_ctdzb_001.htm",
+      "verified": "实开 200，GBK，全文实录（福建 2016 固废）",
+      "scale": "每省每年 1–3 场",
+      "transcript_basis": "verbatim",
+      "gold_level": "L1",
+      "leakage": false,
+      "license": "政府信息公开；内部评测可用",
+      "use_for": [
+        "同 npc-inquiry-live"
+      ],
+      "caveat": "页面常为 GBK，采集器必须做编码回退"
+    },
+    {
+      "id": "hearing-record",
+      "name": "区级重大行政决策听证笔录（逐字）",
+      "category": "R",
+      "example_url": "http://www.szft.gov.cn/attachment/1/1298/1298935/10598613.docx",
+      "verified": "福田 2023-05-13：docx 200，7,340 字 / 136 段，含主持人/听证员/书记员/陈述人 1/参加人 8（姓名+单位）/完整发言轮次/速录机构",
+      "scale": "深圳 10 区 + 市直，单区每年 2–5 场，三年约 50–150 场；广东全省 200+",
+      "transcript_basis": "verbatim（速录）",
+      "gold_level": "L1（同场听证报告，逐条采纳/不采纳）",
+      "leakage": false,
+      "license": "政府信息公开；内部评测可用",
+      "use_for": [
+        "长转写 → 官方归纳稿",
+        "意见召回",
+        "采纳结论准确率",
+        "发言人归属",
+        "不编造"
+      ],
+      "caveat": "无责任人/期限；报告是“部分金标”（还含书面意见），多写但有据的条目不得判错"
+    },
+    {
+      "id": "hearing-report",
+      "name": "听证报告（官方归纳 + 逐条采纳）",
+      "category": "R",
+      "example_url": "https://www.baoan.gov.cn/attachment/1/1464/1464544/11410982.docx",
+      "verified": "宝安 2024-07-02：docx 200，1,768 字，6 条意见 + 逐条“已采纳/不采纳”；福田 2023-05-13：HTML 200，5,754 字，3 条意见 + 听证组结论",
+      "scale": "与笔录同量级",
+      "transcript_basis": "n/a",
+      "gold_level": "L1",
+      "leakage": false,
+      "license": "政府信息公开；内部评测可用",
+      "use_for": [
+        "官方金标：意见条目 + 采纳结论"
+      ],
+      "caveat": "法定 15 个工作日内公布；但含书面/会前意见，不能当完整金标"
+    },
+    {
+      "id": "exec-video",
+      "name": "区政府常务会 会议视频 + 同场纪要",
+      "category": "X",
+      "example_url": "http://www.huancui.gov.cn/ztCwhyWebList?id=120",
+      "verified": "环翠 70 页全开：67 页有 mp4；实测 mp4 时长 153 秒（2 分 33 秒），40 MB，是新闻片；龙湾 mp4 6.7 MB，同样非全程",
+      "scale": "环翠 70 场（67 有视频）、龙湾约 40 场（按编号推算）",
+      "transcript_basis": "n/a（视频为新闻片，非全程）",
+      "gold_level": "L1（纪要仍在）",
+      "leakage": false,
+      "license": "公开视频；转写稿内部留存，不对外发布",
+      "use_for": [],
+      "caveat": "已证伪：不是全程录像，不能做 ASR 长转写；仅纪要文本可作输出侧参考"
+    },
+    {
+      "id": "topic-materials",
+      "name": "德城/岱岳 议题材料 + 议定事项",
+      "category": "R",
+      "example_url": "http://decheng.gov.cn/n30631877/n49598364/n49600792/n49718592/n49718607/n49718812/c101353272/content.html",
+      "verified": "沿用 meeting-pairs-recon.md 实测（docx 200/314,466 bytes/PK 头）",
+      "scale": "约 130–250 个议题",
+      "transcript_basis": "n/a（上会材料原件）",
+      "gold_level": "L1",
+      "leakage": false,
+      "license": "政府信息公开；内部评测可用",
+      "use_for": [
+        "材料 → 议定事项",
+        "责任人抽取"
+      ],
+      "caveat": "输入是材料不是转写，不能测口语鲁棒性"
+    },
+    {
+      "id": "alimeeting4mug",
+      "name": "AliMeeting4MUG",
+      "category": "A",
+      "example_url": "https://www.modelscope.cn/datasets/modelscope/Alimeeting4MUG",
+      "verified": "ModelScope API 200；CC-BY-4.0；654 场 / 均 10,772 字 / 2.5 人；424 场行动项标注（论文）",
+      "scale": "654 场",
+      "transcript_basis": "manual_transcript",
+      "gold_level": "L1（摘要/行动项）",
+      "leakage": false,
+      "license": "CC-BY-4.0（需署名；商用前复核条款）",
+      "use_for": [
+        "行动项识别召回校准",
+        "通用摘要回归"
+      ],
+      "caveat": "企业工作会，非政务；无参会名单与职务；摘要非议定事项"
+    },
+    {
+      "id": "vcsum",
+      "name": "VCSUM",
+      "category": "A",
+      "example_url": "https://arxiv.org/abs/2305.05280",
+      "verified": "论文自述 239 场 / 230 小时 / 多级摘要；许可 CC BY-NC-SA 4.0（arXiv 元数据）",
+      "scale": "239 场",
+      "transcript_basis": "manual_transcript",
+      "gold_level": "L1",
+      "leakage": false,
+      "license": "CC BY-NC-SA 4.0，禁商用",
+      "use_for": [
+        "学术对比",
+        "摘要能力预研"
+      ],
+      "caveat": "商业会议；禁商用，不能进产品验收"
+    },
+    {
+      "id": "m3finmeeting",
+      "name": "M³FinMeeting",
+      "category": "A",
+      "example_url": "https://arxiv.org/abs/2506.02510",
+      "verified": "论文自述中英日、金融、3 任务；未下载",
+      "scale": "未标",
+      "transcript_basis": "asr_corrected",
+      "gold_level": "L1",
+      "leakage": false,
+      "license": "待核",
+      "use_for": [
+        "多语会议理解",
+        "QA 对抽取"
+      ],
+      "caveat": "金融域"
+    },
+    {
+      "id": "meetall-v2",
+      "name": "MeetAll-v2",
+      "category": "A",
+      "example_url": "https://hf-mirror.com/datasets/YueLinHu/MeetAll-v2",
+      "verified": "镜像 API 200；apache-2.0；1K–10K；跨会议 QA",
+      "scale": "1K–10K",
+      "transcript_basis": "mixed",
+      "gold_level": "L1",
+      "leakage": false,
+      "license": "Apache-2.0",
+      "use_for": [
+        "跨会议理解",
+        "通用会议 QA"
+      ],
+      "caveat": "不是纪要任务；为修复版复现，非原论文字节级副本"
+    },
+    {
+      "id": "msgabench",
+      "name": "MSGABench",
+      "category": "G-adjacent",
+      "example_url": "https://dl.acm.org/doi/10.1145/3716854",
+      "verified": "论文页自述 6,022 条 / 3 场景 / 8 任务 / 14 领域，含会议纪要文种；GitHub 本机不可达，未核仓库",
+      "scale": "6,022",
+      "transcript_basis": "n/a（指令/要素）",
+      "gold_level": "L1",
+      "leakage": true,
+      "license": "待核",
+      "use_for": [
+        "政务写作文风参考",
+        "文种格式基准"
+      ],
+      "caveat": "输入是指令不是会议记录，不能当 S3 评测集"
+    },
+    {
+      "id": "meetingbank",
+      "name": "MeetingBank",
+      "category": "M-方法论",
+      "example_url": "https://meetingbank.github.io/",
+      "verified": "项目页 200：1,366 场 / 3,579 小时 / 6,892 段 / 均 2.6 小时 / 28k tokens",
+      "scale": "1,366 场",
+      "transcript_basis": "asr_corrected",
+      "gold_level": "L1（官方纪要切段对齐）",
+      "leakage": false,
+      "license": "见项目页",
+      "use_for": [
+        "纪要切段对齐方法",
+        "段级评分设计"
+      ],
+      "caveat": "英文、美国市议会"
+    },
+    {
+      "id": "elitr",
+      "name": "ELITR Minuting Corpus",
+      "category": "G-方法论",
+      "example_url": "https://aclanthology.org/2022.lrec-1.340.pdf",
+      "verified": "论文 PDF 200：英 120 + 捷 59 = 179 场 / 约 180 小时；同一会议多份独立纪要",
+      "scale": "179 场",
+      "transcript_basis": "asr_corrected",
+      "gold_level": "L1 + 多标注者",
+      "leakage": false,
+      "license": "见 Lindat 数据集条款",
+      "use_for": [
+        "多标注者一致性设计",
+        "必写项/可选项划分"
+      ],
+      "caveat": "英/捷，非中文"
+    },
+    {
+      "id": "automin-2025",
+      "name": "AutoMin 2025 自动纪要评测",
+      "category": "G-方法论",
+      "example_url": "https://ufal.github.io/automin-2025/",
+      "verified": "概览 PDF 可读：Task A 转写→结构化纪要；英/捷；项目会议 + 欧洲议会；附官方评分脚本",
+      "scale": "两域",
+      "transcript_basis": "asr_corrected",
+      "gold_level": "L1",
+      "leakage": false,
+      "license": "见挑战赛页面",
+      "use_for": [
+        "任务定义",
+        "结构化纪要字段",
+        "评分口径"
+      ],
+      "caveat": "无中文、无政府决策会；只能借定义不能借数据"
+    },
+    {
+      "id": "localgovpl",
+      "name": "LocalGovPL 波兰地方政府语料",
+      "category": "M-方法论",
+      "example_url": "https://language.ipipan.waw.pl/resources/2026-03-localgovpl/",
+      "verified": "检索命中资源页，未下载；自述覆盖乡/县/市/省四级全会与委员会，来源 eSesja.tv WebVTT",
+      "scale": "未标",
+      "transcript_basis": "asr_corrected",
+      "gold_level": "none（纯转写）",
+      "leakage": false,
+      "license": "见资源页",
+      "use_for": [
+        "证明公开会议直播→转写语料可规模化",
+        "转写清洗流程参考"
+      ],
+      "caveat": "波兰语；无纪要金标"
+    },
+    {
+      "id": "hearing-kit",
+      "name": "听证四件套（公告 + 名单 + 笔录 + 报告）",
+      "category": "H",
+      "example_url": "https://www.szft.gov.cn/bmxx/qxmhjdbsc/tzgg/content/post_10598536.html",
+      "verified": "同一场会四件全部打开：福田 2023-05-13（名单公告、笔录 docx、报告 HTML、公告）；宝安 2024-07-02（公告、名单公告、报告 docx 逐条采纳）",
+      "scale": "深圳三年约 50–150 场；广东 200+",
+      "transcript_basis": "verbatim",
+      "gold_level": "L1（官方报告）",
+      "leakage": false,
+      "license": "政府信息公开；含个人信息，内部评测可用，不得原样再分发",
+      "use_for": [
+        "S3 主评测集：逐字记录 + 官方纪要"
+      ],
+      "caveat": "听证会不是常务会；无责任人/期限"
+    }
+  ]
+}

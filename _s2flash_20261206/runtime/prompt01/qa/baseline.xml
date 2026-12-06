@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="44" time="21.502" timestamp="2026-12-06T15:34:00.616873+08:00" hostname="LAPTOP-4PQL7VO6"><testcase classname="tests.test_dsh_generator" name="test_committed_create_skips_second_write" time="3.392" /><testcase classname="tests.test_dsh_generator" name="test_committed_create_keeps_pending_review_and_links" time="2.061" /><testcase classname="tests.test_dsh_generator" name="test_committed_revise_skips_second_write" time="1.699"><failure message="review.state.GateBlocked: s2_validation: 缺少标准联系方式块（联系人/联系电话）">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000248BDC2C290&gt;
+tmp_path = WindowsPath('C:/Users/ASUS/Desktop/agent开发项目/_s2flash_20261206/runtime/prompt01/qa/pytest-base/test_committed_revise_skips_se0')
+server = &lt;module 'd3_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\link-fix\\candidate\\harness-v1\\mcp\\business_server.py'&gt;
+
+    def test_committed_revise_skips_second_write(monkeypatch, tmp_path, server) -&gt; None:
+        rt, client = build_client(tmp_path)
+        fake = FakeDSH(server, client)
+        monkeypatch.setattr(dsh_generator_module.run_task, "_execute", fake)
+        generator = make_generator(client, tmp_path, fake)
+        service = client.app.state.gov.scenarios.service()
+        service._generator = generator
+        actor = _clerk_subject()
+        created = service.create(
+            scenario_key="S2",
+            input_data=fixture("s2_demo.json")["input"],
+            actor=actor,
+            assemble=False,
+        )
+        task_id = created["task_id"]
+        view = service.get_task(task_id, actor)
+        if view["state"] != "pending_review":
+&gt;           service.submit(task_id, actor)
+
+..\..\..\repair\link-fix\candidate\harness-v1\tests\test_dsh_generator.py:454: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\..\repair\link-fix\candidate\harness-v1\scenarios\service.py:222: in ordered
+    return commit(self, task_id, *args, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\repair\link-fix\candidate\harness-v1\scenarios\service.py:1262: in submit
+    self.validate_submission(task, actor)
+..\..\..\repair\link-fix\candidate\harness-v1\scenarios\service.py:1252: in validate_submission
+    self._review.gate_block(task["id"], actor, review_id=None, gate="s2_validation",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;review.service.ReviewService object at 0x00000248BE7777D0&gt;
+task_id = 'task-0001'
+actor = Subject(user_id='clerk-01', tenant_id='t1', roles=frozenset({'clerk'}), clearance=&lt;Clearance.PUBLIC: 'public'&gt;)
+
+    def gate_block(
+        self,
+        task_id: str,
+        actor: Subject,
+        *,
+        review_id: str | None,
+        gate: str,
+        reason: str,
+        details: Any = None,
+    ) -&gt; None:
+        row = self._load_task(task_id, actor)
+        self._audit_append(
+            "review.gate_blocked",
+            task_id=row.id,
+            review_id=review_id,
+            revision=row.current_revision,
+            actor_id=actor.user_id,
+            gate=gate,
+            reason=reason,
+            details=details or {},
+        )
+&gt;       raise GateBlocked(f"{gate}: {reason}")
+E       review.state.GateBlocked: s2_validation: 缺少标准联系方式块（联系人/联系电话）
+
+..\..\..\repair\link-fix\candidate\harness-v1\review\service.py:1131: GateBlocked</failure></testcase><testcase classname="tests.test_dsh_generator" name="test_generation_result_defaults_keep_legacy_behavior" time="1.363" /><testcase classname="tests.test_dsh_generator" name="test_dsh_failures_map_to_explicit_errors[exit_code_1]" time="0.546" /><testcase classname="tests.test_dsh_generator" name="test_dsh_failures_map_to_explicit_errors[timed_out]" time="0.418" /><testcase classname="tests.test_dsh_generator" name="test_dsh_failures_map_to_explicit_errors[no_task_id]" time="0.452" /><testcase classname="tests.test_dsh_generator" name="test_dsh_failures_map_to_explicit_errors[no_revision]" time="0.781" /><testcase classname="tests.test_dsh_generator" name="test_dsh_timeout_and_conflict_are_typed_generation_errors" time="0.001" /><testcase classname="tests.test_dsh_generator" name="test_dsh_http_409_maps_to_409_not_500" time="0.007" /><testcase classname="tests.test_dsh_generator" name="test_dsh_paths_come_from_env_or_repo" time="0.006" /><testcase classname="tests.test_dsh_generator" name="test_dsh_generator_records_session_binding" time="1.011" /><testcase classname="tests.test_dsh_generator" name="test_relative_dsh_home_is_resolved_before_spawn" time="0.019" /><testcase classname="tests.test_dsh_generator" name="test_relative_run_dir_yields_absolute_audit_paths" time="0.012" /><testcase classname="tests.test_dsh_generator" name="test_timeout_marks_timed_out_and_separates_elapsed" time="0.014" /><testcase classname="tests.test_dsh_generator" name="test_session_locate_failure_keeps_session_path_none" time="0.014" /><testcase classname="tests.test_dsh_generator" name="test_run_task_locates_and_copies_session" time="0.015" /><testcase classname="tests.test_dsh_generator" name="test_dsh_contract_in_prompt_and_meta" time="1.292" /><testcase classname="tests.test_dsh_generator" name="test_revise_prompt_is_intent_level_and_forces_revise_tool" time="0.130" /><testcase classname="tests.test_dsh_generator" name="test_prompt_carries_instruction_and_materials" time="0.150" /><testcase classname="tests.test_dsh_generator" name="test_prompt_without_b3_arguments_is_unchanged" time="0.134" /><testcase classname="tests.test_dsh_generator" name="test_revise_with_instruction_records_meta_evidence" time="0.987"><failure message="review.state.StateConflict: 材料已变化，请使用当前材料保存或重新生成稿件再送审">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000248BEA51410&gt;
+tmp_path = WindowsPath('C:/Users/ASUS/Desktop/agent开发项目/_s2flash_20261206/runtime/prompt01/qa/pytest-base/test_revise_with_instruction_r0')
+server = &lt;module 'd3_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\link-fix\\candidate\\harness-v1\\mcp\\business_server.py'&gt;
+
+    def test_revise_with_instruction_records_meta_evidence(monkeypatch, tmp_path, server) -&gt; None:
+        """service.revise(instruction=…) → DSH 任务书带指令；会话 meta.json 记指令与材料。"""
+        rt, client = build_client(tmp_path)
+        fake = FakeDSH(server, client)
+        monkeypatch.setattr(dsh_generator_module.run_task, "_execute", fake)
+        generator = make_generator(client, tmp_path, fake)
+        service = client.app.state.gov.scenarios.service()
+        service._generator = generator
+        actor = _clerk_subject()
+        created = service.create(
+            scenario_key="S2",
+            input_data=fixture("s2_demo.json")["input"],
+            actor=actor,
+            assemble=False,
+        )
+        task_id = created["task_id"]
+        added = service.add_material(
+            task_id, actor, name="补充材料.md", text="第十条 申报须报县政府审定。"
+        )
+        assert added["doc_id"] == "mat-001"
+        view = service.get_task(task_id, actor)
+        if view["state"] != "pending_review":
+&gt;           service.submit(task_id, actor)
+
+..\..\..\repair\link-fix\candidate\harness-v1\tests\test_dsh_generator.py:960: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\..\repair\link-fix\candidate\harness-v1\scenarios\service.py:222: in ordered
+    return commit(self, task_id, *args, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\repair\link-fix\candidate\harness-v1\scenarios\service.py:1262: in submit
+    self.validate_submission(task, actor)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;scenarios.service.ScenarioService object at 0x00000248BEA89290&gt;
+task = {'allowed_actions': ['submit', 'revise', 'restore'], 'created_at': '2026-11-27T09:00:00', 'created_by': 'clerk-01', 'created_role': 'clerk', ...}
+actor = Subject(user_id='clerk-01', tenant_id='t1', roles=frozenset({'clerk'}), clearance=&lt;Clearance.PUBLIC: 'public'&gt;)
+
+    def validate_submission(self, task, actor):
+        from scenarios.validators import validate_s2
+        head = task["head"]
+        import hashlib
+        root = Path(self._rt.root).resolve()
+        path = (root / str(head.get("artifact_path") or "")).resolve()
+        if not path.is_relative_to(root) or not path.is_file():
+            raise StateConflict("待送审版本产物缺失，请核对该版文件")
+        digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+        if (digest != head.get("artifact_digest") or digest != head.get("content_digest")
+                or digest != "sha256:" + hashlib.sha256(head["content"].encode("utf8")).hexdigest()):
+            raise StateConflict("待送审版本正文与产物摘要不一致")
+        inputs = head.get("input_snapshot") or task["input"]
+        if inputs != task["input"]:
+&gt;           raise StateConflict("材料已变化，请使用当前材料保存或重新生成稿件再送审")
+E           review.state.StateConflict: 材料已变化，请使用当前材料保存或重新生成稿件再送审
+
+..\..\..\repair\link-fix\candidate\harness-v1\scenarios\service.py:1248: StateConflict</failure></testcase><testcase classname="tests.test_dsh_generator" name="test_describe_and_samples" time="0.146" /><testcase classname="tests.test_dsh_generator" name="test_generator_rejects_revise_without_task_id" time="0.162" /><testcase classname="tests.test_dsh_generator" name="test_run_e2e_default_engine_is_dsh" time="0.008" /><testcase classname="tests.test_dsh_generator" name="test_run_e2e_real_requires_explicit_dev_flag" time="0.006" /><testcase classname="tests.test_dsh_generator" name="test_run_e2e_rejects_non_all_scenario" time="0.003" /><testcase classname="tests.test_dsh_generator" name="test_run_e2e_dsh_engine_accepts_all" time="0.006" /><testcase classname="tests.test_dsh_generator" name="test_tool_results_parse_string_and_blocks" time="0.002" /><testcase classname="tests.test_dsh_generator" name="test_run_task_command_and_env_shape" time="0.002" /><testcase classname="tests.test_dsh_generator" name="test_parse_events_counts_lines" time="0.001" /><testcase classname="tests.test_dsh_generator" name="test_setup_home_is_idempotent_and_derives_policy" time="0.168" /><testcase classname="tests.test_dsh_generator" name="test_recovery_requires_native_session_and_exact_nonreplay_receipt" time="1.164" /><testcase classname="tests.test_dsh_generator" name="test_truncated_write_uses_same_native_session_tool_and_call" time="0.006" /><testcase classname="tests.test_s2_grounded_revision" name="test_distinct_citations_and_raw_preservation[\u901a\u77e5]" time="0.007" /><testcase classname="tests.test_s2_grounded_revision" name="test_distinct_citations_and_raw_preservation[\u8bf7\u793a]" time="0.004" /><testcase classname="tests.test_s2_grounded_revision" name="test_distinct_citations_and_raw_preservation[\u62a5\u544a]" time="0.004" /><testcase classname="tests.test_s2_grounded_revision" name="test_same_source_or_explicit_reference_only" time="0.002" /><testcase classname="tests.test_s2_grounded_revision" name="test_basis_optional_or_missing[True-False]" time="0.003" /><testcase classname="tests.test_s2_grounded_revision" name="test_basis_optional_or_missing[False-True]" time="0.003" /><testcase classname="tests.test_s2_grounded_revision" name="test_same_actor_and_action_and_historical_context" time="0.001" /><testcase classname="tests.test_s2_grounded_revision" name="test_both_routes_block_and_allow_edit" time="0.959" /><testcase classname="tests.test_s2_grounded_revision" name="test_machine_write_rejects_material_or_manual_race" time="0.762" /><testcase classname="tests.test_s2_grounded_revision" name="test_default_create_runs_one_targeted_session" time="1.560" /></testsuite></testsuites>

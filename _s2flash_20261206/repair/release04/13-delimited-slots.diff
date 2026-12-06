@@ -1,0 +1,84 @@
+--- a/harness-v1/scenarios/validators.py
++++ b/harness-v1/scenarios/validators.py
+@@ -654,29 +654,58 @@
+     return "", raw
+ 
+ 
+-_DRAFT_SLOT = re.compile(
+-    r"(?:【(?P<wide>[^】\n]{1,120})】|\[(?P<ascii>[^\]\n]{1,120})\]|〔(?P<book>[^〕\n]{1,120})〕)"
+-)
+-_SLOT_CONTENT = re.compile(r"^(?:待补(?:充)?|待核(?:实)?|待填)(?:[：:].*)?$|^.{1,24}(?:待补|待核|待填)$")
++_SLOT_PAIRS = {"【": "】", "[": "]", "〔": "〕"}
++_SLOT_SIGNS = re.compile(r"[【】\[\]〔〕]")
++_SLOT_HEAD = re.compile(r"\s*(?:待补充?|待核(?:实)?|待填)(?=[\s：:，,、；;。.!?！？】〕\]]|$)")
++_SLOT_TAIL = re.compile(r"待(?:补|核|填)\s*$")
++_OPEN_FIELD = re.compile(r"[^【】\[\]〔〕：:；;。\n]+?(?:待补|待核|待填)(?=[。；;\n]|$)")
++_SLOT_EXAMPLE = re.compile(r"(?:占位|填写|格式)(?:符)?(?:示例|范例)(?:为|是|[：:])?$")
++
++def _slot_spans(body):
++    """Locate matching delimiters once, independent of sentences, lines and label length."""
++    opens = []
++    stack = []
++    closes = {}
++    for mark in _SLOT_SIGNS.finditer(body):
++        i = mark.start()
++        if mark[0] in _SLOT_PAIRS:
++            opens.append(i)
++            stack.append(i)
++        elif stack and mark[0] == _SLOT_PAIRS[body[stack[-1]]]:
++            closes[stack.pop()] = i
++        else:
++            stack.clear()
++    for start in opens:
++        end = closes.get(start)
++        if (_SLOT_HEAD.match(body,start+1)
++                or (end is not None and _SLOT_TAIL.search(body,max(start+1,end-12),end))
++                or (end is None and _OPEN_FIELD.match(body,start+1))):
++            yield start, end
++
+ 
+ def _notice_open_slots(body, data):
+     issues = []
+-    source = [ref["text"] for ref in data.get("references") or []]
+-    for sentence in re.split(r"[。；;\n]", body):
+-        for slot in _DRAFT_SLOT.finditer(sentence):
+-            label = next(value for value in slot.groups() if value is not None).strip()
+-            if not _SLOT_CONTENT.fullmatch(label):
+-                continue
+-            left, right = sentence[:slot.start()], sentence[slot.end():]
+-            quoted = (left.endswith("“") and right.startswith("”")) or (left.endswith('"') and right.startswith('"'))
++    quoted_until = 0
++    for start, end in _slot_spans(body):
++        if start < quoted_until:
++            continue
++        if end is not None:
++            before, after = body[max(0,start-50):start], body[end+1:end+15]
++            quoted = (before.endswith("“") and after.startswith("”")) or (before.endswith('"') and after.startswith('"'))
+             if quoted:
+-                prefix = left[:-1].rstrip()
+-                if re.search(r"(?:无需|不必|不得|禁止)(?:填写|使用|保留|标注)$", prefix) and re.match(r"^[”\"](?:的)?占位(?:符|标记)", right):
++                lead = before[:-1].rstrip()
++                if re.search(r"(?:无需|不必|不得|禁止)(?:填写|使用|保留|标注)$", lead) and re.match(r"^[”\"](?:的)?占位(?:符|标记)", after):
++                    quoted_until = end+1
+                     continue
+-                if re.search(r"(?:占位|填写|格式)(?:符)?(?:示例|范例)(?:为|是|[：:])?$", prefix) and any(
+-                        re.search(r"(?:占位|填写|格式)(?:符)?(?:示例|范例)(?:为|是|[：:])?[“\"”]?" + re.escape(slot[0]), text) for text in source):
+-                    continue
+-            issues.append({"code":"other","field":"待补","message":"正文仍有未解决的待补标记："+slot[0]})
++                if _SLOT_EXAMPLE.search(lead):
++                    literal = body[start:end+1]
++                    cited = any(re.search(r"(?:占位|填写|格式)(?:符)?(?:示例|范例)(?:为|是|[：:])?[“\"]?" + re.escape(literal),ref["text"])
++                                for ref in data.get("references") or [])
++                    if cited:
++                        quoted_until = end+1
++                        continue
++        snippet = body[start:min(end+1 if end is not None else len(body),start+120)]
++        issues.append({"code":"other","field":"待补","message":"正文仍有未解决的待补标记："+snippet})
+     return issues
+ 
+ 
+@@ -1162,3 +1191,4 @@
+     "validate_s3",
+ ]
+ 
++

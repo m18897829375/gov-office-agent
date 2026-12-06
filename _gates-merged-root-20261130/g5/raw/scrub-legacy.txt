@@ -1,0 +1,36 @@
+﻿# G5 存量库清洗：dry-run → apply → 幂等复核（对 obs.db / obs-dsh.db 的副本执行）
+## dry-run
+[g5-scrub] compliance-v1\startup-package-20261130\gates\g5\evidence\obs-gate.db apply=False
+  obs_spans: {'rows': 245, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_events: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_links: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_metrics: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+[g5-scrub] compliance-v1\startup-package-20261130\gates\g5\evidence\obs-dsh-gate.db apply=False
+  obs_spans: {'rows': 1462, 'changed': 141, 'content_funnels': 141, 'pii_masked': 0}
+  obs_events: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_links: {'rows': 80, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_metrics: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+[g5-scrub] dry-run：未写回。确认后用 --apply 对**副本**执行。
+## apply
+[g5-scrub] compliance-v1\startup-package-20261130\gates\g5\evidence\obs-gate.db apply=True
+  obs_spans: {'rows': 245, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_events: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_links: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_metrics: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+[g5-scrub] compliance-v1\startup-package-20261130\gates\g5\evidence\obs-dsh-gate.db apply=True
+  obs_spans: {'rows': 1462, 'changed': 141, 'content_funnels': 141, 'pii_masked': 0}
+  obs_events: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_links: {'rows': 80, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_metrics: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+## 幂等复核（再跑一次 dry-run，应为 changed=0）
+[g5-scrub] compliance-v1\startup-package-20261130\gates\g5\evidence\obs-gate.db apply=False
+  obs_spans: {'rows': 245, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_events: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_links: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_metrics: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+[g5-scrub] compliance-v1\startup-package-20261130\gates\g5\evidence\obs-dsh-gate.db apply=False
+  obs_spans: {'rows': 1462, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_events: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_links: {'rows': 80, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+  obs_metrics: {'rows': 0, 'changed': 0, 'content_funnels': 0, 'pii_masked': 0}
+[g5-scrub] dry-run：未写回。确认后用 --apply 对**副本**执行。

@@ -1,0 +1,98 @@
+{
+ "generated_at": "2026-11-30T23:08:39+0800",
+ "n_cases": 11,
+ "n_failed": 0,
+ "all_ok": true,
+ "corpus": "_cache\\s1kb\\corpus.jsonl",
+ "fixture": "_wp3_e194\\index\\synthetic_acl.jsonl",
+ "cases": [
+  {
+   "case": "missing_field",
+   "desc": "缺 department 字段（L5 必填）",
+   "expect": "error E_FIELD",
+   "got": "error ['E_FIELD']",
+   "rc": 1,
+   "ok": true
+  },
+  {
+   "case": "unknown_clearance",
+   "desc": "未知密级 confidential",
+   "expect": "error E_CLEARANCE",
+   "got": "error ['E_CLEARANCE', 'E_REAL_PUB']",
+   "rc": 1,
+   "ok": true
+  },
+  {
+   "case": "fabricated_doc_id",
+   "desc": "编造 doc_id（不在语料且非 synth-）",
+   "expect": "error E_FABRICATED",
+   "got": "error ['E_FABRICATED']",
+   "rc": 1,
+   "ok": true
+  },
+  {
+   "case": "public_with_department",
+   "desc": "public 挂了部门（L4）",
+   "expect": "error E_L4",
+   "got": "error ['E_L4', 'E_REAL_PUB']",
+   "rc": 1,
+   "ok": true
+  },
+  {
+   "case": "real_doc_internal",
+   "desc": "真实文档被编成 internal（防编密级）",
+   "expect": "error E_REAL_PUB",
+   "got": "error ['E_REAL_PUB']",
+   "rc": 1,
+   "ok": true
+  },
+  {
+   "case": "synth_without_marker",
+   "desc": "合成样本标题无标记（L6）",
+   "expect": "error E_SYNTH_TITLE",
+   "got": "error ['E_SYNTH_TITLE']",
+   "rc": 1,
+   "ok": true
+  },
+  {
+   "case": "duplicate_id",
+   "desc": "doc_id 重复",
+   "expect": "error E_DUP",
+   "got": "error ['E_DUP']",
+   "rc": 1,
+   "ok": true
+  },
+  {
+   "case": "empty_title",
+   "desc": "title 为空",
+   "expect": "error E_EMPTY",
+   "got": "error ['E_EMPTY']",
+   "rc": 1,
+   "ok": true
+  },
+  {
+   "case": "positive_real_public",
+   "desc": "1 行真实文档 public/部门空（应通过）",
+   "expect": "pass",
+   "got": "pass",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "case": "fixture_borrow_real_id",
+   "desc": "夹具占用真实 doc_id（L6）",
+   "expect": "error E_FIXTURE",
+   "got": "error ['E_FABRICATED', 'E_FIXTURE', 'E_REAL_PUB']",
+   "rc": 1,
+   "ok": true
+  },
+  {
+   "case": "coverage_gap",
+   "desc": "只标 1 篇、其余未打标（L5 拒收）",
+   "expect": "error E_COVERAGE",
+   "got": "error ['E_COVERAGE']",
+   "rc": 1,
+   "ok": true
+  }
+ ]
+}

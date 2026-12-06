@@ -1,0 +1,172 @@
+{
+  "id": "s1-real-0010",
+  "arm": "lightrag",
+  "steps": 2,
+  "checks": 0,
+  "final_chars": 460,
+  "material_chars": 0,
+  "elapsed_s": 2.3,
+  "provenance": {
+    "question_url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202605/t20260507_1086953.shtml",
+    "answer_url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202605/t20260507_1086953.shtml",
+    "site": "荆州市人民政府网站·E线问答（政策问答库）",
+    "fetched_at": "2026-11-28",
+    "list_url": "http://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/index.shtml",
+    "published": "2026-02-24",
+    "issuing_org": "e线民生"
+  },
+  "run_class": "ok",
+  "dedup_hits": 0,
+  "gate_blocked_count": 0,
+  "force_delivered": false,
+  "recovered_calls": 0,
+  "truncation_steps": 0,
+  "degraded": false,
+  "structured_ok": false,
+  "submitted": false,
+  "final_source": "plain_text",
+  "sub_scenario": "政策条款查询",
+  "has_documents": false,
+  "lint_passed": null,
+  "lint_last": "",
+  "no_material_noticed": true,
+  "rag_arm": "lightrag",
+  "n_search": 0,
+  "prefetch_n": 3,
+  "prefetch_n_raw": 3,
+  "prefetch_error": "",
+  "prefetch_elapsed_ms": 251.88,
+  "search_empty": 0,
+  "search_errors": 0,
+  "retrieved_chars": 625,
+  "acl": {
+    "acl_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\_wp3_e194\\index\\synthetic_acl.jsonl",
+    "acl_docs": 5,
+    "policy_fingerprint": "sha256:7609fb57b27b0d05",
+    "principal": {
+      "role": "clerk",
+      "department": "housing",
+      "max_clearance": "internal"
+    }
+  },
+  "retrieval_acl": [
+    {
+      "step": 0,
+      "query": "开放式厨房能开通天然气吗？",
+      "n_raw": 3,
+      "n_kept": 3,
+      "n_dropped": 0,
+      "n_unlabeled": 0,
+      "principal": {
+        "role": "clerk",
+        "department": "housing",
+        "max_clearance": "internal"
+      },
+      "kept": [
+        {
+          "doc_id": "qa-010",
+          "doc_id_source": "doc_id_unlabeled",
+          "title": "开放式厨房能开通天然气吗？",
+          "score": 0.805779
+        },
+        {
+          "doc_id": "reg-028",
+          "doc_id_source": "doc_id_unlabeled",
+          "title": "家用燃气燃烧器具安装及验收规程",
+          "score": 0.519075
+        },
+        {
+          "doc_id": "reg-006",
+          "doc_id_source": "doc_id_unlabeled",
+          "title": "中华人民共和国矿产资源法",
+          "score": 0.508469
+        }
+      ],
+      "dropped": [],
+      "audit": [
+        {
+          "seq": 0,
+          "ts": "2026-11-30T22:14:53+0800",
+          "task_id": "rag:开放式厨房能开通天然气吗？",
+          "tool": "rag.search_policy",
+          "verdict": "allow",
+          "reason": "ok",
+          "matched_rule": "allow-search-docs",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "qa-010",
+          "doc_title": "开放式厨房能开通天然气吗？",
+          "source_url": "https://www.jingzhou.gov.cn/zfwhd/zskwd/hdzsk/exwd/202605/t20260507_1086953.shtml",
+          "chunk_id": "qa-010-c001",
+          "score": 0.805779,
+          "clearance": "internal",
+          "department": "",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        },
+        {
+          "seq": 0,
+          "ts": "2026-11-30T22:14:53+0800",
+          "task_id": "rag:开放式厨房能开通天然气吗？",
+          "tool": "rag.search_policy",
+          "verdict": "allow",
+          "reason": "ok",
+          "matched_rule": "allow-search-docs",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "reg-028",
+          "doc_title": "家用燃气燃烧器具安装及验收规程",
+          "source_url": "https://www.yumen.gov.cn/yuMen/c103430/202103/7f49d1a8bae542ec9417935f561c46f9.shtml",
+          "chunk_id": "reg-028-c021",
+          "score": 0.519075,
+          "clearance": "internal",
+          "department": "",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        },
+        {
+          "seq": 0,
+          "ts": "2026-11-30T22:14:53+0800",
+          "task_id": "rag:开放式厨房能开通天然气吗？",
+          "tool": "rag.search_policy",
+          "verdict": "allow",
+          "reason": "ok",
+          "matched_rule": "allow-search-docs",
+          "policy_fingerprint": "sha256:7609fb57b27b0d05",
+          "doc_id": "reg-006",
+          "doc_title": "中华人民共和国矿产资源法",
+          "source_url": "https://www.gov.cn/yaowen/liebiao/202411/content_6985756.htm",
+          "chunk_id": "reg-006-c036",
+          "score": 0.508469,
+          "clearance": "internal",
+          "department": "",
+          "principal_role": "clerk",
+          "principal_department": "housing",
+          "principal_max_clearance": "internal"
+        }
+      ]
+    }
+  ],
+  "acl_stats": {
+    "queries": 1,
+    "n_raw": 3,
+    "n_kept": 3,
+    "n_dropped": 0,
+    "n_unlabeled": 0,
+    "dropped_doc_ids": [],
+    "rules": {}
+  },
+  "acl_citation": {
+    "available": true,
+    "n_citations": 3,
+    "ok": [
+      "燃气工程项目规范",
+      "家用燃气燃烧器具安装及验收规程"
+    ],
+    "ghost": [
+      "住宅项目规范"
+    ],
+    "out_of_clearance": [],
+    "denied_by_acl": []
+  }
+}

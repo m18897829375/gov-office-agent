@@ -1,0 +1,144 @@
+{
+  "chain_files": {
+    "control": [
+      "runs\\e2e\\c5-mock-002\\runtime\\audit.jsonl"
+    ],
+    "review": [
+      "runs\\e2e\\c5-mock-002\\runtime\\review_audit.jsonl"
+    ]
+  },
+  "chains": {
+    "control": "runs\\e2e\\c5-mock-002\\runtime\\audit.jsonl",
+    "review": "runs\\e2e\\c5-mock-002\\runtime\\review_audit.jsonl"
+  },
+  "counts": {
+    "kinds": {
+      "approval": 0,
+      "http": 0,
+      "llm": 10,
+      "phase": 22,
+      "revision": 42,
+      "step": 22,
+      "task": 8,
+      "tool": 22
+    },
+    "spans": 126,
+    "traces": 8,
+    "traces_in_run": 4
+  },
+  "counts_before": {
+    "links": 11,
+    "spans": 63,
+    "traces": 4
+  },
+  "db": "..\\compliance-v1\\startup-package-20261130\\gates\\g5\\evidence\\obs-after.db",
+  "dsh_task_attribution": {},
+  "generated_at": "2026-11-30T21:44:46.314174+08:00",
+  "invalid_duration_span_ids": [],
+  "invalid_durations": 0,
+  "kinds_in_run": {
+    "approval": 0,
+    "http": 0,
+    "llm": 5,
+    "phase": 11,
+    "revision": 21,
+    "step": 11,
+    "task": 4,
+    "tool": 11
+  },
+  "link_rules": "obs/README.md §13",
+  "links": {
+    "by_join_kind": {
+      "exact": 0,
+      "heuristic": 0,
+      "not_dsh_origin": 11,
+      "readonly": 0,
+      "unmatched": 0
+    },
+    "by_join_method": {
+      "none": 11
+    },
+    "denominator": 0,
+    "dsh_unmatched": 0,
+    "exact_ratio": null,
+    "gaps": [],
+    "heuristic_ratio": null,
+    "journal_only_unmatched": 0,
+    "not_dsh_origin": 11,
+    "note": "分母＝DSH 侧写调用（exact + heuristic + DSH 侧 unmatched）；网关侧孤儿 unmatched（evidence.source=journal, reason=no_dsh_event）不占分母，但仍落行、仍进 gaps。",
+    "readonly": 0,
+    "readonly_call_ids": [],
+    "total": 11,
+    "unique_rows": 11,
+    "unmapped_call_ids": [],
+    "unmapped_dsh_call_id": 0,
+    "unmatched": 0,
+    "write_calls": 0
+  },
+  "namespace": "mock",
+  "notes": [],
+  "review_split_from_audit": false,
+  "run_id": "c5-mock-002",
+  "sources": {
+    "audit": {
+      "control_rows": 22,
+      "path": "runs\\e2e\\c5-mock-002\\audit.ndjson",
+      "review_rows_in_audit": 21,
+      "rows": 43,
+      "skipped": 0,
+      "used": 22
+    },
+    "events": {
+      "path": "runs\\e2e\\c5-mock-002\\events.ndjson",
+      "rows": 47,
+      "skipped": 4,
+      "used": 43
+    },
+    "journal": {
+      "path": "runs\\e2e\\c5-mock-002\\runtime\\journal.ndjson",
+      "rows": 22,
+      "skipped": 0,
+      "used": 22
+    },
+    "requests": {
+      "path": "runs\\e2e\\c5-mock-002\\requests.jsonl",
+      "rows": 5,
+      "skipped": 0,
+      "used": 5
+    },
+    "review_audit": {
+      "path": "runs\\e2e\\c5-mock-002\\runtime\\review_audit.jsonl",
+      "rows": 21,
+      "skipped": 0,
+      "used": 21
+    },
+    "trajectory": {
+      "path": "runs\\e2e\\c5-mock-002\\trajectory.ndjson",
+      "rows": 32,
+      "skipped": 21,
+      "used": 11
+    }
+  },
+  "sources_absent": [
+    "http",
+    "exec_audit",
+    "approval_audit",
+    "mcp_links",
+    "dsh_events",
+    "dsh_session"
+  ],
+  "spans_added": 63,
+  "trace_ids": [
+    "tr-mock-task-0001",
+    "tr-mock-task-0002",
+    "tr-mock-task-0003",
+    "tr-mock-task-0004"
+  ],
+  "unattributed_http": 0,
+  "unattributed_http_paths": [],
+  "unattributed_http_request_ids": [],
+  "unattributed_llm": 0,
+  "unattributed_llm_request_ids": [],
+  "unknown_kind_counts": {},
+  "unknown_kinds": []
+}

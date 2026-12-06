@@ -1,0 +1,15 @@
+-- 外部 HTTP(S)（curl 走 getaddrinfo）:
+curl: (6) Could not resolve host: pypi.org
+pypi_http=000
+curl_rc=6
+-- 外部 TCP（按 IP 直连，绕过 DNS）:
+151.101.0.223:443 -> blocked ([Errno 101] Network is unreachable)
+8.8.8.8:53 -> blocked ([Errno 101] Network is unreachable)
+-- DNS 解析:
+socket.gaierror: [Errno -4] Non-recoverable failure in name resolution
+-- 回环 connect（应允许）:
+loopback -> allowed, 端口未监听 ([Errno 111] Connection refused)
+-- 断网下 pip 访问索引（应失败）:
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPConnection(host='mirrors.aliyun.com', port=80): Failed to resolve 'mirrors.aliyun.com' ([Errno -4] Non-recoverable failure in name resolution)")': /pypi/simple/attrs/
+ERROR: Could not find a version that satisfies the requirement attrs (from versions: none)
+ERROR: No matching distribution found for attrs

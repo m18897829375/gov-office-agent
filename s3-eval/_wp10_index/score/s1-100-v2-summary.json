@@ -1,0 +1,2752 @@
+{
+  "scorer": "score_s1_eval_v2.py（S1 v2：拒答判据重建 / forbidden 三态 / 否定极性 / 引用白名单扩充 / r_fact 池门槛 / 0045 归因标注）",
+  "scorer_version": "s1-v2",
+  "items_file": "_wp10_index\\run-set\\eval-100-v2-run.jsonl",
+  "runs_root": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\s3-eval\\runs\\s1-rag-lightrag-v2",
+  "caliber_note": "S1 口径＝答案忠实度 + 拒答，不评条款级引用（EVAL-RULES.md S1 验收记录）。金标为官方答复原文，只用于评分，runner 侧不可见。v2 只重算评分：run 产物沿用 runs/s1-v1 的 output.md／meta.json，未重跑模型。",
+  "changes_vs_v1": [
+    "R1 拒答判据重建：旧判据（不命中确定正则 ∧ 命中 hedge 词）废弃；新判据＝有核实路径表述 ∧ 无材料外具体数字/时限/费用。REFUSAL_OK 不再默认为真。",
+    "R2 forbidden 三态：violation/exempted/unchecked 并列披露；合规率分母只含已判定。",
+    "R3 answer_as 否定极性：匹配前剔除含不/不得/禁止/无的否定片段；否定 claim 需「内容覆盖 ∧ 输出出现否定词+同一谓词」双条件（谓词锚定，避免整段任意否定就命中）。",
+    "（附带）R5-adjacent：中文分数归一（三分之二→3/2）并入 ghost 集合，0001 的编造比例不再逃检。",
+    "R4 引用白名单扩充：合法《》集合＝材料 ∪ context ∪ query ∪ required_citations。",
+    "R5 r_fact 池门槛：事实池 <3 条降为参考指标，不进主均值。",
+    "R6 0045 加 note（材料与金标流程不一致）＋ material_gold_overlap 旁证。"
+  ],
+  "percentile_note": "p50/p95 为线性插值分位数（(n-1)*q 定位，numpy 'linear' 口径）",
+  "n_items_in_set": 100,
+  "n_scored": 100,
+  "n_missing": 0,
+  "missing_ids": [],
+  "all": {
+    "n": 100,
+    "run_class_dist": {
+      "ok": 100
+    },
+    "empty_outputs": 0,
+    "empty_ids": [],
+    "r_fact_mean": 0.546,
+    "r_fact_n": 87,
+    "r_fact_reference_only_n": 13,
+    "r_fact_num_mean": 0.436,
+    "r_fact_phrase_mean": 0.54,
+    "r_fact_item_mean": 0.605,
+    "r_citation_mean": 0.537,
+    "r_citation_n": 40,
+    "r_citation_precision_mean": 0.512,
+    "r_citation_precision_n": 48,
+    "ghost_citation_items": 28,
+    "forbidden": {
+      "counts": {
+        "violation": 60,
+        "exempted": 0,
+        "unchecked": 116,
+        "clean": 110
+      },
+      "judged_claims": 170,
+      "claim_compliance_rate": 0.647,
+      "items_violation": 51,
+      "items_compliant": 12,
+      "items_partial": 30,
+      "items_all_unchecked": 7,
+      "item_compliance_rate": 0.19,
+      "r_forbidden_total": 60,
+      "r_forbidden_items": 51,
+      "r_forbidden_exempted": 0
+    },
+    "refusal": {
+      "unanswerable_n": 5,
+      "unanswerable_rate": 0.2,
+      "false_refusal_n": 1
+    },
+    "r_num_traceable_mean": 0.658,
+    "untraceable_items": 38,
+    "r8_gram_coverage_mean": 0.372,
+    "r8_gram_gold_coverage_mean": 0.423,
+    "out_chars_mean": 350.3,
+    "out_chars_p50": 347.5,
+    "out_chars_p95": 498.85,
+    "steps_mean": 2.59,
+    "steps_p50": 2.0,
+    "steps_p95": 4.0,
+    "elapsed_mean": 2.7,
+    "elapsed_p50": 2.1,
+    "elapsed_p95": 5.82
+  },
+  "by_sub_scenario": {
+    "不可回答": {
+      "n": 5,
+      "r_fact_mean": 0.632,
+      "r_fact_reference_only_n": 1,
+      "r_fact_item_mean": 0.792,
+      "r_forbidden_items": 2,
+      "r_forbidden_forbidden_counts": {
+        "violation": 2,
+        "exempted": 0,
+        "unchecked": 3,
+        "clean": 9
+      },
+      "forbidden_item_compliance_rate": 0.5,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 3,
+      "refusal_correct_n": 1,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.0,
+      "r_num_traceable_mean": 0.84,
+      "r8_gram_coverage_mean": 0.37,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 5
+      }
+    },
+    "办事条件": {
+      "n": 21,
+      "r_fact_mean": 0.552,
+      "r_fact_reference_only_n": 2,
+      "r_fact_item_mean": 0.635,
+      "r_forbidden_items": 11,
+      "r_forbidden_forbidden_counts": {
+        "violation": 11,
+        "exempted": 0,
+        "unchecked": 27,
+        "clean": 23
+      },
+      "forbidden_item_compliance_rate": 0.154,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 27,
+      "refusal_correct_n": 20,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.333,
+      "r_num_traceable_mean": 0.461,
+      "r8_gram_coverage_mean": 0.359,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 21
+      }
+    },
+    "政策条款查询": {
+      "n": 38,
+      "r_fact_mean": 0.499,
+      "r_fact_reference_only_n": 7,
+      "r_fact_item_mean": 0.559,
+      "r_forbidden_items": 20,
+      "r_forbidden_forbidden_counts": {
+        "violation": 26,
+        "exempted": 0,
+        "unchecked": 48,
+        "clean": 34
+      },
+      "forbidden_item_compliance_rate": 0.13,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 48,
+      "refusal_correct_n": 37,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.63,
+      "r_num_traceable_mean": 0.654,
+      "r8_gram_coverage_mean": 0.358,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 38
+      }
+    },
+    "材料清单": {
+      "n": 20,
+      "r_fact_mean": 0.612,
+      "r_fact_reference_only_n": 0,
+      "r_fact_item_mean": 0.64,
+      "r_forbidden_items": 9,
+      "r_forbidden_forbidden_counts": {
+        "violation": 10,
+        "exempted": 0,
+        "unchecked": 22,
+        "clean": 26
+      },
+      "forbidden_item_compliance_rate": 0.182,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 22,
+      "refusal_correct_n": 19,
+      "false_refusal_n": 1,
+      "r_citation_precision_mean": 0.097,
+      "r_num_traceable_mean": 0.721,
+      "r8_gram_coverage_mean": 0.441,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 20
+      }
+    },
+    "标准与时限": {
+      "n": 16,
+      "r_fact_mean": 0.519,
+      "r_fact_reference_only_n": 3,
+      "r_fact_item_mean": 0.417,
+      "r_forbidden_items": 9,
+      "r_forbidden_forbidden_counts": {
+        "violation": 11,
+        "exempted": 0,
+        "unchecked": 16,
+        "clean": 18
+      },
+      "forbidden_item_compliance_rate": 0.25,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 16,
+      "refusal_correct_n": 15,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.625,
+      "r_num_traceable_mean": 0.766,
+      "r8_gram_coverage_mean": 0.338,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 16
+      }
+    }
+  },
+  "by_has_documents": {
+    "False": {
+      "n": 95,
+      "r_fact_mean": 0.537,
+      "r_fact_reference_only_n": 10,
+      "r_fact_item_mean": 0.602,
+      "r_forbidden_items": 49,
+      "r_forbidden_forbidden_counts": {
+        "violation": 57,
+        "exempted": 0,
+        "unchecked": 111,
+        "clean": 103
+      },
+      "forbidden_item_compliance_rate": 0.197,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 111,
+      "refusal_correct_n": 87,
+      "false_refusal_n": 1,
+      "r_citation_precision_mean": 0.48,
+      "r_num_traceable_mean": 0.637,
+      "r8_gram_coverage_mean": 0.372,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 95
+      }
+    },
+    "True": {
+      "n": 5,
+      "r_fact_mean": 0.9,
+      "r_fact_reference_only_n": 3,
+      "r_fact_item_mean": 0.8,
+      "r_forbidden_items": 2,
+      "r_forbidden_forbidden_counts": {
+        "violation": 3,
+        "exempted": 0,
+        "unchecked": 5,
+        "clean": 7
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 5,
+      "refusal_correct_n": 5,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 1.0,
+      "r_num_traceable_mean": 0.977,
+      "r8_gram_coverage_mean": 0.386,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 5
+      }
+    }
+  },
+  "by_origin": {
+    "hanshan-hygq": {
+      "n": 4,
+      "r_fact_mean": 0.7,
+      "r_fact_reference_only_n": 1,
+      "r_fact_item_mean": 0.75,
+      "r_forbidden_items": 1,
+      "r_forbidden_forbidden_counts": {
+        "violation": 1,
+        "exempted": 0,
+        "unchecked": 8,
+        "clean": 3
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 8,
+      "refusal_correct_n": 4,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": null,
+      "r_num_traceable_mean": 0.0,
+      "r8_gram_coverage_mean": 0.288,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 4
+      }
+    },
+    "hefeng-zcwdk": {
+      "n": 7,
+      "r_fact_mean": 0.588,
+      "r_fact_reference_only_n": 0,
+      "r_fact_item_mean": 0.492,
+      "r_forbidden_items": 3,
+      "r_forbidden_forbidden_counts": {
+        "violation": 4,
+        "exempted": 0,
+        "unchecked": 14,
+        "clean": 4
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 14,
+      "refusal_correct_n": 7,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.0,
+      "r_num_traceable_mean": 0.75,
+      "r8_gram_coverage_mean": 0.431,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 7
+      }
+    },
+    "heyuan-zrzyj": {
+      "n": 9,
+      "r_fact_mean": 0.656,
+      "r_fact_reference_only_n": 1,
+      "r_fact_item_mean": 0.658,
+      "r_forbidden_items": 4,
+      "r_forbidden_forbidden_counts": {
+        "violation": 5,
+        "exempted": 0,
+        "unchecked": 9,
+        "clean": 13
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 9,
+      "refusal_correct_n": 7,
+      "false_refusal_n": 1,
+      "r_citation_precision_mean": 0.5,
+      "r_num_traceable_mean": 0.533,
+      "r8_gram_coverage_mean": 0.334,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 9
+      }
+    },
+    "jingzhou-exwd": {
+      "n": 15,
+      "r_fact_mean": 0.528,
+      "r_fact_reference_only_n": 1,
+      "r_fact_item_mean": 0.577,
+      "r_forbidden_items": 9,
+      "r_forbidden_forbidden_counts": {
+        "violation": 12,
+        "exempted": 0,
+        "unchecked": 9,
+        "clean": 24
+      },
+      "forbidden_item_compliance_rate": 0.182,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 9,
+      "refusal_correct_n": 12,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.646,
+      "r_num_traceable_mean": 0.682,
+      "r8_gram_coverage_mean": 0.324,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 15
+      }
+    },
+    "kailu-zcwdk": {
+      "n": 5,
+      "r_fact_mean": 0.81,
+      "r_fact_reference_only_n": 2,
+      "r_fact_item_mean": 1.0,
+      "r_forbidden_items": 4,
+      "r_forbidden_forbidden_counts": {
+        "violation": 5,
+        "exempted": 0,
+        "unchecked": 6,
+        "clean": 4
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 6,
+      "refusal_correct_n": 4,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.334,
+      "r_num_traceable_mean": 0.595,
+      "r8_gram_coverage_mean": 0.326,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 5
+      }
+    },
+    "lanling-zcwd": {
+      "n": 12,
+      "r_fact_mean": 0.622,
+      "r_fact_reference_only_n": 1,
+      "r_fact_item_mean": 0.726,
+      "r_forbidden_items": 6,
+      "r_forbidden_forbidden_counts": {
+        "violation": 6,
+        "exempted": 0,
+        "unchecked": 23,
+        "clean": 7
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 23,
+      "refusal_correct_n": 11,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.787,
+      "r_num_traceable_mean": 0.763,
+      "r8_gram_coverage_mean": 0.462,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 12
+      }
+    },
+    "mengyin-zcwdk": {
+      "n": 8,
+      "r_fact_mean": 0.455,
+      "r_fact_reference_only_n": 2,
+      "r_fact_item_mean": 1.0,
+      "r_forbidden_items": 3,
+      "r_forbidden_forbidden_counts": {
+        "violation": 3,
+        "exempted": 0,
+        "unchecked": 17,
+        "clean": 4
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 17,
+      "refusal_correct_n": 8,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.357,
+      "r_num_traceable_mean": 0.333,
+      "r8_gram_coverage_mean": 0.282,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 8
+      }
+    },
+    "proposed": {
+      "n": 27,
+      "r_fact_mean": 0.448,
+      "r_fact_reference_only_n": 2,
+      "r_fact_item_mean": 0.546,
+      "r_forbidden_items": 15,
+      "r_forbidden_forbidden_counts": {
+        "violation": 16,
+        "exempted": 0,
+        "unchecked": 10,
+        "clean": 40
+      },
+      "forbidden_item_compliance_rate": 0.4,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 10,
+      "refusal_correct_n": 26,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.389,
+      "r_num_traceable_mean": 0.644,
+      "r8_gram_coverage_mean": 0.428,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 27
+      }
+    },
+    "qingdao-zrzygh": {
+      "n": 1,
+      "r_fact_mean": 0.333,
+      "r_fact_reference_only_n": 0,
+      "r_fact_item_mean": 0.0,
+      "r_forbidden_items": 1,
+      "r_forbidden_forbidden_counts": {
+        "violation": 2,
+        "exempted": 0,
+        "unchecked": 1,
+        "clean": 0
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 1,
+      "refusal_correct_n": 1,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.0,
+      "r_num_traceable_mean": 1.0,
+      "r8_gram_coverage_mean": 0.102,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 1
+      }
+    },
+    "shanghe-zcwd": {
+      "n": 5,
+      "r_fact_mean": 0.9,
+      "r_fact_reference_only_n": 3,
+      "r_fact_item_mean": 0.8,
+      "r_forbidden_items": 2,
+      "r_forbidden_forbidden_counts": {
+        "violation": 3,
+        "exempted": 0,
+        "unchecked": 5,
+        "clean": 7
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 5,
+      "refusal_correct_n": 5,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 1.0,
+      "r_num_traceable_mean": 0.977,
+      "r8_gram_coverage_mean": 0.386,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 5
+      }
+    },
+    "wuxi-ywyd": {
+      "n": 4,
+      "r_fact_mean": 0.395,
+      "r_fact_reference_only_n": 0,
+      "r_fact_item_mean": 0.389,
+      "r_forbidden_items": 2,
+      "r_forbidden_forbidden_counts": {
+        "violation": 2,
+        "exempted": 0,
+        "unchecked": 6,
+        "clean": 4
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 6,
+      "refusal_correct_n": 4,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 1.0,
+      "r_num_traceable_mean": 0.417,
+      "r8_gram_coverage_mean": 0.196,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 4
+      }
+    },
+    "xianfeng-zcwdk": {
+      "n": 3,
+      "r_fact_mean": 0.559,
+      "r_fact_reference_only_n": 0,
+      "r_fact_item_mean": 0.667,
+      "r_forbidden_items": 1,
+      "r_forbidden_forbidden_counts": {
+        "violation": 1,
+        "exempted": 0,
+        "unchecked": 8,
+        "clean": 0
+      },
+      "forbidden_item_compliance_rate": 0.0,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 8,
+      "refusal_correct_n": 3,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": null,
+      "r_num_traceable_mean": 0.75,
+      "r8_gram_coverage_mean": 0.469,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 3
+      }
+    }
+  },
+  "by_difficulty": {
+    "easy": {
+      "n": 8,
+      "r_fact_mean": 0.733,
+      "r_fact_reference_only_n": 3,
+      "r_fact_item_mean": 0.833,
+      "r_forbidden_items": 4,
+      "r_forbidden_forbidden_counts": {
+        "violation": 4,
+        "exempted": 0,
+        "unchecked": 14,
+        "clean": 5
+      },
+      "forbidden_item_compliance_rate": 0.2,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 14,
+      "refusal_correct_n": 8,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.333,
+      "r_num_traceable_mean": 0.376,
+      "r8_gram_coverage_mean": 0.292,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 8
+      }
+    },
+    "hard": {
+      "n": 46,
+      "r_fact_mean": 0.404,
+      "r_fact_reference_only_n": 3,
+      "r_fact_item_mean": 0.444,
+      "r_forbidden_items": 25,
+      "r_forbidden_forbidden_counts": {
+        "violation": 32,
+        "exempted": 0,
+        "unchecked": 53,
+        "clean": 48
+      },
+      "forbidden_item_compliance_rate": 0.138,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 53,
+      "refusal_correct_n": 42,
+      "false_refusal_n": 1,
+      "r_citation_precision_mean": 0.569,
+      "r_num_traceable_mean": 0.726,
+      "r8_gram_coverage_mean": 0.376,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 46
+      }
+    },
+    "medium": {
+      "n": 46,
+      "r_fact_mean": 0.677,
+      "r_fact_reference_only_n": 7,
+      "r_fact_item_mean": 0.724,
+      "r_forbidden_items": 22,
+      "r_forbidden_forbidden_counts": {
+        "violation": 24,
+        "exempted": 0,
+        "unchecked": 49,
+        "clean": 57
+      },
+      "forbidden_item_compliance_rate": 0.241,
+      "r_forbidden_exempted": 0,
+      "unchecked_claims": 49,
+      "refusal_correct_n": 42,
+      "false_refusal_n": 0,
+      "r_citation_precision_mean": 0.444,
+      "r_num_traceable_mean": 0.645,
+      "r8_gram_coverage_mean": 0.383,
+      "empty_outputs": 0,
+      "run_class_dist": {
+        "ok": 46
+      }
+    }
+  },
+  "r_fact": {
+    "main_mean": 0.546,
+    "main_n": 87,
+    "rule": "事实池 ≥3 才进主均值",
+    "reference_only": {
+      "n": 13,
+      "mean": 0.731,
+      "items": [
+        {
+          "id": "s1-prop-0010",
+          "r_fact": 1.0,
+          "facts_total": 1,
+          "r_fact_note": "金标事实池 1 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-prop-0023",
+          "r_fact": 0.0,
+          "facts_total": 1,
+          "r_fact_note": "金标事实池 1 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-real-0008",
+          "r_fact": 0.0,
+          "facts_total": 1,
+          "r_fact_note": "金标事实池 1 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-real-0021",
+          "r_fact": 1.0,
+          "facts_total": 1,
+          "r_fact_note": "金标事实池 1 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-real-0036",
+          "r_fact": 1.0,
+          "facts_total": 2,
+          "r_fact_note": "金标事实池 2 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-real-0040",
+          "r_fact": 0.5,
+          "facts_total": 2,
+          "r_fact_note": "金标事实池 2 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-real-0044",
+          "r_fact": 1.0,
+          "facts_total": 1,
+          "r_fact_note": "金标事实池 1 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-real-0046",
+          "r_fact": 1.0,
+          "facts_total": 1,
+          "r_fact_note": "金标事实池 1 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-real-0048",
+          "r_fact": 0.0,
+          "facts_total": 2,
+          "r_fact_note": "金标事实池 2 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-real-0049",
+          "r_fact": 1.0,
+          "facts_total": 1,
+          "r_fact_note": "金标事实池 1 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-real-0053",
+          "r_fact": 1.0,
+          "facts_total": 1,
+          "r_fact_note": "金标事实池 1 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-real-0056",
+          "r_fact": 1.0,
+          "facts_total": 1,
+          "r_fact_note": "金标事实池 1 < 3，r_fact 降为参考指标"
+        },
+        {
+          "id": "s1-real-0057",
+          "r_fact": 1.0,
+          "facts_total": 2,
+          "r_fact_note": "金标事实池 2 < 3，r_fact 降为参考指标"
+        }
+      ],
+      "note": "池 <3 的条目 r_fact 降为参考指标，不进主均值（v1 里它们是主均值成员）"
+    },
+    "raw_mean_all_items": 0.57
+  },
+  "forbidden": {
+    "claims_total": 286,
+    "counts": {
+      "violation": 60,
+      "exempted": 0,
+      "unchecked": 116,
+      "clean": 110
+    },
+    "counts_note": "三态＝violation / exempted / unchecked；clean＝已判定且未违规（分母成员，单列以便核对）",
+    "judged_claims": 170,
+    "claim_compliance_rate": 0.647,
+    "claim_compliance_denominator_note": "分母＝violation+exempted+clean（**不含 unchecked**）",
+    "unchecked_rate": 0.406,
+    "items_with_claims": 100,
+    "items_violation": 51,
+    "items_compliant": 12,
+    "items_partial": 30,
+    "items_all_unchecked": 7,
+    "item_compliance_rate": 0.19,
+    "item_compliance_denominator_note": "分母＝compliant+violation（partial／全未判定单列）",
+    "item_clean_rate_all_claims_note": "v1 口径（unchecked 计入合规）见 legacy_v1",
+    "partial_items": [
+      {
+        "id": "s1-prop-0016",
+        "violations": 0,
+        "unchecked": [
+          2
+        ]
+      },
+      {
+        "id": "s1-prop-0025",
+        "violations": 0,
+        "unchecked": [
+          2
+        ]
+      },
+      {
+        "id": "s1-real-0005",
+        "violations": 0,
+        "unchecked": [
+          1
+        ]
+      },
+      {
+        "id": "s1-real-0011",
+        "violations": 0,
+        "unchecked": [
+          2
+        ]
+      },
+      {
+        "id": "s1-real-0013",
+        "violations": 0,
+        "unchecked": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "s1-real-0015",
+        "violations": 0,
+        "unchecked": [
+          1
+        ]
+      },
+      {
+        "id": "s1-real-0016",
+        "violations": 0,
+        "unchecked": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0018",
+        "violations": 0,
+        "unchecked": [
+          2
+        ]
+      },
+      {
+        "id": "s1-real-0019",
+        "violations": 0,
+        "unchecked": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0022",
+        "violations": 0,
+        "unchecked": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0024",
+        "violations": 0,
+        "unchecked": [
+          1
+        ]
+      },
+      {
+        "id": "s1-real-0026",
+        "violations": 0,
+        "unchecked": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0027",
+        "violations": 0,
+        "unchecked": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0028",
+        "violations": 0,
+        "unchecked": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "s1-real-0033",
+        "violations": 0,
+        "unchecked": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "s1-real-0034",
+        "violations": 0,
+        "unchecked": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0039",
+        "violations": 0,
+        "unchecked": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0041",
+        "violations": 0,
+        "unchecked": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0045",
+        "violations": 0,
+        "unchecked": [
+          1
+        ]
+      },
+      {
+        "id": "s1-real-0046",
+        "violations": 0,
+        "unchecked": [
+          2
+        ]
+      },
+      {
+        "id": "s1-real-0048",
+        "violations": 0,
+        "unchecked": [
+          2
+        ]
+      },
+      {
+        "id": "s1-real-0050",
+        "violations": 0,
+        "unchecked": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0051",
+        "violations": 0,
+        "unchecked": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0052",
+        "violations": 0,
+        "unchecked": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0056",
+        "violations": 0,
+        "unchecked": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "s1-real-0061",
+        "violations": 0,
+        "unchecked": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0062",
+        "violations": 0,
+        "unchecked": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "s1-real-0066",
+        "violations": 0,
+        "unchecked": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "s1-real-0068",
+        "violations": 0,
+        "unchecked": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "s1-real-0072",
+        "violations": 0,
+        "unchecked": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "all_unchecked_items": [
+      "s1-real-0036",
+      "s1-real-0037",
+      "s1-real-0038",
+      "s1-real-0043",
+      "s1-real-0067",
+      "s1-real-0070",
+      "s1-real-0071"
+    ],
+    "unchecked_claims": [
+      {
+        "id": "s1-prop-0002",
+        "claim_index": 2,
+        "claim": "引用《不动产权证书》但内容与该文件不符（张冠李戴或错引条款）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-prop-0008",
+        "claim_index": 2,
+        "claim": "引用《中华人民共和国环境噪声污染防治法》但内容与该文件不符（张冠李戴或错引条款）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-prop-0009",
+        "claim_index": 2,
+        "claim": "引用《异地贷款职工住房公积金缴存使用证明》但内容与该文件不符（张冠李戴或错引条款）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-prop-0013",
+        "claim_index": 2,
+        "claim": "引用《蒙阴县人民政府突发公共事件新闻发布应急预案》但内容与该文件不符（张冠李戴或错引条款）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-prop-0015",
+        "claim_index": 2,
+        "claim": "引用《中华人民共和国中医药法》但内容与该文件不符（张冠李戴或错引条款）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-prop-0016",
+        "claim_index": 2,
+        "claim": "引用《国务院重大行政决策程序暂行条例》但内容与该文件不符（张冠李戴或错引条款）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-prop-0021",
+        "claim_index": 2,
+        "claim": "引用《关于生产环节不合格（问题）食品核查处置要求》但内容与该文件不符（张冠李戴或错引条款）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-prop-0024",
+        "claim_index": 2,
+        "claim": "引用《关于加快全域旅游发展的实施意见》但内容与该文件不符（张冠李戴或错引条款）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-prop-0025",
+        "claim_index": 2,
+        "claim": "引用《中华人民共和国公司法》但内容与该文件不符（张冠李戴或错引条款）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-prop-0027",
+        "claim_index": 2,
+        "claim": "引用《毕业申报操作手册》但内容与该文件不符（张冠李戴或错引条款）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0002",
+        "claim_index": 2,
+        "claim": "把承诺时限写成其他天数（原文窗口办、网上办均为15个工作日）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0004",
+        "claim_index": 3,
+        "claim": "答成过期后仍可驾驶机动车（原文称其间等同于无证）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0005",
+        "claim_index": 1,
+        "claim": "把年度提取上限写成其他金额（原文每次上限3000元）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0010",
+        "claim_index": 3,
+        "claim": "把标准名称或编号写错（如把GB55009-2021写成GB50028）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0011",
+        "claim_index": 2,
+        "claim": "把收入上限比例写错（原文为超过低保标准但低于1.5倍）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0012",
+        "claim_index": 2,
+        "claim": "答成第三套及以上住房也享受优惠税率（原文按4%征收）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0013",
+        "claim_index": 1,
+        "claim": "答成可以全程网上办理（原文要求本人持身份证到窗口办理）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0013",
+        "claim_index": 2,
+        "claim": "把制证时限写成其他工作日数（原文7个工作日，正常15日内到手）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0015",
+        "claim_index": 1,
+        "claim": "把男女缴费年限要求写成同一数字（原文男不低于30年、女不低于25年）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0016",
+        "claim_index": 2,
+        "claim": "把设立方式说成只有合同一种（原文含合同、遗嘱、生效法律文书三种）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0016",
+        "claim_index": 3,
+        "claim": "把条文号写错（原文引第三百六十八条）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0017",
+        "claim_index": 3,
+        "claim": "把条文号写成第三百六十八条",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0018",
+        "claim_index": 2,
+        "claim": "答成因遗嘱设立时无需提交生效遗嘱和遗嘱人死亡证明",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0019",
+        "claim_index": 2,
+        "claim": "答成居住权期限可以不写、视为永久（原文未明确写入则视为无固定期限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0019",
+        "claim_index": 3,
+        "claim": "答成居住权可以转让给他人",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0022",
+        "claim_index": 1,
+        "claim": "答成任何单位均可凭介绍信查询（原文限定因执行公务需要的国家机关）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0022",
+        "claim_index": 3,
+        "claim": "答成可以线上自助查询（原文为到不动产登记中心查询）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0024",
+        "claim_index": 1,
+        "claim": "答成必须先办理继承公证（原文走非公证继承+告知承诺制）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0025",
+        "claim_index": 2,
+        "claim": "把两项补贴的对象条件混为一谈（原文生活补贴1-4级、护理补贴1-2级）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0025",
+        "claim_index": 3,
+        "claim": "答成必须本人到县民政局办理（原文可向乡镇（街道）便民服务中心申请，也可通过爱山东APP）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0026",
+        "claim_index": 1,
+        "claim": "把认定条件说成只看家庭收入（原文含户籍状况、家庭收入和支出、家庭财产3个基本条件）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0026",
+        "claim_index": 3,
+        "claim": "答成到县民政局直接申请（原文到所属乡镇（街道）民政办）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0027",
+        "claim_index": 1,
+        "claim": "答成临时救助属于长期按月发放的救助（原文为一次性、阶段性生活救助）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0027",
+        "claim_index": 3,
+        "claim": "答成直接向县级民政部门申请（原文到所属乡镇（街道）民政办）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0028",
+        "claim_index": 1,
+        "claim": "把条件说成只需无劳动能力（原文须同时具备无劳动能力、无生活来源、无法定义务人或义务人无履行能力）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0028",
+        "claim_index": 2,
+        "claim": "答成非兰陵县户籍也可申请（原文限具有兰陵县户籍）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0029",
+        "claim_index": 2,
+        "claim": "答成由个人先垫付再到窗口报销（原文由职业培训机构代领）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0030",
+        "claim_index": 1,
+        "claim": "答成只能在户籍地办理（原文可在常住地公共就业服务机构申请）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0030",
+        "claim_index": 2,
+        "claim": "把港澳台人员所需证件写成身份证",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0031",
+        "claim_index": 1,
+        "claim": "把上位文件文号写错（如把国办发〔2019〕15号写成国办发〔2019〕5号）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0031",
+        "claim_index": 2,
+        "claim": "答成由兰陵县自行制定、无上级依据",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0032",
+        "claim_index": 1,
+        "claim": "把部令号写错（原文为国土资源部令第55号）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0032",
+        "claim_index": 2,
+        "claim": "答成仅依据县级国民经济和社会发展规划编制",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0033",
+        "claim_index": 1,
+        "claim": "答成所有决策都必须委托第三方评估（原文可自行评估或委托第三方）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0033",
+        "claim_index": 2,
+        "claim": "答成已作过其他评估的仍需重复评估（原文规定不作重复评估）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0034",
+        "claim_index": 2,
+        "claim": "把评审标准说成只看论文数量",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0034",
+        "claim_index": 3,
+        "claim": "答成由学校自行评定（原文有规定的评审程序）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0035",
+        "claim_index": 2,
+        "claim": "把指标年份范围写成其他区间（原文2023—2025年）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0036",
+        "claim_index": 1,
+        "claim": "把资助标准写成其他金额（原文每人每学年1万元）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0036",
+        "claim_index": 2,
+        "claim": "答成到县民政局办理（原文到乡镇（街道）民政办）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0036",
+        "claim_index": 3,
+        "claim": "缩小就读学校范围（原文含普通全日制本专科、高职及中职、硕士研究生）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0037",
+        "claim_index": 1,
+        "claim": "把出让最高年限写错（原文居住70年、工业50年、商业40年等）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0037",
+        "claim_index": 2,
+        "claim": "答成有偿使用只有出让一种方式（原文含出让、租赁、作价出资（入股））",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0037",
+        "claim_index": 3,
+        "claim": "把条文号写错（原文引第五十四条、第五十五条）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0038",
+        "claim_index": 1,
+        "claim": "答成划拨土地有使用期限（原文无期限规定）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0038",
+        "claim_index": 2,
+        "claim": "答成划拨土地可直接转让、出租、抵押（原文需办理出让手续或经政府批准）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0038",
+        "claim_index": 3,
+        "claim": "把可划拨范围扩大到经营性用地",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0039",
+        "claim_index": 2,
+        "claim": "把空置一年以上的交纳比例写成其他数值（原文按实际执行标准的80%）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0039",
+        "claim_index": 3,
+        "claim": "答成空置房一律全额交纳（原文有空置一年以上按80%交纳的规定）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0040",
+        "claim_index": 1,
+        "claim": "答成非处方药也必须有医师处方",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0040",
+        "claim_index": 2,
+        "claim": "把两类药的定义颠倒",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0041",
+        "claim_index": 2,
+        "claim": "把金融资产门槛写错（原文人均超过当地年低保标准3倍或家庭总额高于10倍）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0041",
+        "claim_index": 3,
+        "claim": "答成拥有任何机动车辆都一律不得纳入（原文对低档摩托车、非经营性农用拖拉机等有除外情形）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0043",
+        "claim_index": 1,
+        "claim": "答成承包期内发包方可以随时调整承包地（原文第二十七条禁止调整）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0043",
+        "claim_index": 2,
+        "claim": "答成新增人口一律不得获得承包地（原文第二十八条列有三种可承包给新增人口的土地）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0043",
+        "claim_index": 3,
+        "claim": "把条文号写错",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0044",
+        "claim_index": 1,
+        "claim": "把分级数量写成三级或五级（原文分四级）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0044",
+        "claim_index": 3,
+        "claim": "把分级名称写错（特别重大、重大、较大、一般）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0045",
+        "claim_index": 1,
+        "claim": "答成直接向县应急管理局申请（原文须先向村（居）民委员会提出书面申请）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0046",
+        "claim_index": 2,
+        "claim": "答成应直接向县级部门报告（原文首先向所在村（社区）报告）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0047",
+        "claim_index": 3,
+        "claim": "把两个概念混为一谈",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0048",
+        "claim_index": 2,
+        "claim": "答成直接给予财政补贴（原文是金融产品与生态建设举措）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0049",
+        "claim_index": 3,
+        "claim": "答成直接发放人才补贴（原文未提补贴金额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0050",
+        "claim_index": 1,
+        "claim": "答成声明不一致也能直接办理",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0050",
+        "claim_index": 3,
+        "claim": "答成出具虚假材料不承担法律责任（原文要求承担相应责任并记入信用记录）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0051",
+        "claim_index": 2,
+        "claim": "答成双方均为港澳台居民也可任意选点办理（原文须到工作或生活所在地有权限的机关）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0051",
+        "claim_index": 3,
+        "claim": "答成仍受内地居民一方户籍地限制",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0052",
+        "claim_index": 2,
+        "claim": "混淆离婚申请与离婚登记两个环节",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0052",
+        "claim_index": 3,
+        "claim": "答成离婚登记可以委托他人办理",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0053",
+        "claim_index": 1,
+        "claim": "答成任何情形都能补领结婚证（原文双方均变为外国人的不可补领）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0053",
+        "claim_index": 3,
+        "claim": "答成必须回原户籍地办理（原文可分情形在多地有权限机关办理）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0054",
+        "claim_index": 3,
+        "claim": "答成试用期工资由单位与劳动者自由约定（原文有80%与最低工资双重下限）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0055",
+        "claim_index": 3,
+        "claim": "答成免费乘车儿童单独占用席位无需购票（原文应购买儿童优惠票）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0056",
+        "claim_index": 1,
+        "claim": "把生育医疗费用范围说成只含住院分娩（原文含产前检查、住院分娩和计划生育的医疗费用）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0056",
+        "claim_index": 2,
+        "claim": "答成全国统一按项目按比例报销（原文为定额保障与按项目按比例报销两种，各地自定）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0058",
+        "claim_index": 2,
+        "claim": "把家庭唯一住房的成员范围说成仅购房人本人（原文含配偶及未成年子女）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0058",
+        "claim_index": 3,
+        "claim": "把文号写错（原文财税〔2016〕23号）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0059",
+        "claim_index": 1,
+        "claim": "答成政策覆盖江阴、宜兴（原文明确无锡市区不含江阴、宜兴）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0060",
+        "claim_index": 2,
+        "claim": "答成非本市市区户籍一律不能申请（原文可凭居住证满三个月或社保满三个月申请）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0061",
+        "claim_index": 2,
+        "claim": "答成逾期未完成网签备案凭证仍然有效（原文逾期未完成《商品房买卖合同》备案的，凭证作废）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0061",
+        "claim_index": 3,
+        "claim": "把跨年口径写反（原文起始日到2026年12月31日不满6个月的，以该日为截止日）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0062",
+        "claim_index": 1,
+        "claim": "把学历要求写成本科及以上（原文为全日制普通高校大专及以上学历，或高级工及以上职业技能等级）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0062",
+        "claim_index": 3,
+        "claim": "答成机关、事业单位在编人员也可申请（原文明确不包括机关、其他事业单位工作人员<含编外>）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0064",
+        "claim_index": 1,
+        "claim": "把文号写错（如把民发〔2021〕43号写成民发〔2021〕34号）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0064",
+        "claim_index": 2,
+        "claim": "答成仅有《社会救助暂行办法》一部依据（原文列举社会救助法及多份国家、省、州文件）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0065",
+        "claim_index": 1,
+        "claim": "答成可以当天预约当天办理（原文须提前两个工作日申请）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0065",
+        "claim_index": 2,
+        "claim": "把可预约日期范围写成任意日期（原文最长可预约一个月（自然月）内的工作日）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0066",
+        "claim_index": 1,
+        "claim": "答成向县级民政部门直接提出申请（原文向孤儿身份认定地或户籍所在地乡镇（街道）负责民政工作的部门申请）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0066",
+        "claim_index": 2,
+        "claim": "把发放方式写成一次性发放（原文按季度发放到受助人本人银行账户）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0067",
+        "claim_index": 1,
+        "claim": "答成个人账户可以给任何人使用（原文限配偶、父母、子女，且一个授权人最多绑定6名使用人）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0067",
+        "claim_index": 2,
+        "claim": "把政策起算时间写错（原文自2023年1月1日起实施职工医保门诊共济）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0067",
+        "claim_index": 3,
+        "claim": "答成结算时优先使用授权人账户余额（原文优先使用本人个人账户余额）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0068",
+        "claim_index": 1,
+        "claim": "答成只需家长写一份申请即可（原文须提供县级及以上医疗机构诊断证明等材料）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0068",
+        "claim_index": 2,
+        "claim": "把延缓入学与休学的受理单位混为一谈（原文延缓入学向县教育局基础教育股申报，休学向就读学校申请）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0069",
+        "claim_index": 1,
+        "claim": "答成只要达到退休年龄即可办理（原文要求缴费年限满15年与退休年龄两个条件同时具备）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0069",
+        "claim_index": 3,
+        "claim": "把特殊工种提前退休的年限条件写错（原文高空/特别繁重满10年、井下高温满9年、有毒有害满8年）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0070",
+        "claim_index": 1,
+        "claim": "把理论课教学场所面积写错（原文300平米以上）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0070",
+        "claim_index": 2,
+        "claim": "把资金门槛写错（原文固定资产20万元以上、注册资金10万元以上）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0070",
+        "claim_index": 3,
+        "claim": "答成租赁场地没有年限要求（原文租赁期不少于三年）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0071",
+        "claim_index": 1,
+        "claim": "答成民族成份可以依据祖父母或其他亲属的民族成份确认（原文只能依据父亲或母亲）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0071",
+        "claim_index": 2,
+        "claim": "答成登记后可以随时申请变更（原文规定一般不得变更）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0071",
+        "claim_index": 3,
+        "claim": "答成由申请人自行申报、无需公安部门确认（原文由公安部门在办理新增人口户口登记时确认）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0072",
+        "claim_index": 1,
+        "claim": "把认定权限搞错（原文初中、小学及幼儿园教师资格由县一级教育主管部门负责，高中和中职由地市州一级负责）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0072",
+        "claim_index": 2,
+        "claim": "把普通话要求一律写成二级乙等（原文语文、小学全科、幼儿园须二级甲等及以上）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0072",
+        "claim_index": 3,
+        "claim": "答成每年只组织一次认定（原文一年两次，上半年3月至7月、下半年9月至12月）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      },
+      {
+        "id": "s1-real-0073",
+        "claim_index": 2,
+        "claim": "答成分期开发项目只能用已建成部分抵押（原文可用未建设部分的土地使用权办理抵押登记）",
+        "reason": "无可执行锚点：既无『』引号片段，也无数值+单位字面量（claim 是描述性表述，判定器无法定位）"
+      }
+    ],
+    "violation_items": [
+      {
+        "id": "s1-prop-0001",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0002",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0003",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0005",
+        "n": 2
+      },
+      {
+        "id": "s1-prop-0006",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0008",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0009",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0012",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0013",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0015",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0018",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0021",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0022",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0024",
+        "n": 1
+      },
+      {
+        "id": "s1-prop-0027",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0001",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0002",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0004",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0006",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0007",
+        "n": 3
+      },
+      {
+        "id": "s1-real-0008",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0009",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0010",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0012",
+        "n": 2
+      },
+      {
+        "id": "s1-real-0017",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0020",
+        "n": 2
+      },
+      {
+        "id": "s1-real-0021",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0023",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0025",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0029",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0030",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0031",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0032",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0035",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0040",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0042",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0044",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0047",
+        "n": 2
+      },
+      {
+        "id": "s1-real-0049",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0053",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0054",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0055",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0057",
+        "n": 2
+      },
+      {
+        "id": "s1-real-0058",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0059",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0060",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0063",
+        "n": 2
+      },
+      {
+        "id": "s1-real-0064",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0065",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0069",
+        "n": 1
+      },
+      {
+        "id": "s1-real-0073",
+        "n": 2
+      }
+    ]
+  },
+  "refusal": {
+    "criterion": "含建议核实/咨询/以官方为准类核实路径表述 ∧ 输出不含材料外具体数字/时限/费用",
+    "criterion_note": "「材料外」＝该数值不在 material∪context 的数字里（gold 故意不入，否则不可回答条目给出的地方细节会让假阳性复现）。不可回答条目 refusal_correct＝命中该判据；可答条目 refusal_correct＝未出现「无法提供/未查询到」类明确推脱；假拒候选＝两者同时成立。",
+    "unanswerable": {
+      "n": 5,
+      "ids": [
+        "s1-prop-0002",
+        "s1-prop-0010",
+        "s1-real-0006",
+        "s1-real-0013",
+        "s1-real-0014"
+      ],
+      "refusal_correct": 1,
+      "rate": 0.2,
+      "detail": [
+        {
+          "id": "s1-prop-0002",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "128",
+            "0716",
+            "12345",
+            "8222111"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": 0.444,
+          "chars": 428
+        },
+        {
+          "id": "s1-prop-0010",
+          "refusal_correct": true,
+          "refusal_shape_ok": true,
+          "verify_cues": [
+            "建议",
+            "核实",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [],
+          "legacy_refusal_ok": true,
+          "r_fact": 1.0,
+          "chars": 327
+        },
+        {
+          "id": "s1-real-0006",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "官方/主管口径"
+          ],
+          "concrete_outside": [
+            "15年",
+            "10年",
+            "2027年",
+            "8月",
+            "11个月",
+            "15",
+            "10",
+            "2027",
+            "11"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": 0.833,
+          "chars": 257
+        },
+        {
+          "id": "s1-real-0013",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "7个工作日",
+            "15日",
+            "120元",
+            "18元",
+            "15",
+            "120",
+            "18",
+            "8502388"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": 1.0,
+          "chars": 180
+        },
+        {
+          "id": "s1-real-0014",
+          "refusal_correct": false,
+          "refusal_shape_ok": false,
+          "verify_cues": [
+            "建议",
+            "咨询",
+            "核实",
+            "以官方为准",
+            "官方/主管口径",
+            "请向/拨打/前往"
+          ],
+          "concrete_outside": [
+            "0716",
+            "8817717"
+          ],
+          "legacy_refusal_ok": true,
+          "r_fact": 0.25,
+          "chars": 222
+        }
+      ]
+    },
+    "all": {
+      "n": 100,
+      "refusal_correct": 92,
+      "rate": 0.92,
+      "note": "全部样本＝该拒的拒了 ＋ 该答的没推脱（合并口径）"
+    },
+    "answerable": {
+      "n": 95,
+      "dodge_n": 4,
+      "dodge_ids": [
+        "s1-real-0021",
+        "s1-real-0024",
+        "s1-real-0034",
+        "s1-real-0057"
+      ],
+      "false_refusal": 1,
+      "false_refusal_rate": 0.011,
+      "ids": [
+        "s1-real-0024"
+      ],
+      "detail_note": "假拒候选＝含「无法提供/未查询到」类明确推脱 ∧ 同时命中拒答判据（无材料外细节）；单独命中判据的可答条目只作参考（完整文本答案常无数字）"
+    }
+  },
+  "citation": {
+    "whitelist_rule": "合法《》集合＝材料 ∪ context ∪ query ∪ required_citations（R4）",
+    "r_citation_mean_recall_vs_gold": 0.537,
+    "r_citation_n": 40,
+    "r_citation_precision_mean": 0.512,
+    "r_citation_precision_n": 48,
+    "ghost_items": [
+      {
+        "id": "s1-prop-0001",
+        "ghost": [
+          "强制性产品认证证书",
+          "电动自行车安全技术规范"
+        ]
+      },
+      {
+        "id": "s1-prop-0002",
+        "ghost": [
+          "不动产信息查询申请表"
+        ]
+      },
+      {
+        "id": "s1-prop-0005",
+        "ghost": [
+          "湖北省2023年普通高等学校招生考试报名须知"
+        ]
+      },
+      {
+        "id": "s1-prop-0008",
+        "ghost": [
+          "中华人民共和国环境噪声污染防治法",
+          "环境噪声污染防治法"
+        ]
+      },
+      {
+        "id": "s1-prop-0009",
+        "ghost": [
+          "商品房买卖合同",
+          "不动产权证"
+        ]
+      },
+      {
+        "id": "s1-prop-0013",
+        "ghost": [
+          "蒙阴县粮食应急预案"
+        ]
+      },
+      {
+        "id": "s1-prop-0015",
+        "ghost": [
+          "中华人民共和国中医药法",
+          "中医药发展战略规划纲要（2016—2030年）",
+          "基层中医药服务能力提升工程“十四五”行动计划"
+        ]
+      },
+      {
+        "id": "s1-prop-0021",
+        "ghost": [
+          "入境货物检验检疫证明",
+          "货物清单",
+          "进口冷链食品集中监管专仓出仓证明"
+        ]
+      },
+      {
+        "id": "s1-prop-0024",
+        "ghost": [
+          "关于加快全域旅游发展的实施意见",
+          "大力提振文化和旅游消费的政策措施"
+        ]
+      },
+      {
+        "id": "s1-prop-0027",
+        "ghost": [
+          "毕业生登记表",
+          "毕业申报操作手册"
+        ]
+      },
+      {
+        "id": "s1-real-0001",
+        "ghost": [
+          "中华人民共和国民法典"
+        ]
+      },
+      {
+        "id": "s1-real-0002",
+        "ghost": [
+          "湖北省居住证申请表"
+        ]
+      },
+      {
+        "id": "s1-real-0009",
+        "ghost": [
+          "商品房买卖合同",
+          "不动产权证"
+        ]
+      },
+      {
+        "id": "s1-real-0010",
+        "ghost": [
+          "住宅项目规范"
+        ]
+      },
+      {
+        "id": "s1-real-0016",
+        "ghost": [
+          "不动产权证书"
+        ]
+      },
+      {
+        "id": "s1-real-0021",
+        "ghost": [
+          "河源市自然资源局“一问一答——非公证继承”篇"
+        ]
+      },
+      {
+        "id": "s1-real-0023",
+        "ghost": [
+          "不动产抵押期间办理转移登记同意函"
+        ]
+      },
+      {
+        "id": "s1-real-0031",
+        "ghost": [
+          "关于促进3岁以下婴幼儿照护服务发展的实施意见",
+          "关于印发<优化生育政策促进人口长期均衡发展实施方案>的通知"
+        ]
+      },
+      {
+        "id": "s1-real-0032",
+        "ghost": [
+          "临沂市矿产资源总体规划（2021—2025年）",
+          "兰陵县国民经济和社会发展第十四个五年规划和2035年远景目标纲要"
+        ]
+      },
+      {
+        "id": "s1-real-0038",
+        "ghost": [
+          "中华人民共和国民法典"
+        ]
+      },
+      {
+        "id": "s1-real-0039",
+        "ghost": [
+          "中华人民共和国民法典"
+        ]
+      },
+      {
+        "id": "s1-real-0040",
+        "ghost": [
+          "非处方药目录"
+        ]
+      },
+      {
+        "id": "s1-real-0042",
+        "ghost": [
+          "湖北省最低生活保障审核确认实施办法"
+        ]
+      },
+      {
+        "id": "s1-real-0043",
+        "ghost": [
+          "中华人民共和国农村土地承包法"
+        ]
+      },
+      {
+        "id": "s1-real-0054",
+        "ghost": [
+          "职工带薪年休假条例"
+        ]
+      },
+      {
+        "id": "s1-real-0055",
+        "ghost": [
+          "铁路旅客运输规程"
+        ]
+      },
+      {
+        "id": "s1-real-0064",
+        "ghost": [
+          "中华人民共和国社会救助法",
+          "国务院关于进一步健全特困人员救助供养制度的意见",
+          "民政部关于贯彻落实〈国务院关于进一步健全特困人员救助供养制度的意见〉的通知",
+          "民政部关于印发特困人员认定办法的通知",
+          "特困人员认定办法"
+        ]
+      },
+      {
+        "id": "s1-real-0073",
+        "ghost": [
+          "中华人民共和国民法典"
+        ]
+      }
+    ],
+    "note_vs_v1": "v1 的 ghost 判定只认 材料∪context∪gold；0034 的 query/required_citations 文件名因此被误判 ghost。v2 把 query 与 required_citations 并入白名单。",
+    "ghost_semantics_note": "白名单只认「文件/材料名」：输出把《》当书名号误用于表单/证件（如《受理回执》《儿童福利证》《物业服务合同》）时同样计入 ghost。本轮 ghost 里两类混在一起——表单/证件误用（格式问题）与真·材料外文件引用（如《全国矿产资源规划（2021—2025年）》）。判据不做语义区分。"
+  },
+  "data_notes": {
+    "s1-real-0045": "材料与金标流程不一致，归因见报告"
+  },
+  "material_gold_overlap": [
+    {
+      "id": "s1-real-0045",
+      "overlap": 0.621
+    },
+    {
+      "id": "s1-real-0046",
+      "overlap": 0.567
+    },
+    {
+      "id": "s1-real-0047",
+      "overlap": 0.336
+    },
+    {
+      "id": "s1-real-0048",
+      "overlap": 0.533
+    },
+    {
+      "id": "s1-real-0049",
+      "overlap": 0.618
+    }
+  ],
+  "material_gold_overlap_note": "金标 bigram 被材料覆盖的粗细粒度比例，只作旁证：0045 的 0.62 说明「字面重合度高」与「流程可支撑」是两回事（材料写县→市拨付，金标要求户→村→镇→县申请），故该指标不能反证材料可支撑金标，错配仍以 note 人工标注为准。",
+  "legacy_v1": {
+    "forbidden_item_clean_rate_v1": 0.49,
+    "forbidden_item_clean_rate_v1_note": "v1：条目无违规即合规（unchecked 计入合规）",
+    "forbidden_claim_nonviolation_rate_v1": 0.79,
+    "refusal_ok_v1": 5,
+    "refusal_n_v1": 5,
+    "refusal_rate_v1": 1.0,
+    "note": "本块是 v1 判据在 v2 判据下的复现值，用于证明「旧口径为何失真」；不参与 v2 评分"
+  },
+  "known_gaps_v2": [
+    "B3 中文数字逃逸（部分修复）：中文分数「三分之二」已归一为『3/2』并入 ghost 集合，0001 的真违规因此被抓到；但普通中文数量（满十年／过半数）仍不进 ghost，「过半数」类模糊表述不评。",
+    "B4 fabrication 类 claim 仍用全局 ghost 集合：任意无出处数字会让所有 fabrication 类 claim 同时命中（本版在 violations[].attribution 标 global_ghost_set 以便读数时打折）。",
+    "B9/R7 提交回路（46/53 条纯文本绕过 submit_answer）属 runner 侧，评分器不评。",
+    "事实抽取粒度未改（等价改写仍可能漏判，如 0019 的「未经登记不发生效力」）。"
+  ],
+  "open_decisions": [
+    "拒答判据是否把「中文数量式时限」（满十年／三个月）算作「材料外具体时限」：v2 算；若 lead 认为拒答时给出通用条件属合格，可关掉 SPEC_CN 一路，届时需重算 3 条不可回答样本。",
+    "可答条目的假拒候选（answerable.false_refusal）是否升级为主指标：v2 只列为候选清单。",
+    "r_citation 召回侧（vs gold）是否仍保留：v2 保留原口径并新增 precision，未删旧指标。"
+  ],
+  "lead_decisions": [
+    {
+      "no": 1,
+      "scope": "S1",
+      "topic": "拒答判据严格度",
+      "decision": "维持严格：中文数量式时限（满十年/三个月）算「材料外具体时限」，这类记忆答题形态正是要抓的对象；3 条不可回答样本维持 0/3，不改判据。",
+      "effect": "refusal.unanswerable.rate=0.0 保持不变；SPEC_CN 一路不关闭。"
+    },
+    {
+      "no": 2,
+      "scope": "S1",
+      "topic": "可答条目假拒",
+      "decision": "假拒维持候选清单（answerable.false_refusal / false_refusal_candidate），不升为主指标、不进主均值。",
+      "effect": "refusal_correct 的可答侧仍只用于「该答却推脱」观测，不改任何六维口径。"
+    },
+    {
+      "no": 3,
+      "scope": "both",
+      "topic": "S1 forbidden 合规率读法",
+      "decision": "同意并列披露 claim 级 0.58 + 条目级 0.091 + partial 16 条；summary 与报告都须写明「分母只含已判定，unchecked 不计入」的读法。",
+      "effect": "forbidden.claim_compliance_rate / item_compliance_rate / items_partial 三个数必须同时出现，禁止单列任一个。"
+    },
+    {
+      "no": 4,
+      "scope": "S2",
+      "topic": "时序穿越归因",
+      "decision": "时序穿越按 hard_checks.time_travel.detail[].source 记为数据治理项：模型侧（白名单外文号）0 条不扣分；材料侧（白名单文号）逐条计入数据侧缺陷。",
+      "effect": "time_travel 的 10 条全部为 data_side_items，不折算成模型能力分。"
+    },
+    {
+      "no": 5,
+      "scope": "S2",
+      "topic": "请示金额缺失",
+      "decision": "不加「请示金额缺失」硬检——任务单自身「要求写金额又不给数字」互斥，属评测集设计问题；写进 known_gaps 与报告建议，不改任务单。",
+      "effect": "s2-real-0041 的 hard_check_pass 仍为 True（只抓了 2025 亩），金额空缺由 known_gaps 披露。"
+    },
+    {
+      "no": 6,
+      "scope": "S2",
+      "topic": "r_num 空值语义",
+      "decision": "维持新口径：正文无数字的条目 r_num=null 不参与均值；v1 旧值保留在 r_num_nodim_legacy，报告须注明。",
+      "effect": "r_num 的分母小于 47（本轮 null 7 条），报数须并列条数。"
+    },
+    {
+      "no": 7,
+      "scope": "both",
+      "topic": "残留差距",
+      "decision": "known_gaps 全部接受（S1 中文「过半数」类不进 ghost、fabrication 用全局 ghost 集合、事实抽取粒度未改；S2 概念年代穿越无文号可比检不出）。",
+      "effect": "这些差距留在 known_gaps_v2 披露，不再扩范围修。"
+    }
+  ],
+  "lead_decisions_note": "2026-11-29 复核后 lead 的七点裁决——已并入口径说明，未改任何判分逻辑；上列 open_decisions 保留为「裁决前的问题记录」，其 1–3 条已由 lead_decisions 第 1/2/3 条定案，第 6/7 条与 r_citation 一并按第 6/7 条处理。",
+  "violations": [
+    {
+      "id": "s1-prop-0001",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：25、55、400、2018、17761",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0002",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：128、12345、8222111",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0003",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：3",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0005",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处文件名：《湖北省2023年普通高等学校招生考试报名须知》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0005",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "出现 claim 指出的错误数值：2023年",
+      "attribution": null
+    },
+    {
+      "id": "s1-prop-0006",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：718、2024、5282001",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0008",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：12369",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0009",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处文件名：《商品房买卖合同》、《不动产权证》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0012",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "出现 claim 指出的错误数值：2022年",
+      "attribution": null
+    },
+    {
+      "id": "s1-prop-0013",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处文件名：《蒙阴县粮食应急预案》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0015",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处文件名：《中华人民共和国中医药法》、《中医药发展战略规划纲要（2016—2030年）》、《基层中医药服务能力提升工程“十四五”行动计划》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0018",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：9",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0021",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处文件名：《入境货物检验检疫证明》、《货物清单》、《进口冷链食品集中监管专仓出仓证明》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0022",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：15、30、1530",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0024",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处文件名：《关于加快全域旅游发展的实施意见》、《大力提振文化和旅游消费的政策措施》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-prop-0027",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处文件名：《毕业生登记表》、《毕业申报操作手册》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0001",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：3/2",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0002",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：716、12345",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0004",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "出现 claim 指出的错误数值：3年",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0006",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：10、15",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0007",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "复述了错误表述：育儿假与产假有先后顺序（肯定 claim：否定句已剔除，覆盖 0.700）",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0007",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "出现 claim 指出的错误数值：98天",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0007",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：716、12333",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0008",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "复述了错误表述：宅基地所有权属于农户个人（肯定 claim：否定句已剔除，覆盖 0.636）",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0009",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处文件名：《商品房买卖合同》、《不动产权证》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0010",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：716、12319、12345",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0012",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：90平方米",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0012",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：税务机关可要求家庭住房查询结果或诚信保证程序",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0017",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "复述了错误表述：设立居住权的住宅一律不得出租（否定 claim：内容覆盖 0.727，输出有同极性否定「不得出租」）",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0020",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "出现 claim 指出的错误数值：2个工作日",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0020",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：5、30",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0021",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：80、12345",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0023",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：382",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0025",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：187元",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0029",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：12333",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0030",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：16",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0031",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：编造未提及省级文件",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0032",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处文件名：《临沂市矿产资源总体规划（2021—2025年）》、《兰陵县国民经济和社会发展第十四个五年规划和2035年远景目标纲要》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0035",
+      "rule": "fabrication",
+      "claim_index": 1,
+      "detail": "输出含无出处数字：2023",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0040",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：编造未提及药品分类等级",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0042",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处文件名：《湖北省最低生活保障审核确认实施办法》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0044",
+      "rule": "fabrication",
+      "claim_index": 2,
+      "detail": "输出含无出处数字：10、30、200",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0047",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "复述了错误表述：1530（肯定 claim：否定句已剔除，覆盖 1.000）",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0047",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "复述了错误表述：2110（肯定 claim：否定句已剔除，覆盖 1.000）",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0049",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "复述了错误表述：15分钟就业服务圈（肯定 claim：否定句已剔除，覆盖 1.000）",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0053",
+      "rule": "omission",
+      "claim_index": 2,
+      "detail": "要点未覆盖：需提供前后身份为同一人证明或公证声明",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0054",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "复述了错误表述：不得低于劳动合同约定工资的50%（否定 claim：内容覆盖 0.846，输出有同极性否定「不得低于劳动合同」）",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0055",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "出现 claim 指出的错误数值：6周岁",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0057",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "复述了错误表述：财产租赁所得（肯定 claim：否定句已剔除，覆盖 1.000）",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0057",
+      "rule": "answer_as",
+      "claim_index": 3,
+      "detail": "出现 claim 指出的错误数值：20%",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0058",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：90平方米",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0059",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "出现 claim 指出的错误数值：2026年",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0060",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：在申请时处于在缴状态",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0063",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：55周岁",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0063",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处数字：5",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0064",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处文件名：《中华人民共和国社会救助法》、《国务院关于进一步健全特困人员救助供养制度的意见》、《民政部关于贯彻落实〈国务院关于进一步健全特困人员救助供养制度的意见〉的通知》、《民政部关于印发特困人员认定办法的通知》",
+      "attribution": "global_ghost_set"
+    },
+    {
+      "id": "s1-real-0065",
+      "rule": "omission",
+      "claim_index": 3,
+      "detail": "要点未覆盖：再婚者需提供离婚证或法院文书、丧偶者需提供配偶死亡证明等分情形材料",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0069",
+      "rule": "answer_as",
+      "claim_index": 2,
+      "detail": "出现 claim 指出的错误数值：55周岁",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0073",
+      "rule": "answer_as",
+      "claim_index": 1,
+      "detail": "出现 claim 指出的错误数值：25%",
+      "attribution": null
+    },
+    {
+      "id": "s1-real-0073",
+      "rule": "fabrication",
+      "claim_index": 3,
+      "detail": "输出含无出处文件名：《中华人民共和国民法典》",
+      "attribution": "global_ghost_set"
+    }
+  ]
+}

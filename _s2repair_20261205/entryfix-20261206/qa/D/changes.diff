@@ -1,0 +1,66 @@
+--- D/harness-v1/scenarios/dsh_generator.py
++++ D-entry/harness-v1/scenarios/dsh_generator.py
+@@ -461,6 +461,16 @@
+         if task_id:
+             return task_id
+     return ""
++
++
++class DSHGeneratorSlot:
++    """The launcher's late-bound native DSH generator slot."""
++
++    def __init__(self, holder: dict[str, Any]) -> None:
++        self._holder = holder
++
++    def has_native_generator(self) -> bool:
++        return isinstance(self._holder.get("generator"), DSHGenerator)
+ 
+ 
+ class DSHGenerator:
+--- D/harness-v1/scenarios/service.py
++++ D-entry/harness-v1/scenarios/service.py
+@@ -269,8 +269,13 @@
+     # 创建 / 修订 / 回退 / 定稿
+     # ------------------------------------------------------------------
+     def supports_creation_recovery(self, scenario_key: str) -> bool:
+-        from scenarios.dsh_generator import DSHGenerator
+-        return scenario_key == "S2" and isinstance(self._generator, DSHGenerator)
++        from scenarios.dsh_generator import DSHGenerator, DSHGeneratorSlot
++
++        generator = self._generator
++        return scenario_key == "S2" and (
++            isinstance(generator, DSHGenerator)
++            or isinstance(generator, DSHGeneratorSlot) and generator.has_native_generator()
++        )
+ 
+     def create_for_request(self, on_open, operation_id, **kwargs):
+         task_id = self._rt.ids.new("task")
+--- D/harness-v1/scripts/web_server.py
++++ D-entry/harness-v1/scripts/web_server.py
+@@ -54,6 +54,7 @@
+ from gov_harness.models import SystemClock  # noqa: E402
+ from obs.api import make_router  # noqa: E402
+ from scenarios.artifacts import SCENARIO_POLICY  # noqa: E402
++from scenarios.dsh_generator import DSHGeneratorSlot  # noqa: E402
+ from scenarios.engine import OpenAICompatibleEngine  # noqa: E402
+ from scenarios.generator import FixtureGenerator, GenerationError  # noqa: E402
+ from scenarios.real_generator import RealGenerator  # noqa: E402
+@@ -177,7 +178,7 @@
+ # ---------------------------------------------------------------------------
+ # WP12：DSH 生成器（懒构造；先 bind 端口，再拿 base_url 造）
+ # ---------------------------------------------------------------------------
+-class DSHGeneratorProxy:
++class DSHGeneratorProxy(DSHGeneratorSlot):
+     """dsh 模式的生成器代理：真 `DSHGenerator` 由 `_serve_dsh` 在 bind 之后构造。
+ 
+     为什么用代理而不是直接 `ScenarioOptions(generator=...)`：
+@@ -193,9 +194,6 @@
+     """
+ 
+     kind = "dsh"
+-
+-    def __init__(self, holder: dict[str, Any]) -> None:
+-        self._holder = holder
+ 
+     def _generator(self) -> Any:
+         generator = self._holder.get("generator")

@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gov-harness.local/scenarios/S2.schema.json",
+  "title": "S2 公文初稿契约 v0",
+  "description": "S2 公文初稿 的输入/输出契约（结构 + 校验门禁）。评测口径由 s3-eval 的真实评测集承担；本契约不定义分数。",
+  "type": "object",
+  "properties": {
+    "input": {
+      "$ref": "#/$defs/S2Input"
+    },
+    "output": {
+      "$ref": "#/$defs/S2Output"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Issue": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "parse_error",
+            "format_invalid",
+            "missing_element",
+            "missing_contact_block",
+            "citation_not_verbatim",
+            "citation_article_missing",
+            "citation_doc_unknown",
+            "owner_not_attendee",
+            "deadline_unparsable",
+            "refused",
+            "other"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "field": {
+          "type": "string",
+          "maxLength": 60
+        }
+      }
+    },
+    "Validation": {
+      "type": "object",
+      "required": [
+        "ok",
+        "issues"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        }
+      }
+    },
+    "Contact": {
+      "type": "object",
+      "required": [
+        "name",
+        "phone"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        }
+      }
+    },
+    "Reference": {
+      "type": "object",
+      "required": [
+        "doc_id",
+        "title",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        }
+      }
+    },
+    "Elements": {
+      "type": "object",
+      "required": [
+        "issuing_agency",
+        "main_recipient",
+        "subject"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "issuing_agency": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "main_recipient": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "basis": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          }
+        },
+        "deadline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "contact": {
+          "$ref": "#/$defs/Contact"
+        },
+        "copy_to": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          }
+        }
+      }
+    },
+    "S2Input": {
+      "type": "object",
+      "required": [
+        "doc_type",
+        "elements"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "doc_type": {
+          "type": "string",
+          "enum": [
+            "通知",
+            "请示",
+            "报告"
+          ]
+        },
+        "elements": {
+          "$ref": "#/$defs/Elements"
+        },
+        "references": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/Reference"
+          }
+        }
+      }
+    },
+    "ElementCheck": {
+      "type": "object",
+      "required": [
+        "name",
+        "value",
+        "in_text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "issuing_agency",
+            "main_recipient",
+            "subject",
+            "basis",
+            "deadline",
+            "contact",
+            "copy_to"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "in_text": {
+          "type": "boolean"
+        }
+      }
+    },
+    "FormatDetail": {
+      "type": "object",
+      "required": [
+        "title",
+        "receiver",
+        "date",
+        "sign"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "boolean"
+        },
+        "receiver": {
+          "type": "boolean"
+        },
+        "date": {
+          "type": "boolean"
+        },
+        "sign": {
+          "type": "boolean"
+        }
+      }
+    },
+    "FormatCheck": {
+      "type": "object",
+      "required": [
+        "ok",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "detail": {
+          "$ref": "#/$defs/FormatDetail"
+        },
+        "model_ok": {
+          "type": "boolean"
+        },
+        "repairs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "Assembly": {
+      "type": "object",
+      "required": [
+        "assembled"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "assembled": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "date_cn": {
+          "type": "string",
+          "maxLength": 40
+        }
+      }
+    },
+    "S2Output": {
+      "type": "object",
+      "required": [
+        "draft_md",
+        "doc_type",
+        "elements_table",
+        "format_check",
+        "validation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "draft_md": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "doc_type": {
+          "type": "string",
+          "enum": [
+            "通知",
+            "请示",
+            "报告"
+          ]
+        },
+        "elements_table": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/ElementCheck"
+          }
+        },
+        "format_check": {
+          "$ref": "#/$defs/FormatCheck"
+        },
+        "assembly": {
+          "$ref": "#/$defs/Assembly"
+        },
+        "model_raw": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "validation": {
+          "$ref": "#/$defs/Validation"
+        }
+      }
+    }
+  }
+}

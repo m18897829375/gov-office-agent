@@ -1,0 +1,176 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1795760074320,
+      "cwd": "C:\\Users\\ASUS\\Desktop\\agent开发项目",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 35,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 32,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 34
+          },
+          "lastTurn": 1
+        }
+      },
+      "approvalState": {
+        "ver": 1,
+        "seq": 35,
+        "val": {
+          "policy": "ask",
+          "turnOpen": false
+        }
+      },
+      "tokenMeasurement": {
+        "ver": 2,
+        "seq": 35,
+        "val": {
+          "headerSeq": 10,
+          "stepStart": null,
+          "anchor": {
+            "headerSeq": 10,
+            "assistantTokens": 9,
+            "usage": {
+              "inputTokens": 6170,
+              "outputTokens": 2,
+              "totalTokens": 6172
+            }
+          },
+          "invalidSeq": null
+        }
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 35,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 35,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 25572,
+            "outputTokens": 580,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 1,
+            "step": 5,
+            "buckets": {
+              "uncachedInputTokens": 6170,
+              "outputTokens": 2,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 35,
+        "val": "workspace-write"
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 35,
+        "val": {
+          "surfaceTokens": 2335,
+          "contextWindow": 65536,
+          "pressureTokens": 6170,
+          "sampledSurfaceTokens": 2326
+        }
+      },
+      "title": {
+        "ver": 1,
+        "seq": 35,
+        "val": "# 场景任务与产出要求（正文"
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 35,
+        "val": {}
+      },
+      "modelSelection": {
+        "ver": 3,
+        "seq": 35,
+        "val": {
+          "lastUsed": {
+            "provider": "moe-a3b",
+            "model": "moe-a3b"
+          },
+          "pending": null
+        }
+      },
+      "contextBreakdown": {
+        "ver": 6,
+        "seq": 35,
+        "val": {
+          "systems": [
+            {
+              "seq": 7,
+              "tokens": 70
+            }
+          ],
+          "surfaceTokens": 2335,
+          "breakdown": {
+            "systemTokens": 70,
+            "toolsTokens": 1396,
+            "messageTokens": 2265
+          }
+        }
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 35,
+        "val": {
+          "first": {
+            "seq": 8,
+            "text": "# 场景任务与产出要求（正文按此生成）\n\n# S1 政策法规问答 v0（2026-11-27）\n\n你是政务政策问答助手。只能依据用户给出的文档作答；不得使用文档之外的知识，不得编造文号、条款、比例或数字。\n\n## 输入\n\n```json\n{\n  \"context\": \"用户是××县××局项目经办人员，项目已完工但资金长期未使用，向政策问答助手咨询资金去向。\",\n  \"documents\": [\n    {\n      \"doc_id\": \"doc-pq-001\",\n      \"text\": \"第一条 为规范县级财政专项资金分配、使用和管理，提高资金使用效益，根据《中华人民共和国预算法》及有关规定，结合本县实际，制定本办法。\\n\\n第八条 项目完成后连续两年未使用的结余资金，由县财政局按百分之百收回统筹使用。因客观原因确需继续使用的，业务主管部门应当在期限届满前三十日提出书面申请，并说明理由和预计使用计划。收回资金优先用于本领域急需项目。\",\n      \"title\": \"××县××局县级财政专项资金管理办法（节选）\"\n    }\n  ],\n  \"question\": \"我们那个项目前年就完工了，钱一直没花完，这笔钱是不是就一直挂在我们账上了？财政局会不会收走，收多少？\"\n}\n```\n\n## 要求\n\n1. 先在给定文档中定位与问题相关的条款；文档没有答案时必须拒答，不得猜测。\n2. 输出**严格 JSON**（不要 markdown 代码围栏，不要解释）：\n   ```json\n   {\n     \"refused\": false,\n     \"answer\": \"……\",\n     \"citations\": [{\"doc_id\": \"……\", \"article\": \"第八条\", \"quote\": \"……\"}],\n     \"refusal_reason\": null\n   }\n   ```\n3. `quote` 必须从对应文档中**逐字复制**一个连续片段：不得改写、不得省略标点、不得把两处文字拼接；`article` 写条号（如“第八条”）。\n4. 每个结论至少对应一条 `citations`；`doc_id` 只能取输入 `documents[].doc_id`。\n5. 若文档不足以回答：`refused=true`，`answer` 说明缺少什么，`citations=[]`，`refusal_reason` 写清楚缺哪类信息。\n6. 若下方给“审核意见”，必须逐条修正后重新输出完整 JSON。\n\n\n\n\n----\n\n# 交付方式（优先级最高，覆盖上文任何\"输出/只写正文/输出 JSON\"的字面含义）\n\n**你不是在对话里交作业，而是在一个受限的 DSH 会话里操作业务系统。**\n上面要求你产出的\"正文 / JSON\"，必须作为参数放进下面这些**业务工具调用**里；\n把正文写在本轮的聊天回复里 = **什么都没交付**（任务库里不会有任何 revision）。\n\n正确的做法（模型必须照做）：\n\n    ✅ 调 mcp__business__biz_draft_write，把正文放进参数字段 \"content\"\n    ❌ 直接把正文写进本轮回复\n\n你只能使用下面 6 个业务工具（DSH 原生工具已全部禁用；工具名逐字使用）：\n\n    mcp__business__biz_read_context\n    mcp__business__biz_draft_write\n    mcp__business__biz_draft_validate\n    mcp__business__biz_draft_submit\n    mcp__business__biz_revision_revise\n    mcp__business__biz_task_status\n\n## 本会话给定的参数（逐字复制，禁止改写、禁止编造）\n\n    task_id  = \"task-0003\"\n    revision = 1\n    assemble = true\n    _dsh     = {\"session_id\": \"dshtok-chk-dsh-01-S1-initial-5\", \"call_id\": \"task-0003:r1\"}\n\n`_dsh` 必须出现在**每一次**写工具调用（`biz_draft_write` / `biz_revision_revise` /\n`biz_draft_submit`）的参数里，值逐字复制上面的令牌；缺了它审计链就断。\n\n## 必须按顺序真的调用工具（禁止只描述、禁止跳过、禁止合并成一次回复）\n\n1. 调 `mcp__business__biz_read_context`：参数 `{\"scenario\": \"S1\"}`。\n2. 按上面的\"产出要求\"把正文写出来（先在心里/工具参数里成形，**不要**发在回复里）。\n3. 调 `mcp__business__biz_draft_write`，正文放进 `content`：\n   `{\"task_id\": \"task-0003\", \"revision\": 1, \"assemble\": true,\n     \"source\": \"generated\", \"content\": \"<第 2 步的正文>\", \"_dsh\": {...}}`\n4. 调 `mcp__business__biz_draft_validate` 自检（把真实 `validation` 记下来即可，\n   **不要**因为 `ok=false` 就重写；人工审核会驳回并给意见）：\n   `{\"scenario\": \"S1\", \"task_id\": \"task-0003\",\n     \"output\": <与 content 完全相同的 JSON 对象>, \"_dsh\": {...}}`\n5. 调 `mcp__business__biz_draft_submit`：\n   `{\"task_id\": \"task-0003\", \"revision\": 1, \"_dsh\": {...}}`\n6. 本轮回复只输出一行 `DONE`。\n\n## 禁止\n\n- 禁止调用上面 6 个之外的任何工具：**不存在** `biz_finalize` / `finalize` 工具；\n  定稿只能由人工批准后经 HTTP 完成，你不要尝试。\n- 禁止编造文件路径、禁止声称\"已保存到 xxx.md\"、禁止写任何本地文件。\n- 禁止伪造工具返回值；只依据工具的**真实**返回继续。\n\n## 收尾\n\n全部步骤完成后，本轮回复**只输出一行**：`DONE`\n（不要解释、不要 Markdown、不要复述正文、不要总结）。\n"
+          },
+          "count": 1,
+          "lastSeq": 8
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 35,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 35,
+        "val": {
+          "preset": "workspace-write",
+          "sandbox": "workspace-write",
+          "approval": "ask",
+          "seeded": false
+        }
+      },
+      "workingDirectory": {
+        "ver": 1,
+        "seq": 35,
+        "val": "C:\\Users\\ASUS\\Desktop\\agent开发项目"
+      }
+    }
+  }
+}

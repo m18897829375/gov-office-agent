@@ -1,0 +1,17 @@
+..................F.............                                         [100%]
+================================== FAILURES ===================================
+_________________________ test_draft[date-in-article] _________________________
+
+case = ['date-in-article', '根据{cite}，各演练业务组应于{date}将核验登记结果报送资料岗', 'article', True]
+
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_draft(case):
+        v=validate(*packet(case))['validation']
+>       assert v['ok'] is case[-1],v
+E       AssertionError: {'issues': [{'code': 'other', 'field': '报送', 'message': '附加交办条件请人工核对：各演练业务组应于2026年12月14日前将核验登记结果报送资料岗'}], 'ok': False}
+E       assert False is True
+
+_s2flash_20261206\repair\release05\test_delivery.py:33: AssertionError
+=========================== short test summary info ===========================
+FAILED _s2flash_20261206/repair/release05/test_delivery.py::test_draft[date-in-article]
+1 failed, 31 passed, 64 deselected in 1.89s

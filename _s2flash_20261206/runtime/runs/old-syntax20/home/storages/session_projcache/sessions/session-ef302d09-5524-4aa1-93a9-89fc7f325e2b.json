@@ -1,0 +1,177 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1796543698386,
+      "cwd": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\runtime\\runs\\old-syntax20\\work",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 34,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 31,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 33
+          },
+          "lastTurn": 1
+        }
+      },
+      "approvalState": {
+        "ver": 1,
+        "seq": 34,
+        "val": {
+          "policy": "ask",
+          "turnOpen": false
+        }
+      },
+      "tokenMeasurement": {
+        "ver": 2,
+        "seq": 34,
+        "val": {
+          "headerSeq": 12,
+          "stepStart": null,
+          "anchor": {
+            "headerSeq": 12,
+            "assistantTokens": 9,
+            "usage": {
+              "inputTokens": 303,
+              "outputTokens": 3,
+              "totalTokens": 12594,
+              "cacheReadTokens": 12288
+            }
+          },
+          "invalidSeq": null
+        }
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 34,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 34,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 6844,
+            "outputTokens": 1575,
+            "cacheReadTokens": 35712,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 1,
+            "step": 4,
+            "buckets": {
+              "uncachedInputTokens": 303,
+              "outputTokens": 3,
+              "cacheReadTokens": 12288,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 34,
+        "val": "workspace-write"
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 34,
+        "val": {
+          "surfaceTokens": 5076,
+          "contextWindow": 65536,
+          "pressureTokens": 12591,
+          "sampledSurfaceTokens": 5067
+        }
+      },
+      "title": {
+        "ver": 1,
+        "seq": 34,
+        "val": "# 场景任务与产出要求（正文"
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 34,
+        "val": {}
+      },
+      "modelSelection": {
+        "ver": 3,
+        "seq": 34,
+        "val": {
+          "lastUsed": {
+            "provider": "deepseek-flash",
+            "model": "deepseek-flash"
+          },
+          "pending": null
+        }
+      },
+      "contextBreakdown": {
+        "ver": 6,
+        "seq": 34,
+        "val": {
+          "systems": [
+            {
+              "seq": 7,
+              "tokens": 113
+            }
+          ],
+          "surfaceTokens": 5076,
+          "breakdown": {
+            "systemTokens": 113,
+            "toolsTokens": 2067,
+            "messageTokens": 4963
+          }
+        }
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 34,
+        "val": {
+          "first": {
+            "seq": 8,
+            "text": "# 场景任务与产出要求（正文按此生成）\n\n# S2 公文初稿（正文 + 系统装配）v0（2026-11-27）\n\n你是政务公文起草助手。本次**只写正文**：标题、主送机关、联系方式、落款、成文日期都由系统从要素表装配，你不要输出这些结构块。\n\n## 输入\n\n```json\n{\n  \"doc_type\": \"报告\",\n  \"elements\": {\n    \"basis\": [\n      \"《东区资料室展板编号整理办法》第三条\"\n    ],\n    \"contact\": {\n      \"name\": \"演练资料岗\",\n      \"phone\": \"0000-00000015\"\n    },\n    \"deadline\": \"2026年12月24日前\",\n    \"issuing_agency\": \"演练县资料服务中心\",\n    \"main_recipient\": \"演练县办公室\",\n    \"subject\": \"报告东区资料室展板编号整理办理情况\"\n  },\n  \"references\": [\n    {\n      \"doc_id\": \"basis-1\",\n      \"text\": \"第三条　演练县资料服务中心完成东区资料室展板编号整理后，向演练县办公室报告办理情况。\\n本次办理记录。演练记录显示事项已按计划办理完毕，资料岗已登记结果。办理期限为2026年12月24日前。联系人：演练资料岗，0000-00000015。\",\n      \"title\": \"东区资料室展板编号整理办法\"\n    }\n  ]\n}\n```\n\n## 要求\n\n1. 只输出正文（事由 + 事项 + 要求；文种为请示时以“妥否，请批示。”收束）；不要标题、主送、落款、日期、联系方式。\n2. 要素表列明的每项依据要在同一有效材料中核实文件与条款。仅作体例的参考及废止文件不得作依据；需要依据但材料不足时标“依据待补”，保留草稿，**不得编造文号、条款或数字**。\n3. 正文用“一、二、三、”分段；时限使用 `elements.deadline` 原文。\n4. 只输出正文文本，不要 JSON、不要代码围栏、不要解释。\n5. 若下方给“审核意见”，必须逐条修正后重新输出正文。\n\n\n\n\n----\n\n# 交付方式（优先级最高，覆盖上文任何\"输出/只写正文/输出 JSON\"的字面含义）\n\n**你不是在对话里交作业，而是在一个受限的 DSH 会话里操作业务系统。**\n上面要求你产出的\"正文 / JSON\"，必须作为参数放进**业务工具调用**里；\n把正文写在本轮的聊天回复里 = **什么都没交付**（任务库里不会有任何 revision）。\n\n## 先取岗位知识与工具面（各一次；之后由你自己决定顺序）\n\n- 技能：调 `skill`，`name = \"s2-doc-draft\"`。技能是**知识**（检查单、禁区、驳回原因码、\n  口径），不含执行顺序。\n- 上下文：调 `mcp__business__biz_read_context`（带 `task_id`），读 `contract`（业务铁律）\n  与 `allowed_tools`（当前状态下可用的**写**工具，按人审状态机派生）。\n- 先落稿还是先校验、要不要重读状态、何时提交，由你按 `allowed_tools` 与工具的真实返回\n  决定；本任务书**不给编号步骤**。\n- 工具参数必须是**合法 JSON**；引用任务用 `task_id`——`biz_draft_validate` 带 `task_id`\n  时服务端自己读任务输入，**不要**把整份 `input` 再内联一遍（既费 token，也容易把\n  JSON 写坏、被 DSH 判成 `MALFORMED_RESPONSE`）。修订工具的字段名是 `new_revision`\n  （不是 `revision`）。\n\n## 契约（硬约束，人审按它判）\n\n- **AI 只起草。** 审核、批准、定稿、对外答复都由人做；工具面里**没有**\n  `biz_finalize` / `approve` 这类工具，不要尝试，也不要声称\"已定稿/已发送\"。\n- **不得编造。** 文号、条款、数字、金额、电话、时限、人名、机关名只能来自要素表或给定\n  材料；明确要求引用而材料不足时标“依据待补”，保存草稿。\n- **不得绕开业务工具。** 没有 shell、没有联网、没有本地文件写入；不要伪造工具返回值。\n- **S1**：校验只传 task_id 和 output，不传 input。若文档没有问题所问金额或处罚规定，\n  直接起草拒答，refused=true，citations=[]，refusal_reason 说明缺少的规定。禁止为自检新增文档。\n  `quote` 必须是指定条款里**逐字连续**的片段、`article` 写文档里真实存在的条号、\n  遇到多项措施，逐项写“一是原句。二是原句。”。每项只摘一条材料原句，输出对应\n  citations（同一条款也可引多次）；不得另加效果推断、重复结论或无引文导语。\n  `doc_id` 只能取输入文档；不可答就 `refused=true` 拒答并说明缺什么；不写文档外知识，\n  不宣称\"准确率/置信度\"。\n- **S2**：只写正文；标题、主送、落款、成文日期、联系方式块由装配器生成；正文里不得出现\n  \"联系人：\"/\"联系电话：\"或任何电话号码。\n- **S3**：决议逐条人工确认；`owner` 必须逐字来自参会名单；期限必须可解析成日期，\n  不能解析就写\"待定\"交人工，不要猜。\n\n## 本轮参数（逐字使用，不要改写、不要编造）\n\n    task_id  = \"task-0016\"\n    revision = 1\n    stage    = \"initial\"\n    assemble = true\n    _dsh     = {\"session_id\": \"dshtok-gui-20261206T155427-S2-initial-19-4adad028ab85\", \"call_id\": \"task-0016:r1\"}\n\n`_dsh` 必须出现在**每一次**写工具调用（`biz_draft_write` / `biz_revision_revise` /\n`biz_draft_submit`）的参数里，值逐字复制上面的令牌；缺了它审计链就断。\n\n**任务已经由平台建好（`task_id` 就是上面这个）**：所有业务工具都只用 `task_id` 引用任务，\n不要把 `scenario` / `input` / `title` / `sla_hours` 传进写工具（那是\"新开任务\"的入口，\n本会话不需要），也不要从 `biz_read_context` 的返回里把整段输入/正文再抄进参数——\n工具参数越长越容易写坏成非法 JSON，DSH 会直接判 `MALFORMED_RESPONSE` 终止会话。\n`biz_read_context` 只看 `state` / `current_revision` / `contract` / `allowed_tools`。\n\n## 这一轮是新稿还是修订\n\n本轮是 **initial（新任务初稿）**：落稿用 `biz_draft_write`（新建初稿）。\n\n## 写入什么：`content`（产物正文）与 `output`（结构化事实）分开\n\n业务工具的 `content` 通常就是可读的 draft.md。S1 来源句选择模式由服务端装配正文；\n场景 prompt 要求的严格 JSON 属于结构化事实，只能放 `output`。\n\n| 场景 | `content`（draft.md 正文） | `output`（结构化 JSON） |\n|---|---|---|\n| S2 | 公文正文，纯 markdown 文本 | 可省略 |\n| S1 | 多项措施可填“依据所选来源句起草”；其他答复填可读正文 | 有索引的多项措施填 refused=false、source_version、evidence_ids。单项答复或拒答沿用 refused/answer/citations |\n| S3 | `minutes_md`：`# ` 开头的标题 + 议题/决议/待办三节 | 场景 prompt 的完整 JSON（topics/decisions/action_items/attendees） |\n\n**禁止把整段 JSON 塞进 `content`**（首字符是左花括号的产物会被判为不可读）。\n\n## 交付到哪一步\n\n- 真实落稿后**提交审批**（`biz_draft_submit`）。提交的前置由服务端强制：最近一版必须有\n  确定性校验结果且 `validation.ok = true`；**校验不通过就不要提交**，把这一版留给人工审核。\n- 提交前可以（也建议）用 `biz_draft_validate` 自检一次：它是只读的确定性输入，不是判分；\n  `ok=false` 时按问题修稿，**不要**为了让分数好看改事实或补编造要素。\n- 服务端返回 409 时照它的说法做（通常是\"当前状态不可写：修订请用 `biz_revision_revise`\"\n  或\"这一版还没有通过确定性校验\"）；不要换一个工具绕开，也不要伪造结果。\n- 任务书要求**只写正文**时（S2 正文模式）：标题、主送、联系方式、落款、日期由装配器\n  负责，校验会因为缺这些块而 `ok=false`——这是**预期**的，不要改成全稿、不要补联系方式、\n  不要反复重写或反复提交同一版；把正文留给人工审核。\n- 同一个被拒绝的动作（409/422）不要原地重试：按错误信息换该用的工具，或就此收尾。\n- 你的产出永远是**待审稿**，不是最终版。\n\n## 收尾\n\n落稿（并提交）后，本轮回复**只输出一行**：`DONE`\n（不要解释、不要 Markdown、不要复述正文、不要总结）。\n\n依据按文件和条款逐条对照。材料不足时标明依据待补并保存草稿。\n逐句区分当前事项的事实、明确交办和待核信息。可用自己的话陈述材料已经记载的事实；交办须有原文授权，并保留责任人、动作、对象、接收方、频次、条件和免报范围。标为历史体例、参考样稿的文字仅供行文格式参考。\n按本事项所处阶段落笔。已办报告写材料记载的办理动作和结果；没有后续交办时，不向收文方布置跟踪、留存或反馈。正文末段可写材料已有的期限或结果；缺项可写待核占位，不为凑足三段增设要求。\n材料不足时仍保存有据的可编辑草稿。要素表列明依据而未提供原文时，可写“要素表列有……，未提供原文，【依据待补】”；不声称已经依该条款执行。其他必需缺项写明【待补：具体缺项】。没有材料支持的受理、进展、台账记录、补正职责均不写；也不要把拟办或应办写成已报告、已确认或已归档。\n按来源分句。只有条文本身载明的事项才写“根据某条”；本次办理记录中的事实、时限和联系人可另句写“本次记录载明……”，一般任务说明另句交代。材料写有“本次办理记录”只表明有记录，写明由谁撰写、留存时须有相应原文。\n仅为要素表的必需缺项或材料明确要求但尚无依据的事实留待补标记，并保存草稿。材料足以说明办理结果时直接报告已有事实；不索取材料未要求的台账、总量、编号区间或明细。\n"
+          },
+          "count": 1,
+          "lastSeq": 8
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 34,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 34,
+        "val": {
+          "preset": "workspace-write",
+          "sandbox": "workspace-write",
+          "approval": "ask",
+          "seeded": false
+        }
+      },
+      "workingDirectory": {
+        "ver": 1,
+        "seq": 34,
+        "val": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\runtime\\runs\\old-syntax20\\work"
+      }
+    }
+  }
+}

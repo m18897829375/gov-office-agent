@@ -1,0 +1,21 @@
+base = http://127.0.0.1:18301
+one-click login link = http://127.0.0.1:18301/#key=reviewer-key
+[1] GET /index.html -> 200 bytes=5350 app.js=True defer_panel=True
+[2] GET /app.js -> 200 applyKeyFromHash=True
+[3] GET /v1/scenarios/reviews?status=pending_review (reviewer) -> 200
+    count=None status=None
+    review-0001 task-0001 S2 r1 submitter=clerk-01
+    review-0002 task-0002 S2 r2 submitter=clerk-01
+    review-0003 task-0003 S1 r1 submitter=clerk-01
+[4] GET /v1/scenarios/tasks/task-0001 (reviewer) -> 200 state=pending_review pending_review=review-0001 allowed_actions=['approve', 'reject', 'timeout']
+[4] GET /v1/scenarios/tasks/task-0002 (reviewer) -> 200 state=pending_review pending_review=review-0002 allowed_actions=['approve', 'reject', 'timeout']
+[4] GET /v1/scenarios/tasks/task-0003 (reviewer) -> 200 state=pending_review pending_review=review-0003 allowed_actions=['approve', 'reject', 'timeout']
+[5] clerk GET reviews -> 403 (expect 403)
+[6] clerk POST review-0001/decide -> 403 (expect 403)
+[7] task-0001 state after failed decide = pending_review (expect pending_review)
+[8] POST /v1/approvals/deferred (clerk) -> 201 id=ap-0004
+[9] GET /v1/approvals/deferred (reviewer) -> 200 count=1
+[10] clerk decide own deferred -> 403 (expect 403)
+[11] reviewer decide deferred -> 200 {'approval_id': 'ap-0004', 'status': 'approved', 'approver': 'reviewer-01', 'decided_at': '2026-11-30T18:42:53.409503', 'executed': False, 'note': '执行由 DSH 侧在 allowed-once 回填后发生；审批台不代执行'}
+[12] poll deferred as clerk -> 200 status=approved approver=reviewer-01 note=human_approved
+[13] re-decide same deferred -> 409 (expect 409)

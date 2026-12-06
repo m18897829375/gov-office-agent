@@ -1,0 +1,64 @@
+{
+  "allowlist": "C:/Users/ASUS/Desktop/agent开发项目/harness-v1/supply/allowlist.yaml",
+  "checks": {
+    "audit_path": true,
+    "defer_approval": true,
+    "deny_limits": true,
+    "mcp_allowlisted": true,
+    "policy_same_file": true
+  },
+  "env_file": "C:/Users/ASUS/AppData/Local/Temp/gating-drill/env.valid",
+  "gates": {
+    "audit_correlation": {
+      "ok": true,
+      "reasons": []
+    },
+    "finish_orchestrator_only": {
+      "ok": true,
+      "reasons": []
+    },
+    "root_scope_budget": {
+      "ok": false,
+      "reasons": [
+        "budget_scope must be 'root'"
+      ]
+    },
+    "unified_policy": {
+      "ok": true,
+      "reasons": []
+    }
+  },
+  "gating": "C:/Users/ASUS/AppData/Local/Temp/gating-drill/gating-bad-scope.yaml",
+  "mcp_servers": [
+    "deterministic-lab"
+  ],
+  "multi_agent": {
+    "enabled": true,
+    "enabled_ids": [
+      "subagent"
+    ],
+    "explicitly_disabled": [
+      "agent-team"
+    ],
+    "unverified": [
+      "ptc-runtime",
+      "subagent-fork-in-process",
+      "subagent-spawn-in-process",
+      "tool-agent-team",
+      "tool-subagent",
+      "tool-subagent-control",
+      "tool-subagent-fork",
+      "tool-workflow",
+      "workflow-ptc"
+    ]
+  },
+  "ok": false,
+  "profile": "C:/Users/ASUS/AppData/Local/Temp/gating-drill/profile-enabled.yml",
+  "violations": [
+    {
+      "code": "BUDGET_SCOPE_NOT_ROOT",
+      "detail": "gates.root_scope_budget.budget_scope must be 'root'",
+      "gate": "root_scope_budget"
+    }
+  ]
+}

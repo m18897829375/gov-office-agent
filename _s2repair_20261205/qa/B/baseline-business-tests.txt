@@ -1,0 +1,81 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_____________________ test_submit_requires_validation_ok ______________________
+
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2repair_20261205\\A\\harness-v1\\mcp\\business_server.py'>
+brt = Runtime(root=WindowsPath('C:/Users/ASUS/AppData/Local/Temp/pytest-of-ASUS/pytest-768/test_submit_requires_validatio0/b...TrajectoryWriter object at 0x000001F4D5E26110>, gateway=<gov_harness.gateway.ToolGateway object at 0x000001F4D5E25B50>)
+bclient = <starlette.testclient.TestClient object at 0x000001F4D5FA4A90>
+
+    def test_submit_requires_validation_ok(server, brt, bclient) -> None:
+        task_id = open_task(bclient, idem="state-validation")
+        written = write_draft(server, task_id)  # 未装配正文 → validation.ok=false
+        assert written["ok"] is True
+        assert (written["validation"] or {}).get("ok") is False, written["validation"]
+    
+        sub = server.biz_draft_submit(task_id=task_id)
+        assert sub["ok"] is False, sub
+        assert sub["error"]["status"] == 409 and sub["error"]["code"] == "state_conflict"
+>       assert "validation.ok" in sub["error"]["message"]
+E       AssertionError: assert 'validation.ok' in 's2_validation: 标题/主送/成文日期/落款四项未全部通过确定性格式检查；缺少标准联系方式块（联系人/联系电话）；要素 issuing_agency 未出现在正文中；要素 main_recipient 未出现在正文中；要素 subject 未出现在正文中；要素 basis 未出现在正文中；要素 deadline 未出现在正文中'
+
+tests\test_business_mcp.py:475: AssertionError
+---------------------------- Captured stderr call -----------------------------
+[gov-business] WARN biz_draft_write: S2 装配生效（标题/主送/落款/成文日期按要素表装配）
+_______________ test_legacy_submit_without_body_keeps_old_path ________________
+
+bclient = <starlette.testclient.TestClient object at 0x000001F4D79EDFD0>
+brt = Runtime(root=WindowsPath('C:/Users/ASUS/AppData/Local/Temp/pytest-of-ASUS/pytest-768/test_legacy_submit_without_bod0/b...TrajectoryWriter object at 0x000001F4D75D8DD0>, gateway=<gov_harness.gateway.ToolGateway object at 0x000001F4D76A2F90>)
+
+    def test_legacy_submit_without_body_keeps_old_path(bclient, brt) -> None:
+        """旧 `POST /submit`（无 body）不产生 biz.draft.submit 行：C3 行为零漂移。"""
+        task_id = open_task(bclient, idem="open-legacy")
+        bclient.post(
+            f"/v1/scenarios/tasks/{task_id}/drafts",
+            json={"content": "# 正文", "revision": 1},
+            headers=bearer("clerk-key"),
+        )
+        resp = bclient.post(f"/v1/scenarios/tasks/{task_id}/submit", headers=bearer("clerk-key"))
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"error":{"code":"state_conflict","message":"s2_validation: 标题/主送/成文日期/落款四项未全部通过确定性格式检查；缺少标准联系方式块（联系人/联系电话）；要素 issuing_agency 未出现在正文中；要素 main_recipient 未出现在正文中；要素 subject 未出现在正文中；要素 basis 未出现在正文中；要素 deadline 未出现在正文中","request_id":"req-55f6b038fd77","details":{"reason":"citation_check_failed"}}}
+E       assert 409 == 200
+E        +  where 409 = <Response [409 Conflict]>.status_code
+
+tests\test_business_mcp.py:924: AssertionError
+============================== warnings summary ===============================
+tests/test_business_mcp.py::test_submit_requires_validation_ok
+tests/test_business_mcp.py::test_legacy_submit_without_body_keeps_old_path
+  C:\Users\ASUS\Desktop\agent开发项目\_s2repair_20261205\A\harness-v1\api\file_library.py:55: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+tests/test_business_mcp.py::test_submit_requires_validation_ok
+tests/test_business_mcp.py::test_submit_requires_validation_ok
+tests/test_business_mcp.py::test_legacy_submit_without_body_keeps_old_path
+tests/test_business_mcp.py::test_legacy_submit_without_body_keeps_old_path
+  C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py:4495: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)
+
+tests/test_business_mcp.py::test_submit_requires_validation_ok
+tests/test_business_mcp.py::test_legacy_submit_without_body_keeps_old_path
+  C:\Users\ASUS\Desktop\agent开发项目\_s2repair_20261205\A\harness-v1\api\file_library.py:59: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_business_mcp.py::test_submit_requires_validation_ok - Asser...
+FAILED tests/test_business_mcp.py::test_legacy_submit_without_body_keeps_old_path
+2 failed, 8 warnings in 2.62s

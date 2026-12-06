@@ -1,0 +1,46 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+.............................................F.......................... [ 28%]
+........................................................................ [ 35%]
+........................................................................ [ 42%]
+........................................................................ [ 49%]
+........................................................................ [ 56%]
+........................................................................ [ 63%]
+........................................................................ [ 70%]
+........................................................................ [ 77%]
+........................................................................ [ 84%]
+........................................................................ [ 91%]
+............................................................F........... [ 98%]
+....................                                                     [100%]
+================================== FAILURES ===================================
+____________________ test_bundle_tree_has_all_runtime_dirs ____________________
+
+    @pytest.mark.skipif(not (BUNDLE / "tree" / "harness-v1").is_dir(), reason="bundle 未构建")
+    def test_bundle_tree_has_all_runtime_dirs() -> None:
+        mod = _load_build_module()
+        hv = BUNDLE / "tree" / "harness-v1"
+        missing = mod.verify_tree(hv)
+>       assert missing == [], f"bundle tree 缺运行期目录/关键文件: {missing}"
+E       AssertionError: bundle tree 缺运行期目录/关键文件: ['ops/ (missing)', 'ops/backup.py (missing file)', 'ops/restore.py (missing file)']
+E       assert ['ops/ (missi...issing file)'] == []
+E         
+E         Left contains 3 more items, first extra item: 'ops/ (missing)'
+E         Use -v to get more diff
+
+tests\test_bundle_manifest.py:163: AssertionError
+__________________ test_task_page_has_session_panel_elements __________________
+
+    def test_task_page_has_session_panel_elements() -> None:
+        """「AI 会话」面板的 DOM 契约：会话摘要/事件流/指令/材料区都在 `task.html` 里。"""
+        task = (WEB / "task.html").read_text(encoding="utf-8")
+        for token in B3_PANEL_TOKENS:
+>           assert token in task, f"task.html missing {token}"
+E           AssertionError: task.html missing id="session-list"
+E           assert 'id="session-list"' in '<!doctype html>\n<html lang="zh-CN">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device...\n    </div>\n  </dialog>\n\n  <div id="toast-host"></div>\n  <script src="app.js?v=b4a"></script>\n</body>\n</html>\n'
+
+tests\test_web_contract.py:284: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_bundle_manifest.py::test_bundle_tree_has_all_runtime_dirs
+FAILED tests/test_web_contract.py::test_task_page_has_session_panel_elements
+2 failed, 1026 passed in 136.95s (0:02:16)

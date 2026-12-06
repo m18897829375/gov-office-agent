@@ -1,0 +1,73 @@
+{
+  "target": "/root/gov",
+  "generated_at": "2026-11-30T19:18:43+0800",
+  "elapsed_s": 32.5,
+  "install_info": {
+    "app_version": "harness-v1+m6/m7a",
+    "installed_at": "2026-11-30T19:18:11+08:00",
+    "target": "/root/gov",
+    "bundle": "./bundle",
+    "manifest_sha256": "bb6cad189e01ffa02236a560dcd1a155f600b47d1f097883a164fc5efc18d33c",
+    "python": "3.12.16",
+    "python_tag": "cp312",
+    "platform": "linux-x86_64",
+    "wheels_dir": "wheels-linux-cp312",
+    "wheels": 29,
+    "previous_version": null,
+    "offline": true
+  },
+  "versions": {
+    "sqlalchemy": "2.0.48",
+    "PyYAML": "6.0.3",
+    "jsonschema": "4.25.1",
+    "pytest": "9.0.3",
+    "fastapi": "0.115.5",
+    "starlette": "0.41.3",
+    "uvicorn": "0.46.0",
+    "httpx": "0.28.1",
+    "pydantic": "2.13.3"
+  },
+  "policy_fingerprint": "sha256:acbd72898e5db4b70a21fc0f505a70a1e45f0d9765eed307eae36d421c9ad3e7",
+  "checks": [
+    {
+      "name": "venv",
+      "ok": true,
+      "detail": "/root/gov/venv/bin/python"
+    },
+    {
+      "name": "imports",
+      "ok": true,
+      "detail": "imports-ok\n"
+    },
+    {
+      "name": "policy_compile",
+      "ok": true,
+      "detail": "{\"out\": \"/tmp/verify-policy-es75d8fn/policy.rules.json\", \"rules\": 5, \"tools\": 10, \"policy_fingerprint\": \"sha256:9867df59fddd7ba3033190ae30d0f2a4a59ee5107c350a2b2795856f5f12d1d5\", \"source_sha256\": \"sha256:acbd72898e5db4b70a21fc0f505a70a1e45f0d9765eed307eae36d421c9ad3e7\"}\n\ncompile_json deterministic match (LF-normalized): True[ok] opa.rego / opa.meta.json 与 policy.yaml 一致\n"
+    },
+    {
+      "name": "gate_regression",
+      "ok": true,
+      "detail": "[gate] PASS（回归套件通过）\n  - regressions: 15/15\n[gate] report: /root/gov/app/harness-v1/eval/runs/latest/report.md\n"
+    },
+    {
+      "name": "pytest",
+      "ok": false,
+      "detail": "13 failed, 581 passed, 15 skipped, 1 warning in 29.57s\n=False, tokens=0, approval_id=None, blocked=False, reason='opa:fail_closed:opa_unavailable:connection', attempts=0).ok\n\nharness-v1/tests/test_policy_opa.py:325: AssertionError\n=============================== warnings summary ===============================\n../venv/lib/python3.12/site-packages/starlette/testclient.py:40\n  /root/gov/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED harness-v1/tests/test_egress_proxy.py::test_authorize_metadata_denied_even_with_test_flag\nFAILED harness-v1/tests/test_policy_opa.py::test_decide_maps_verdict_rule_and_fingerprint\nFAILED harness-v1/tests/test_policy_opa.py::test_required_role_is_passed_through\nFAILED harness-v1/tests/test_policy_opa.py::test_only_minimal_input_is_sent\nFAILED harness-v1/tests/test_policy_opa.py::test_failure_modes_fail_closed[http500-http_500]\nFAILED harness-v1/tests/test_policy_opa.py::test_failure_modes_fail_closed[badjson-bad_json]\nFAILED harness-v1/tests/test_policy_opa.py::test_failure_modes_fail_closed[empty-empty_result]\nFAILED harness-v1/tests/test_policy_opa.py::test_failure_modes_fail_closed[not_object-bad_json]\nFAILED harness-v1/tests/test_policy_opa.py::test_failure_modes_fail_closed[invalid_verdict-invalid_verdict]\nFAILED harness-v1/tests/test_policy_opa.py::test_failure_modes_fail_closed[missing_rule-missing_rule]\nFAILED harness-v1/tests/test_policy_opa.py::test_timeout_fails_closed - Asser...\nFAILED harness-v1/tests/test_policy_opa.py::test_build_runtime_wires_opa_engine\nFAILED harness-v1/tests/test_policy_opa.py::test_build_runtime_opa_require_approval_roundtrip\n13 failed, 581 passed, 15 skipped, 1 warning in 29.57s\n"
+    },
+    {
+      "name": "policy_fingerprint",
+      "ok": true,
+      "detail": "sha256:acbd72898e5db4b70a21fc0f505a70a1e45f0d9765eed307eae36d421c9ad3e7"
+    },
+    {
+      "name": "authz",
+      "ok": true,
+      "detail": "authz-ok\n"
+    }
+  ],
+  "passed": false,
+  "excluded": [
+    "test_redteam_js_crosscheck"
+  ],
+  "excluded_reason": "需要 Node 运行时（插件镜像/交叉校验）；离线 Python 包不含 node"
+}

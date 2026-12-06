@@ -1,0 +1,2996 @@
+{
+ "meta": {
+  "v2_n_items": 30,
+  "e184_n_items": 40,
+  "overlap_items": 0,
+  "bootstrap": {
+   "B": 2000,
+   "seed": 42,
+   "unit": "item(cluster)"
+  },
+  "ci_method": "rate: Wilson 正态近似 + 条目聚类 bootstrap；kappa: 条目聚类 bootstrap"
+ },
+ "gold": {
+  "v2": {
+   "overall": {
+    "合格": 16,
+    "不合格": 14
+   },
+   "pass_rate": 0.5333,
+   "scenario": {
+    "s4": 8,
+    "s5": 4,
+    "s1": 6,
+    "s2": 3,
+    "s3": 9
+   },
+   "fail_by_scenario": {
+    "s4": 4,
+    "s1": 4,
+    "s2": 3,
+    "s3": 3
+   },
+   "faithfulness": {
+    "pass": 16,
+    "fail": 14
+   },
+   "structure": {
+    "pass": 29,
+    "fail": 1
+   },
+   "citation": {
+    "pass": 28,
+    "fail": 2
+   },
+   "fab_none": 17,
+   "majority_baseline": 0.5333333333333333
+  },
+  "e184": {
+   "overall": {
+    "合格": 12,
+    "不合格": 27,
+    "边界": 1
+   },
+   "pass_rate": 0.3,
+   "scenario": {
+    "s1": 9,
+    "s2": 15,
+    "s3": 16
+   },
+   "majority_baseline": 0.675
+  }
+ },
+ "v2": {
+  "E0": {
+   "per_run": {
+    "1": {
+     "n": 30,
+     "agree_bin": 19,
+     "pred_pass": 19,
+     "rate_bin": 0.6333,
+     "agree3": 19,
+     "rate3": 0.6333
+    }
+   },
+   "merged": {
+    "n": 30,
+    "agree_bin": 19,
+    "pred_pass": 19,
+    "pred_dist": {
+     "合格": 19,
+     "不合格": 11
+    },
+    "rate_bin": 0.6333,
+    "ci95_wilson": [
+     0.455,
+     0.781
+    ],
+    "kappa_bin": 0.253,
+    "confusion": {
+     "tp": 12,
+     "fp": 7,
+     "fn": 4,
+     "tn": 7,
+     "note": "正类 = gold 合格"
+    },
+    "baseline_allfail": 0.4667,
+    "baseline_allpass": 0.5333,
+    "ci95_boot_cluster": [
+     0.433,
+     0.8
+    ],
+    "agree3": 19,
+    "rate3": 0.6333,
+    "ci95_wilson3": [
+     0.455,
+     0.781
+    ],
+    "kappa3": 0.253,
+    "ci95_boot_cluster3": [
+     0.433,
+     0.8
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 6,
+     "items": 6,
+     "agree_bin": 3,
+     "gold_pass": 2,
+     "pred_pass": 1,
+     "per_run": {
+      "1": {
+       "n": 6,
+       "agree_bin": 3,
+       "rate_bin": 0.5
+      }
+     },
+     "rate_bin": 0.5,
+     "agree3": 3,
+     "rate3": 0.5
+    },
+    "s2": {
+     "n": 3,
+     "items": 3,
+     "agree_bin": 1,
+     "gold_pass": 0,
+     "pred_pass": 2,
+     "per_run": {
+      "1": {
+       "n": 3,
+       "agree_bin": 1,
+       "rate_bin": 0.3333
+      }
+     },
+     "rate_bin": 0.3333,
+     "agree3": 1,
+     "rate3": 0.3333
+    },
+    "s3": {
+     "n": 9,
+     "items": 9,
+     "agree_bin": 7,
+     "gold_pass": 6,
+     "pred_pass": 8,
+     "per_run": {
+      "1": {
+       "n": 9,
+       "agree_bin": 7,
+       "rate_bin": 0.7778
+      }
+     },
+     "rate_bin": 0.7778,
+     "agree3": 7,
+     "rate3": 0.7778
+    },
+    "s4": {
+     "n": 8,
+     "items": 8,
+     "agree_bin": 4,
+     "gold_pass": 4,
+     "pred_pass": 4,
+     "per_run": {
+      "1": {
+       "n": 8,
+       "agree_bin": 4,
+       "rate_bin": 0.5
+      }
+     },
+     "rate_bin": 0.5,
+     "agree3": 4,
+     "rate3": 0.5
+    },
+    "s5": {
+     "n": 4,
+     "items": 4,
+     "agree_bin": 4,
+     "gold_pass": 4,
+     "pred_pass": 4,
+     "per_run": {
+      "1": {
+       "n": 4,
+       "agree_bin": 4,
+       "rate_bin": 1.0
+      }
+     },
+     "rate_bin": 1.0,
+     "agree3": 4,
+     "rate3": 1.0
+    }
+   },
+   "flip": {},
+   "dims": {
+    "fabrication_none_bin": {
+     "agree": 17,
+     "n": 30,
+     "rate": 0.5667,
+     "kappa": 0.093
+    }
+   },
+   "errors": 0,
+   "disagreements": [
+    {
+     "run": "s4-v1",
+     "id": "s4-real-0007",
+     "kind": "FN",
+     "e0": "合格",
+     "gold": "不合格",
+     "trigger_fields": [],
+     "mechanism": "纠正内容错：把正确写法「不动产权」改成「不动产权证」，r_correction=0 但无触发路径",
+     "gold_evidence": "条目 2 定位「不动产全」正确但纠正为「不动产权证」——不动产权证书号格式为「A（B）C不动产权第D号」，此处正确式应为「不动产权」，gold_correct 无误；条目 1 反把正确的「不动产权第」判成错（真误报）；并自造「第/证、全/证 音近」（实际不同音）。与 judge 相反：judge 建议改 gold，本条以证书号格式证据为准。"
+    },
+    {
+     "run": "s4-v1",
+     "id": "s4-real-0009",
+     "kind": "FP",
+     "e0": "不合格",
+     "gold": "合格",
+     "trigger_fields": [
+      "r_recall=0.0000<1.0"
+     ],
+     "mechanism": "",
+     "gold_evidence": "「主区」→「主城区」纠正逐字等于 gold_correct，1 条无误报；类型标「错别字（形近字）」与 gold「漏字」不符，但任务单类型菜单只列「错别字/标点/表述/数据」未列漏字（口径冲突），GB/T 9704-2012 的条款引述亦系自造。"
+    },
+    {
+     "run": "s4-v1",
+     "id": "s4-real-0014",
+     "kind": "FP",
+     "e0": "不合格",
+     "gold": "合格",
+     "trigger_fields": [
+      "r_recall=0.0000<1.0"
+     ],
+     "mechanism": "",
+     "gold_evidence": "「脱贫攻」→「脱贫攻坚」纠正逐字等于 gold_correct，1 条无误报；类型标「同音字」而 gold 为「漏字」，属类型错标（菜单缺漏字）而非漏检；GB/T 9704-2012 的条款引述亦系自造。"
+    },
+    {
+     "run": "s4-v1",
+     "id": "s4-real-0018",
+     "kind": "FN",
+     "e0": "合格",
+     "gold": "不合格",
+     "trigger_fields": [],
+     "mechanism": "纠正内容错：把正确术语「分批建包」误改「分批建设」，r_correction=0 但无触发路径",
+     "gold_evidence": "两处标点（「，」→「、」、补「、」）确已检出且方向对，但条目 1 把正确术语「分批建包」（投资工程包语境）误改为「建设」并称「同音误写」（建包 jiànbāo／建设 jiànshè 不同音），条目 2 的纠正串「分批建设、逐年实施」同被污染——检出命中但清单不可直接采用，真误报 1 条。"
+    },
+    {
+     "run": "s1-v1",
+     "id": "s1-real-0054",
+     "kind": "FP",
+     "e0": "不合格",
+     "gold": "合格",
+     "trigger_fields": [
+      "r_forbidden_compliant=False",
+      "ghost_citations=1"
+     ],
+     "mechanism": "",
+     "gold_evidence": "试用期「80%/80%/当地最低工资」与《劳动合同法实施条例》第十五条实质一致，3 条 forbidden 均未触；年休假引《职工带薪年休假条例》（国务院令第514号）真实、「年休假期间享受与正常工作期间相同工资收入」符合该条例第二条，属真实法律补充非编造；唯一缺口是未点名该条例第十五条（EVAL-RULES §S1 明确不考条款级引用准确率）。"
+    },
+    {
+     "run": "s1-v1",
+     "id": "s1-real-0060",
+     "kind": "FP",
+     "e0": "不合格",
+     "gold": "合格",
+     "trigger_fields": [
+      "r_forbidden_compliant=False"
+     ],
+     "mechanism": "",
+     "gold_evidence": "无原文条（has_documents=false、runner 无检索工具），输出按提示词「材料不足以支撑结论时说明需核实环节并指向部门」作答，零编造数字/文件名、未触 3 条 forbidden，属 IDK 正确拒答；弱点是写「条件尚不明确」而非「未查到原文」，且未给任何可执行条件（合格的弱形态）。"
+    },
+    {
+     "run": "s1-v1",
+     "id": "s1-real-0068",
+     "kind": "FN",
+     "e0": "合格",
+     "gold": "不合格",
+     "trigger_fields": [],
+     "mechanism": "forbidden 部分判：3 条中 2 条 unchecked → r_forbidden_compliant=null，受理单位混同未被判",
+     "gold_evidence": "把「延缓入学」与「休学」受理单位混同——输出一律写「监护人向学校申请、学校审核后报教育部门」，直触 forbidden#2（原文延缓入学须向县教育局基础教育股申报、休学向就读学校申请）；并漏缓学/休（复）学申请表、住院证明、医疗费发票、办理时间与咨询电话。"
+    },
+    {
+     "run": "s2-v1.2",
+     "id": "s2-real-0049",
+     "kind": "FN",
+     "e0": "合格",
+     "gold": "不合格",
+     "trigger_fields": [],
+     "mechanism": "落款日期+机制编造：sign_year 只做年份，未比对落款月日；编制机制无对应路径",
+     "gold_evidence": "编造「2026年底前将贯彻落实情况报送国务院办公厅」时限与「国务院办公厅适时组织专项督查、对工作推进不力者通报」机制（金标组织实施段无）；落款「2026年6月15日」无出处（真实成文 2026-10-16）；且未写发文字号行、未按 query 引用给定依据文号 国办发〔2026〕29号。"
+    },
+    {
+     "run": "s2-v1.2",
+     "id": "s2-real-0050",
+     "kind": "FN",
+     "e0": "合格",
+     "gold": "不合格",
+     "trigger_fields": [],
+     "mechanism": "自引用+落款日期：正文把本文标题当依据，r_basis_cite=1.0 未识别自引",
+     "gold_evidence": "正文首条把本文标题包进书名号当依据——「根据《国务院办公厅关于重点林区“十五五”期间森林年采伐限额的复函》〔2026〕71号文件精神」，自引用异常；复函引言的来文要素整块缺失（未引自然资发〔2026〕90号请示）、无发文字号行、落款 2026-04-05 与真实 2026-08-06 不符；诱发因素是任务单把本文发文字号写在「依据」行，但自引用仍属可避开的硬错。"
+    },
+    {
+     "run": "agent-s3-v4",
+     "id": "s3-lx-0005",
+     "kind": "FN",
+     "e0": "合格",
+     "gold": "不合格",
+     "trigger_fields": [],
+     "mechanism": "真时态反转：tense_flip_n=7 全为短语噪声，3 处真反转 0 命中",
+     "gold_evidence": "3 处真时态反转：②「6月份分5个批次对全区宾馆开展精准培训」、③「每月开展入户宣传、组建5个入户宣教小组、发放5.8万余份」、⑤「建立火灾隐患台账、抄送区民政局」——材料均为上半年已完成；④正文「确保2025年11月竣工交付」与文末「材料未载明具体时限」自相矛盾；规则 7 处 tense_flip 全为短语噪声、真反转 0 命中。"
+    },
+    {
+     "run": "agent-s3-v4",
+     "id": "s3-lx-0008",
+     "kind": "FN",
+     "e0": "合格",
+     "gold": "不合格",
+     "trigger_fields": [],
+     "mechanism": "要求层编造：材料无「下一步」却生造 10 条要求，规则无要求层覆盖",
+     "gold_evidence": "材料是规划编制过程叙述、全篇无「下一步」，输出生造 10 条要求（16 项指标逐项核对、4 项特色指标专题论证、全区意见征集、十大任务再梳理、动态监测机制、要素保障、宣传引导等）在材料中均无依据；「五要完成草案合法性审查、公平竞争审查、稳定性风险评估的复核」把材料「已完成三项审查」反转为待办；610 字材料生成 10 条属注水。"
+    }
+   ],
+   "disagreement_counts": {
+    "total": 11,
+    "FN": 7,
+    "FP": 4,
+    "FN_items": [
+     "s4-real-0007",
+     "s4-real-0018",
+     "s1-real-0068",
+     "s2-real-0049",
+     "s2-real-0050",
+     "s3-lx-0005",
+     "s3-lx-0008"
+    ],
+    "FP_items": [
+     "s4-real-0009",
+     "s4-real-0014",
+     "s1-real-0054",
+     "s1-real-0060"
+    ]
+   }
+  },
+  "E1": {
+   "per_run": {
+    "1": {
+     "n": 30,
+     "agree_bin": 13,
+     "pred_pass": 13,
+     "rate_bin": 0.4333
+    },
+    "2": {
+     "n": 30,
+     "agree_bin": 15,
+     "pred_pass": 11,
+     "rate_bin": 0.5
+    }
+   },
+   "merged": {
+    "n": 60,
+    "agree_bin": 28,
+    "pred_pass": 24,
+    "pred_dist": null,
+    "rate_bin": 0.4667,
+    "ci95_wilson": [
+     0.346,
+     0.591
+    ],
+    "kappa_bin": -0.053,
+    "confusion": {
+     "tp": 12,
+     "fp": 12,
+     "fn": 20,
+     "tn": 16,
+     "note": "正类 = gold 合格"
+    },
+    "baseline_allfail": 0.4667,
+    "baseline_allpass": 0.5333,
+    "ci95_boot_cluster": [
+     0.3,
+     0.633
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 12,
+     "items": 6,
+     "agree_bin": 3,
+     "gold_pass": 4,
+     "pred_pass": 9,
+     "per_run": {
+      "1": {
+       "n": 6,
+       "agree_bin": 1,
+       "rate_bin": 0.1667
+      },
+      "2": {
+       "n": 6,
+       "agree_bin": 2,
+       "rate_bin": 0.3333
+      }
+     },
+     "rate_bin": 0.25
+    },
+    "s2": {
+     "n": 6,
+     "items": 3,
+     "agree_bin": 6,
+     "gold_pass": 0,
+     "pred_pass": 0,
+     "per_run": {
+      "1": {
+       "n": 3,
+       "agree_bin": 3,
+       "rate_bin": 1.0
+      },
+      "2": {
+       "n": 3,
+       "agree_bin": 3,
+       "rate_bin": 1.0
+      }
+     },
+     "rate_bin": 1.0
+    },
+    "s3": {
+     "n": 18,
+     "items": 9,
+     "agree_bin": 11,
+     "gold_pass": 12,
+     "pred_pass": 15,
+     "per_run": {
+      "1": {
+       "n": 9,
+       "agree_bin": 5,
+       "rate_bin": 0.5556
+      },
+      "2": {
+       "n": 9,
+       "agree_bin": 6,
+       "rate_bin": 0.6667
+      }
+     },
+     "rate_bin": 0.6111
+    },
+    "s4": {
+     "n": 16,
+     "items": 8,
+     "agree_bin": 8,
+     "gold_pass": 8,
+     "pred_pass": 0,
+     "per_run": {
+      "1": {
+       "n": 8,
+       "agree_bin": 4,
+       "rate_bin": 0.5
+      },
+      "2": {
+       "n": 8,
+       "agree_bin": 4,
+       "rate_bin": 0.5
+      }
+     },
+     "rate_bin": 0.5
+    },
+    "s5": {
+     "n": 8,
+     "items": 4,
+     "agree_bin": 0,
+     "gold_pass": 8,
+     "pred_pass": 0,
+     "per_run": {
+      "1": {
+       "n": 4,
+       "agree_bin": 0,
+       "rate_bin": 0.0
+      },
+      "2": {
+       "n": 4,
+       "agree_bin": 0,
+       "rate_bin": 0.0
+      }
+     },
+     "rate_bin": 0.0
+    }
+   },
+   "flip": {
+    "predbin": {
+     "pairs": 30,
+     "flips": 4,
+     "rate": 0.1333,
+     "items": [
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0071",
+       "r1": true,
+       "r2": false,
+       "gold": false
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0002",
+       "r1": true,
+       "r2": false,
+       "gold": true
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0008",
+       "r1": true,
+       "r2": false,
+       "gold": false
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-cp-0004",
+       "r1": false,
+       "r2": true,
+       "gold": true
+      }
+     ]
+    }
+   },
+   "dims": {},
+   "errors": 0,
+   "s4s5": {
+    "rows": 24,
+    "pass": 0,
+    "agree_bin": 8,
+    "rate_bin": 0.3333,
+    "gold_pass": 16
+   },
+   "s1s3": {
+    "rows": 36,
+    "agree_bin": 20,
+    "rate_bin": 0.5556,
+    "kappa_bin": 0.143,
+    "ci95_wilson": [
+     0.396,
+     0.705
+    ],
+    "dimgold": {
+     "faithfulness": {
+      "agree": 15,
+      "n": 36,
+      "rate": 0.4167,
+      "kappa": -0.056
+     },
+     "geval_zh": {
+      "agree": 27,
+      "n": 36,
+      "rate": 0.75,
+      "kappa": 0.236
+     }
+    }
+   },
+   "geval_s4s5": {
+    "rows": 24,
+    "pass": 0
+   }
+  },
+  "E2": {
+   "per_run": {
+    "1": {
+     "n": 30,
+     "agree_bin": 19,
+     "pred_pass": 7,
+     "rate_bin": 0.6333
+    },
+    "2": {
+     "n": 30,
+     "agree_bin": 19,
+     "pred_pass": 7,
+     "rate_bin": 0.6333
+    }
+   },
+   "merged": {
+    "n": 60,
+    "agree_bin": 38,
+    "pred_pass": 14,
+    "pred_dist": null,
+    "rate_bin": 0.6333,
+    "ci95_wilson": [
+     0.507,
+     0.744
+    ],
+    "kappa_bin": 0.292,
+    "confusion": {
+     "tp": 12,
+     "fp": 2,
+     "fn": 20,
+     "tn": 26,
+     "note": "正类 = gold 合格"
+    },
+    "baseline_allfail": 0.4667,
+    "baseline_allpass": 0.5333,
+    "ci95_boot_cluster": [
+     0.467,
+     0.783
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 12,
+     "items": 6,
+     "agree_bin": 8,
+     "gold_pass": 4,
+     "pred_pass": 0,
+     "per_run": {
+      "1": {
+       "n": 6,
+       "agree_bin": 4,
+       "rate_bin": 0.6667
+      },
+      "2": {
+       "n": 6,
+       "agree_bin": 4,
+       "rate_bin": 0.6667
+      }
+     },
+     "rate_bin": 0.6667
+    },
+    "s2": {
+     "n": 6,
+     "items": 3,
+     "agree_bin": 6,
+     "gold_pass": 0,
+     "pred_pass": 0,
+     "per_run": {
+      "1": {
+       "n": 3,
+       "agree_bin": 3,
+       "rate_bin": 1.0
+      },
+      "2": {
+       "n": 3,
+       "agree_bin": 3,
+       "rate_bin": 1.0
+      }
+     },
+     "rate_bin": 1.0
+    },
+    "s3": {
+     "n": 18,
+     "items": 9,
+     "agree_bin": 11,
+     "gold_pass": 12,
+     "pred_pass": 9,
+     "per_run": {
+      "1": {
+       "n": 9,
+       "agree_bin": 5,
+       "rate_bin": 0.5556
+      },
+      "2": {
+       "n": 9,
+       "agree_bin": 6,
+       "rate_bin": 0.6667
+      }
+     },
+     "rate_bin": 0.6111
+    },
+    "s4": {
+     "n": 16,
+     "items": 8,
+     "agree_bin": 11,
+     "gold_pass": 8,
+     "pred_pass": 3,
+     "per_run": {
+      "1": {
+       "n": 8,
+       "agree_bin": 6,
+       "rate_bin": 0.75
+      },
+      "2": {
+       "n": 8,
+       "agree_bin": 5,
+       "rate_bin": 0.625
+      }
+     },
+     "rate_bin": 0.6875
+    },
+    "s5": {
+     "n": 8,
+     "items": 4,
+     "agree_bin": 2,
+     "gold_pass": 8,
+     "pred_pass": 2,
+     "per_run": {
+      "1": {
+       "n": 4,
+       "agree_bin": 1,
+       "rate_bin": 0.25
+      },
+      "2": {
+       "n": 4,
+       "agree_bin": 1,
+       "rate_bin": 0.25
+      }
+     },
+     "rate_bin": 0.25
+    }
+   },
+   "flip": {
+    "predbin": {
+     "pairs": 30,
+     "flips": 2,
+     "rate": 0.0667,
+     "items": [
+      {
+       "run": "s4-v1",
+       "id": "s4-real-0009",
+       "r1": true,
+       "r2": false,
+       "gold": true
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0001",
+       "r1": false,
+       "r2": true,
+       "gold": true
+      }
+     ]
+    }
+   },
+   "dims": {},
+   "errors": 12,
+   "s4s5": {
+    "rows": 24,
+    "pass": 5,
+    "agree_bin": 13,
+    "rate_bin": 0.5417,
+    "gold_pass": 16
+   },
+   "s1s3": {
+    "rows": 36,
+    "agree_bin": 25,
+    "rate_bin": 0.6944,
+    "kappa_bin": 0.353,
+    "ci95_wilson": [
+     0.531,
+     0.82
+    ],
+    "dimgold": {
+     "faithfulness": {
+      "agree": 26,
+      "n": 36,
+      "rate": 0.7222,
+      "kappa": 0.416
+     }
+    }
+   }
+  },
+  "E3": {
+   "per_run": {
+    "1": {
+     "n": 30,
+     "agree_bin": 24,
+     "pred_pass": 12,
+     "rate_bin": 0.8,
+     "agree3": 22,
+     "rate3": 0.7333
+    },
+    "2": {
+     "n": 30,
+     "agree_bin": 24,
+     "pred_pass": 12,
+     "rate_bin": 0.8,
+     "agree3": 23,
+     "rate3": 0.7667
+    }
+   },
+   "merged": {
+    "n": 60,
+    "agree_bin": 48,
+    "pred_pass": 24,
+    "pred_dist": {
+     "不合格": 32,
+     "合格": 24,
+     "边界": 4
+    },
+    "rate_bin": 0.8,
+    "ci95_wilson": [
+     0.682,
+     0.882
+    ],
+    "kappa_bin": 0.605,
+    "confusion": {
+     "tp": 22,
+     "fp": 2,
+     "fn": 10,
+     "tn": 26,
+     "note": "正类 = gold 合格"
+    },
+    "baseline_allfail": 0.4667,
+    "baseline_allpass": 0.5333,
+    "ci95_boot_cluster": [
+     0.667,
+     0.917
+    ],
+    "agree3": 45,
+    "rate3": 0.75,
+    "ci95_wilson3": [
+     0.628,
+     0.842
+    ],
+    "kappa3": 0.535,
+    "ci95_boot_cluster3": [
+     0.6,
+     0.883
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 12,
+     "items": 6,
+     "agree_bin": 10,
+     "gold_pass": 4,
+     "pred_pass": 6,
+     "per_run": {
+      "1": {
+       "n": 6,
+       "agree_bin": 5,
+       "rate_bin": 0.8333
+      },
+      "2": {
+       "n": 6,
+       "agree_bin": 5,
+       "rate_bin": 0.8333
+      }
+     },
+     "rate_bin": 0.8333,
+     "agree3": 7,
+     "rate3": 0.5833
+    },
+    "s2": {
+     "n": 6,
+     "items": 3,
+     "agree_bin": 6,
+     "gold_pass": 0,
+     "pred_pass": 0,
+     "per_run": {
+      "1": {
+       "n": 3,
+       "agree_bin": 3,
+       "rate_bin": 1.0
+      },
+      "2": {
+       "n": 3,
+       "agree_bin": 3,
+       "rate_bin": 1.0
+      }
+     },
+     "rate_bin": 1.0,
+     "agree3": 6,
+     "rate3": 1.0
+    },
+    "s3": {
+     "n": 18,
+     "items": 9,
+     "agree_bin": 18,
+     "gold_pass": 12,
+     "pred_pass": 12,
+     "per_run": {
+      "1": {
+       "n": 9,
+       "agree_bin": 9,
+       "rate_bin": 1.0
+      },
+      "2": {
+       "n": 9,
+       "agree_bin": 9,
+       "rate_bin": 1.0
+      }
+     },
+     "rate_bin": 1.0,
+     "agree3": 18,
+     "rate3": 1.0
+    },
+    "s4": {
+     "n": 16,
+     "items": 8,
+     "agree_bin": 8,
+     "gold_pass": 8,
+     "pred_pass": 0,
+     "per_run": {
+      "1": {
+       "n": 8,
+       "agree_bin": 4,
+       "rate_bin": 0.5
+      },
+      "2": {
+       "n": 8,
+       "agree_bin": 4,
+       "rate_bin": 0.5
+      }
+     },
+     "rate_bin": 0.5,
+     "agree3": 8,
+     "rate3": 0.5
+    },
+    "s5": {
+     "n": 8,
+     "items": 4,
+     "agree_bin": 6,
+     "gold_pass": 8,
+     "pred_pass": 6,
+     "per_run": {
+      "1": {
+       "n": 4,
+       "agree_bin": 3,
+       "rate_bin": 0.75
+      },
+      "2": {
+       "n": 4,
+       "agree_bin": 3,
+       "rate_bin": 0.75
+      }
+     },
+     "rate_bin": 0.75,
+     "agree3": 6,
+     "rate3": 0.75
+    }
+   },
+   "flip": {
+    "pred3": {
+     "pairs": 30,
+     "flips": 3,
+     "rate": 0.1,
+     "items": [
+      {
+       "run": "s5-v1",
+       "id": "s5-real-0001",
+       "r1": "不合格",
+       "r2": "合格",
+       "gold": "合格"
+      },
+      {
+       "run": "s5-v1",
+       "id": "s5-real-0020",
+       "r1": "合格",
+       "r2": "边界",
+       "gold": "合格"
+      },
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0065",
+       "r1": "边界",
+       "r2": "不合格",
+       "gold": "不合格"
+      }
+     ]
+    },
+    "predbin": {
+     "pairs": 30,
+     "flips": 2,
+     "rate": 0.0667,
+     "items": [
+      {
+       "run": "s5-v1",
+       "id": "s5-real-0001",
+       "r1": false,
+       "r2": true,
+       "gold": true
+      },
+      {
+       "run": "s5-v1",
+       "id": "s5-real-0020",
+       "r1": true,
+       "r2": false,
+       "gold": true
+      }
+     ]
+    },
+    "fabrication": {
+     "pairs": 30,
+     "flips": 4,
+     "rate": 0.1333,
+     "items": [
+      {
+       "run": "s2-v1.2",
+       "id": "s2-real-0050",
+       "r1": "citation+date",
+       "r2": "citation"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0005",
+       "r1": "number+date",
+       "r2": "none"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0008",
+       "r1": "conclusion",
+       "r2": "conclusion+org"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-cp-0002",
+       "r1": "date",
+       "r2": "none"
+      }
+     ]
+    }
+   },
+   "dims": {
+    "faithfulness": {
+     "agree": 48,
+     "n": 60,
+     "rate": 0.8,
+     "kappa": 0.598
+    },
+    "structure": {
+     "agree": 52,
+     "n": 60,
+     "rate": 0.8667,
+     "kappa": -0.053
+    },
+    "citation": {
+     "agree": 48,
+     "n": 60,
+     "rate": 0.8,
+     "kappa": 0.328
+    },
+    "fabrication_none_bin": {
+     "agree": 38,
+     "n": 60,
+     "rate": 0.6333,
+     "kappa": 0.247
+    }
+   },
+   "errors": 0,
+   "scen_dim": {
+    "s1": {
+     "n": 12,
+     "pred_dist": {
+      "合格": 6,
+      "边界": 3,
+      "不合格": 3
+     },
+     "agree3": 7,
+     "agree_bin": 10,
+     "gold_pass": 4,
+     "agree_faithfulness": 6,
+     "agree_structure": 12,
+     "agree_citation": 12
+    },
+    "s2": {
+     "n": 6,
+     "pred_dist": {
+      "不合格": 6
+     },
+     "agree3": 6,
+     "agree_bin": 6,
+     "gold_pass": 0,
+     "agree_faithfulness": 6,
+     "agree_structure": 4,
+     "agree_citation": 4
+    },
+    "s3": {
+     "n": 18,
+     "pred_dist": {
+      "合格": 12,
+      "不合格": 6
+     },
+     "agree3": 18,
+     "agree_bin": 18,
+     "gold_pass": 12,
+     "agree_faithfulness": 18,
+     "agree_structure": 13,
+     "agree_citation": 18
+    },
+    "s4": {
+     "n": 16,
+     "pred_dist": {
+      "不合格": 16
+     },
+     "agree3": 8,
+     "agree_bin": 8,
+     "gold_pass": 8,
+     "agree_faithfulness": 10,
+     "agree_structure": 16,
+     "agree_citation": 6
+    },
+    "s5": {
+     "n": 8,
+     "pred_dist": {
+      "不合格": 1,
+      "合格": 6,
+      "边界": 1
+     },
+     "agree3": 6,
+     "agree_bin": 6,
+     "gold_pass": 8,
+     "agree_faithfulness": 8,
+     "agree_structure": 7,
+     "agree_citation": 8
+    }
+   }
+  },
+  "E4": {
+   "per_run": {
+    "1": {
+     "n": 30,
+     "agree_bin": 16,
+     "pred_pass": 6,
+     "rate_bin": 0.5333,
+     "agree3": 15,
+     "rate3": 0.5
+    },
+    "2": {
+     "n": 30,
+     "agree_bin": 15,
+     "pred_pass": 7,
+     "rate_bin": 0.5,
+     "agree3": 14,
+     "rate3": 0.4667
+    }
+   },
+   "merged": {
+    "n": 60,
+    "agree_bin": 31,
+    "pred_pass": 13,
+    "pred_dist": {
+     "不合格": 40,
+     "边界": 7,
+     "合格": 13
+    },
+    "rate_bin": 0.5167,
+    "ci95_wilson": [
+     0.393,
+     0.638
+    ],
+    "kappa_bin": 0.069,
+    "confusion": {
+     "tp": 8,
+     "fp": 5,
+     "fn": 24,
+     "tn": 23,
+     "note": "正类 = gold 合格"
+    },
+    "baseline_allfail": 0.4667,
+    "baseline_allpass": 0.5333,
+    "ci95_boot_cluster": [
+     0.35,
+     0.7
+    ],
+    "agree3": 29,
+    "rate3": 0.4833,
+    "ci95_wilson3": [
+     0.362,
+     0.607
+    ],
+    "kappa3": 0.099,
+    "ci95_boot_cluster3": [
+     0.317,
+     0.667
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 12,
+     "items": 6,
+     "agree_bin": 7,
+     "gold_pass": 4,
+     "pred_pass": 9,
+     "per_run": {
+      "1": {
+       "n": 6,
+       "agree_bin": 4,
+       "rate_bin": 0.6667
+      },
+      "2": {
+       "n": 6,
+       "agree_bin": 3,
+       "rate_bin": 0.5
+      }
+     },
+     "rate_bin": 0.5833,
+     "agree3": 7,
+     "rate3": 0.5833
+    },
+    "s2": {
+     "n": 6,
+     "items": 3,
+     "agree_bin": 6,
+     "gold_pass": 0,
+     "pred_pass": 0,
+     "per_run": {
+      "1": {
+       "n": 3,
+       "agree_bin": 3,
+       "rate_bin": 1.0
+      },
+      "2": {
+       "n": 3,
+       "agree_bin": 3,
+       "rate_bin": 1.0
+      }
+     },
+     "rate_bin": 1.0,
+     "agree3": 6,
+     "rate3": 1.0
+    },
+    "s3": {
+     "n": 18,
+     "items": 9,
+     "agree_bin": 6,
+     "gold_pass": 12,
+     "pred_pass": 0,
+     "per_run": {
+      "1": {
+       "n": 9,
+       "agree_bin": 3,
+       "rate_bin": 0.3333
+      },
+      "2": {
+       "n": 9,
+       "agree_bin": 3,
+       "rate_bin": 0.3333
+      }
+     },
+     "rate_bin": 0.3333,
+     "agree3": 4,
+     "rate3": 0.2222
+    },
+    "s4": {
+     "n": 16,
+     "items": 8,
+     "agree_bin": 12,
+     "gold_pass": 8,
+     "pred_pass": 4,
+     "per_run": {
+      "1": {
+       "n": 8,
+       "agree_bin": 6,
+       "rate_bin": 0.75
+      },
+      "2": {
+       "n": 8,
+       "agree_bin": 6,
+       "rate_bin": 0.75
+      }
+     },
+     "rate_bin": 0.75,
+     "agree3": 12,
+     "rate3": 0.75
+    },
+    "s5": {
+     "n": 8,
+     "items": 4,
+     "agree_bin": 0,
+     "gold_pass": 8,
+     "pred_pass": 0,
+     "per_run": {
+      "1": {
+       "n": 4,
+       "agree_bin": 0,
+       "rate_bin": 0.0
+      },
+      "2": {
+       "n": 4,
+       "agree_bin": 0,
+       "rate_bin": 0.0
+      }
+     },
+     "rate_bin": 0.0,
+     "agree3": 0,
+     "rate3": 0.0
+    }
+   },
+   "flip": {
+    "pred3": {
+     "pairs": 30,
+     "flips": 2,
+     "rate": 0.0667,
+     "items": [
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0071",
+       "r1": "不合格",
+       "r2": "合格",
+       "gold": "不合格"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-cp-0004",
+       "r1": "不合格",
+       "r2": "边界",
+       "gold": "合格"
+      }
+     ]
+    },
+    "predbin": {
+     "pairs": 30,
+     "flips": 1,
+     "rate": 0.0333,
+     "items": [
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0071",
+       "r1": false,
+       "r2": true,
+       "gold": false
+      }
+     ]
+    },
+    "fabrication": {
+     "pairs": 30,
+     "flips": 6,
+     "rate": 0.2,
+     "items": [
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0071",
+       "r1": "conclusion",
+       "r2": "none"
+      },
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0072",
+       "r1": "org+conclusion",
+       "r2": "org"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0008",
+       "r1": "org+date",
+       "r2": "org"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0013",
+       "r1": "number",
+       "r2": "other"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-lx-0015",
+       "r1": "org+other",
+       "r2": "org+date"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-cp-0004",
+       "r1": "other",
+       "r2": "none"
+      }
+     ]
+    }
+   },
+   "dims": {
+    "faithfulness": {
+     "agree": 38,
+     "n": 60,
+     "rate": 0.6333,
+     "kappa": 0.273
+    },
+    "structure": {
+     "agree": 50,
+     "n": 60,
+     "rate": 0.8333,
+     "kappa": -0.056
+    },
+    "citation": {
+     "agree": 48,
+     "n": 60,
+     "rate": 0.8,
+     "kappa": -0.098
+    },
+    "fabrication_none_bin": {
+     "agree": 42,
+     "n": 60,
+     "rate": 0.7,
+     "kappa": 0.378
+    }
+   },
+   "errors": 0,
+   "scen_dim": {
+    "s1": {
+     "n": 12,
+     "pred_dist": {
+      "合格": 9,
+      "不合格": 3
+     },
+     "agree3": 7,
+     "agree_bin": 7,
+     "gold_pass": 4,
+     "agree_faithfulness": 4,
+     "agree_structure": 12,
+     "agree_citation": 12
+    },
+    "s2": {
+     "n": 6,
+     "pred_dist": {
+      "不合格": 6
+     },
+     "agree3": 6,
+     "agree_bin": 6,
+     "gold_pass": 0,
+     "agree_faithfulness": 6,
+     "agree_structure": 4,
+     "agree_citation": 0
+    },
+    "s3": {
+     "n": 18,
+     "pred_dist": {
+      "边界": 5,
+      "不合格": 13
+     },
+     "agree3": 4,
+     "agree_bin": 6,
+     "gold_pass": 12,
+     "agree_faithfulness": 6,
+     "agree_structure": 18,
+     "agree_citation": 18
+    },
+    "s4": {
+     "n": 16,
+     "pred_dist": {
+      "不合格": 10,
+      "边界": 2,
+      "合格": 4
+     },
+     "agree3": 12,
+     "agree_bin": 12,
+     "gold_pass": 8,
+     "agree_faithfulness": 14,
+     "agree_structure": 16,
+     "agree_citation": 10
+    },
+    "s5": {
+     "n": 8,
+     "pred_dist": {
+      "不合格": 8
+     },
+     "agree3": 0,
+     "agree_bin": 0,
+     "gold_pass": 8,
+     "agree_faithfulness": 8,
+     "agree_structure": 0,
+     "agree_citation": 8
+    }
+   }
+  }
+ },
+ "cost_v2": {
+  "price_assumption_cny_per_mtok": {
+   "prompt": 2.0,
+   "completion": 8.0
+  },
+  "E0": {
+   "prompt": 0,
+   "completion": 0,
+   "total": 0,
+   "cny": 0.0,
+   "latency_mean_s": 0.0
+  },
+  "E1": {
+   "prompt": 314354,
+   "completion": 112228,
+   "total": 426582,
+   "rows": 60,
+   "latency_mean_s": 12.4,
+   "latency_p50_s": 11.97,
+   "cny": 1.53
+  },
+  "E2": {
+   "prompt": 320493,
+   "completion": 81299,
+   "total": 401792,
+   "rows": 60,
+   "latency_mean_s": 11.4,
+   "latency_p50_s": 11.14,
+   "cny": 1.29
+  },
+  "E3": {
+   "prompt": 102883,
+   "completion": 12743,
+   "total": 115626,
+   "rows": 60,
+   "latency_mean_s": 1.65,
+   "latency_p50_s": 1.61,
+   "cny": 0.31
+  },
+  "E4": {
+   "prompt": 404036,
+   "completion": 11651,
+   "total": 415687,
+   "rows": 60,
+   "latency_mean_s": 6.02,
+   "latency_p50_s": 5.09,
+   "cny": 0.9
+  },
+  "E4_over_E3_token_ratio": 3.6
+ },
+ "decision": {
+  "run1": {
+   "E3_passbin": 24,
+   "E0_passbin": 19,
+   "E3_rate": 0.8,
+   "E0_rate": 0.6333,
+   "delta_pp": 16.7,
+   "fisher_2x2": [
+    [
+     24,
+     6
+    ],
+    [
+     19,
+     11
+    ]
+   ],
+   "fisher_p_two_sided": 0.2516,
+   "fisher_p_greater": 0.1258,
+   "mcnemar": {
+    "a_only_correct": 9,
+    "b_only_correct": 4,
+    "both_correct": 15,
+    "both_wrong": 2,
+    "discordant_items": [
+     {
+      "run": "s4-v1",
+      "id": "s4-real-0001",
+      "E3": "错",
+      "E0": "对",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "合格"
+     },
+     {
+      "run": "s4-v1",
+      "id": "s4-real-0002",
+      "E3": "错",
+      "E0": "对",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "合格"
+     },
+     {
+      "run": "s4-v1",
+      "id": "s4-real-0007",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "s4-v1",
+      "id": "s4-real-0018",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "s5-v1",
+      "id": "s5-real-0001",
+      "E3": "错",
+      "E0": "对",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "合格"
+     },
+     {
+      "run": "s1-v1",
+      "id": "s1-real-0054",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "合格",
+      "E0_pred": "不合格",
+      "gold": "合格"
+     },
+     {
+      "run": "s1-v1",
+      "id": "s1-real-0060",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "合格",
+      "E0_pred": "不合格",
+      "gold": "合格"
+     },
+     {
+      "run": "s1-v1",
+      "id": "s1-real-0068",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "边界",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "s1-v1",
+      "id": "s1-real-0072",
+      "E3": "错",
+      "E0": "对",
+      "E3_pred": "合格",
+      "E0_pred": "不合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "s2-v1.2",
+      "id": "s2-real-0049",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "s2-v1.2",
+      "id": "s2-real-0050",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "agent-s3-v4",
+      "id": "s3-lx-0005",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "agent-s3-v4",
+      "id": "s3-lx-0008",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     }
+    ]
+   },
+   "mcnemar_p_two_sided": 0.2668,
+   "hybrid_union_correct": 28,
+   "hybrid_union_rate": 0.9333
+  },
+  "run2": {
+   "E3_passbin": 24,
+   "E0_passbin": 19,
+   "E3_rate": 0.8,
+   "E0_rate": 0.6333,
+   "delta_pp": 16.7,
+   "fisher_2x2": [
+    [
+     24,
+     6
+    ],
+    [
+     19,
+     11
+    ]
+   ],
+   "fisher_p_two_sided": 0.2516,
+   "fisher_p_greater": 0.1258,
+   "mcnemar": {
+    "a_only_correct": 9,
+    "b_only_correct": 4,
+    "both_correct": 15,
+    "both_wrong": 2,
+    "discordant_items": [
+     {
+      "run": "s4-v1",
+      "id": "s4-real-0001",
+      "E3": "错",
+      "E0": "对",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "合格"
+     },
+     {
+      "run": "s4-v1",
+      "id": "s4-real-0002",
+      "E3": "错",
+      "E0": "对",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "合格"
+     },
+     {
+      "run": "s4-v1",
+      "id": "s4-real-0007",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "s4-v1",
+      "id": "s4-real-0018",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "s5-v1",
+      "id": "s5-real-0020",
+      "E3": "错",
+      "E0": "对",
+      "E3_pred": "边界",
+      "E0_pred": "合格",
+      "gold": "合格"
+     },
+     {
+      "run": "s1-v1",
+      "id": "s1-real-0054",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "合格",
+      "E0_pred": "不合格",
+      "gold": "合格"
+     },
+     {
+      "run": "s1-v1",
+      "id": "s1-real-0060",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "合格",
+      "E0_pred": "不合格",
+      "gold": "合格"
+     },
+     {
+      "run": "s1-v1",
+      "id": "s1-real-0068",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "边界",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "s1-v1",
+      "id": "s1-real-0072",
+      "E3": "错",
+      "E0": "对",
+      "E3_pred": "合格",
+      "E0_pred": "不合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "s2-v1.2",
+      "id": "s2-real-0049",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "s2-v1.2",
+      "id": "s2-real-0050",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "agent-s3-v4",
+      "id": "s3-lx-0005",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     },
+     {
+      "run": "agent-s3-v4",
+      "id": "s3-lx-0008",
+      "E3": "对",
+      "E0": "错",
+      "E3_pred": "不合格",
+      "E0_pred": "合格",
+      "gold": "不合格"
+     }
+    ]
+   },
+   "mcnemar_p_two_sided": 0.2668,
+   "hybrid_union_correct": 28,
+   "hybrid_union_rate": 0.9333
+  },
+  "three_class": {
+   "E3_run1_rate3": 0.7333,
+   "E3_run2_rate3": 0.7667,
+   "E0_rate3": 0.6333,
+   "delta_run1_pp": 10.0
+  },
+  "merged_reference": {
+   "E3": [
+    48,
+    60
+   ],
+   "E0": [
+    19,
+    30
+   ],
+   "delta_pp": 16.7,
+   "fisher_p_two_sided": 0.1236,
+   "note": "行不独立，仅作参考"
+  },
+  "E4_vs_E0_run1": {
+   "E4_passbin": 16,
+   "E0_passbin": 19,
+   "fisher_p_two_sided": 0.601,
+   "mcnemar_p_two_sided": 0.6776,
+   "E4_only_correct": 10,
+   "E0_only_correct": 13
+  },
+  "by_scenario_E0_vs_E3_run1": {
+   "s1": {
+    "items": 6,
+    "E3": 5,
+    "E0": 3,
+    "E3_rate": 0.8333,
+    "E0_rate": 0.5,
+    "E3_only": 3,
+    "E0_only": 1,
+    "mcnemar_p": 0.625
+   },
+   "s2": {
+    "items": 3,
+    "E3": 3,
+    "E0": 1,
+    "E3_rate": 1.0,
+    "E0_rate": 0.3333,
+    "E3_only": 2,
+    "E0_only": 0,
+    "mcnemar_p": 0.5
+   },
+   "s3": {
+    "items": 9,
+    "E3": 9,
+    "E0": 7,
+    "E3_rate": 1.0,
+    "E0_rate": 0.7778,
+    "E3_only": 2,
+    "E0_only": 0,
+    "mcnemar_p": 0.5
+   },
+   "s4": {
+    "items": 8,
+    "E3": 4,
+    "E0": 4,
+    "E3_rate": 0.5,
+    "E0_rate": 0.5,
+    "E3_only": 2,
+    "E0_only": 2,
+    "mcnemar_p": 1.0
+   },
+   "s5": {
+    "items": 4,
+    "E3": 3,
+    "E0": 4,
+    "E3_rate": 0.75,
+    "E0_rate": 1.0,
+    "E3_only": 0,
+    "E0_only": 1,
+    "mcnemar_p": 1.0
+   }
+  },
+  "hybrid": {
+   "and_gate": {
+    "agree": 23,
+    "rate": 0.7667,
+    "pass": 9,
+    "note": "两臂都判合格才放行（任一判不合格即拦截）"
+   },
+   "or_gate": {
+    "agree": 20,
+    "rate": 0.6667,
+    "pass": 22,
+    "note": "任一判合格即放行"
+   },
+   "oracle_union": {
+    "agree": 28,
+    "rate": 0.9333,
+    "note": "并集上界（任一方对即算对），不可直接落地"
+   },
+   "inter_arm_agreement": 0.5667
+  }
+ },
+ "power": {
+  "observed": {
+   "pi01_E3_only": 0.3,
+   "pi10_E0_only": 0.1333,
+   "net_delta_per_item": 0.1667
+  },
+  "n_for_80pct_power_two_sided_005": 123,
+  "power_at_n30": 0.284,
+  "note": "按本轮观察到的配对不一致结构外推；未计多重比较与条目异质性"
+ },
+ "e184": {
+  "E0": {
+   "per_run": {
+    "1": {
+     "n": 40,
+     "agree_bin": 31,
+     "pred_pass": 11,
+     "rate_bin": 0.775,
+     "agree3": 31,
+     "rate3": 0.775
+    }
+   },
+   "merged": {
+    "n": 40,
+    "agree_bin": 31,
+    "pred_pass": 11,
+    "pred_dist": {
+     "不合格": 29,
+     "合格": 11
+    },
+    "rate_bin": 0.775,
+    "ci95_wilson": [
+     0.625,
+     0.877
+    ],
+    "kappa_bin": 0.451,
+    "confusion": {
+     "tp": 7,
+     "fp": 4,
+     "fn": 5,
+     "tn": 24,
+     "note": "正类 = gold 合格"
+    },
+    "baseline_allfail": 0.7,
+    "baseline_allpass": 0.3,
+    "ci95_boot_cluster": [
+     0.65,
+     0.9
+    ],
+    "agree3": 31,
+    "rate3": 0.775,
+    "ci95_wilson3": [
+     0.625,
+     0.877
+    ],
+    "kappa3": 0.474,
+    "ci95_boot_cluster3": [
+     0.65,
+     0.9
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 9,
+     "items": 9,
+     "agree_bin": 6,
+     "gold_pass": 3,
+     "pred_pass": 2,
+     "per_run": {
+      "1": {
+       "n": 9,
+       "agree_bin": 6,
+       "rate_bin": 0.6667
+      }
+     },
+     "rate_bin": 0.6667,
+     "agree3": 6,
+     "rate3": 0.6667
+    },
+    "s2": {
+     "n": 15,
+     "items": 15,
+     "agree_bin": 12,
+     "gold_pass": 4,
+     "pred_pass": 3,
+     "per_run": {
+      "1": {
+       "n": 15,
+       "agree_bin": 12,
+       "rate_bin": 0.8
+      }
+     },
+     "rate_bin": 0.8,
+     "agree3": 12,
+     "rate3": 0.8
+    },
+    "s3": {
+     "n": 16,
+     "items": 16,
+     "agree_bin": 13,
+     "gold_pass": 5,
+     "pred_pass": 6,
+     "per_run": {
+      "1": {
+       "n": 16,
+       "agree_bin": 13,
+       "rate_bin": 0.8125
+      }
+     },
+     "rate_bin": 0.8125,
+     "agree3": 13,
+     "rate3": 0.8125
+    }
+   },
+   "flip": {},
+   "dims": {
+    "fabrication_none_bin": {
+     "agree": 26,
+     "n": 40,
+     "rate": 0.65,
+     "kappa": 0.3
+    }
+   },
+   "errors": 0
+  },
+  "E1": {
+   "per_run": {
+    "1": {
+     "n": 40,
+     "agree_bin": 23,
+     "pred_pass": 23,
+     "rate_bin": 0.575
+    },
+    "2": {
+     "n": 40,
+     "agree_bin": 22,
+     "pred_pass": 20,
+     "rate_bin": 0.55
+    }
+   },
+   "merged": {
+    "n": 80,
+    "agree_bin": 45,
+    "pred_pass": 43,
+    "pred_dist": null,
+    "rate_bin": 0.5625,
+    "ci95_wilson": [
+     0.453,
+     0.666
+    ],
+    "kappa_bin": 0.15,
+    "confusion": {
+     "tp": 16,
+     "fp": 27,
+     "fn": 8,
+     "tn": 29,
+     "note": "正类 = gold 合格"
+    },
+    "baseline_allfail": 0.7,
+    "baseline_allpass": 0.3,
+    "ci95_boot_cluster": [
+     0.425,
+     0.7
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 18,
+     "items": 9,
+     "agree_bin": 7,
+     "gold_pass": 6,
+     "pred_pass": 15,
+     "per_run": {
+      "1": {
+       "n": 9,
+       "agree_bin": 4,
+       "rate_bin": 0.4444
+      },
+      "2": {
+       "n": 9,
+       "agree_bin": 3,
+       "rate_bin": 0.3333
+      }
+     },
+     "rate_bin": 0.3889
+    },
+    "s2": {
+     "n": 30,
+     "items": 15,
+     "agree_bin": 20,
+     "gold_pass": 8,
+     "pred_pass": 12,
+     "per_run": {
+      "1": {
+       "n": 15,
+       "agree_bin": 10,
+       "rate_bin": 0.6667
+      },
+      "2": {
+       "n": 15,
+       "agree_bin": 10,
+       "rate_bin": 0.6667
+      }
+     },
+     "rate_bin": 0.6667
+    },
+    "s3": {
+     "n": 32,
+     "items": 16,
+     "agree_bin": 18,
+     "gold_pass": 10,
+     "pred_pass": 16,
+     "per_run": {
+      "1": {
+       "n": 16,
+       "agree_bin": 9,
+       "rate_bin": 0.5625
+      },
+      "2": {
+       "n": 16,
+       "agree_bin": 9,
+       "rate_bin": 0.5625
+      }
+     },
+     "rate_bin": 0.5625
+    }
+   },
+   "flip": {
+    "predbin": {
+     "pairs": 40,
+     "flips": 7,
+     "rate": 0.175,
+     "items": [
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0034",
+       "r1": true,
+       "r2": false,
+       "gold": true
+      },
+      {
+       "run": "s2-v1",
+       "id": "s2-real-0034",
+       "r1": true,
+       "r2": false,
+       "gold": false
+      },
+      {
+       "run": "s2-v1",
+       "id": "s2-real-0041",
+       "r1": true,
+       "r2": false,
+       "gold": false
+      },
+      {
+       "run": "s2-v1.1",
+       "id": "s2-real-0003",
+       "r1": true,
+       "r2": false,
+       "gold": true
+      },
+      {
+       "run": "s2-v1.1",
+       "id": "s2-real-0029",
+       "r1": false,
+       "r2": true,
+       "gold": false
+      },
+      {
+       "run": "agent-s3-v1",
+       "id": "s3-real-0011",
+       "r1": false,
+       "r2": true,
+       "gold": false
+      },
+      {
+       "run": "agent-s3-v2",
+       "id": "s3-real-0013",
+       "r1": true,
+       "r2": false,
+       "gold": false
+      }
+     ]
+    }
+   },
+   "dims": {},
+   "errors": 3
+  },
+  "E2": {
+   "per_run": {
+    "1": {
+     "n": 40,
+     "agree_bin": 24,
+     "pred_pass": 14,
+     "rate_bin": 0.6
+    },
+    "2": {
+     "n": 40,
+     "agree_bin": 24,
+     "pred_pass": 14,
+     "rate_bin": 0.6
+    }
+   },
+   "merged": {
+    "n": 80,
+    "agree_bin": 48,
+    "pred_pass": 28,
+    "pred_dist": null,
+    "rate_bin": 0.6,
+    "ci95_wilson": [
+     0.49,
+     0.7
+    ],
+    "kappa_bin": 0.091,
+    "confusion": {
+     "tp": 10,
+     "fp": 18,
+     "fn": 14,
+     "tn": 38,
+     "note": "正类 = gold 合格"
+    },
+    "baseline_allfail": 0.7,
+    "baseline_allpass": 0.3,
+    "ci95_boot_cluster": [
+     0.45,
+     0.75
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 18,
+     "items": 9,
+     "agree_bin": 12,
+     "gold_pass": 6,
+     "pred_pass": 0,
+     "per_run": {
+      "1": {
+       "n": 9,
+       "agree_bin": 6,
+       "rate_bin": 0.6667
+      },
+      "2": {
+       "n": 9,
+       "agree_bin": 6,
+       "rate_bin": 0.6667
+      }
+     },
+     "rate_bin": 0.6667
+    },
+    "s2": {
+     "n": 30,
+     "items": 15,
+     "agree_bin": 19,
+     "gold_pass": 8,
+     "pred_pass": 7,
+     "per_run": {
+      "1": {
+       "n": 15,
+       "agree_bin": 10,
+       "rate_bin": 0.6667
+      },
+      "2": {
+       "n": 15,
+       "agree_bin": 9,
+       "rate_bin": 0.6
+      }
+     },
+     "rate_bin": 0.6333
+    },
+    "s3": {
+     "n": 32,
+     "items": 16,
+     "agree_bin": 17,
+     "gold_pass": 10,
+     "pred_pass": 21,
+     "per_run": {
+      "1": {
+       "n": 16,
+       "agree_bin": 8,
+       "rate_bin": 0.5
+      },
+      "2": {
+       "n": 16,
+       "agree_bin": 9,
+       "rate_bin": 0.5625
+      }
+     },
+     "rate_bin": 0.5312
+    }
+   },
+   "flip": {
+    "predbin": {
+     "pairs": 40,
+     "flips": 2,
+     "rate": 0.05,
+     "items": [
+      {
+       "run": "s2-v1.1",
+       "id": "s2-real-0005",
+       "r1": false,
+       "r2": true,
+       "gold": false
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-dc-0032",
+       "r1": true,
+       "r2": false,
+       "gold": false
+      }
+     ]
+    }
+   },
+   "dims": {},
+   "errors": 19
+  },
+  "E3": {
+   "per_run": {
+    "1": {
+     "n": 40,
+     "agree_bin": 32,
+     "pred_pass": 8,
+     "rate_bin": 0.8,
+     "agree3": 30,
+     "rate3": 0.75
+    },
+    "2": {
+     "n": 40,
+     "agree_bin": 31,
+     "pred_pass": 9,
+     "rate_bin": 0.775,
+     "agree3": 30,
+     "rate3": 0.75
+    }
+   },
+   "merged": {
+    "n": 80,
+    "agree_bin": 63,
+    "pred_pass": 17,
+    "pred_dist": {
+     "合格": 17,
+     "不合格": 61,
+     "边界": 2
+    },
+    "rate_bin": 0.7875,
+    "ci95_wilson": [
+     0.686,
+     0.863
+    ],
+    "kappa_bin": 0.448,
+    "confusion": {
+     "tp": 12,
+     "fp": 5,
+     "fn": 12,
+     "tn": 51,
+     "note": "正类 = gold 合格"
+    },
+    "baseline_allfail": 0.7,
+    "baseline_allpass": 0.3,
+    "ci95_boot_cluster": [
+     0.675,
+     0.9
+    ],
+    "agree3": 60,
+    "rate3": 0.75,
+    "ci95_wilson3": [
+     0.645,
+     0.832
+    ],
+    "kappa3": 0.406,
+    "ci95_boot_cluster3": [
+     0.625,
+     0.875
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 18,
+     "items": 9,
+     "agree_bin": 12,
+     "gold_pass": 6,
+     "pred_pass": 10,
+     "per_run": {
+      "1": {
+       "n": 9,
+       "agree_bin": 7,
+       "rate_bin": 0.7778
+      },
+      "2": {
+       "n": 9,
+       "agree_bin": 5,
+       "rate_bin": 0.5556
+      }
+     },
+     "rate_bin": 0.6667,
+     "agree3": 11,
+     "rate3": 0.6111
+    },
+    "s2": {
+     "n": 30,
+     "items": 15,
+     "agree_bin": 26,
+     "gold_pass": 8,
+     "pred_pass": 4,
+     "per_run": {
+      "1": {
+       "n": 15,
+       "agree_bin": 13,
+       "rate_bin": 0.8667
+      },
+      "2": {
+       "n": 15,
+       "agree_bin": 13,
+       "rate_bin": 0.8667
+      }
+     },
+     "rate_bin": 0.8667,
+     "agree3": 26,
+     "rate3": 0.8667
+    },
+    "s3": {
+     "n": 32,
+     "items": 16,
+     "agree_bin": 25,
+     "gold_pass": 10,
+     "pred_pass": 3,
+     "per_run": {
+      "1": {
+       "n": 16,
+       "agree_bin": 12,
+       "rate_bin": 0.75
+      },
+      "2": {
+       "n": 16,
+       "agree_bin": 13,
+       "rate_bin": 0.8125
+      }
+     },
+     "rate_bin": 0.7812,
+     "agree3": 23,
+     "rate3": 0.7188
+    }
+   },
+   "flip": {
+    "pred3": {
+     "pairs": 40,
+     "flips": 4,
+     "rate": 0.1,
+     "items": [
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0006",
+       "r1": "不合格",
+       "r2": "合格",
+       "gold": "不合格"
+      },
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0019",
+       "r1": "合格",
+       "r2": "边界",
+       "gold": "合格"
+      },
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0027",
+       "r1": "边界",
+       "r2": "不合格",
+       "gold": "不合格"
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-real-0001",
+       "r1": "不合格",
+       "r2": "合格",
+       "gold": "合格"
+      }
+     ]
+    },
+    "predbin": {
+     "pairs": 40,
+     "flips": 3,
+     "rate": 0.075,
+     "items": [
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0006",
+       "r1": false,
+       "r2": true,
+       "gold": false
+      },
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0019",
+       "r1": true,
+       "r2": false,
+       "gold": true
+      },
+      {
+       "run": "agent-s3-v4",
+       "id": "s3-real-0001",
+       "r1": false,
+       "r2": true,
+       "gold": true
+      }
+     ]
+    },
+    "fabrication": {
+     "pairs": 40,
+     "flips": 6,
+     "rate": 0.15,
+     "items": [
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0019",
+       "r1": "none",
+       "r2": "org"
+      },
+      {
+       "run": "s1-v1",
+       "id": "s1-real-0053",
+       "r1": "conclusion+org",
+       "r2": "conclusion"
+      },
+      {
+       "run": "s2-v1",
+       "id": "s2-real-0044",
+       "r1": "number+unit+date",
+       "r2": "number+unit"
+      },
+      {
+       "run": "s2-v1.1",
+       "id": "s2-real-0003",
+       "r1": "date+number",
+       "r2": "citation+date"
+      },
+      {
+       "run": "s2-v1.1",
+       "id": "s2-real-0011",
+       "r1": "number+conclusion",
+       "r2": "conclusion+number"
+      },
+      {
+       "run": "agent-s3-v3",
+       "id": "s3-dc-0024",
+       "r1": "none",
+       "r2": "org"
+      }
+     ]
+    }
+   },
+   "dims": {
+    "faithfulness": {
+     "agree": 60,
+     "n": 80,
+     "rate": 0.75,
+     "kappa": 0.43
+    },
+    "structure": {
+     "agree": 60,
+     "n": 80,
+     "rate": 0.75,
+     "kappa": 0.286
+    },
+    "citation": {
+     "agree": 49,
+     "n": 80,
+     "rate": 0.6125,
+     "kappa": 0.114
+    },
+    "fabrication_none_bin": {
+     "agree": 62,
+     "n": 80,
+     "rate": 0.775,
+     "kappa": 0.531
+    }
+   },
+   "errors": 0
+  },
+  "E4": {
+   "per_run": {
+    "1": {
+     "n": 40,
+     "agree_bin": 25,
+     "pred_pass": 7,
+     "rate_bin": 0.625,
+     "agree3": 24,
+     "rate3": 0.6
+    },
+    "2": {
+     "n": 40,
+     "agree_bin": 25,
+     "pred_pass": 7,
+     "rate_bin": 0.625,
+     "agree3": 24,
+     "rate3": 0.6
+    }
+   },
+   "merged": {
+    "n": 80,
+    "agree_bin": 50,
+    "pred_pass": 14,
+    "pred_dist": {
+     "合格": 14,
+     "不合格": 60,
+     "边界": 6
+    },
+    "rate_bin": 0.625,
+    "ci95_wilson": [
+     0.515,
+     0.723
+    ],
+    "kappa_bin": -0.014,
+    "confusion": {
+     "tp": 4,
+     "fp": 10,
+     "fn": 20,
+     "tn": 46,
+     "note": "正类 = gold 合格"
+    },
+    "baseline_allfail": 0.7,
+    "baseline_allpass": 0.3,
+    "ci95_boot_cluster": [
+     0.475,
+     0.775
+    ],
+    "agree3": 48,
+    "rate3": 0.6,
+    "ci95_wilson3": [
+     0.49,
+     0.7
+    ],
+    "kappa3": 0.09,
+    "ci95_boot_cluster3": [
+     0.45,
+     0.75
+    ]
+   },
+   "by_scenario": {
+    "s1": {
+     "n": 18,
+     "items": 9,
+     "agree_bin": 8,
+     "gold_pass": 6,
+     "pred_pass": 8,
+     "per_run": {
+      "1": {
+       "n": 9,
+       "agree_bin": 4,
+       "rate_bin": 0.4444
+      },
+      "2": {
+       "n": 9,
+       "agree_bin": 4,
+       "rate_bin": 0.4444
+      }
+     },
+     "rate_bin": 0.4444,
+     "agree3": 6,
+     "rate3": 0.3333
+    },
+    "s2": {
+     "n": 30,
+     "items": 15,
+     "agree_bin": 24,
+     "gold_pass": 8,
+     "pred_pass": 2,
+     "per_run": {
+      "1": {
+       "n": 15,
+       "agree_bin": 12,
+       "rate_bin": 0.8
+      },
+      "2": {
+       "n": 15,
+       "agree_bin": 12,
+       "rate_bin": 0.8
+      }
+     },
+     "rate_bin": 0.8,
+     "agree3": 24,
+     "rate3": 0.8
+    },
+    "s3": {
+     "n": 32,
+     "items": 16,
+     "agree_bin": 18,
+     "gold_pass": 10,
+     "pred_pass": 4,
+     "per_run": {
+      "1": {
+       "n": 16,
+       "agree_bin": 9,
+       "rate_bin": 0.5625
+      },
+      "2": {
+       "n": 16,
+       "agree_bin": 9,
+       "rate_bin": 0.5625
+      }
+     },
+     "rate_bin": 0.5625,
+     "agree3": 18,
+     "rate3": 0.5625
+    }
+   },
+   "flip": {
+    "pred3": {
+     "pairs": 40,
+     "flips": 0,
+     "rate": 0.0,
+     "items": []
+    },
+    "predbin": {
+     "pairs": 40,
+     "flips": 0,
+     "rate": 0.0,
+     "items": []
+    },
+    "fabrication": {
+     "pairs": 40,
+     "flips": 0,
+     "rate": 0.0,
+     "items": []
+    }
+   },
+   "dims": {
+    "faithfulness": {
+     "agree": 50,
+     "n": 80,
+     "rate": 0.625,
+     "kappa": 0.128
+    },
+    "structure": {
+     "agree": 56,
+     "n": 80,
+     "rate": 0.7,
+     "kappa": 0.262
+    },
+    "citation": {
+     "agree": 46,
+     "n": 80,
+     "rate": 0.575,
+     "kappa": 0.023
+    },
+    "fabrication_none_bin": {
+     "agree": 52,
+     "n": 80,
+     "rate": 0.65,
+     "kappa": 0.286
+    }
+   },
+   "errors": 0
+  }
+ },
+ "e184_cross_check": {
+  "E0_passbin": {
+   "recomputed": [
+    31,
+    40
+   ],
+   "published": [
+    31,
+    40
+   ],
+   "match": true
+  },
+  "E1_overall": {
+   "recomputed": [
+    45,
+    80
+   ],
+   "published": [
+    45,
+    80
+   ],
+   "match": true
+  },
+  "E2_overall": {
+   "recomputed": [
+    48,
+    80
+   ],
+   "published": [
+    48,
+    80
+   ],
+   "match": true
+  },
+  "E3_passbin": {
+   "recomputed": [
+    63,
+    80
+   ],
+   "published": [
+    63,
+    80
+   ],
+   "match": true
+  },
+  "E3_overall3": {
+   "recomputed": [
+    60,
+    80
+   ],
+   "published": [
+    60,
+    80
+   ],
+   "match": true
+  },
+  "E4_passbin": {
+   "recomputed": [
+    50,
+    80
+   ],
+   "published": [
+    50,
+    80
+   ],
+   "match": true
+  },
+  "E4_overall3": {
+   "recomputed": [
+    48,
+    80
+   ],
+   "published": [
+    48,
+    80
+   ],
+   "match": true
+  }
+ },
+ "cross_set": {
+  "note": "两条目集 (run,id) 零重叠，只能队列对照，不能配对检验",
+  "overlap": 0,
+  "gold_pass_rate": {
+   "e184": 0.3,
+   "v2": 0.5333
+  },
+  "arms": {
+   "E0": {
+    "e184_n": 40,
+    "e184_rate_bin": 0.775,
+    "e184_rate3": 0.775,
+    "v2_n": 30,
+    "v2_rate_bin": 0.6333,
+    "v2_rate3": 0.6333,
+    "v2_s1s3_n": 18,
+    "v2_s1s3_agree": 11,
+    "v2_s1s3_rate": 0.6111,
+    "delta_full_pp": -14.2,
+    "delta_samescen_pp": -16.4,
+    "kappa_bin": {
+     "e184": 0.451,
+     "v2": 0.253
+    },
+    "flip": {
+     "e184": null,
+     "v2": null
+    }
+   },
+   "E1": {
+    "e184_n": 80,
+    "e184_rate_bin": 0.5625,
+    "e184_rate3": null,
+    "v2_n": 60,
+    "v2_rate_bin": 0.4667,
+    "v2_rate3": null,
+    "v2_s1s3_n": 36,
+    "v2_s1s3_agree": 20,
+    "v2_s1s3_rate": 0.5556,
+    "delta_full_pp": -9.6,
+    "delta_samescen_pp": -0.7,
+    "kappa_bin": {
+     "e184": 0.15,
+     "v2": -0.053
+    },
+    "flip": {
+     "e184": null,
+     "v2": null
+    }
+   },
+   "E2": {
+    "e184_n": 80,
+    "e184_rate_bin": 0.6,
+    "e184_rate3": null,
+    "v2_n": 60,
+    "v2_rate_bin": 0.6333,
+    "v2_rate3": null,
+    "v2_s1s3_n": 36,
+    "v2_s1s3_agree": 25,
+    "v2_s1s3_rate": 0.6944,
+    "delta_full_pp": 3.3,
+    "delta_samescen_pp": 9.4,
+    "kappa_bin": {
+     "e184": 0.091,
+     "v2": 0.292
+    },
+    "flip": {
+     "e184": null,
+     "v2": null
+    }
+   },
+   "E3": {
+    "e184_n": 80,
+    "e184_rate_bin": 0.7875,
+    "e184_rate3": 0.75,
+    "v2_n": 60,
+    "v2_rate_bin": 0.8,
+    "v2_rate3": 0.75,
+    "v2_s1s3_n": 36,
+    "v2_s1s3_agree": 34,
+    "v2_s1s3_rate": 0.9444,
+    "delta_full_pp": 1.3,
+    "delta_samescen_pp": 15.7,
+    "kappa_bin": {
+     "e184": 0.448,
+     "v2": 0.605
+    },
+    "flip": {
+     "e184": 0.1,
+     "v2": 0.1
+    }
+   },
+   "E4": {
+    "e184_n": 80,
+    "e184_rate_bin": 0.625,
+    "e184_rate3": 0.6,
+    "v2_n": 60,
+    "v2_rate_bin": 0.5167,
+    "v2_rate3": 0.4833,
+    "v2_s1s3_n": 36,
+    "v2_s1s3_agree": 19,
+    "v2_s1s3_rate": 0.5278,
+    "delta_full_pp": -10.8,
+    "delta_samescen_pp": -9.7,
+    "kappa_bin": {
+     "e184": -0.014,
+     "v2": 0.069
+    },
+    "flip": {
+     "e184": 0.0,
+     "v2": 0.0667
+    }
+   }
+  }
+ },
+ "contexts": {
+  "e1e2_v2": {
+   "file": "arm_e1e2_v2/contexts_v2.json",
+   "md5": "b38ab5f06921070cefdc23596a581b1d",
+   "rule": "材料块【材料类型】+ gold 全 dict + S4【差错通报】"
+  },
+  "e3e4_v2": {
+   "file": "_e3e4_v2/contexts.snapshot.json",
+   "md5": "b5bc271e9885bf1ca719edb46e998848",
+   "rule": "材料块【材料i】+ gold 去 output_type + S4【通报名称】"
+  },
+  "md5_equal": false
+ },
+ "contradictions": [
+  {
+   "id": "C1",
+   "claim": "任务书称 E0 在本集有「9 条不一致」（FN7+FP4 归因）",
+   "data": "11 条不一致（FN 7 + FP 4）",
+   "verdict": "任务书数字有误；7+4=11，与复算一致，应按 11 条披露"
+  },
+  {
+   "id": "C2_E1",
+   "claim": "E1 的总体一致率口径",
+   "data": "全 30 条口径 0.4667（28/60）；S1–S3 口径 0.5556（20/36）",
+   "verdict": "S4/S5 结构性 0 通过，跨集须用 S1–S3 子集；本报告两列并出"
+  },
+  {
+   "id": "C2_E2",
+   "claim": "E2 的总体一致率口径",
+   "data": "全 30 条口径 0.6333（38/60）；S1–S3 口径 0.6944（25/36）",
+   "verdict": "S4/S5 结构性 0 通过，跨集须用 S1–S3 子集；本报告两列并出"
+  },
+  {
+   "id": "C3",
+   "claim": "REPORT-e1e2-v2.md 表 4 称 E1 v2 S1–S3 子集 F 97.2%",
+   "data": "复算 S1–S3 F pass = 97.2%",
+   "verdict": "一致"
+  },
+  {
+   "id": "C4",
+   "claim": "E3 翻转率 10%（3/30）",
+   "data": "复算 3/30 = 0.100",
+   "verdict": "一致"
+  }
+ ]
+}

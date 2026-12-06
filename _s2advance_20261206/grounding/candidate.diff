@@ -1,0 +1,95 @@
+--- D-debug4/harness-v1/scenarios/s2_handoff.py
++++ candidate/harness-v1/scenarios/s2_handoff.py
+@@ -9,8 +9,9 @@
+ _SPLIT = re.compile(r"[。；;\n]")
+ _CLAUSE = re.compile(r"[，,]")
+ _ITEM = r"[一-龥]{0,16}?(?:结果|清单|记录|报表|报告|材料)"
+-_TRANSFER = re.compile(rf"将(?P<item>{_ITEM})(?:移交(?:给|至)?|交(?:给|至)?|报送(?:至|给|到)|上报(?:至|给)|提交(?:至|给))(?P<role>[一-龥]{{2,20}})$")
++_TRANSFER = re.compile(rf"将(?P<item>{_ITEM})(?:及时)?(?:移交(?:给|至)?|交(?:给|至)?|报送(?:至|给|到)|上报(?:至|给)|提交(?:至|给))(?P<role>[一-龥]{{2,20}})$")
+ _REPORT = re.compile(r"报送|上报|报交|报至|报县")
++_FOLLOWUP = re.compile(r"(?:另|再|并|同时)?(?:抄送|转报|转送|转交|分送|送交)")
+ _NEGATIVE = re.compile(r"无需|无须|免予|免报|不得|不必|禁止|不要求|不用|不需|不再")
+ _CONTEXT = re.compile(r"曾经|此前|去年|往年|例如|如果|如需|假设|已废止")
+ _RATE = re.compile(r"每[日天周月季年次]|定期|按[日周月季年]|逐[日周月]|分批|分次|分别|另行|额外|全县|所有|全体")
+@@ -18,6 +19,7 @@
+                     r"(?=负责|于|在|办理|完成|开展|将|均|应|须|确保|登记)")
+ _SUMMARY = re.compile(rf"(?P<item>{_ITEM})由(?P<role>[一-龥]{{2,16}}岗)(?:统一|负责)?汇总")
+ _NUMBER = re.compile(r"^(?:[一二三四五六七八九十]+、|第[一二三四五六七八九十0-9]+条\s*)")
++_EXTRA_DUTY = re.compile(r"(?:指定|安排|明确)专人|(?:负责人|主管|领导)签字|(?:发现|遇到|遇有)问题.{0,18}(?:反馈|登记|记录|纠正)")
+ 
+ 
+ @dataclass(frozen=True)
+@@ -133,23 +135,36 @@
+                 continue
+             item, role = next(iter(in_doc))
+         scoped_exclusions.append((item,role,rates))
+-    if not grants:
++    if not grants and not any(_TRANSFER.search(c) and not _NEGATIVE.search(c)
++                              for s in _SPLIT.split(body) for c in _CLAUSE.split(s)):
+         return None
+ 
+     issues = []
+-    prior = ""
++    authorized = set()
+     for sentence in _SPLIT.split(body):
+         for raw in _CLAUSE.split(sentence):
+             clause = _NUMBER.sub("",raw.strip())
+             match = _TRANSFER.search(clause)
++            if (_NEGATIVE.search(clause) and (_REPORT.search(clause) or "免报" in clause)
++                    and not _CONTEXT.search(clause)
++                    and not any(clause == c for ref in verified.values() for c in _operative(ref))):
++                issues.append({"field":"报送","code":"other","message":"免报表述请对照原交办核实："+clause[:120]})
+             if not _NEGATIVE.search(clause) and not _CONTEXT.search(clause):
+                 if match:
+                     item,role = match["item"],match["role"]
+                     options = [g for g in grants if g.item==item]
+-                    if item == "结果" and not options:
+-                        compatible = {g.item for g in grants if g.item.endswith("结果") and g.item in prior}
+-                        if len(compatible)==1:
+-                            options = [g for g in grants if g.item in compatible]
++                    if not options:
++                        # A task-qualified item must retain the entire source item. Only
++                        # "结果" can refer back to a previously checked named transfer.
++                        for g in grants:
++                            if item.endswith(g.item):
++                                qualifier = item.removesuffix(g.item).removesuffix("后的")
++                                subject = str(elements.get("subject") or "").removesuffix("工作")
++                                if (len(qualifier) >= 2 and subject.endswith(qualifier)
++                                        and qualifier in verified[g.doc]["text"]):
++                                    options.append(g)
++                        if item == "结果" and len(authorized) == 1:
++                            options = [g for g in grants if (g.item,g.role) in authorized and g.item.endswith("结果")]
+                     recipients = [g for g in options if _role_alias(g.role,role,verified[g.doc],elements,refs)]
+                     reason = ""
+                     if not recipients:
+@@ -163,16 +178,26 @@
+                         reason = "交办主体与材料不一致"
+                     elif any(not any(rate in g.clause for g in recipients) for rate in _RATE.findall(sentence)):
+                         reason = "报送频率或范围缺少对应交办"
+-                    elif (clause[:match.start()].strip() not in ("","并","请","须","应当")
++                    elif (clause[:match.start()].strip() not in ("","并","请","须","应当","请"+str(elements.get("main_recipient") or ""))
+                           and not any(clause == _NUMBER.sub("",g.clause) for g in recipients)):
+                         reason = "附加交办条件请人工核对"
+                     if reason:
+                         issues.append({"field":"报送","code":"other","message":reason+"："+clause[:120]})
+-                elif _REPORT.search(clause) and not any(clause==_NUMBER.sub("",c) for c in source_clauses):
+-                    issues.append({"field":"报送","code":"other","message":"报送要求缺少对应交办，请核对："+clause[:120]})
++                    else:
++                        authorized.update((g.item,g.role) for g in recipients)
++                elif (_REPORT.search(clause) or _FOLLOWUP.search(clause)) and not any(clause==_NUMBER.sub("",c) for c in source_clauses):
++                    restatement = re.fullmatch(r"(?:并)?按时完成报送(?:任务)?",clause)
++                    if not (restatement and elements.get("deadline") and len(authorized)==1
++                            and not _RATE.search(sentence)
++                            and all(actor == elements.get("main_recipient") for actor in _ACTOR.findall(sentence))):
++                        issues.append({"field":"报送","code":"other","message":"报送要求缺少对应交办，请核对："+clause[:120]})
++                if _EXTRA_DUTY.search(clause) and clause not in source_clauses:
++                    issues.append({"field":"assignment","code":"other","message":"附加人员、签字或问题处置要求请对照交办核实："+clause[:120]})
+                 summary = _SUMMARY.search(clause)
+                 if summary and not any(_SUMMARY.search(c) and _SUMMARY.search(c).groups()==summary.groups()
+                                        for c in source_clauses):
+                     issues.append({"field":"assignment","code":"other","message":"接收方的汇总责任缺少材料依据，请核对："+summary[0]})
+-            prior += raw+"。"
++                elif not summary and "汇总" in clause and re.search(r"(?:由|请|负责|统一|须|应当).*汇总", clause):
++                    if clause not in source_clauses:
++                        issues.append({"field":"assignment","code":"other","message":"汇总交办请对照材料核实："+clause[:120]})
+     return issues

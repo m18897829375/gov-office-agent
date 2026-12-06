@@ -1,0 +1,95 @@
+.............F..............................FF........                   [100%]
+================================== FAILURES ===================================
+____________________ test_whole[\u6761\u4ef6\u53d8\u66f4] _____________________
+
+case = ['条件变更', '未出现变更事项', False]
+
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_whole(case):
+        data,body=packet(case)
+        validation=validate(data,body)['validation']
+>       assert validation['ok'] is case[2],validation
+E       AssertionError: {'issues': [], 'ok': True}
+E       assert True is False
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:26: AssertionError
+_________________ test_routes[\u6761\u4ef6\u53d8\u66f4-http] __________________
+
+bclient = <starlette.testclient.TestClient object at 0x00000255F540C050>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['条件变更', '未出现变更事项', False], route = 'http'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:13cfcfdebc6b62c25944712221222d8690af6ec4635ad33c3863f85afd4ef701', 'artifact': {'bytes': 409, ...
+E         二、未出现变更事项。办理期限为2026年12月24日前。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000015
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and True is False)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+__________________ test_routes[\u6761\u4ef6\u53d8\u66f4-mcp] __________________
+
+bclient = <starlette.testclient.TestClient object at 0x00000255F54C5990>
+server = <module 'd2_business_server' from 'C:\\Users\\ASUS\\Desktop\\agent开发项目\\_s2flash_20261206\\repair\\flash-grounding\\candidate\\harness-v1\\mcp\\business_server.py'>
+case = ['条件变更', '未出现变更事项', False], route = 'mcp'
+
+    @pytest.mark.parametrize('route',['http','mcp'])
+    @pytest.mark.parametrize('case',cases,ids=[c[0] for c in cases])
+    def test_routes(bclient,server,case,route):
+        data,body=packet(case)
+        tid=open_task(bclient,input_data=data)
+        w=server.biz_draft_write(task_id=tid,content=body)
+>       assert w['ok'] and w['validation']['ok'] is case[2],w
+E       AssertionError: {'args_digest': 'sha256:13cfcfdebc6b62c25944712221222d8690af6ec4635ad33c3863f85afd4ef701', 'artifact': {'bytes': 409, ...
+E         二、未出现变更事项。办理期限为2026年12月24日前。
+E         
+E         联系人：演练资料岗\u3000联系电话：0000-00000015
+E         
+E         演练县资料服务中心
+E         二〇二六年十二月六日', 'dedup_hit': False, ...}
+E       assert (True and True is False)
+
+_s2flash_20261206\repair\flash-grounding\test_flash_cases.py:33: AssertionError
+============================== warnings summary ===============================
+_s2flash_20261206/repair/flash-grounding/test_flash_cases.py: 36 warnings
+  C:\Users\ASUS\Desktop\agent开发项目\_s2flash_20261206\repair\flash-grounding\candidate\harness-v1\api\file_library.py:55: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+_s2flash_20261206/repair/flash-grounding/test_flash_cases.py: 72 warnings
+  C:\Users\ASUS\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py:4495: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)
+
+_s2flash_20261206/repair/flash-grounding/test_flash_cases.py: 36 warnings
+  C:\Users\ASUS\Desktop\agent开发项目\_s2flash_20261206\repair\flash-grounding\candidate\harness-v1\api\file_library.py:59: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_whole[\u6761\u4ef6\u53d8\u66f4]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u6761\u4ef6\u53d8\u66f4-http]
+FAILED _s2flash_20261206/repair/flash-grounding/test_flash_cases.py::test_routes[\u6761\u4ef6\u53d8\u66f4-mcp]
+3 failed, 51 passed, 144 warnings in 19.46s

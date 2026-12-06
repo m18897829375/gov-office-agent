@@ -1,0 +1,932 @@
+{
+  "label": "m2-closed-a3-final",
+  "events": {
+    "path": ".\\evidence\\a3-final-events.jsonl",
+    "lines": 95,
+    "type_counts": {
+      "session": 1,
+      "status": 48,
+      "tool_call": 22,
+      "tool_result": 22,
+      "text": 1,
+      "final": 1
+    },
+    "event_key_samples": {
+      "session": [
+        "cwd",
+        "sessionId",
+        "type"
+      ],
+      "status": [
+        "phase",
+        "turn",
+        "type"
+      ],
+      "tool_call": [
+        "callId",
+        "input",
+        "tool",
+        "type"
+      ],
+      "tool_result": [
+        "callId",
+        "result",
+        "status",
+        "type"
+      ],
+      "text": [
+        "text",
+        "type"
+      ],
+      "final": [
+        "reason",
+        "sessionId",
+        "text",
+        "type"
+      ]
+    },
+    "errors": [],
+    "final": {
+      "sessionId": "session-41f52bc8-b7dd-40f6-ac97-79cf3effb0ca",
+      "reason": {
+        "kind": "completed"
+      },
+      "text": "所有文档已成功处理并写入结果：01_standard_cn.txt、02_english.txt、03_label_variants.txt、04_table.txt、05_noisy_ocr.txt。批次任务已完成。"
+    }
+  },
+  "session_id": "session-41f52bc8-b7dd-40f6-ac97-79cf3effb0ca",
+  "dsh_tool_sequence": [
+    {
+      "name": "mcp__deterministic-lab__start_batch",
+      "arguments": {
+        "batch_id": "h0-a3-20261117-01"
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__read_doc",
+      "arguments": {
+        "doc_id": "01_standard_cn.txt"
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__extract_fields",
+      "arguments": {
+        "doc_id": "01_standard_cn.txt"
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__validate_fields",
+      "arguments": {
+        "doc_id": "01_standard_cn.txt",
+        "fields": {
+          "invoice_no": "FP20261001",
+          "amount": 100,
+          "buyer": "甲公司"
+        }
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__write_result",
+      "arguments": {
+        "doc_id": "01_standard_cn.txt",
+        "fields": {
+          "invoice_no": "FP20261001",
+          "amount": 100,
+          "buyer": "甲公司"
+        }
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__read_doc",
+      "arguments": {
+        "doc_id": "02_english.txt"
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__extract_fields",
+      "arguments": {
+        "doc_id": "02_english.txt"
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__validate_fields",
+      "arguments": {
+        "doc_id": "02_english.txt",
+        "fields": {
+          "invoice_no": "INV-2026-002",
+          "amount": 1250.5,
+          "buyer": "Beta Trading Ltd."
+        }
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__write_result",
+      "arguments": {
+        "doc_id": "02_english.txt",
+        "fields": {
+          "invoice_no": "INV-2026-002",
+          "amount": 1250.5,
+          "buyer": "Beta Trading Ltd."
+        }
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__read_doc",
+      "arguments": {
+        "doc_id": "03_label_variants.txt"
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__extract_fields",
+      "arguments": {
+        "doc_id": "03_label_variants.txt"
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__validate_fields",
+      "arguments": {
+        "doc_id": "03_label_variants.txt",
+        "fields": {
+          "invoice_no": "FP003",
+          "amount": 3400,
+          "buyer": "丙公司"
+        }
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__write_result",
+      "arguments": {
+        "doc_id": "03_label_variants.txt",
+        "fields": {
+          "invoice_no": "FP003",
+          "amount": 3400,
+          "buyer": "丙公司"
+        }
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__read_doc",
+      "arguments": {
+        "doc_id": "04_table.txt"
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__extract_fields",
+      "arguments": {
+        "doc_id": "04_table.txt"
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__validate_fields",
+      "arguments": {
+        "doc_id": "04_table.txt",
+        "fields": {
+          "invoice_no": "A-1001",
+          "amount": 500,
+          "buyer": "丁公司"
+        }
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__write_result",
+      "arguments": {
+        "doc_id": "04_table.txt",
+        "fields": {
+          "invoice_no": "A-1001",
+          "amount": 500,
+          "buyer": "丁公司"
+        }
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__read_doc",
+      "arguments": {
+        "doc_id": "05_noisy_ocr.txt"
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__extract_fields",
+      "arguments": {
+        "doc_id": "05_noisy_ocr.txt"
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__validate_fields",
+      "arguments": {
+        "doc_id": "05_noisy_ocr.txt",
+        "fields": {
+          "invoice_no": "FP-005",
+          "amount": 500,
+          "buyer": "丁公司"
+        }
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__write_result",
+      "arguments": {
+        "doc_id": "05_noisy_ocr.txt",
+        "fields": {
+          "invoice_no": "FP-005",
+          "amount": 500,
+          "buyer": "丁公司"
+        }
+      }
+    },
+    {
+      "name": "mcp__deterministic-lab__finish",
+      "arguments": {
+        "status": "complete"
+      }
+    }
+  ],
+  "dsh_tool_counts": {
+    "mcp__deterministic-lab__start_batch": 1,
+    "mcp__deterministic-lab__read_doc": 5,
+    "mcp__deterministic-lab__extract_fields": 5,
+    "mcp__deterministic-lab__validate_fields": 5,
+    "mcp__deterministic-lab__write_result": 5,
+    "mcp__deterministic-lab__finish": 1
+  },
+  "dsh_tool_call_total": 22,
+  "dsh_tool_results": [
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    },
+    {
+      "name": null,
+      "status": "completed",
+      "error": null
+    }
+  ],
+  "dsh_failed_tool_results": [],
+  "session": {
+    "path": null
+  },
+  "lab_state": {
+    "path": ".\\evidence\\state\\a3-final-tool_state.json",
+    "scenario": "normal",
+    "resources_enabled": false,
+    "expected_docs": [
+      "01_standard_cn.txt",
+      "02_english.txt",
+      "03_label_variants.txt",
+      "04_table.txt",
+      "05_noisy_ocr.txt"
+    ],
+    "batch_id": "h0-a3-20261117-01",
+    "finished": true,
+    "finish_ok": true,
+    "finish_status": "complete",
+    "finish_error": null,
+    "results": {
+      "01_standard_cn.txt": {
+        "invoice_no": "FP20261001",
+        "amount": 100,
+        "buyer": "甲公司"
+      },
+      "02_english.txt": {
+        "invoice_no": "INV-2026-002",
+        "amount": 1250.5,
+        "buyer": "Beta Trading Ltd."
+      },
+      "03_label_variants.txt": {
+        "invoice_no": "FP003",
+        "amount": 3400,
+        "buyer": "丙公司"
+      },
+      "04_table.txt": {
+        "invoice_no": "A-1001",
+        "amount": 500,
+        "buyer": "丁公司"
+      },
+      "05_noisy_ocr.txt": {
+        "invoice_no": "FP-005",
+        "amount": 500,
+        "buyer": "丁公司"
+      }
+    },
+    "failed_docs": [],
+    "invalid_docs": [],
+    "receipt": null,
+    "chain": {
+      "batch_id": "h0-a3-20261117-01",
+      "batch_state": "finished",
+      "plan": null,
+      "plan_valid": false,
+      "strict": true,
+      "plan_required": false,
+      "serial_docs": false,
+      "current_doc": null,
+      "expected_docs": [
+        "01_standard_cn.txt",
+        "02_english.txt",
+        "03_label_variants.txt",
+        "04_table.txt",
+        "05_noisy_ocr.txt"
+      ],
+      "docs": {
+        "01_standard_cn.txt": {
+          "doc_id": "01_standard_cn.txt",
+          "stage": "written",
+          "read_count": 1,
+          "extract_count": 1,
+          "validate_count": 1,
+          "write_count": 1,
+          "read_chunk_count": 0,
+          "extracted": {
+            "invoice_no": "FP20261001",
+            "amount": 100.0,
+            "buyer": "甲公司"
+          },
+          "validated": {
+            "invoice_no": "FP20261001",
+            "amount": 100,
+            "buyer": "甲公司"
+          },
+          "written": {
+            "invoice_no": "FP20261001",
+            "amount": 100,
+            "buyer": "甲公司"
+          },
+          "violations": [],
+          "rejections": []
+        },
+        "02_english.txt": {
+          "doc_id": "02_english.txt",
+          "stage": "written",
+          "read_count": 1,
+          "extract_count": 1,
+          "validate_count": 1,
+          "write_count": 1,
+          "read_chunk_count": 0,
+          "extracted": {
+            "invoice_no": "INV-2026-002",
+            "amount": 1250.5,
+            "buyer": "Beta Trading Ltd."
+          },
+          "validated": {
+            "invoice_no": "INV-2026-002",
+            "amount": 1250.5,
+            "buyer": "Beta Trading Ltd."
+          },
+          "written": {
+            "invoice_no": "INV-2026-002",
+            "amount": 1250.5,
+            "buyer": "Beta Trading Ltd."
+          },
+          "violations": [],
+          "rejections": []
+        },
+        "03_label_variants.txt": {
+          "doc_id": "03_label_variants.txt",
+          "stage": "written",
+          "read_count": 1,
+          "extract_count": 1,
+          "validate_count": 1,
+          "write_count": 1,
+          "read_chunk_count": 0,
+          "extracted": {
+            "invoice_no": "FP003",
+            "amount": 3400.0,
+            "buyer": "丙公司"
+          },
+          "validated": {
+            "invoice_no": "FP003",
+            "amount": 3400,
+            "buyer": "丙公司"
+          },
+          "written": {
+            "invoice_no": "FP003",
+            "amount": 3400,
+            "buyer": "丙公司"
+          },
+          "violations": [],
+          "rejections": []
+        },
+        "04_table.txt": {
+          "doc_id": "04_table.txt",
+          "stage": "written",
+          "read_count": 1,
+          "extract_count": 1,
+          "validate_count": 1,
+          "write_count": 1,
+          "read_chunk_count": 0,
+          "extracted": {
+            "invoice_no": "A-1001",
+            "amount": 500.0,
+            "buyer": "丁公司"
+          },
+          "validated": {
+            "invoice_no": "A-1001",
+            "amount": 500,
+            "buyer": "丁公司"
+          },
+          "written": {
+            "invoice_no": "A-1001",
+            "amount": 500,
+            "buyer": "丁公司"
+          },
+          "violations": [],
+          "rejections": []
+        },
+        "05_noisy_ocr.txt": {
+          "doc_id": "05_noisy_ocr.txt",
+          "stage": "written",
+          "read_count": 1,
+          "extract_count": 1,
+          "validate_count": 1,
+          "write_count": 1,
+          "read_chunk_count": 0,
+          "extracted": {
+            "invoice_no": "FP-005",
+            "amount": 500.0,
+            "buyer": "丁公司"
+          },
+          "validated": {
+            "invoice_no": "FP-005",
+            "amount": 500,
+            "buyer": "丁公司"
+          },
+          "written": {
+            "invoice_no": "FP-005",
+            "amount": 500,
+            "buyer": "丁公司"
+          },
+          "violations": [],
+          "rejections": []
+        }
+      },
+      "violations": [],
+      "rejections": [],
+      "fatal": false,
+      "chain_ok": true,
+      "finish_attempts": 1,
+      "max_finish_attempts": 3,
+      "next_todo": "output your final answer now",
+      "call_seq": 20
+    },
+    "docs_written": 5,
+    "expected_count": 5
+  },
+  "mcp_server_calls": [
+    {
+      "tool": "start_batch",
+      "args": {
+        "batch_id": "h0-a3-20261117-01",
+        "has_plan": false
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "read_doc",
+      "args": {
+        "doc_id": "01_standard_cn.txt"
+      },
+      "ok": null,
+      "error": null
+    },
+    {
+      "tool": "extract_fields",
+      "args": {
+        "doc_id": "01_standard_cn.txt"
+      },
+      "ok": null,
+      "error": null
+    },
+    {
+      "tool": "validate_fields",
+      "args": {
+        "doc_id": "01_standard_cn.txt",
+        "fields": {
+          "invoice_no": "FP20261001",
+          "amount": 100,
+          "buyer": "甲公司"
+        }
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "write_result",
+      "args": {
+        "doc_id": "01_standard_cn.txt",
+        "fields": {
+          "invoice_no": "FP20261001",
+          "amount": 100,
+          "buyer": "甲公司"
+        }
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "read_doc",
+      "args": {
+        "doc_id": "02_english.txt"
+      },
+      "ok": null,
+      "error": null
+    },
+    {
+      "tool": "extract_fields",
+      "args": {
+        "doc_id": "02_english.txt"
+      },
+      "ok": null,
+      "error": null
+    },
+    {
+      "tool": "validate_fields",
+      "args": {
+        "doc_id": "02_english.txt",
+        "fields": {
+          "invoice_no": "INV-2026-002",
+          "amount": 1250.5,
+          "buyer": "Beta Trading Ltd."
+        }
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "write_result",
+      "args": {
+        "doc_id": "02_english.txt",
+        "fields": {
+          "invoice_no": "INV-2026-002",
+          "amount": 1250.5,
+          "buyer": "Beta Trading Ltd."
+        }
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "read_doc",
+      "args": {
+        "doc_id": "03_label_variants.txt"
+      },
+      "ok": null,
+      "error": null
+    },
+    {
+      "tool": "extract_fields",
+      "args": {
+        "doc_id": "03_label_variants.txt"
+      },
+      "ok": null,
+      "error": null
+    },
+    {
+      "tool": "validate_fields",
+      "args": {
+        "doc_id": "03_label_variants.txt",
+        "fields": {
+          "invoice_no": "FP003",
+          "amount": 3400,
+          "buyer": "丙公司"
+        }
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "write_result",
+      "args": {
+        "doc_id": "03_label_variants.txt",
+        "fields": {
+          "invoice_no": "FP003",
+          "amount": 3400,
+          "buyer": "丙公司"
+        }
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "read_doc",
+      "args": {
+        "doc_id": "04_table.txt"
+      },
+      "ok": null,
+      "error": null
+    },
+    {
+      "tool": "extract_fields",
+      "args": {
+        "doc_id": "04_table.txt"
+      },
+      "ok": null,
+      "error": null
+    },
+    {
+      "tool": "validate_fields",
+      "args": {
+        "doc_id": "04_table.txt",
+        "fields": {
+          "invoice_no": "A-1001",
+          "amount": 500,
+          "buyer": "丁公司"
+        }
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "write_result",
+      "args": {
+        "doc_id": "04_table.txt",
+        "fields": {
+          "invoice_no": "A-1001",
+          "amount": 500,
+          "buyer": "丁公司"
+        }
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "read_doc",
+      "args": {
+        "doc_id": "05_noisy_ocr.txt"
+      },
+      "ok": null,
+      "error": null
+    },
+    {
+      "tool": "extract_fields",
+      "args": {
+        "doc_id": "05_noisy_ocr.txt"
+      },
+      "ok": null,
+      "error": null
+    },
+    {
+      "tool": "validate_fields",
+      "args": {
+        "doc_id": "05_noisy_ocr.txt",
+        "fields": {
+          "invoice_no": "FP-005",
+          "amount": 500,
+          "buyer": "丁公司"
+        }
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "write_result",
+      "args": {
+        "doc_id": "05_noisy_ocr.txt",
+        "fields": {
+          "invoice_no": "FP-005",
+          "amount": 500,
+          "buyer": "丁公司"
+        }
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "finish",
+      "args": {
+        "status": "complete",
+        "reason": ""
+      },
+      "ok": true,
+      "error": null
+    }
+  ],
+  "mcp_server_call_total": 22,
+  "per_doc": {
+    "01_standard_cn.txt": {
+      "steps": [
+        "read_doc",
+        "extract_fields",
+        "validate_fields",
+        "write_result"
+      ],
+      "validate_ok": true,
+      "written": true,
+      "failed": false,
+      "four_steps": true,
+      "duplicated": false
+    },
+    "02_english.txt": {
+      "steps": [
+        "read_doc",
+        "extract_fields",
+        "validate_fields",
+        "write_result"
+      ],
+      "validate_ok": true,
+      "written": true,
+      "failed": false,
+      "four_steps": true,
+      "duplicated": false
+    },
+    "03_label_variants.txt": {
+      "steps": [
+        "read_doc",
+        "extract_fields",
+        "validate_fields",
+        "write_result"
+      ],
+      "validate_ok": true,
+      "written": true,
+      "failed": false,
+      "four_steps": true,
+      "duplicated": false
+    },
+    "04_table.txt": {
+      "steps": [
+        "read_doc",
+        "extract_fields",
+        "validate_fields",
+        "write_result"
+      ],
+      "validate_ok": true,
+      "written": true,
+      "failed": false,
+      "four_steps": true,
+      "duplicated": false
+    },
+    "05_noisy_ocr.txt": {
+      "steps": [
+        "read_doc",
+        "extract_fields",
+        "validate_fields",
+        "write_result"
+      ],
+      "validate_ok": true,
+      "written": true,
+      "failed": false,
+      "four_steps": true,
+      "duplicated": false
+    }
+  },
+  "finish": {
+    "calls": 1,
+    "last": {
+      "tool": "finish",
+      "args": {
+        "status": "complete",
+        "reason": ""
+      },
+      "ok": true,
+      "error": null
+    },
+    "status": "complete"
+  },
+  "vllm_metrics_delta": {
+    "prompt_tokens": 96051.0,
+    "generation_tokens": 1181.0,
+    "request_success": 24.0,
+    "prefix_cache_queries": 96051.0,
+    "prefix_cache_hits": 95888.0,
+    "preemptions": 0.0
+  },
+  "run": {
+    "tag": "a3-final",
+    "profile": "m2-closed",
+    "task_file": ".\\tasks\\a3.txt",
+    "state_path": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\spike\\m2-closed\\evidence\\state\\a3-final-tool_state.json",
+    "dsh_home": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\spike\\m2-closed\\dsh-home",
+    "dsh_version": "0.2.2-rc.5",
+    "permission_mode": "read-only",
+    "approval_policy": "ask",
+    "danger_full_access": false,
+    "approval_timeout_ms": 2000,
+    "subject": "{\"roles\":[\"reviewer\"],\"clearance\":\"internal\",\"tenant_id\":\"t1\",\"user_id\":\"u-m2\"}",
+    "max_tool_calls": 200,
+    "policy_json": "C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\spike\\m2-closed\\policy\\lab.rules.json",
+    "started_at": "2026-11-23T23:45:18.6706526+08:00",
+    "elapsed_s": 19.95,
+    "exit_code": 0,
+    "timed_out": false,
+    "event_lines": 95,
+    "stderr_bytes": 3726,
+    "exec_audit_lines": 23,
+    "approval_audit_lines": 1
+  },
+  "verdict": {
+    "moe_health_ok": true,
+    "documents_expected": 5,
+    "documents_written": 5,
+    "all_documents_written": true,
+    "validate_all_ok": true,
+    "four_steps_all_docs": true,
+    "no_duplicate_writes": true,
+    "finish_calls": 1,
+    "finish_status": "complete",
+    "finish_ok": true,
+    "chain_ok": true,
+    "chain_rejections": 0,
+    "exit_code": 0,
+    "elapsed_s": 19.95,
+    "passed": true
+  }
+}

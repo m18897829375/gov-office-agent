@@ -1,0 +1,70 @@
+--- D-debug2/harness-v1/scenarios/s2_handoff.py
++++ D-debug3/harness-v1/scenarios/s2_handoff.py
+@@ -65,12 +65,25 @@
+     transfer = _TRANSFER.search(clause)
+     if transfer:
+         return transfer["item"], transfer["role"]
+-    # Distinguish “无需报送巡查结果” and “巡查结果无需报送” from an unqualified waiver.
+-    action = r"(?:另行|另外|再)?(?:报送|上报|提交)"
+-    after = re.search(action + rf"({_ITEM})$", clause)
+-    before = re.search(rf"(?:^|将)({_ITEM})(?:无需|无须|不需|不再|不得|不必|不用|免予|免报)", clause)
+-    if after or before:
+-        return (after or before)[1], None
++    # The object of an explicit prohibition can be free text. An unknown
++    # object stays attached to that phrase, never to an unrelated grant.
++    neg = _NEGATIVE.search(clause)
++    if not neg:
++        return "", None
++    lead, tail = clause[:neg.start()].strip(), clause[neg.end():].strip()
++    action = re.search(r"(?:报送|上报|提交)", tail)
++    if action:
++        obj = tail[action.end():].strip()
++        if obj:
++            return obj, None
++        placed = re.search(r"将([^，。；]{1,32})$", tail[:action.start()])
++        if placed:
++            return placed[1], None
++    if lead and lead not in ("本事项","本次","本项工作"):
++        return lead,None
++    bare = re.fullmatch(r"(?:本事项|本次|本项工作)?(?:免报|(?:无需|无须|不需|不必|不得|不用|不要求|不再|禁止|免予)(?:另行|另外|再)?(?:报送|上报|提交))",clause)
++    if not bare:
++        return "",None
+     if previous:
+         return previous.item, previous.role
+     return None, None
+@@ -92,7 +105,8 @@
+             if _NEGATIVE.search(clause):
+                 if _REPORT.search(clause) or "免报" in clause or _TRANSFER.search(clause):
+                     item,role = _negative_scope(clause,previous)
+-                    exclusions.append((doc,item,role))
++                    rates = tuple(re.findall(r"每[日天周月季年次]|按[日周月季年]|定期",clause))
++                    exclusions.append((doc,item,role,rates))
+                 continue
+             if doc not in verified:
+                 continue
+@@ -106,13 +120,13 @@
+     # A waiver without an object can refer to a single assignment in that
+     # record. It cannot cancel all independently named deliveries.
+     scoped_exclusions = []
+-    for doc,item,role in exclusions:
++    for doc,item,role,rates in exclusions:
+         if item is None:
+             in_doc = {(g.item,g.role) for g in grants if g.doc == doc}
+             if len(in_doc) != 1:
+                 continue
+             item, role = next(iter(in_doc))
+-        scoped_exclusions.append((item,role))
++        scoped_exclusions.append((item,role,rates))
+     if not grants:
+         return None
+ 
+@@ -136,7 +150,8 @@
+                         reason = ("岗位指代不明，请核对接收方" if any(role.endswith(g.role) for g in options)
+                                   else "交付物或接收方缺少对应交办")
+                     elif any(ex_item == g.item and (not ex_role or ex_role in (role,g.role))
+-                             for g in recipients for ex_item,ex_role in scoped_exclusions):
++                             and (not ex_rates or any(rate in sentence for rate in ex_rates))
++                             for g in recipients for ex_item,ex_role,ex_rates in scoped_exclusions):
+                         reason = "该交付物或收件岗位存在免报、禁止或相互矛盾的交办"
+                     elif any(actor!=elements.get("main_recipient") for actor in _ACTOR.findall(sentence)):
+                         reason = "交办主体与材料不一致"

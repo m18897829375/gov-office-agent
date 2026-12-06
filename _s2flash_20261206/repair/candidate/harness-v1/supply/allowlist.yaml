@@ -1,0 +1,58 @@
+version: 1
+updated_at: '2026-11-24'
+owner: harness-v1
+notes:
+- 唯一授权来源：profile 里出现未列出的 MCP server 即违规。
+- server_file_sha256 与 tools[].description_sha256 由 supply/snapshot_tools.py 静态生成；
+- 任何变化都必须人工复核后更新本文件（--update-hashes 只打印建议值，不写文件）。
+servers:
+- name: deterministic-lab
+  transport: stdio
+  command: C:/Users/ASUS/AppData/Local/Programs/Python/Python311/python.exe
+  args:
+  - C:/Users/ASUS/Desktop/workspace/tasks/deterministic_lab_server.py
+  cwd: C:/Users/ASUS/Desktop/workspace
+  server_file: C:/Users/ASUS/Desktop/workspace/tasks/deterministic_lab_server.py
+  server_file_sha256: sha256:d3f9e1740d2158072a5cfa2a7312b62ec3f9f996262774b8e7c6ec5da4114c5a
+  network: none
+  owner: harness-v1
+  added_by: t30-supply
+  added_at: '2026-11-24'
+  source_profile: harness-v1/spike/m2-closed/profile/cordis.patch.yml
+  tools:
+  - name: read_doc
+    description_sha256: sha256:7743da40cab34d2301c4087de1a523026e41e69f92addf007d2a2a6279bfcf4f
+    conditional: false
+  - name: read_doc_chunk
+    description_sha256: sha256:4036e72d94b5900d94577b3b2b96811f58c8de11ba2e82085f16bfd076f97ebc
+    conditional: false
+  - name: extract_fields
+    description_sha256: sha256:a6d8bc43c871f5282bda1737e0dc9be98e5bdfae391faf3c793747362178a273
+    conditional: false
+  - name: validate_fields
+    description_sha256: sha256:a5c4f5075ac0d459c28a782dc82e8fe22c3943a7b85f7727ef54a76697d3d6c2
+    conditional: false
+  - name: write_result
+    description_sha256: sha256:5176898c9fbde0985646d82c734963ceb9d41133d0928b93fd3a9bf75b31cdc6
+    conditional: false
+  - name: finish
+    description_sha256: sha256:63018ee2d9c451d2a21c1b2dc6a5648d84f307aa47db440d1cc8550b1040d03f
+    conditional: false
+  - name: list_docs
+    description_sha256: sha256:a5df1f6a73188b5c257b7d3cc802c831c18c9e2b615b6e6169b9651d857051c5
+    conditional: false
+  - name: plan_batch
+    description_sha256: sha256:f57f40e431df253d4e3bc6eabfb742f65f73a05e385911478b8b9799d168560c
+    conditional: false
+  - name: start_batch
+    description_sha256: sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    conditional: false
+  - name: process_document
+    description_sha256: sha256:eb77e1241514dfb92ec125ac95e57735a0b55dfc4945211eea2c5f1aaaae5cd0
+    conditional: true
+  - name: search_docs
+    description_sha256: sha256:84df699dba4ef5a931650b3a58af06acd0115789a74946c4a4d66c8f3420c9c7
+    conditional: false
+  - name: list_doc_sections
+    description_sha256: sha256:10d09e82d2a9103ed72a49842ff0b9c44049e89a25b59e7d6fdb4aaa3602cd20
+    conditional: false

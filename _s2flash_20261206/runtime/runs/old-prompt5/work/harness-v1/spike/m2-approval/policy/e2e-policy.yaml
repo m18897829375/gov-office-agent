@@ -1,0 +1,45 @@
+# T10 / M2-b E2E 策略（仅用于隔离 spike，不是生产策略）
+# 目的：让 L1 与 L2 走两条不同路径
+#   - reviewer/admin 的 pwsh 写 → allow（L1 放行）→ 沙箱升权触发审批 → L2 判 allow → approve
+#   - clerk 的 pwsh 写       → require_approval（L1 因声明了升权而转交审批）→ L2 判 require_approval
+#                              → 无人工审批台 → reject（no_human_approver）
+version: 1
+name: gov-t10-e2e
+autonomy_default: approve_writes
+
+egress:
+  allowlist:
+    - lab.local
+
+rules:
+  - name: deny-secret-any
+    tool: "*"
+    clearances: [secret]
+    verdict: deny
+    reason: secret_requires_offline_process
+
+  - name: allow-working-directory
+    tool: working_directory
+    roles: [clerk, reviewer, admin]
+    side_effect: none
+    verdict: allow
+    reason: e2e_session_bookkeeping
+
+  - name: allow-pwsh-write-reviewer
+    tool: pwsh
+    roles: [reviewer, admin]
+    side_effect: write
+    verdict: allow
+    reason: e2e_reviewer_write_allowed
+
+  - name: require-pwsh-write-clerk
+    tool: pwsh
+    roles: [clerk]
+    side_effect: write
+    verdict: require_approval
+    required_role: reviewer
+    reason: e2e_clerk_write_needs_reviewer
+
+defaults:
+  verdict: deny
+  reason: no_matching_rule

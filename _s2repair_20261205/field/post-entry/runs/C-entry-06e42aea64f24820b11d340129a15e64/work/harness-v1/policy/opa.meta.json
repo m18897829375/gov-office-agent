@@ -1,0 +1,83 @@
+{
+  "autonomy_default": "approve_writes",
+  "defaults": {
+    "reason": "no_matching_rule",
+    "rule": "default",
+    "verdict": "deny"
+  },
+  "egress_allowlist": [
+    "lab.local"
+  ],
+  "name": "gov-m1-reference",
+  "rego_sha256": "423a3ff4de818910255bf4211e9f45dc89f8a493606011590777213a8d2c1658",
+  "rules": [
+    {
+      "name": "deny-secret-any",
+      "required_role": null,
+      "tool": "*",
+      "verdict": "deny"
+    },
+    {
+      "name": "allow-read-doc",
+      "required_role": null,
+      "tool": "lab.read_doc",
+      "verdict": "allow"
+    },
+    {
+      "name": "allow-search-docs",
+      "required_role": null,
+      "tool": "lab.search_docs",
+      "verdict": "allow"
+    },
+    {
+      "name": "approve-write-record",
+      "required_role": "reviewer",
+      "tool": "lab.write_record",
+      "verdict": "require_approval"
+    },
+    {
+      "name": "approve-export-report",
+      "required_role": "admin",
+      "tool": "lab.export_report",
+      "verdict": "require_approval"
+    },
+    {
+      "name": "allow-biz-read-context",
+      "required_role": null,
+      "tool": "biz.read_context",
+      "verdict": "allow"
+    },
+    {
+      "name": "allow-biz-draft-validate",
+      "required_role": null,
+      "tool": "biz.draft.validate",
+      "verdict": "allow"
+    },
+    {
+      "name": "allow-biz-task-status",
+      "required_role": null,
+      "tool": "biz.task.status",
+      "verdict": "allow"
+    },
+    {
+      "name": "allow-biz-draft-write",
+      "required_role": null,
+      "tool": "biz.draft.write",
+      "verdict": "allow"
+    },
+    {
+      "name": "allow-biz-draft-submit",
+      "required_role": null,
+      "tool": "biz.draft.submit",
+      "verdict": "allow"
+    },
+    {
+      "name": "allow-biz-revision-revise",
+      "required_role": null,
+      "tool": "biz.revision.revise",
+      "verdict": "allow"
+    }
+  ],
+  "source": "policy.yaml",
+  "version": 1
+}

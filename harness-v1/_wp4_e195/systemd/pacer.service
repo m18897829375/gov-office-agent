@@ -1,0 +1,55 @@
+[Unit]
+# pacer —— 流量调度代理（E122/E126 生产参数：6020 → 6017）
+#
+# ⚠ 归属：Pacer **不属于离线包**（deploy/README.md 明确「本包不管理 Pacer」），
+#   本单元只是为了"现场把它也服务化"而交付的接线件。代码不在 /opt/gov，而在 /opt/pacer。
+# ⚠ 交付状态：**未在真机验证**（目标机无 systemd daemon）。参数来源：
+#   _envsetup-20261129/start_pacer.ps1 + experiments E126 生产口径。
+# ⚠ 纪律：Pacer 耐久跑期间禁止 restart/改配置（会打断 soak 流量的时序证据）。
+Description=Pacer traffic scheduler proxy (127.0.0.1:6020 -> engine 127.0.0.1:6017)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=pacer
+Group=pacer
+WorkingDirectory=/opt/pacer
+Environment=PACER_HOST=127.0.0.1
+Environment=PACER_PORT=6020
+Environment=PACER_ENGINE_BASE=http://127.0.0.1:6017
+Environment=PACER_MAX_IN_FLIGHT=16
+Environment=PACER_PACE_MS=100
+Environment=PACER_AGING_SECONDS=60
+Environment=PACER_KV_HIGH=0.80
+Environment=PACER_KV_LOW=0.70
+Environment=PACER_MAX_QUEUE_WAIT_SECONDS=300
+Environment=PACER_FORWARD_STALL_SECONDS=5
+Environment=PACER_LENGTH_ROUTING=true
+Environment=PACER_LOG_FILE=/var/log/pacer/pacer-service.log
+ExecStart=/opt/pacer/venv/bin/python -m pacer
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/log/pacer /var/lib/pacer
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# Pacer 只应与本机引擎/控制面通信
+IPAddressAllow=localhost
+IPAddressDeny=any
+
+[Install]
+WantedBy=multi-user.target
+
+# --- 操作 ---
+# systemctl enable --now pacer
+# curl -fsS http://127.0.0.1:6020/healthz
+# curl -s  http://127.0.0.1:6020/queue/status
+# curl -s  http://127.0.0.1:6020/metrics | head
+# 起 DSH 的 Pacer 臂 profile（指向 6020）而不是直连 6017

@@ -1,0 +1,35 @@
+{
+  "created_at": "2026-11-30T20:08:28.443921+08:00",
+  "dsh": {
+    "events_total": 35,
+    "sessions": [
+      {
+        "elapsed_s": 19.844,
+        "event_lines": 35,
+        "events": 35,
+        "events_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-initial-01\\events.jsonl",
+        "exit_code": 0,
+        "meta_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-initial-01\\meta.json",
+        "prompt_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-initial-01\\prompt.txt",
+        "run_label": "S2-initial-01",
+        "scenario": "S2",
+        "session_id": "session-2c02196a-ffb6-41d5-ae07-384bca9157b7",
+        "session_locate_error": null,
+        "session_path": "runs\\e2e\\e199-dsh\\e199-dsh-01\\dsh\\S2-initial-01\\session.v4.jsonl",
+        "stage": "initial",
+        "task_id": "task-0001",
+        "timed_out": false,
+        "tool_calls": 7
+      }
+    ],
+    "tool_calls_total": 7
+  },
+  "duration_s": 21.52,
+  "engine": "dsh",
+  "engine_requested": "dsh",
+  "error": "RuntimeError: POST /v1/scenarios/tasks -> 502: {\"error\":{\"code\":\"upstream_unavailable\",\"message\":\"DSH events contain no biz_draft_write/biz_revision_revise tool_result with task_id (evidence: runs\\\\e2e\\\\e199-dsh\\\\e199-dsh-01\\\\dsh\\\\S2-initial-01\\\\meta.json)\",\"request_id\":\"req-83a5565aaf97\",\"details\":{\"reason\":\"generation_failed\"}}}",
+  "requests": 1,
+  "result": "fail",
+  "run_id": "e199-dsh-01",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 1321, in main\n    result = run_flows(http_client, reviewer, run_id, dsh_mode=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 400, in run_flows\n    s2_created = create(\"S2\", s2[\"input\"], assemble=False)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 355, in create\n    _check(response, \"POST\", \"/v1/scenarios/tasks\", 201)\n  File \"C:\\Users\\ASUS\\Desktop\\agent开发项目\\harness-v1\\scenarios\\e2e\\run_e2e.py\", line 142, in _check\n    raise RuntimeError(\nRuntimeError: POST /v1/scenarios/tasks -> 502: {\"error\":{\"code\":\"upstream_unavailable\",\"message\":\"DSH events contain no biz_draft_write/biz_revision_revise tool_result with task_id (evidence: runs\\\\e2e\\\\e199-dsh\\\\e199-dsh-01\\\\dsh\\\\S2-initial-01\\\\meta.json)\",\"request_id\":\"req-83a5565aaf97\",\"details\":{\"reason\":\"generation_failed\"}}}\n"
+}

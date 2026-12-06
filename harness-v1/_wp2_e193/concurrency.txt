@@ -1,0 +1,23 @@
+# E193 obs ingest 并发写库（同一 run 重复摄取收敛）
+
+run_dir = runs\e2e\chk-mock-01  run_id = chk-mock-01
+writers = 8   重复摄取次数 = 8x（每个写者跑完整 ingest）
+
+| 场景 | 写者 | 耗时 s | obs_spans | obs_links | obs_events | obs_metrics | integrity_check | 重复 span | 锁错误行 |
+|---|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| 单写者基线 | 1 | 2.35 | 119 | 11 | 0 | 0 | ok | 0 | 0 |
+| 并发写入 | 8 | 3.08 | 119 | 11 | 0 | 0 | ok | 0 | 0 |
+
+## 判据
+
+| 判据 | 基线 | 并发 | 结论 |
+|---|---|---|---|
+| 行数逐项相等 | {'obs_spans': 119, 'obs_links': 11, 'obs_events': 0, 'obs_metrics': 0} | {'obs_spans': 119, 'obs_links': 11, 'obs_events': 0, 'obs_metrics': 0} | PASS |
+| 内容哈希（spans/links/events/metrics） | {'spans': 'c2750095153c85dac66a53d179629be8', 'links': 'c73f04d5c3eab8237bc4128f32a77663', 'events': 'e3b0c44298fc1c149afbf4c8996fb924', 'metrics': 'e3b0c44298fc1c149afbf4c8996fb924'} | {'spans': 'c2750095153c85dac66a53d179629be8', 'links': 'c73f04d5c3eab8237bc4128f32a77663', 'events': 'e3b0c44298fc1c149afbf4c8996fb924', 'metrics': 'e3b0c44298fc1c149afbf4c8996fb924'} | PASS |
+| 无重复 span_id | 0 | 0 | PASS |
+| integrity_check | ok | ok | PASS |
+| 写者退出码全 0 | - | nonzero=[] | PASS |
+| stderr 无 database is locked | - | 0 行 | PASS |
+
+**总判定：PASS**
+

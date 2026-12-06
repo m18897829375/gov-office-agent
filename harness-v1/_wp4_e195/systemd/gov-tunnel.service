@@ -1,0 +1,47 @@
+[Unit]
+# gov-tunnel —— 运维反连隧道（把现场 127.0.0.1:8080 暴露到运维网关的回环口）
+#
+# 用途：生产机在内网/无公网入口时，运维侧通过网关的 127.0.0.1:18080 访问 /v1/healthz
+#       与 /v1/audit/export；不开放任何入站端口。
+# ⚠ 交付状态：**未在真机验证**（目标机无 systemd daemon）。
+Description=Reverse SSH tunnel for gov-api ops access
+After=network-online.target gov-api.service
+Wants=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=govtunnel
+Group=govtunnel
+# 现场替换：GATEWAY_HOST 与 authorized_keys 里的端口/用户
+Environment=GATEWAY_HOST=ops-gateway.example.internal
+Environment=GATEWAY_PORT=22
+Environment=TUNNEL_USER=govtunnel
+ExecStart=/usr/bin/ssh -N \
+    -o ExitOnForwardFailure=yes \
+    -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+    -o StrictHostKeyChecking=yes \
+    -o UserKnownHostsFile=/etc/gov/tunnel/known_hosts \
+    -o BatchMode=yes \
+    -i /etc/gov/tunnel/id_ed25519 \
+    -R 127.0.0.1:18080:127.0.0.1:8080 \
+    ${TUNNEL_USER}@${GATEWAY_HOST} -p ${GATEWAY_PORT}
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/etc/gov/tunnel
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
+
+# --- 操作 ---
+# ssh-keygen -t ed25519 -N '' -f /etc/gov/tunnel/id_ed25519   # 公钥交给网关侧
+# ssh-keyscan -p 22 ops-gateway.example.internal > /etc/gov/tunnel/known_hosts
+# systemctl enable --now gov-tunnel
+# 网关侧验证：curl -fsS http://127.0.0.1:18080/v1/healthz

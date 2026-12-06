@@ -1,0 +1,345 @@
+{
+  "kind": "wp13-b3-http-accept",
+  "generated_at": "2026-12-01T21:32:55",
+  "base_url": "http://127.0.0.1:3082",
+  "engine": "dsh",
+  "engine_mock": false,
+  "steps": [
+    {
+      "step": 1,
+      "name": "meta（页面 boot）",
+      "method": "GET",
+      "path": "/v1/scenarios/meta",
+      "status": 200,
+      "elapsed_s": 0.23,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 2,
+      "name": "sample S2（加载合成样例）",
+      "method": "GET",
+      "path": "/v1/scenarios/samples/S2",
+      "status": 200,
+      "elapsed_s": 0.0,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 3,
+      "name": "task.html（会话面板 DOM）",
+      "method": "GET",
+      "path": "/task.html",
+      "status": 200,
+      "elapsed_s": 0.05,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 4,
+      "name": "创建 S2（DSH 会话 1）",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks",
+      "status": 201,
+      "elapsed_s": 17.58,
+      "expect": [
+        201
+      ]
+    },
+    {
+      "step": 5,
+      "name": "任务详情（任务头）",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001",
+      "status": 200,
+      "elapsed_s": 0.03,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 6,
+      "name": "会话证据（AI 会话面板）",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001/sessions",
+      "status": 200,
+      "elapsed_s": 0.02,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 7,
+      "name": "附件：纯文本材料",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/materials",
+      "status": 409,
+      "elapsed_s": 0.01,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 8,
+      "name": "附件：类型白名单（.exe 必须 400）",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/materials",
+      "status": 400,
+      "elapsed_s": 0.0,
+      "expect": [
+        400
+      ]
+    },
+    {
+      "step": 9,
+      "name": "继续修改（DSH 会话 2）",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/messages",
+      "status": 409,
+      "elapsed_s": 0.02,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 10,
+      "name": "提交审核",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/submit",
+      "status": 409,
+      "elapsed_s": 0.02,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 11,
+      "name": "待审时继续修改必须 409",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/messages",
+      "status": 409,
+      "elapsed_s": 0.01,
+      "expect": [
+        409
+      ]
+    },
+    {
+      "step": 12,
+      "name": "待审时加材料必须 409",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/materials",
+      "status": 409,
+      "elapsed_s": 0.02,
+      "expect": [
+        409
+      ]
+    },
+    {
+      "step": 13,
+      "name": "待审队列（审核人）",
+      "method": "GET",
+      "path": "/v1/scenarios/reviews",
+      "status": 200,
+      "elapsed_s": 0.02,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 14,
+      "name": "审核人驳回（要素缺失）",
+      "method": "POST",
+      "path": "/v1/scenarios/reviews/None/decide",
+      "status": 404,
+      "elapsed_s": 0.0,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 15,
+      "name": "继续修改并提交（DSH 会话 3）",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/messages",
+      "status": 409,
+      "elapsed_s": 0.01,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 16,
+      "name": "审核人批准",
+      "method": "POST",
+      "path": "/v1/scenarios/reviews/None/decide",
+      "status": 404,
+      "elapsed_s": 0.0,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 17,
+      "name": "起草人定稿",
+      "method": "POST",
+      "path": "/v1/scenarios/tasks/task-0001/finalize",
+      "status": 409,
+      "elapsed_s": 0.03,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 18,
+      "name": "任务详情（终态）",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001",
+      "status": 200,
+      "elapsed_s": 0.03,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 19,
+      "name": "正文 diff（r1 → head）",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001/diff?from=1&to=None",
+      "status": 422,
+      "elapsed_s": 0.0,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 20,
+      "name": "当前版本校验",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001/revisions/None",
+      "status": 422,
+      "elapsed_s": 0.0,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 21,
+      "name": "会话证据（定稿后）",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001/sessions",
+      "status": 200,
+      "elapsed_s": 0.03,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 22,
+      "name": "SSE 快照（follow=0）",
+      "method": "GET",
+      "path": "/v1/scenarios/tasks/task-0001/events?follow=0",
+      "status": 200,
+      "elapsed_s": 0.02,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 23,
+      "name": "review 审计链",
+      "method": "GET",
+      "path": "/v1/scenarios/audit?task_id=task-0001",
+      "status": 200,
+      "elapsed_s": 0.03,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 24,
+      "name": "control 审计链",
+      "method": "GET",
+      "path": "/v1/audit/export?task_id=task-0001",
+      "status": 200,
+      "elapsed_s": 0.0,
+      "expect": [
+        200
+      ]
+    },
+    {
+      "step": 25,
+      "name": "轨迹",
+      "method": "GET",
+      "path": "/v1/tasks/task-0001/trajectory",
+      "status": 200,
+      "elapsed_s": 0.0,
+      "expect": [
+        200
+      ]
+    }
+  ],
+  "join": {
+    "task_id": "task-0001",
+    "sessions_total": 1,
+    "sessions_ok": 1,
+    "revisions": [
+      1
+    ],
+    "final_revision": null,
+    "sessions_by_revision": {
+      "1": {
+        "session_id": "session-09db435a-fefd-412f-abb2-afa3974d3661",
+        "stage": "initial",
+        "tool_calls": 6,
+        "elapsed_s": 17.375,
+        "instruction": null,
+        "material_doc_ids": []
+      }
+    },
+    "review_audit_kinds": [
+      "revision.created",
+      "review.submitted",
+      "review.invalid_transition",
+      "finalize.denied",
+      "review.invalid_transition"
+    ],
+    "control_audit_kinds": [
+      "decision.made",
+      "tool.executed",
+      "decision.made",
+      "tool.executed"
+    ],
+    "control_task_ids": [
+      "task-0001"
+    ],
+    "tool_executed": 2,
+    "diff_stats": null
+  },
+  "failures": [
+    "附件：纯文本材料: POST /v1/scenarios/tasks/task-0001/materials -> 409 (expect (200,)): {\"error\": {\"code\": \"state_conflict\", \"message\": \"task task-0001 is in pending_review: materials are only accepted in draft\", \"request_id\": \"req-7f1486ebdf8f\"}}",
+    "继续修改（DSH 会话 2）: POST /v1/scenarios/tasks/task-0001/messages -> 409 (expect (200,)): {\"error\": {\"code\": \"state_conflict\", \"message\": \"task task-0001 is in pending_review: finish the human review (approve/reject/timeout) before asking the AI to revise again; the system does not bypass review\", \"request_id\": \"req-e133a61890ce\"}}",
+    "继续修改后应为 draft，实际 None",
+    "提交审核: POST /v1/scenarios/tasks/task-0001/submit -> 409 (expect (200,)): {\"error\": {\"code\": \"state_conflict\", \"message\": \"illegal transition: state=pending_review action=submit; allowed=approve, reject, timeout\", \"request_id\": \"req-b89633ecee65\"}}",
+    "待审队列里没有本轮 review_id",
+    "审核人驳回（要素缺失）: POST /v1/scenarios/reviews/None/decide -> 404 (expect (200,)): {\"error\": {\"code\": \"not_found\", \"message\": \"review not found: None\", \"request_id\": \"req-8d7cd56c9016\"}}",
+    "驳回后状态应为 rejected，实际 None",
+    "继续修改并提交（DSH 会话 3）: POST /v1/scenarios/tasks/task-0001/messages -> 409 (expect (200,)): {\"error\": {\"code\": \"state_conflict\", \"message\": \"task task-0001 is in pending_review: finish the human review (approve/reject/timeout) before asking the AI to revise again; the system does not bypass review\", \"request_id\": \"req-b2f38f7e8778\"}}",
+    "继续修改+提交后应为 pending_review，实际 None",
+    "审核人批准: POST /v1/scenarios/reviews/None/decide -> 404 (expect (200,)): {\"error\": {\"code\": \"not_found\", \"message\": \"review not found: None\", \"request_id\": \"req-cf85c9d0d085\"}}",
+    "批准后应为 approved，实际 None",
+    "起草人定稿: POST /v1/scenarios/tasks/task-0001/finalize -> 409 (expect (200,)): {\"error\": {\"code\": \"state_conflict\", \"message\": \"illegal transition: state=pending_review action=finalize; allowed=approve, reject, timeout\", \"request_id\": \"req-c5bab09890f3\"}}",
+    "定稿后应为 final，实际 None",
+    "正文 diff（r1 → head）: GET /v1/scenarios/tasks/task-0001/diff?from=1&to=None -> 422 (expect (200,)): {\"error\": {\"code\": \"schema_invalid\", \"message\": \"request does not match the API contract\", \"request_id\": \"req-aa36658f9cf5\", \"details\": {\"errors\": [\"Input should be a valid integer, unable to parse string as an integer\"]}}}",
+    "当前版本校验: GET /v1/scenarios/tasks/task-0001/revisions/None -> 422 (expect (200,)): {\"error\": {\"code\": \"schema_invalid\", \"message\": \"request does not match the API contract\", \"request_id\": \"req-b9afbd9c1627\", \"details\": {\"errors\": [\"Input should be a valid integer, unable to parse string as an integer\"]}}}",
+    "第一条指令没落进会话证据：[]",
+    "驳回后的指令没落进会话证据：[]",
+    "材料没进 revise 会话证据：[]",
+    "材料没写进任务输入 references：['ref-001']",
+    "review 链缺 review.decided",
+    "review 链缺 task.finalized"
+  ],
+  "ok": false
+}

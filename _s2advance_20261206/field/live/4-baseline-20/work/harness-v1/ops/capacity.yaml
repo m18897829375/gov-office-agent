@@ -1,0 +1,155 @@
+# P1-03 ⑤ 容量与限流配置固化（单一事实源：本文件 = 生产意图值）
+#
+# 为什么要有这份文件：容量参数现在散落在四处——远端 vLLM 启动命令行、Pacer 的启动日志、
+# DSH 版本冻结文档、SLO 阈值表。任何一处被人手改过，其余三处**不会报错**，只会让
+# "16 档 / 8192 / 0.92 / 21–24 路"这套已经验过的组合悄悄失效。
+# 本文件把它们抄成一份可 diff 的声明，`ops/check_capacity.py` 负责与本地镜像逐项核对。
+#
+# 核对边界（重要）：
+# - **本机能核**：引擎参数快照（doc/env-2026-11-27.md）、Pacer 启动日志、systemd 单元、
+#   SLO 阈值、DSH 版本冻结基线、本文件内部算术自洽。
+# - **本机不能核**：远端 6017 端口实际生效的 cmdline、21–24 路限流是否真的在网关上生效。
+#   这两项在 check_capacity.py 里是 SKIP（SKIP ≠ PASS），附上要跑的命令。
+version: 1
+name: gov-capacity-v1
+updated_at: "2026-11-30"
+verification_scope: local-files-only   # 不连远端、不重启服务
+
+# ---------------------------------------------------------------------------
+# 硬件底座
+# ---------------------------------------------------------------------------
+hardware:
+  gpu: "RTX 3090 48G"
+  vram_gb: 48
+  driver: "595.71.05"
+  engine_endpoint: "127.0.0.1:6017"   # 远端；本机经隧道访问
+  region: "westd:19130"
+
+# ---------------------------------------------------------------------------
+# DSH 宿主版本（与 _wp4_e195/version-freeze.md 对账；升级前必须两边同时改）
+# ---------------------------------------------------------------------------
+dsh:
+  version: "0.2.2-rc.5"
+  evidence:
+    - "_wp4_e195/version-freeze.md"
+    - "ops/upgrade-checklist.md §4"
+
+# ---------------------------------------------------------------------------
+# 引擎（vLLM）——"16 档 / mnbt 8192 / gmu 0.92" 的落点
+# ---------------------------------------------------------------------------
+engine:
+  name: vllm
+  version: "0.31.0"
+  # 16 档 = 同时进引擎的序列上限。Pacer 的 max_in_flight 必须与它相等（见 check #7）。
+  max_num_seqs: 16
+  max_num_batched_tokens: 8192
+  gpu_memory_utilization: 0.92
+  max_model_len: 65536
+  kv_cache_tokens: 278000
+  enable_prefix_caching: true
+  enable_chunked_prefill: true
+  tool_call_parser: hermes
+  enable_auto_tool_choice: true
+  evidence:
+    - "doc/env-2026-11-27.md（本机镜像的远端引擎参数快照）"
+    - "eval/thresholds.yaml -> slo.basis.engine"
+
+# ---------------------------------------------------------------------------
+# 请求优先级（与 Pacer 的 aging 联动：低优先级等待越久权重越高，防饿死）
+# ---------------------------------------------------------------------------
+priority:
+  aging_seconds: 60.0
+  classes:
+    - name: interactive
+      weight: 3
+      max_queue_wait_s: 60
+      note: "人工在环：审批答复、复核提交。等不起，先进先出且不被批处理挤占"
+    - name: foreground
+      weight: 2
+      max_queue_wait_s: 180
+      note: "用户同步等待的成稿请求"
+    - name: batch_eval
+      weight: 1
+      max_queue_wait_s: 300
+      note: "离线评测/回归批次；超 300 s 直接放行失败，不无限排队"
+
+# ---------------------------------------------------------------------------
+# Pacer（本地调度器）——数值来自 _wp9_a2/state/6018-6021/pacer-service.log 的 startup 事件
+# 注意：那份日志是 6018/6021 测试实例的启动参数；_wp9_a2/SERVICE-RUNBOOK.md §2 写明
+#       "参数（默认值即生产）"，即生产 6017 用的是同一组默认值。
+# ---------------------------------------------------------------------------
+pacer:
+  max_in_flight: 16
+  pace_ms: 100
+  aging_seconds: 60.0
+  kv_high: 0.8
+  kv_low: 0.7
+  length_routing: true
+  max_body_bytes: 8388608
+  max_queue_wait_seconds: 300.0
+  stall_seconds: 60.0
+  forward_stall_seconds: 5.0
+  terminal_ttl_seconds: 86400.0
+  cold_adapt_enabled: true
+  cold_hit_threshold: 0.6
+  cold_hit_recover: 0.8
+  cold_max_in_flight: 12
+  cold_window_seconds: 60.0
+  cold_windows: 2
+  drain_gate_enabled: true
+  drain_max_hold_seconds: 30.0
+  drain_waiting_threshold: 0
+  evidence:
+    - "_wp9_a2/state/6018-6021/pacer-service.log（event=startup）"
+    - "_wp9_a2/SERVICE-RUNBOOK.md §2"
+
+# ---------------------------------------------------------------------------
+# 21–24 路限流规则（网关侧并发闸门）
+# ---------------------------------------------------------------------------
+rate_limit:
+  # 网关允许 21–24 路同时进入 Pacer；Pacer 再压到 16 路进引擎。
+  # 为什么不是 16：把"排队"放在 Pacer 前面（可观测、可 429），而不是让 vLLM 内部排队
+  # （不可观测、waiting 会顶到 KV 上限）。上限 24 = 16 × 1.5，队列长度不超过引擎容量的 50%。
+  max_concurrent_min: 21
+  max_concurrent_max: 24
+  tiers:
+    - {name: L1, max_concurrent: 21, applies_to: "单租户常态", note: "默认档"}
+    - {name: L2, max_concurrent: 22, applies_to: "单租户高峰", note: "需值班确认"}
+    - {name: L3, max_concurrent: 23, applies_to: "多租户并发", note: "需值班确认"}
+    - {name: L4, max_concurrent: 24, applies_to: "冲顶", note: "仅在 waiting=0 且 KV<0.70 时开"}
+  on_exceed: "429 + Retry-After: 5，并计 metrics gateway_reject_total"
+  waiting_gate: "waiting>0 持续 5 s 时，禁止从 L3/L4 继续放行（回落到 L1）"
+  evidence:
+    - id: E106
+      local_mirror: false
+      pointer: "workspace/tasks/experiment-log.md §E106（远端实验日志，本机未镜像）"
+      claim: "21–24 路是实测不触发 waiting 持续非零的并发带"
+    - id: E126
+      local_mirror: false
+      pointer: "workspace/tasks/experiment-log.md §E126（远端实验日志，本机未镜像）"
+      claim: "Pacer 16 档 + 网关 21–24 路组合下的稳定性结论"
+  note: >-
+    数值定档依据在 E106/E126，本机没有镜像，因此 check_capacity.py 对"远端是否真的按
+    21–24 生效"只报 SKIP 并给出核对命令；本机能核的是这组数是否与引擎档位（16）自洽。
+
+# ---------------------------------------------------------------------------
+# 引擎层红线阈值（ops/alerts_check.py 读这里）
+# 与 obs/alerts.py 的三条确定性红线**并列**，不替代：那三条看"证据是否可信"，
+# 这四条看"引擎是否已经在硬撑"。
+# ---------------------------------------------------------------------------
+alerts:
+  waiting_sustained_seconds: 5      # waiting>0 连续 5 s → 告警（与 Pacer forward_stall 同值）
+  preemption_growth_max: 0         # 窗口内抢占次数增长 >0 → 告警（抢占=KV 已经在打架）
+  kv_cache_high: 0.80              # KV 使用率 >0.80 → 告警（与 Pacer kv_high 同值）
+  ttft_p95_ms: 5000                # TTFT p95 >5 s → 告警（比 SLO p95 3400 ms 松，避免误报）
+
+# ---------------------------------------------------------------------------
+# 磁盘与日志卫生阈值（ops/disk_hygiene.py 读这里；属于"容量卫生"）
+# ---------------------------------------------------------------------------
+hygiene:
+  disk_warn_pct: 80
+  disk_crit_pct: 90
+  stale_days: 30                   # 超过这么多天没动的 run/日志算"可清"
+  runs_warn_gb: 5                  # runs/ 总量超过 5 GB → 建议清理
+  log_warn_mb: 200                 # 单个日志超过 200 MB → 建议轮转
+  top_n: 10

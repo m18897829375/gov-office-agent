@@ -1,0 +1,146 @@
+# T12 / M2 收口 profile (isolated DSH_HOME: harness-v1/spike/m2-closed/dsh-home).
+# Purpose: run the A3 five-document chain WITHOUT `danger-full-access` and WITHOUT
+# `--approval-policy never`, with both M2 policy layers mounted.
+#
+# Tool surface: the lab MCP server (A3 chain) + the native `pwsh` tool (negative control).
+# Everything else is disabled so the surface stays auditable.
+
+# ---- 1. model route (same vLLM endpoint as H0) ----
+- id: llm-pi-ai
+  config:
+    providers:
+      moe-a3b:
+        displayName: MoE A3B (vLLM 6017)
+        apiKeyEnv: MOE_A3B_API_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:6017/v1
+        defaultContextWindow: 65536
+        defaultMaxTokens: 8192
+        timeoutMs: 180000
+        streamIdleTimeoutMs: 180000
+        models:
+          - id: moe-a3b
+            name: moe-a3b
+            contextWindow: 65536
+            maxTokens: 8192
+
+- id: agent-default-model
+  config:
+    provider: moe-a3b
+    model: moe-a3b
+
+- id: llm-deepseek
+  disabled: true
+- id: llm-deepseek-account
+  disabled: true
+
+# ---- 2. raw JSONL session log (evidence) ----
+- id: session-persistence-jsonl
+  config:
+    root: C:/Users/ASUS/Desktop/agent开发项目/harness-v1/spike/m2-closed/evidence/sessions
+    compression: none
+
+# ---- 3. lean native tool surface ----
+# `pwsh` is deliberately KEPT: it is the negative-control path (policy must deny it).
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: tool-bash
+  disabled: true
+- id: tool-bash-persistent
+  disabled: true
+- id: tool-pwsh-persistent
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: web
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: web-search-deepseek
+  disabled: true
+- id: web-deepseek-api
+  disabled: true
+- id: web-fetch-http
+  disabled: true
+- id: subagent
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: subagent-spawn-in-process
+  disabled: true
+- id: subagent-fork-in-process
+  disabled: true
+- id: agent-team
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: workflow-ptc
+  disabled: true
+- id: ptc-runtime
+  disabled: true
+- id: plan-mode
+  disabled: true
+- id: tool-todo
+  disabled: true
+- id: goal
+  disabled: true
+- id: goal-round-driver
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: command-goal
+  disabled: true
+- id: commands
+  disabled: true
+- id: command-feedback
+  disabled: true
+- id: command-compact
+  disabled: true
+- id: skill
+  disabled: true
+- id: skill-filesystem
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: session-title
+  disabled: true
+- id: session-title-llm
+  disabled: true
+
+# ---- 4. the ONLY MCP server (allowlist = this single row) ----
+# The per-run state path comes from DSH_LAB_STATE_PATH via the launcher.
+- insert:
+    - id: mcp-deterministic-lab
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: deterministic-lab
+        transport: stdio
+        command: C:/Users/ASUS/AppData/Local/Programs/Python/Python311/python.exe
+        args: ['C:/Users/ASUS/Desktop/workspace/tasks/deterministic_lab_server.py']
+        cwd: C:/Users/ASUS/Desktop/workspace
+        env:
+          LAB_SCENARIO: normal
+          LAB_EXPECTED_DOCS: 01_standard_cn.txt,02_english.txt,03_label_variants.txt,04_table.txt,05_noisy_ocr.txt
+          LAB_STATE_PATH: !!js process.env.DSH_LAB_STATE_PATH ?? 'C:/Users/ASUS/Desktop/agent开发项目/harness-v1/spike/m2-closed/evidence/state/default.json'
+          LAB_RESOURCES: '0'
+          LAB_COMPOSITE: '0'
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        startupTimeoutMs: 30000
+        toolCallTimeoutMs: 120000
+        failOnStartupError: true
+
+# ---- 5. M2 policy layers (L1 gate + L2 answerer, shared registry) ----
+- insert:
+    - id: gov-pre-execute
+      name: '@gov/pre-execute'
+    - id: gov-approval
+      name: '@gov/approval'

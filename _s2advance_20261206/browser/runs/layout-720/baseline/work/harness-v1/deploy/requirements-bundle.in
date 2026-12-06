@@ -1,0 +1,16 @@
+# 离线包顶层依赖（构建期由 pip download 解析出全部传递依赖）
+# 版本来自本机已验证环境（Python 3.11.8）；构建期允许联网，安装期一律 --no-index。
+sqlalchemy==2.0.48
+PyYAML==6.0.3
+jsonschema==4.25.1
+pytest==9.0.3
+fastapi==0.115.5
+starlette==0.41.3
+uvicorn==0.46.0
+httpx==0.28.1
+pydantic==2.13.3
+# 业务 MCP server（mcp/business_server.py）的 SDK 依赖（WP13-B2b2）：
+# 不装它 → DSH profile 的 mcp-business 起不来，业务工具全部不可用。
+# 传递依赖由构建期 pip download 一并解析（anyio / httpx-sse / pydantic-settings /
+# pyjwt[crypto] / python-multipart / sse-starlette / typing-inspection / pywin32(win)）。
+mcp==1.27.0

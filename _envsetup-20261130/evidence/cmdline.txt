@@ -1,0 +1,81 @@
+# /proc/<pid>/cmdline reverse-check - WP0 2026-11-30 (19130 instance)
+# method: tr '\0' '\n' < /proc/13088/cmdline | nl -ba   then split into flags and compare
+# engine pid 13088, served moe-a3b on 0.0.0.0:6017
+=== /proc/13088/cmdline (NUL -> newline, one arg per line) ===
+     1	/root/miniconda3/envs/vllm/bin/python
+     2	-m
+     3	vllm.entrypoints.openai.api_server
+     4	--model
+     5	/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ
+     6	--served-model-name
+     7	moe-a3b
+     8	--host
+     9	0.0.0.0
+    10	--port
+    11	6017
+    12	--max-model-len
+    13	65536
+    14	--max-num-seqs
+    15	16
+    16	--max-num-batched-tokens
+    17	8192
+    18	--gpu-memory-utilization
+    19	0.92
+    20	--enable-prefix-caching
+    21	--enable-chunked-prefill
+    22	--enable-auto-tool-choice
+    23	--tool-call-parser
+    24	hermes
+    25	--trust-remote-code
+    26	--scheduling-policy
+    27	priority
+
+=== flag-by-flag assertions ===
+argc=27  flags=14
+  --enable-auto-tool-choice        = <bare>
+  --enable-chunked-prefill         = <bare>
+  --enable-prefix-caching          = <bare>
+  --gpu-memory-utilization         = 0.92
+  --host                           = 0.0.0.0
+  --max-model-len                  = 65536
+  --max-num-batched-tokens         = 8192
+  --max-num-seqs                   = 16
+  --model                          = /root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ
+  --port                           = 6017
+  --scheduling-policy              = priority
+  --served-model-name              = moe-a3b
+  --tool-call-parser               = hermes
+  --trust-remote-code              = <bare>
+
+== POSITIVE (must be present with exact value) ==
+  --served-model-name            want=moe-a3b                                                    got=moe-a3b                                                    PASS
+  --port                         want=6017                                                       got=6017                                                       PASS
+  --max-model-len                want=65536                                                      got=65536                                                      PASS
+  --max-num-seqs                 want=16                                                         got=16                                                         PASS
+  --max-num-batched-tokens       want=8192                                                       got=8192                                                       PASS
+  --gpu-memory-utilization       want=0.92                                                       got=0.92                                                       PASS
+  --enable-prefix-caching        want=<bare>                                                     got=<bare>                                                     PASS
+  --enable-chunked-prefill       want=<bare>                                                     got=<bare>                                                     PASS
+  --tool-call-parser             want=hermes                                                     got=hermes                                                     PASS
+  --scheduling-policy            want=priority                                                   got=priority                                                   PASS
+  --model                        want=/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ             got=/root/autodl-tmp/models/Qwen3-30B-A3B-2507-AWQ             PASS
+  --host                         want=0.0.0.0                                                    got=0.0.0.0                                                    PASS
+  --enable-auto-tool-choice      want=<bare>                                                     got=<bare>                                                     PASS
+  --trust-remote-code            want=<bare>                                                     got=<bare>                                                     PASS
+
+== NEGATIVE (must be absent) ==
+  --enforce-eager                absent                                                     PASS
+  --no-enable-prefix-caching     absent                                                     PASS
+  --no-enable-chunked-prefill    absent                                                     PASS
+  --block-size                   absent                                                     PASS
+  --kv-transfer-config           absent                                                     PASS
+  --disable-log-stats            absent                                                     PASS
+
+== value-level cross checks ==
+  no value '20' for --max-num-seqs                     PASS
+  no value '8' for --max-num-seqs                      PASS
+  scheduling policy is not fcfs                        PASS
+  gpu-memory-utilization is 0.92 not 0.9               PASS
+
+OVERALL=PASS
+
